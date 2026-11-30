@@ -20,6 +20,26 @@ metadata estable. No son nuevas ejecuciones de Codex ni prueban credenciales
 válidas, Auth ausente independientemente del cierre, aislamiento remoto o ausencia
 de writes a partir de HTTP. La actualización documental no repite estas pruebas.
 
+## Auth y App Check válidos: preparación aislada (issue38)
+
+`npm run test:remote-staging:valid`: once pruebas enfocadas, puertos/metadata/JWT
+sintéticos, límites y build sin red real. Ejecutadas en Node24.22.1 y Node22.23.5.
+`npm run test:remote-staging:valid:browser`: SDK Web fijado en Chromium, con todas
+las solicitudes interceptadas; 1280/390 px, memoria, recarga y teclado. Requiere
+Playwright/Chromium ya disponibles; no instala ni usa credenciales reales.
+No se repiten PR35/PR37 ni se considera este resultado App Check real.
+[Procedimiento, autorizaciones y límites](../docs/COMMERCIAL_AUTH_APPCHECK_VALID.md).
+
+**Evidencia real del propietario, PR39 / 30 nov 2026:** commit 93e09f3,
+locales 11/11 Node24.22.1, observaciones Node22.23.5; run
+`89fd220c-d645-432f-9813-d5b06b536e0c`, cinco expected:true y
+`closed-auth-appcheck-confirmed`, 10+10 controles, seis metadata HTTP200,
+unchanged:true. Página temporal retirada y dos cuentas conservadas. Son
+ejecuciones del propietario, separadas de las pruebas sintéticas anteriores;
+Codex no las repite. Backend cerrado: no demuestra autorización de datos,
+aislamiento remoto, ausencia de escrituras mediante HTTP, exigencia independiente
+de Auth ausente, guardado ni restauración.
+
 ## Verificación retrospectiva de la release ACTIVE
 
 `npm run test:remote-staging:release`: cuarenta y cuatro pruebas sintéticas de la forma de
