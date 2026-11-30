@@ -1,5 +1,18 @@
 # Base de regresión de Fullhouse
 
+## Negativos Auth/App Check del backend cerrado (issue36)
+
+`test:remote-staging:negative`: doce pruebas del plan sin red, consentimiento,
+preflight mínimo, límites, paradas, privacidad y política con puertos falsos.
+`test:remote-staging:negative:local`: dos pruebas Node22 del artefacto/Functions
+Framework real en loopback; cinco negativas con verificadores reales y puertas
+aisladas con resultados de verificación sintéticos. Espías niegan red saliente,
+credenciales y clientes de datos. Auth MISSING puede alcanzar la guardia cerrada:
+no se declara probado su rechazo independiente con App Check válido real.
+No requiere datos/cuentas reales ni modifica backend/cliente. `--plan` no hace
+red; `--run` no está autorizado por ejecutar estas pruebas.
+[Protocolo, evidencias, comandos y riesgos](../docs/COMMERCIAL_AUTH_APPCHECK_NEGATIVES.md).
+
 ## Verificación retrospectiva de la release ACTIVE
 
 `npm run test:remote-staging:release`: cuarenta y cuatro pruebas sintéticas de la forma de

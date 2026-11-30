@@ -1,3 +1,23 @@
+# Comercial · issue36: negativos Auth/App Check, sin ejecución remota
+
+- Base main 9d68270, PR35 fusionada y 34/34 controles reales confirmados por el
+  propietario. Nuevo plan offline y runner con proyecto/hash/consentimiento
+  independientes, cinco POST fijos y metadata mínima antes/después. No se repite
+  la auditoría operativa, ni se aceptan tokens/URL del usuario o reintentos.
+- Pruebas con SDK/Functions Framework reales en loopback y verificadores
+  sintéticos distinguen Auth inválida, App Check ausente/inválido y cierre del
+  backend. La falta de Auth puede quedar enmascarada por la guardia cerrada;
+  no se declara verificación independiente que el ensayo no puede demostrar.
+- Espías de puertos/cliente de datos, red y credenciales; se distingue la app
+  Admin de verificación del SDK de los clientes Firestore/Storage no inicializados.
+  Backend, clientes, permisos, infra, release/hash y datos intactos; no solicitudes
+  reales, usuarios, despliegue o activación. Procedimiento/limitaciones:
+  docs/COMMERCIAL_AUTH_APPCHECK_NEGATIVES.md.
+- Codex: selección Node24 29/29 (12 nuevas + 17 previas); Node22 14/14 (las
+  mismas 12 + dos runtime), sin fallos/omitidas. check/remote/sintaxis aprobados.
+  Plan CLI probado sin red; no se repitieron suite general o auditoría PR35 y
+  no se ejecutó el runner remoto. Requiere consentimiento independiente posterior.
+
 # Comercial · PR35: mapa JSON exacto del build del contenedor
 
 - Propietario informó 33 controles reales aprobados y un único bloqueo; la

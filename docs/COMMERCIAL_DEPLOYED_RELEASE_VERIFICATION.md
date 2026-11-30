@@ -1,5 +1,11 @@
 # Verificación retrospectiva de remoteV1 ACTIVE (issue #34)
 
+> Cierre confirmado por el propietario: PR35 fusionada, main 9d68270;
+> inspección real de f12b138 en Node22.23.5, 34/34 controles obligatorios,
+> blocked vacío. Las evidencias siguientes se conservan como historial.
+> Los negativos Auth/App Check se preparan por separado en
+> [issue36](COMMERCIAL_AUTH_APPCHECK_NEGATIVES.md), sin activar el backend.
+
 Esta entrega solo inspecciona. No modifica el artefacto, los ejecutores de
 deploy/delete/create, IAM, datos, usuarios, Hosting ni el cliente. Base:
 `7e613727dec05972a7f495601c64be8f1fa15f52`. La autorización de despliegue ya
