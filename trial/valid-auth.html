@@ -1,0 +1,22 @@
+<!doctype html>
+<html lang="es"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="referrer" content="no-referrer"><title>Fullhouse · ensayo cerrado Auth/App Check</title>
+<style>body{font:17px/1.5 system-ui;max-width:760px;margin:2rem auto;padding:0 1rem;background:#101c30;color:#f2f5ff}label{display:block;margin:1rem 0}input:not([type=checkbox]),textarea,button{box-sizing:border-box;width:100%;font:inherit;padding:.6rem}textarea{height:6rem}button{margin:.5rem 0;cursor:pointer}pre{white-space:pre-wrap;overflow-wrap:anywhere}a{color:#a8d9ff}:focus-visible{outline:3px solid #ffe083;outline-offset:3px}</style>
+<h1>Ensayo de credenciales · backend cerrado</h1>
+<p>Solo cuenta ficticia controlada. Cinco solicitudes de lectura sin almacenamiento habilitado.
+Un 503 confirma el cierre, no un guardado. Esta página no abre el planificador.</p>
+<form id="trial" autocomplete="off">
+<fieldset id="fields"><legend>Autorización independiente del propietario</legend>
+<label>Preflight público de Cloud Shell (JSON completo)<textarea id="ticket" required spellcheck="false"></textarea></label>
+<label>SHA-256 aprobado del plan<input id="hash" required pattern="[a-f0-9]{64}" autocomplete="off"></label>
+<label>Site key pública de reCAPTCHA Enterprise para esta app<input id="site" required autocomplete="off"></label>
+<label>UID ficticio esperado (desde Firebase Console)<input id="uid" required pattern="[A-Za-z0-9_-]{1,128}" autocomplete="off"></label>
+<label>Correo de ensayo verificado<input id="email" type="email" required autocomplete="off"></label>
+<label>Contraseña de ensayo<input id="password" type="password" required autocomplete="off"></label>
+<label><input id="consent" type="checkbox" required> Autorizo iniciar sesión, obtener App Check real y ejecutar solo los cinco casos del plan revisado.</label>
+<button type="submit">Ejecutar una sola vez y cerrar sesión</button></fieldset></form>
+<p id="status" role="status" aria-live="polite">Sin credenciales ni solicitudes. Requiere publicación y ensayo autorizados por separado.</p>
+<button id="download" hidden>Descargar informe sin credenciales</button><pre id="results"></pre>
+<p>Si se interrumpe: detente y conserva únicamente el informe seguro. No compartas DevTools/HAR, contraseñas o tokens.
+Cierra esta pestaña al terminar. La página no reintenta solicitudes.</p>
+<script src="./trial-config.js"></script><script src="./trial.js"></script></html>

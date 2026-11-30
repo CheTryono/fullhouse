@@ -123,7 +123,8 @@ async function run({env=process.env,nodeVersion=process.versions.node,execute=(a
  if(!report.stop&&report.cases.length===LIMITS.cases&&report.cases.every(c=>c.expected))report.status='negative-cases-confirmed';
  return report;
 }
-module.exports={ENDPOINT,REVISION,DIGEST,LIMITS,METADATA,cases,plan,assess,run};
+// Shared read-only closure observation; exporting it does not run the negative cases.
+module.exports={ENDPOINT,REVISION,DIGEST,LIMITS,METADATA,cases,plan,assess,metadata,run};
 if(require.main===module){(async()=>{
  const args=process.argv.slice(2);
  if(!args.length||args.length===1&&args[0]==='--plan')return console.log(JSON.stringify(plan(),null,2));

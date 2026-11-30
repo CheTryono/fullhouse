@@ -1,3 +1,20 @@
+# Comercial · issue38: ensayo de credenciales válidas, preparado sin red real
+
+- Base main bd00f105; nueva página aislada sin Planner, con SDK Web fijado,
+  Auth en memoria y Enterprise sin debug ni auto-refresh. Solo cinco read con
+  resultados previstos 503/401; no cuenta nueva, save, restore o activación.
+- Plan offline, consentimiento/hash independiente, preflight de 15 minutos y
+  postflight de lectura reutilizan los diez controles PR37. La exportación de
+  metadata no ejecuta sus negativas; el hash histórico PR37 no se reutiliza.
+- Se bloquea caché IndexedDB solo en la ventana de ensayo y se cierra sesión;
+  sin borrar datos de origen. Informes sin UID/correo/JWT/contraseña. Publicación
+  del harness y prueba real necesitan permisos independientes del propietario.
+- Codex: 11/11 Node24 y mismas 11/11 Node22; Chromium sintético 1280/390, cinco
+  POST y un exchange interceptados por viewport. Sin emisión/verificación real,
+  auditoría de infraestructura ni repetición del ensayo PR37. Límites y comandos:
+  docs/COMMERCIAL_AUTH_APPCHECK_VALID.md. Dieciséis avisos moderados raíz pendientes.
+- Backend, release, cliente, IAM, reglas, datos locales y workflows intactos.
+
 # Comercial · PR37: evidencia real del ensayo negativo, actualización documental
 
 - Propietario confirmó Cloud Shell, 30 nov 2026, commit bc50d90 completo, Node22.23.5,
