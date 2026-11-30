@@ -1,5 +1,26 @@
 # Base de regresión de Fullhouse
 
+## Verificación retrospectiva de la release ACTIVE
+
+`npm run test:remote-staging:release`: cuarenta y cuatro pruebas sintéticas de la forma de
+metadata comunicada en issue #34 y de la nueva cadena Functions → fuente exacta
+por bytes / build → revisión Run → digest Artifact Registry. Se conservan ausentes
+los campos de Build, sin fabricar una atestación ni aprobar Auth/App Check.
+ZIP corrupto/truncado/ajeno, contradicciones, permisos/lecturas insuficientes,
+Ready/tráfico, cambios concurrentes y perfil inseguro bloquean. Todas las llamadas
+Google se sustituyen y se exige GET, nunca deploy ni datos de usuario. La revisión
+PR35 añade diez pruebas de diagnóstico simultáneo, referencias completas del
+mismo build, defaults de escalado/env, límites alterados, variables desconocidas
+y ocultación de valores/secretos. La revisión posterior añade ocho pruebas de
+máximo efectivo min(servicio,revisión), caso reportado 60/1, requisitos de Ready y
+tráfico único, caracterización acotada de metadata opaca y ausencia de filtraciones.
+La corrección final añade seis pruebas del mapa de un solo contenedor a UUID
+exacto, claves duplicadas/prototipos, privacidad, contexto previo obligatorio y
+lectura integrada. El mapa positivo es una fixture sintética basada en la forma
+comunicada por el propietario, no una nueva lectura real. Los demás formatos
+build-id no demostrados continúan bloqueados.
+[Alcance, resultados y único comando real](../docs/COMMERCIAL_DEPLOYED_RELEASE_VERIFICATION.md).
+
 ## Eliminación dirigida y primera creación, separadas
 
 `npm run test:remote-staging:recreate`: 25 pruebas de la fase posterior de PR33.
