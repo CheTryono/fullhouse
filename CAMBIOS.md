@@ -1,4 +1,24 @@
-# Comercial · issue38: ensayo de credenciales válidas, preparado sin red real
+# Comercial · PR39: evidencia real de credenciales válidas y retirada del ensayo
+
+- Propietario confirmó el 30 nov 2026 el ensayo de 93e09f3 completo, Node24.22.1
+  para compilaciones/locales 11/11 y Node22.23.5 para observaciones; plan
+  60a02a10…d5fb010 verificado. Compilaciones auth-trial y staging correctas.
+- Run 89fd220c-d645-432f-9813-d5b06b536e0c: preflight-verified y
+  closed-auth-appcheck-confirmed; cinco expected:true (dos 503 UNAVAILABLE y
+  tres 401 UNAUTHENTICATED), 10+10 controles, seis metadata HTTP200 y unchanged:true.
+- Fraud Defense ya configurado y ambos dominios autorizados. Se reutilizó una
+  cuenta; las dos existentes se conservan. Backend/cliente/activación siguen false.
+- Propietario publicó el ensayo (16 archivos), reconstruyó/publicó staging normal
+  (13, sin auth-trial) y confirmó con curl/cmp el index habitual en la antigua URL.
+  Página retirada y variables temporales de autorización eliminadas.
+- Evidencia atribuida al propietario; Codex no repitió pruebas, compilaciones,
+  auditorías o despliegues. Solo documentación, sin cambios funcionales.
+- Faltan autorización de datos, aislamiento remoto, prueba de no escrituras más
+  allá de HTTP, exigencia independiente de Auth ausente, guardado y restauración.
+  Dieciséis avisos moderados raíz siguen pendientes de revisión precomercial.
+  Siguiente etapa separada: datos limitados a dos cuentas, público desconectado.
+
+# Comercial · issue38: preparación inicial de Codex sin red real
 
 - Base main bd00f105; nueva página aislada sin Planner, con SDK Web fijado,
   Auth en memoria y Enterprise sin debug ni auto-refresh. Solo cinco read con

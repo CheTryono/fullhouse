@@ -1,8 +1,11 @@
 # Ensayo de Auth y App Check válidos con remoteV1 cerrado — issue #38
 
-Base `bd00f105c0609b646fee407dbe2c9a0377e6f3c0` (PR37 fusionada). Entrega de
-preparación: **ninguna credencial, cuenta ni solicitud real utilizada por Codex**.
-No se repite la auditoría PR35 ni el ensayo negativo PR37. No se activa guardado.
+Base `bd00f105c0609b646fee407dbe2c9a0377e6f3c0` (PR37 fusionada). **PR39: ensayo
+real completado y página temporal retirada, según confirmación del propietario
+del 30 de noviembre de 2026**, con alcance de backend cerrado. Evidencia abajo.
+Codex no utilizó credenciales ni realizó solicitudes reales. Esta actualización
+solo registra resultados; no repite pruebas, auditorías, compilaciones o despliegues.
+No se activa guardado ni se concede una nueva autorización de ensayo.
 
 ## Implementación y límites
 
@@ -70,7 +73,8 @@ de los JWT, sin imprimirlos. App Check exige la app oficial, issuer de su númer
 de proyecto y audience del proyecto (número adicional de ese mismo proyecto
 permitido). Esto es comprobación de claims, **no verificación criptográfica local**.
 La emisión real por el proveedor y aceptación/rechazo del SDK desplegado son
-evidencias diferentes que todavía requieren el ensayo autorizado.
+evidencias diferentes, comprobadas dentro del alcance del ensayo del propietario
+registrado abajo; las comprobaciones locales de claims no sustituyen esa evidencia.
 
 El resultado final `closed-auth-appcheck-confirmed` requiere los cinco resultados
 y metadata posterior igual a la anterior. HTTP no demuestra ausencia de escrituras,
@@ -78,17 +82,21 @@ aislamiento entre UID, autorización de datos, correo verificado en el handler
 abierto, ni recuperación/restauración. El backend cerrado puede ocultar validadores
 internos; las pruebas sintéticas/código previas son evidencia separada.
 
-## Autorizaciones y configuración personal pendientes
+## Autorizaciones y configuración del ensayo (referencia)
 
-**No realizar estos cambios por esta PR.** Solicitar autorización independiente
+El propietario confirmó Fraud Defense (antes reCAPTCHA Enterprise) configurado,
+ambos dominios de staging autorizados y reutilización de una cuenta de ensayo.
+Los pasos siguientes conservan el procedimiento del ensayo ya completado;
+**no deben repetirse por esta actualización documental**. Para otro ensayo,
+solicitar autorización independiente
 para: (1) configuración/proveedor o cuenta si faltan; (2) publicación temporal
 de la página en Hosting staging; (3) ensayo de emisión y cinco POST/seis GET.
 No concede permiso para Functions, IAM, reglas, allowlist, datos ni activación.
 
 1. Firebase Console → proyecto **fullhouse-staging**, app Web
    `1:664973716762:web:c8407ddc2d0dc3ef8090a3`. Revisar App Check → app Web →
-   **reCAPTCHA Enterprise**. El propietario había informado registro previo,
-   pero Codex no lo inspeccionó; no asumir que la site key/proveedor están listos.
+   **Fraud Defense/reCAPTCHA Enterprise**. Configuración confirmada por el
+   propietario para este ensayo; Codex no realizó una inspección independiente.
 2. Si ya existe: copiar únicamente la **site key pública** correspondiente.
    Verificar en Google Cloud reCAPTCHA que sea clave Web basada en puntuación,
    del proyecto correcto, con los dominios exactos `fullhouse-staging.web.app`
@@ -117,7 +125,11 @@ La documentación web de Firebase respondió 403 desde este entorno; la adaptaci
 se contrastó con el SDK fijado instalado (proveedor, caché y verificador Admin),
 no con una consulta exitosa de configuración/precios del proyecto real.
 
-## Procedimiento reproducible (para autorización posterior)
+## Procedimiento reproducible (referencia del ensayo completado)
+
+**No repetir estos comandos por esta actualización.** Se conservan para revisión
+y reproducción futura con autorización nueva; no volver a publicar la página
+retirada ni renovar el ensayo automáticamente.
 
 ### Preparación local sin servicios reales
 
@@ -168,10 +180,11 @@ cp dist-auth-trial/index.html dist-auth-trial/trial.js dist-auth-trial/trial-con
 npx firebase deploy --project fullhouse-staging --config firebase.staging.json --only hosting
 ```
 
-**Los comandos anteriores NO se ejecutaron en esta entrega**. Únicamente Hosting;
-no actualizar Functions ni configuración del cliente remoto. La página será
-pública, pero sin secretos ni ejecución automática. No abrir el formulario real
-hasta obtener autorización para el ensayo. URL:
+**Codex no ejecutó estos comandos.** El propietario confirmó la publicación
+temporal y posterior reconstrucción/publicación normal, detalladas abajo.
+Una reproducción futura autorizaría únicamente Hosting, sin actualizar Functions
+ni configuración del cliente remoto. La página de ensayo sería pública, pero sin
+secretos ni ejecución automática; requiere autorización antes de usarla. URL histórica:
 `https://fullhouse-staging.web.app/auth-trial/index.html`.
 
 ### Ensayo real, solo con autorización independiente y hash revisado
@@ -232,7 +245,7 @@ Para retirar la página, autorizar Hosting aparte: reconstruir el staging normal
 la release de Hosting anterior. Confirmar que el path ya no sirve el harness.
 No revertir Functions ni desactivar controles de Auth/App Check.
 
-## Pruebas de esta entrega y pendientes
+## Pruebas locales anteriores ejecutadas por Codex
 
 | Verificación ejecutada por Codex | Resultado |
 | --- | --- |
@@ -254,13 +267,70 @@ Firefox, WebKit y dispositivos físicos no se probaron. La prueba opcional de
 navegador requiere Playwright ya disponible y Chromium; no añade dependencias:
 `npm run test:remote-staging:valid:browser`.
 
-No equivalen a Firebase emulado ni ensayo operativo. No se repiten suite general, auditoría
-de infraestructura ni negativos PR37. Los seis TODO previos y el BUG-05 público
+Estas ejecuciones locales no equivalen a Firebase emulado ni ensayo operativo.
+Sus resultados se conservan y no se repiten en esta actualización. Los seis TODO previos y el BUG-05 público
 no se declaran resueltos. Los **16 avisos moderados raíz** (cero reportados en
 backend por el propietario) siguen pendientes de revisión precomercial separada;
 no se actualizan dependencias ni se ejecuta npm audit.
 
-Pendientes: registro/site key y dominios reales confirmados por el dueño, cuenta
-ficticia verificada, autorización/publicación del harness y ensayo real completo.
-Después: autorización distinta para dos UID, almacenamiento limitado, CAS,
-conflictos, aislamiento y restauración. Nada de eso se habilita en esta PR.
+## Ensayo real confirmado por el propietario — 30 de noviembre de 2026
+
+Evidencia proporcionada por el propietario desde Cloud Shell y el navegador para
+**PR39**, no una ejecución realizada o repetida por Codex:
+
+- Commit probado: `93e09f3525b21c4fdfccd59cd1270bd809aa52da`.
+- Node **24.22.1** para compilación/pruebas locales; Node **22.23.5** para
+  observaciones remotas. Locales **11/11 aprobadas, cero fallos**.
+- Compilaciones `auth-trial` y staging correctas; plan offline verificado.
+- Hash del plan:
+  `60a02a100cf4f029b19a2502515fc44a18abb1dba841d7cb6dce53bc5d5fb010`.
+- Fraud Defense (antes reCAPTCHA Enterprise) ya configurado; los dos dominios
+  staging autorizados. Se reutilizó **una de las dos cuentas de ensayo existentes**.
+- Run ID: `89fd220c-d645-432f-9813-d5b06b536e0c`.
+- Preflight **`preflight-verified`**; postflight **`closed-auth-appcheck-confirmed`**.
+- **Diez controles previos y diez posteriores verificados**, seis consultas de
+  metadata con HTTP **200**, **`unchanged:true`**.
+
+| Caso real | HTTP | RPC | expected |
+| --- | --- | --- | --- |
+| valid-both | 503 | UNAVAILABLE | true |
+| invalid-auth-valid-app | 401 | UNAUTHENTICATED | true |
+| valid-auth-missing-app | 401 | UNAUTHENTICATED | true |
+| valid-auth-invalid-app | 401 | UNAUTHENTICATED | true |
+| missing-auth-valid-app | 503 | UNAVAILABLE | true |
+
+Se conservaron **`remoteEnabled:false`**, **`clientEnabled:false`** y
+**`userActivationAuthorized:false`**. No se añaden credenciales, UID, correos,
+logs o valores de entorno no proporcionados.
+
+### Publicación y retirada confirmadas por el propietario
+
+- Publicación temporal de Hosting correcta: **16 archivos**.
+- Reconstrucción/publicación normal de staging correcta: **13 archivos**;
+  sin directorio `auth-trial` en la compilación normal.
+- Comprobación con **curl y cmp**: la antigua URL del ensayo devuelve el
+  `index.html` habitual. **Página de ensayo retirada correctamente**; no se
+  interpreta ese fallback de Hosting como una página de ensayo todavía disponible.
+- Variables temporales de autorización eliminadas. **Las dos cuentas existentes
+  se conservan** para la siguiente etapa; no se ha solicitado eliminarlas.
+
+### Alcance aprobado y pendientes
+
+Este ensayo acredita los cinco resultados esperados con credenciales reales
+en el servicio cerrado, la estabilidad observada de metadata y la retirada
+comunicada. **No demuestra autorización de datos, aislamiento remoto entre
+cuentas, ausencia de escrituras a partir de HTTP, exigencia independiente de
+Auth ausente, guardado ni restauración.** El 503 de `missing-auth-valid-app`
+sigue explicado por el cierre anterior a la validación interna de identidad.
+
+**PR39 lista para fusionarse con este alcance**, sujeta a revisión del propietario;
+no autoriza activación, nuevas solicitudes, merge o despliegue por Codex. Esta
+actualización solo revisa documentación/diff, sin nuevas pruebas locales/remotas,
+auditorías, compilaciones, despliegues ni cambios de código/configuración.
+La revisión precomercial de **16 avisos moderados raíz** permanece pendiente.
+
+Siguiente etapa, con autorización y cambios revisables independientes: habilitación
+limitada exclusivamente a **las dos cuentas de ensayo existentes**, comprobando
+guardado, lectura, aislamiento, CAS/concurrencia y restauración. El planificador
+público continuará desconectado hasta superar esas comprobaciones; esta entrega
+no activa el backend, allowlist, controles de datos ni cliente remoto.
