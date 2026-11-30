@@ -1,4 +1,20 @@
-# Comercial · issue36: negativos Auth/App Check, sin ejecución remota
+# Comercial · PR37: evidencia real del ensayo negativo, actualización documental
+
+- Propietario confirmó Cloud Shell, 30 nov 2026, commit bc50d90 completo, Node22.23.5,
+  instalación raíz Node24.22.1/backend Node22 correcta, locales 14/14 y plan aprobado
+  f98e2c0c…f4fb266. Run 303e7ebb-8c46-40d9-8094-b73c41eec2ae:
+  negative-cases-confirmed, cuatro 401 UNAUTHENTICATED y un 400 INVALID_ARGUMENT.
+- Diez controles previos/posteriores verificados, seis GET HTTP200, after.unchanged
+  true y backend/cliente/activación false. Evidencia atribuida al propietario;
+  Codex no repitió el ensayo, suite general ni auditoría de infraestructura.
+- Se conserva la distinción: faltan credenciales válidas, Auth ausente probada
+  independientemente del cierre, aislamiento remoto y prueba de no escrituras
+  más allá de HTTP. Próxima etapa con cuentas ficticias y autorización distinta.
+- Pendiente precomercial: 16 vulnerabilidades moderadas en raíz y cero reportadas
+  en backend, según propietario; sin triage nuevo, upgrades o npm audit fix.
+  Solo documentación; runner, backend, cliente, configuración y dependencias intactos.
+
+# Comercial · issue36: preparación inicial sin ejecución remota de Codex
 
 - Base main 9d68270, PR35 fusionada y 34/34 controles reales confirmados por el
   propietario. Nuevo plan offline y runner con proyecto/hash/consentimiento

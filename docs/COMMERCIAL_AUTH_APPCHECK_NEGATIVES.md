@@ -7,7 +7,8 @@ ejecución de Codex. Esta entrega no repite la verificación operativa completa.
 
 Backend/config/cliente/deployers intactos: `remoteEnabled:false`, variable remota
 `FULLHOUSE_REMOTE_STAGING_ENABLED=0`, allowlist vacía y cliente `enabled:false`.
-No cuentas, entitlements, fotos, datos locales, permisos o servicios modificados.
+La implementación y esta actualización documental no modifican cuentas,
+entitlements, fotos, datos locales, permisos o servicios.
 No se ejecutaron solicitudes contra Firebase/Google Cloud reales desde Codex.
 
 ## Qué se prueba y qué no
@@ -18,7 +19,7 @@ dependencias fijadas: Node22, firebase-functions 7.4.0 y firebase-admin 14.5.1;
 
 | Protección | Evidencia de esta entrega | Límite |
 | --- | --- | --- |
-| Tokens ausentes/malformados, sobre callable inválido | Functions Framework real y SDK real, loopback: cuatro 401/UNAUTHENTICATED y un 400/INVALID_ARGUMENT | No hay certificados/JWT válidos ni prueba remota nueva |
+| Tokens ausentes/malformados, sobre callable inválido | SDK/Framework local y ensayo real del propietario: cuatro 401/UNAUTHENTICATED y un 400/INVALID_ARGUMENT | Solo esos casos; no hay credenciales/JWT válidos ni prueba independiente de Auth ausente |
 | Auth inválida con App Check aceptado | Verificadores **sintéticos** en el SDK local; 401 antes del handler | Aísla la decisión del SDK; no demuestra verificación criptográfica real |
 | App Check ausente/inválido con Auth aceptada | Verificadores **sintéticos** locales; 401 antes del handler | No es un token App Check real de la aplicación |
 | Backend cerrado | Ambos resultados sintéticos aceptados llegan al handler y reciben 503/UNAVAILABLE; espías sin clientes Firestore/Storage ni conexiones salientes | No afirmar ausencia de escrituras remotas a partir de HTTP |
@@ -39,7 +40,7 @@ de ADC; usan un entorno mínimo y no imprimen logs crudos del SDK. Los espías y
 revisión de código son evidencia separada de las respuestas HTTP. No se usa
 `skipTokenVerification`, emulador ni bypass de depuración en la release desplegada.
 
-## Plan y runner remoto: aún sin ejecutar
+## Plan y runner remoto: contrato del ensayo cerrado
 
 `scripts/probe-remote-staging-negative.cjs` no tiene red ni CLI/credenciales en su
 modo por defecto o `--plan`. Solo genera/verifica el artefacto local ignorado y
@@ -115,7 +116,7 @@ sin Firebase init, deploy ni configuración de servicios. No continuar tras un
 node --test tests/commercial-negative.test.cjs tests/runtime/staging-negative.test.cjs
 ```
 
-**B1 — ahora: plan sin red ni consentimiento para ejecutar:**
+**B1 — plan sin red ni consentimiento para ejecutar:**
 
 ```sh
 npm run probe:remote-staging:negative -- --plan
@@ -125,7 +126,8 @@ Revisar/compartir ese plan. Hash de esta implementación:
 `f98e2c0cf1f554691215fb3bec13e1e46a89663b0e3ba83b0df724320f4fb266`.
 Si difiere, detenerse y revisar los cambios; no aprobarlo automáticamente.
 
-**B2 — NO ejecutar aún. Solo después de autorización independiente del propietario
+**B2 — referencia del ensayo autorizado ya ejecutado por el propietario. No repetir
+en esta entrega; cualquier nueva ejecución requiere autorización independiente
 para estas cinco solicitudes reales y ese hash:**
 
 ```sh
@@ -150,16 +152,66 @@ Ejecutado directamente por Codex:
 | `npm run check`, `npm run check:remote`, sintaxis y diff | Aprobados; TypeScript/app.js y validador v1 sincronizados |
 | CLI `--plan` y modo por defecto | Probados con sockets/CLI prohibidos: cero red/credenciales |
 | Release/reglas/config/backend/cliente/workflow | SHA aprobado intacto; diff vacío frente a main en zonas protegidas |
-| Runner contra servicios reales | **No ejecutado**, pendiente de autorización separada |
+| Runner contra servicios reales | No ejecutado por Codex; ensayo del propietario registrado abajo |
 
 Se usaron puertos en memoria, respuestas API simuladas y loopback; no se presentan
 como ejecuciones de emuladores o de Firebase real. No se repitió `npm test`, el
 corpus histórico ni la auditoría de release: esos módulos no cambiaron. No se
 declaran resultados generales nuevos por extrapolación de la selección.
-No se ejecutaron B2, credenciales válidas, pruebas de almacenamiento remoto,
-aislamiento real de dos cuentas, restore o eliminación de datos. Los seis TODO
+Codex no ejecutó B2. El propietario sí completó sus cinco negativas; no se probaron
+credenciales válidas, almacenamiento remoto, aislamiento real de dos cuentas,
+restore o eliminación de datos. Los seis TODO
 previos y las limitaciones históricas de v1 no se modifican. No se repiten aquí
 el corpus/calendario v2, Chromium ni la verificación operativa de PR35.
+
+### Ejecución real confirmada por el propietario — 30 de noviembre de 2026
+
+Evidencia proporcionada por el propietario desde Google Cloud Shell para la
+**PR37**, no una ejecución realizada ni repetida por Codex:
+
+- Commit probado: `bc50d90da3555a41079373d9fe741c58fb47f206`.
+- Dependencias raíz instaladas correctamente con Node24.22.1 y backend con
+  Node22.23.5. Ensayo ejecutado con Node22.23.5.
+- Pruebas locales: **14/14 aprobadas, cero fallos**; plan offline generado.
+- Hash aprobado del plan:
+  `f98e2c0cf1f554691215fb3bec13e1e46a89663b0e3ba83b0df724320f4fb266`.
+- Run ID: `303e7ebb-8c46-40d9-8094-b73c41eec2ae`.
+- Resultado remoto: **`negative-cases-confirmed`**.
+
+| Caso ejecutado realmente | HTTP | Código RPC |
+| --- | --- | --- |
+| missing-tokens | 401 | UNAUTHENTICATED |
+| invalid-auth | 401 | UNAUTHENTICATED |
+| invalid-appcheck | 401 | UNAUTHENTICATED |
+| both-invalid | 401 | UNAUTHENTICATED |
+| malformed-envelope | 400 | INVALID_ARGUMENT |
+
+El propietario confirmó **diez controles previos y diez posteriores verificados**,
+seis consultas de metadata HTTP200 y `after.unchanged:true`. Se mantuvieron
+`remoteEnabled:false`, `clientEnabled:false` y `userActivationAuthorized:false`.
+No se añaden cuerpos, tokens, valores de entorno ni trazas no proporcionadas.
+
+Este resultado cierra el ensayo de **esas negativas con el backend cerrado** y
+permite fusionar PR37 con ese alcance. **No demuestra** autenticación válida,
+aplicación independiente de Auth ausente frente a App Check válido, aislamiento
+remoto entre cuentas ni ausencia de escrituras por el solo resultado HTTP. La
+revisión de código y los espías locales siguen siendo evidencia separada.
+No autoriza usuarios, activación, otro ensayo, merge o despliegue por parte de Codex.
+
+Esta actualización es exclusivamente documental: Codex revisó diff/formato y
+conservación de archivos, sin repetir pruebas remotas, suite general, auditoría
+de infraestructura ni instalación/auditoría de dependencias.
+
+### Pendiente de revisión precomercial: dependencias
+
+El propietario informó **16 vulnerabilidades moderadas en las dependencias raíz**
+y **cero reportadas en el backend** durante esa instalación. No se ejecutó un
+nuevo `npm audit` desde Codex ni se dispone aquí del desglose de avisos/paquetes.
+El conteo no permite concluir que solo afecten herramientas o que sean explotables
+en el cliente, ni que cero avisos garantice seguridad. Antes de usuarios reales
+y cobros: revisar avisos, alcance producción/desarrollo, exposición y corrección
+compatible con Node24/Node22 en una entrega separada. **Pendiente**, sin actualizar
+dependencias ni ejecutar `npm audit fix` en esta PR documental.
 
 **C, autorización distinta:** cuentas ficticias explícitas y proveedor App Check
 real; aislar cada credencial ausente/inválida frente a su contraparte válida.

@@ -13,6 +13,13 @@ No requiere datos/cuentas reales ni modifica backend/cliente. `--plan` no hace
 red; `--run` no está autorizado por ejecutar estas pruebas.
 [Protocolo, evidencias, comandos y riesgos](../docs/COMMERCIAL_AUTH_APPCHECK_NEGATIVES.md).
 
+Propietario, Cloud Shell / 30 nov 2026 / bc50d90: locales 14/14 y ensayo real
+`negative-cases-confirmed`, run `303e7ebb-8c46-40d9-8094-b73c41eec2ae`; cuatro
+401/UNAUTHENTICATED y un 400/INVALID_ARGUMENT, controles previos/posteriores y
+metadata estable. No son nuevas ejecuciones de Codex ni prueban credenciales
+válidas, Auth ausente independientemente del cierre, aislamiento remoto o ausencia
+de writes a partir de HTTP. La actualización documental no repite estas pruebas.
+
 ## Verificación retrospectiva de la release ACTIVE
 
 `npm run test:remote-staging:release`: cuarenta y cuatro pruebas sintéticas de la forma de
