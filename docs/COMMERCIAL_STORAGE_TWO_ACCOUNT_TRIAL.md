@@ -1,0 +1,375 @@
+# Almacenamiento real v1: ensayo de dos cuentas — issue #40
+
+Base `b49c6082fc3c9cfda93e60352436952bea929b53` (PR39 fusionada). **Preparado,
+no activado ni probado contra Firebase real por Codex.** No modifica el Planner
+público, los valores cerrados de main, reglas, IAM, cuentas, servicios o datos
+locales. No repite las auditorías/ensayos reales PR35/37/39.
+
+## Arquitectura y contrato mínimo
+
+- Reutiliza contrato, snapshots inmutables, fotos, CAS, recibos y restauración v1
+  de `remote/`, y política/medios de `remote-staging/`. No hay v2 ni nuevo backend
+  comercial. `trial/storage-entry.cjs` sustituye **solo index.cjs en el artefacto
+  optativo**, con `remoteEnabled:true`, dos UID exactos y caducidad de dos horas.
+  El index/settings habituales y la release cerrada conocida permanecen intactos.
+- `storage-trial-release.cjs` prepara un directorio distinto e ignorado. El plan
+  público contiene hashes/IDs sintéticos, nunca UID. Los UID están únicamente en
+  el fichero privado local del dueño y las variables del artefacto (modo 0600).
+  El ejecutor exige acción autorizada, planHash y, para deploy/rollback, releaseHash.
+- No relaja `deployClosed` ni Firebase CLI. La nueva ruta actualiza exclusivamente
+  `remoteV1` ACTIVE de staging con Node22/SDK592, builder/runtime dedicados,
+  repositorio y bucket de fuentes conocidos; no usa Compute predeterminado,
+  `--allow-unauthenticated`, IAM set-policy, borrado o reintento automático.
+- La verificación afectada usa Function/Run/Build/Artifact Registry y ZIP de la
+  generación exacta: siete controles agrupados, seis GET acotadas, hashes de
+  todos los archivos, imagen/revisión/identidades/env/capacidad. Reutiliza formas
+  legítimas PR35 (fuente administrada, mapa build-id, máximo efectivo y variables
+  de plataforma); no audita todos los servicios o roles otra vez. No es una
+  atestación firmada ni una compilación reproducible.
+- `storage-trial-controls.cjs`: exige cuentas remotas vacías, sin objetos,
+  subcolecciones, documentos de usuario, controles de acceso o entitlements
+  existentes. Comprueba Auth de ambas cuentas antes de preparar controles.
+  Si encuentra datos/controles, incluso deshabilitados, **se detiene**: no los
+  adopta, sustituye, borra o reinicia para completar el ensayo.
+- Crea en una TX `stagingControl/remoteV1` y dos `stagingAccess/{uid}` inicialmente
+  deshabilitados, vinculados a trialId, hashes de UID y vencimiento. Abrir/cerrar
+  preserva todos los campos y contadores. La comprobación del control participa
+  también en la **transacción final de publicación**, además de admisión y cuotas.
+  Una pausa ya confirmada impide un commit posterior que leyó controles anteriores.
+  Puede haber objetos inmutables huérfanos de uploads iniciados antes del cierre:
+  Storage y Firestore no comparten TX. No se promete cero bytes inmediatamente,
+  no se publica una revisión parcial y no se borra el objeto automáticamente.
+- Auth ausente, correo sin verificar, app incorrecta o UID fuera del par son
+  rechazados antes de clientes de datos. No se crea una tercera cuenta real.
+  El acceso B deshabilitado permite probar autorización con la segunda cuenta.
+- Solo acepta un corpus nuevo fijado por trialId/slot, ≤16 KiB/solicitud. Si
+  aparecen datos ajenos después del preflight, bloquea lectura/publicación, sin
+  reemplazarlos. No hay campo de importación de respaldos personales ni lectura
+  de `fullhouse-v01`, alias o metas locales.
+
+### Cliente y recuperación
+
+Página separada `storage-trial/index.html`, excluida de los builds ordinarios.
+Reutiliza Auth/Fraud Defense de PR39, `stagingWorkspace`, `RemoteSession` y
+`DurableWorkStore`: confirmado/pendiente separados, identidad estable, digest y
+recibo comprobados, conflictos sin mezclar y restauración como revisión nueva.
+La API existente se expone al harness para pruebas explícitas; no cambia el
+comportamiento del adaptador cuando no recibe opciones de ensayo.
+
+Cada trial/UID tiene una base IndexedDB de laboratorio independiente de las bases
+anteriores. Las credenciales Auth son en memoria; el SDK App Check no accede a
+IndexedDB en esa ventana. Solo la referencia nativa reservada se pasa al almacén
+de candidatos, tras validar la cuenta. No se persisten JWT ni contraseñas.
+Los paquetes pendientes **privados** incluyen UID/proyecto/base/operationId y
+scope: no subirlos a Git ni compartirlos por chat. El informe seguro no contiene
+UID/correos/tokens/respaldos. La ampliación interna opcional `scope` mantiene los
+journals v1 ordinarios anteriores compatibles y exige el scope exacto para trials;
+no cambia el formato de respaldo ni el contrato remoto v1.
+
+Un candidato solo sobrevive si IndexedDB confirmó su TX. Denegación/cuota bloquean
+el envío; RAM se puede perder al cerrar. No hay sincronización del outbox entre
+navegadores: otro perfil lee el servidor; el paquete privado permite recuperación
+explícita con el mismo UID y trial. Cerrar sesión no reasigna ni borra pendientes.
+Los tokens no se imprimen; no exportar HAR/DevTools. Cerrar el perfil al terminar.
+No se añaden logs propios de UID; las identidades sí forman parte de las rutas
+privadas de datos y pueden aparecer en los registros administrados de Google.
+
+## Autorizaciones independientes antes de operaciones reales
+
+Esta PR solo autoriza desarrollo/pruebas locales. El dueño debe aprobar:
+
+1. Lectura de preflight de los dos UID existentes y recursos afectados.
+2. Creación **deshabilitada** de tres documentos de control, si todo está vacío.
+3. Deploy de la release específica con hash completo aprobado, manteniendo los
+   controles cerrados. Es un nuevo build/actualización real de Functions.
+4. Publicación temporal **solo Hosting staging** y apertura de lectura A/B denegada.
+5. Apertura de escrituras de ambos UID y acciones sintéticas del ensayo.
+6. Pausa, cierre total, actualización a release cerrada conocida y retirada de
+   la página. Debe autorizarse también este bloque de cierre, sin borrar datos.
+
+No hereda autorización de PR39. No se requieren cambios de cuentas, proveedores,
+reglas, facturación, IAM o cliente público por este diseño.
+
+### Permisos del operador frente al runtime
+
+El runtime conserva los cuatro permisos Firestore y dos Storage ya comprobados:
+no necesita listados/borrado. El **operador** necesita, para su preflight de datos:
+`firebaseauth.users.get`, `datastore.entities.get/list` y `storage.objects.list`
+en el bucket; para crear/cambiar controles, `datastore.entities.create/update` y
+acceso a la base. Usa el OAuth temporal de su propia sesión gcloud en RAM, **sin
+impersonación**, JSON de servicio o fallback ADC. El grant temporal de IAM probe
+permanece retirado. No se presupone que el operador tenga todos esos permisos.
+Ante 403, detenerse y revisar solo el permiso/recurso afectado; no dar Owner/Editor.
+
+Deploy conserva los permisos/identidades ya preparados: update/get/sourceCodeSet,
+serviceusage.services.use, actAs de builder/runtime y subida al bucket de fuentes,
+junto a las identidades administradas vigentes. No repite la auditoría completa
+ni asigna roles. Un error de build/permisos no autoriza cambiar builder o ampliar IAM.
+
+## Cloud Shell: preparación offline y pruebas
+
+Usar el commit final revisado de esta rama. No hacer pull/cambiar código durante
+un trial activo. Backend/operaciones necesitan Node22; instalación/compilación web,
+Node24. Los comandos reales de las secciones posteriores **NO se ejecutaron**.
+
+```sh
+cd ~/fullhouse
+git fetch origin
+git switch feat/commercial-two-account-storage-trial
+git pull --ff-only
+git rev-parse HEAD
+nvm install 24.22.1
+nvm use 24.22.1
+npm ci
+npm run test:storage-trial
+npm run check:remote-client
+npm run test:storage-trial:emulator
+nvm install 22.23.5
+nvm use 22.23.5
+npm ci --prefix remote --engine-strict
+node --test tests/runtime/storage-trial-startup.test.cjs
+```
+
+Los emuladores usan únicamente `demo-fullhouse-remote` y loopback, sin credenciales
+reales. **No autorizar activación hasta aprobar sus cinco casos pendientes.**
+Si la descarga falla, conservar el error, no usar Firebase real como sustituto.
+
+Preparar el archivo privado sin sobrescribir uno existente:
+
+```sh
+node <<'NODE'
+const fs=require('node:fs'),crypto=require('node:crypto'),createdAtMs=Date.now();
+fs.writeFileSync('staging/storage-trial.local.json',JSON.stringify({version:1,trialId:crypto.randomUUID(),createdAtMs,expiresAtMs:createdAtMs+7200000,uids:['PASTE_A','PASTE_B']},null,2),{flag:'wx',mode:0o600});
+NODE
+```
+
+Editar **solo localmente en Cloud Shell Editor** los dos UID de Auth Console,
+en orden A/B. No pegar UID o correos en terminal, commits, chat o logs. Deben ser
+las dos cuentas existentes, verificadas y sin datos remotos. Los placeholders no
+son aceptados. Reutilizar el `staging/firebase-config.local.json` Web público ya
+existente; no cambiar Firebase/Fraud Defense ni copiar credenciales en archivos.
+
+```sh
+nvm use 24.22.1
+npm run plan:storage-trial
+npm run build:storage-trial-page
+```
+
+Compartir **solo el plan público** para revisar planHash/releaseHash/fechas y args.
+No hay hash universal: depende de los UID privados, ventana, código y ruta local.
+Los builders rehúsan sobrescribir artefactos distintos. Conservar cualquier
+artefacto previo; no regenerar y aprobar automáticamente un hash diferente.
+La ventana empieza en createdAtMs; si vence antes de activar, parar y acordar
+otro plan. Una vez creados controles/datos, **no reusar estas cuentas para un
+nuevo trial mediante borrado/reset**: requiere un contrato explícito adicional.
+
+## Comandos reales por bloque — solo después de autorización
+
+gcloud **592.0.0**, perfil de operador en `fullhouse-staging`. No leer/exportar
+tokens manualmente. Completar los literales revisados; no calcular la aprobación
+con una sustitución de comandos. El comando establece permiso para **una acción**:
+
+```sh
+nvm use 22.23.5
+export FULLHOUSE_APPROVED_STORAGE_PLAN=PEGAR_PLANHASH_LITERAL_APROBADO
+export FULLHOUSE_APPROVED_STORAGE_RELEASE=PEGAR_RELEASEHASH_LITERAL_APROBADO
+env -u GOOGLE_APPLICATION_CREDENTIALS FULLHOUSE_AUTHORIZE_STORAGE_TRIAL=fullhouse-staging:preflight node scripts/storage-trial-ops.cjs --preflight
+```
+
+Éxito esperado: `preflight-empty-two-accounts`. Lee las dos cuentas, metadatos de
+colecciones/objetos, nunca metas locales o contenido de otros usuarios. Controles
+existentes, cuenta deshabilitada/no verificada o acceso ilegible detienen el flujo.
+
+Con aprobación del bloque correspondiente:
+
+```sh
+env -u GOOGLE_APPLICATION_CREDENTIALS FULLHOUSE_AUTHORIZE_STORAGE_TRIAL=fullhouse-staging:create-controls node scripts/storage-trial-ops.cjs --create-controls
+env -u GOOGLE_APPLICATION_CREDENTIALS FULLHOUSE_AUTHORIZE_STORAGE_TRIAL=fullhouse-staging:deploy node scripts/storage-trial-ops.cjs --deploy
+env -u GOOGLE_APPLICATION_CREDENTIALS FULLHOUSE_AUTHORIZE_STORAGE_TRIAL=fullhouse-staging:inspect node scripts/storage-trial-ops.cjs --inspect > /tmp/fullhouse-storage-observed.json
+```
+
+Exigir `trial-deployed-controls-closed`, luego `verified:true` y siete controles
+correctos. Un deploy interrumpido **puede existir**: usar inspect autorizado,
+no repetir deploy, no eliminar la función. Los controles siguen cerrados.
+
+### Publicación aislada (autorización de Hosting)
+
+```sh
+nvm use 24.22.1
+npm run build:staging
+mkdir dist-staging/storage-trial
+cp dist-storage-trial-page/index.html dist-storage-trial-page/storage-config.js dist-storage-trial-page/storage-trial.js dist-staging/storage-trial/
+npx firebase deploy --project fullhouse-staging --config firebase.staging.json --only hosting
+```
+
+Revisar el build completo antes de publicar: esto republica staging, no GitHub
+Pages, reglas o Functions. Página pública sin ejecución automática ni secretos:
+`https://fullhouse-staging.web.app/storage-trial/index.html`. No usar preview/local
+como sustituto de origen autorizado o App Check real.
+
+## Procedimiento real: dos cuentas, perfiles separados
+
+Cada perfil pega `/tmp/fullhouse-storage-observed.json`, planHash, site key pública
+ya usada en PR39, slot A/B y sus propios UID/correo/contraseña. Las credenciales
+solo se introducen en el formulario. No hay registro de usuarios ni importación.
+Conservar evidencia segura por perfil; paquetes pendientes son privados.
+
+1. **Lectura A y B deshabilitado:** autorizar/ejecutar `--open-read` (comando abajo).
+   Conectar A: cuenta vacía confirmada. Conectar B: apertura denegada; pulsar
+   «Comprobar cuenta B deshabilitada». No se crea un tercer usuario.
+2. **Abrir escrituras:** autorizar/ejecutar `--open-write`. Recargar/reconectar B.
+   Conectar A y marcar «Descartar localmente el próximo acuse» antes de guardar
+   primera revisión. Debe quedar pendiente durable, no confirmada por la UI.
+3. **Recarga/recibo:** recargar A, reconectar y comprobar mismo operationId.
+   «Inspeccionar recibo y reintentar» confirma por recibo, sin duplicar revisión.
+   Esto simula pérdida local de la respuesta real, no un fallo del servidor.
+4. **Dos sesiones:** abrir otro perfil/navegador A2 y leer la primera revisión.
+   A1 guarda segunda; A2 prepara candidato concurrente 1 contra su base antigua.
+   Debe quedar `conflict` con candidato durable, sin sobrescribir. Exportar su
+   paquete privado si procede; no resolver automáticamente ni elegir el más nuevo.
+5. B guarda primera y segunda. En **ambas cuentas** ejecutar aislamiento (revisión,
+   recibo y restore ajenos), Auth ausente, UID inyectado, idempotencia y reutilización
+   del ID con contenido distinto. Las negativas comprueban también cabeza/hash
+   propios antes/después; contadores/reservas de admisión pueden cambiar legítimamente.
+6. En A1 restaurar primera, con confirmación: nueva revisión/recibo, primer contenido
+   exacto y segunda revisión todavía consultable. «Leer primera y segunda» verifica
+   hashes y hechos. Un perfil nuevo lee del servidor sin importar journals locales.
+7. Opcional en ambas: «Nueva foto Free» debe denegarse sin cambiar cabeza/hash.
+   No conceder Premium. La prueba positiva Premium/foto privada queda **pendiente**;
+   no se da por comprobada a partir de JSON privado o del ensayo IAM anterior.
+8. Autorizar `--pause`; comprobar save rechazado manteniendo read/inspect. Resolver
+   acuses inciertos por inspect o exportar el pendiente antes del cierre total.
+9. Autorizar `--close`; comprobar read/inspect denegados, sin borrar datos/uso.
+   No repetir botones ante resultados inesperados; conservar informe y candidatos.
+
+Cada transición se ejecuta explícitamente, solo tras su autorización:
+
+```sh
+nvm use 22.23.5
+env -u GOOGLE_APPLICATION_CREDENTIALS FULLHOUSE_AUTHORIZE_STORAGE_TRIAL=fullhouse-staging:open-read node scripts/storage-trial-ops.cjs --open-read
+env -u GOOGLE_APPLICATION_CREDENTIALS FULLHOUSE_AUTHORIZE_STORAGE_TRIAL=fullhouse-staging:open-write node scripts/storage-trial-ops.cjs --open-write
+env -u GOOGLE_APPLICATION_CREDENTIALS FULLHOUSE_AUTHORIZE_STORAGE_TRIAL=fullhouse-staging:pause node scripts/storage-trial-ops.cjs --pause
+env -u GOOGLE_APPLICATION_CREDENTIALS FULLHOUSE_AUTHORIZE_STORAGE_TRIAL=fullhouse-staging:close node scripts/storage-trial-ops.cjs --close
+```
+
+No pegar todo el bloque como ejecución masiva: alternar cada acción con los pasos
+de navegador correspondientes. Sin UID enviados en el comando ni opciones libres.
+Un control B deshabilitado prueba autorización de acceso; un tercer UID fuera de
+allowlist solo está cubierto sintéticamente. Auth ausente debe ser **401** con
+App Check válido en la release activa, ya no el 503 enmascarado del backend cerrado.
+Comprobar resultados de datos/recibos, no declarar aislamiento solo por HTTP.
+
+## Cierre, rollback y recuperación
+
+La pausa/cierre están disponibles aun después del vencimiento o con Function
+incierta, sin depender de un contenedor saludable; no reinician contadores.
+A las dos horas la función sigue pudiendo arrancar, pero rechaza nuevas solicitudes
+antes de acceder a datos. No mata una ejecución ya iniciada; el cierre confirmado
+del documento de control es la barrera transaccional de publicación. No se
+autoriza extender la ventana automáticamente.
+Tras vencimiento/cierre, un pendiente se conserva y exporta; el dueño puede
+inspeccionar su **ruta conocida de recibo** en Firestore Console, sin compartir UID
+o respaldo. Recuperación por API posterior exige autorización específica.
+
+Con controles completamente cerrados y autorización de rollback, establecer el
+hash conocido de la release cerrada y ejecutar una actualización explícita:
+
+```sh
+export FULLHOUSE_APPROVED_STORAGE_RELEASE=1e930e8ac0ef2ea68ce707abc013e07e4f31d53532370b0e72a3958195dfd1af
+env -u GOOGLE_APPLICATION_CREDENTIALS FULLHOUSE_AUTHORIZE_STORAGE_TRIAL=fullhouse-staging:rollback node scripts/storage-trial-ops.cjs --rollback
+env -u GOOGLE_APPLICATION_CREDENTIALS FULLHOUSE_AUTHORIZE_STORAGE_TRIAL=fullhouse-staging:verify-closed node scripts/storage-trial-ops.cjs --verify-closed
+```
+
+Exigir `known-closed-release-verified`. Es un segundo build/deploy, no un rollback
+transparente del esquema. Si hay FAILED/metadata no verificable, se bloquea el
+reemplazo y se conservan controles cerrados; no borrar/recrear ni repetir deploy.
+La nueva revisión cerrada puede tener otro build/revisionId; no ejecutar de nuevo
+PR35/37/39 contra IDs históricos como si fueran la revisión actual.
+
+Retirar la página mediante publicación normal de Hosting autorizada:
+
+```sh
+nvm use 24.22.1
+npm run build:staging
+test ! -d dist-staging/storage-trial
+npx firebase deploy --project fullhouse-staging --config firebase.staging.json --only hosting
+unset FULLHOUSE_APPROVED_STORAGE_PLAN FULLHOUSE_APPROVED_STORAGE_RELEASE FULLHOUSE_AUTHORIZE_STORAGE_TRIAL
+```
+
+Verificar retirada como en PR39: antigua URL debe devolver index normal (fallback),
+no harness. Cerrar sesión/perfiles, conservar las dos cuentas, datos y recibos.
+No eliminar revisiones, fotos, objetos huérfanos o archivos de recuperación
+automáticamente. Si el script queda bloqueado por código/artefacto alterado,
+**no saltar el hash**: cierre de emergencia autorizado en Console, cambiando solo
+`enabled:false`, `writesEnabled:false` del control identificado y `enabled:false`
+de sus dos accesos, preservando los demás campos. Revisar después sin auto-retry.
+
+## Límites y previsión económica
+
+- Dos horas, exactamente dos UID. Máximo 8 operaciones distintas por cuenta
+  (incluye reservas de negativas/conflictos), 60 RPC/min y 120 RPC/día por UID.
+  Si cruza medianoche UTC pueden admitirse hasta **480 RPC** entre ambas cuentas
+  durante la ventana; totalOperations no se reinicia al cambiar de día.
+- Snapshot de ensayo real <1 KiB, solicitud máxima 16 KiB y hasta 16 identidades
+  de operación entre ambas cuentas. Cada restore reserva conservadoramente 17 MiB,
+  incluso si se rechaza: 48 MiB lógicos por UID permiten restore ajeno negativo y
+  propio sin relajar el contrato general v1 de 8 MiB. No es espacio cobrado real.
+- Lecturas de datos limitadas a 1 MiB/día/UID (hasta 4 MiB entre ambas si cruza
+  medianoche). Página: 64 POST por carga, sin retries automáticos del harness;
+  SDK/Firestore pueden reintentar transacciones/red internamente. Una recarga
+  no elimina las cuotas de servidor ni concede autorización nueva.
+- Previsión de consumo: dos builds (abrir y volver a cerrar), un deploy temporal
+  y uno normal de Hosting, <480 RPC admitidas y pocos KiB de snapshots. Para
+  presupuestar, usar **10 minutos de Build como escenario**, no medición, y sumar
+  almacenamiento de imágenes de contenedor/fuentes/logs e invocación CPU/memoria.
+  Costo estimable: `minutosBuild × tarifaBuild + GB-mesAR × tarifaAR +
+  CPU/GB-segundos + solicitudes + lecturas/escriturasFirestore + Storage/egreso +
+  evaluacionesFraudDefense`. Revisiones y contadores requieren múltiples lecturas
+  por RPC; las negativas también pueden consumir cuota y generar costes.
+- No se certifica un monto USD: la consulta de precios oficiales de Cloud Build
+  devolvió 403 desde este entorno. Revisar tarifa real/máquina Build y crédito
+  disponible en Console antes de autorizar; no inventar coste cero, límite duro
+  o promesa de quedar dentro de los ~100 MXN mensuales del staging. La escala del
+  dataset se limita a KiB; Build/Run/Artifact Registry pueden dominar el coste.
+  [Build](https://cloud.google.com/build/pricing),
+  [Run](https://cloud.google.com/run/pricing),
+  [Firestore](https://cloud.google.com/firestore/pricing),
+  [AR](https://cloud.google.com/artifact-registry/pricing),
+  [Fraud Defense](https://cloud.google.com/recaptcha/pricing).
+- maxInstances=1/concurrency=1 y expiración no son topes financieros ni bloquean
+  todo abuso del endpoint público. No se cambian IAM, facturación o alertas.
+
+## Verificación y preparación para la siguiente etapa
+
+| Ejecutado por Codex | Resultado |
+| --- | --- |
+| `test:storage-trial`, Node24.22.1 | 19/19 aprobadas, cero fallos/omitidas/TODO |
+| Mismos 19 casos + startup Functions Framework, Node22.23.5 | 21/21 aprobadas; dos son arranque/guardia específicos, no 40 casos distintos |
+| Cliente/staging/durable afectados | 45/45 aprobadas, cero fallos/omitidas/TODO |
+| Chromium con SDK Web e IndexedDB nativa, tráfico completamente interceptado | Tres perfiles, viewports 1280/390; pérdida de acuse/recarga, sesión obsoleta, aislamiento bidireccional, restore, Free, pausa/cierre y originales locales conservados |
+| `check:remote-client`, builds de artefacto/página, plan offline | Aprobados; plan probado sin sockets/CLI/fetch, sin credenciales reales |
+
+Son pruebas simuladas/locales, no confirmación de Firebase real. El fixture inicial
+de navegador omitía `auth_time`, necesario para `getIdTokenResult` del SDK; se
+completó el JWT sintético, sin rebajar comprobaciones. Se corrigió también la
+tipificación del generador de ID para aceptar el contrato v1 existente (string
+validado), conservando UUID por defecto. La primera invocación de emuladores
+detectó una sanitización que eliminaba su propia ruta de caché; se corrigió sin
+cambiar puertos/proyecto ni habilitar fallback.
+
+La suite de emuladores se intentó de nuevo con caché local correcta:
+falló la descarga de `cloud-firestore-emulator-v1.22.0.jar`; **no arrancaron los
+cinco tests**. Requieren ejecución en Cloud Shell antes de autorizar activación.
+La prueba opcional Chromium requiere Playwright ya disponible en el entorno:
+`npm run test:storage-trial:browser`; no se añade dependencia al repositorio.
+
+Las PR35/37/39 siguen como evidencia histórica: no se repitieron sus auditorías o
+ensayos reales. Los seis TODO anteriores y BUG-05 público no se declaran resueltos.
+**16 avisos moderados raíz** siguen pendientes de revisión precomercial separada;
+dependencias y lockfiles intactos, sin npm audit/fix. Firefox, WebKit y teléfonos
+físicos no probados. Chromium con viewport móvil no equivale a Android/iPhone.
+
+Tras este ensayo, solo con evidencia real revisada se podrá plantear conectar el
+Planner al guardado remoto en otra entrega. Antes de usuarios reales: prueba
+positiva de medios/Premium, privacidad/retención y borrado aprobados, capacidad y
+abuso, revisión de dependencias y paridad/UX de pendientes. No se habilitan en esta PR.

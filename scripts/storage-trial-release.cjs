@@ -3,7 +3,7 @@ const fs=require('node:fs'),path=require('node:path'),crypto=require('node:crypt
 const ROOT=path.resolve(__dirname,'..'),OUT=path.join(ROOT,'dist-storage-trial'),CONFIG=path.join(ROOT,'staging/storage-trial.local.json');
 const hash=b=>crypto.createHash('sha256').update(b).digest('hex');
 function configCheck(c,ms=Date.now()){
- if(!c||Object.keys(c).sort().join()!==['createdAtMs','expiresAtMs','trialId','uids','version'].sort().join()||c.version!==1||!UUID.test(c.trialId)||!Array.isArray(c.uids)||c.uids.length!==2||new Set(c.uids).size!==2||c.uids.some(u=>typeof u!=='string'||!/^[-_A-Za-z0-9]{1,128}$/.test(u)||/^(PASTE|YOUR|REPLACE)/.test(u))||!Number.isSafeInteger(c.createdAtMs)||c.expiresAtMs-c.createdAtMs!==7200000||ms<c.createdAtMs||ms>=c.expiresAtMs)throw Error('Configuración privada no válida; solo dos UID existentes y una ventana de dos horas.');return c;
+ if(!c||Object.keys(c).sort().join()!==['createdAtMs','expiresAtMs','trialId','uids','version'].sort().join()||c.version!==1||!UUID.test(c.trialId)||!Array.isArray(c.uids)||c.uids.length!==2||new Set(c.uids).size!==2||c.uids.some(u=>typeof u!=='string'||!/^[-_A-Za-z0-9]{1,128}$/.test(u)||/^(PASTE|YOUR|REPLACE)/.test(u))||!Number.isSafeInteger(c.createdAtMs)||c.createdAtMs<0||!Number.isSafeInteger(c.expiresAtMs)||c.expiresAtMs-c.createdAtMs!==7200000||ms<c.createdAtMs||ms>=c.expiresAtMs)throw Error('Configuración privada no válida; solo dos UID existentes y una ventana de dos horas.');return c;
 }
 function loadConfig(file=CONFIG){const s=fs.lstatSync(file);if(!s.isFile()||s.isSymbolicLink()||s.size>4096)throw Error('Archivo privado incompatible.');const c=JSON.parse(fs.readFileSync(file,'utf8'));return configCheck(c,c.createdAtMs);}
 function prepare(c,{ms=Date.now(),out=OUT}={}){
@@ -23,8 +23,9 @@ function prepare(c,{ms=Date.now(),out=OUT}={}){
  plan.planHash=hash(canonical(plan));
  // No public plan contains UID values. Private bytes exist only in the ignored artifact.
  if(fs.existsSync(out)){
-  for(const [name,b]of Object.entries(bytes)){const p=path.join(artifact,name);if(!fs.existsSync(p)||fs.lstatSync(p).isSymbolicLink()||!fs.readFileSync(p).equals(b))throw Error('Artefacto previo distinto: se conserva; no sobrescribir.');}
-  if(fs.readdirSync(artifact).length!==Object.keys(bytes).length||!fs.readFileSync(envFile).equals(Buffer.from(canonical(env))))throw Error('Artefacto privado alterado.');
+  for(const dir of [out,artifact])if(!fs.lstatSync(dir).isDirectory()||fs.lstatSync(dir).isSymbolicLink())throw Error('Directorio de artefacto incompatible.');
+  for(const [name,b]of Object.entries(bytes)){const p=path.join(artifact,name);if(!fs.existsSync(p)||!fs.lstatSync(p).isFile()||fs.lstatSync(p).isSymbolicLink()||!fs.readFileSync(p).equals(b))throw Error('Artefacto previo distinto: se conserva; no sobrescribir.');}
+  const st=fs.lstatSync(envFile);if(fs.readdirSync(artifact).length!==Object.keys(bytes).length||!st.isFile()||st.isSymbolicLink()||!fs.readFileSync(envFile).equals(Buffer.from(canonical(env))))throw Error('Artefacto privado alterado.');
  }else{fs.mkdirSync(artifact,{recursive:true,mode:0o700});for(const [name,b]of Object.entries(bytes))fs.writeFileSync(path.join(artifact,name),b,{mode:0o600});fs.writeFileSync(envFile,canonical(env),{mode:0o600});}
  return {plan,settings,env,bytes,config:c};
 }

@@ -1,5 +1,20 @@
 # Base de regresión de Fullhouse
 
+## Almacenamiento v1, dos cuentas: preparación optativa (issue40)
+
+`npm run test:storage-trial`: 19 casos enfocados de artefacto/aprobación, controles,
+aislamiento, CAS, fallos, recibos, restore, corpus ajeno y scopes durables; 19/19
+Node24.22.1. Mismos 19 más `tests/runtime/storage-trial-startup.test.cjs` en
+Node22.23.5: 21/21, dos de Framework loopback con verificadores sintéticos.
+Regresiones cliente/staging/durable afectadas: 45/45. No son pruebas Firebase real.
+`npm run test:storage-trial:browser`: tres perfiles Chromium con SDK Web e IndexedDB
+nativa, todo tráfico interceptado; originales locales conservados, pérdida de
+acuse/recarga/conflicto entre perfiles/restore/aislamiento/pausa/cierre comprobados.
+`npm run test:storage-trial:emulator`: cinco casos preparados con Auth/Firestore/
+Storage demo; **pendientes**, falló descarga del JAR de Firestore antes de arrancar
+las pruebas. No se cuentan como aprobadas ni como fallos del BUG-05 conocido.
+[Plan de autorización, ejecución y reversión](../docs/COMMERCIAL_STORAGE_TWO_ACCOUNT_TRIAL.md).
+
 ## Negativos Auth/App Check del backend cerrado (issue36)
 
 `test:remote-staging:negative`: doce pruebas del plan sin red, consentimiento,

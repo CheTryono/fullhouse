@@ -31,13 +31,14 @@ function createTrialHandler({db,bucket,now,settings,env,version='22.0.0',clock=D
    const [c,a]=await tx.getAll(control,access);controls(c,a,settings,slot,write,clock());return fn(tx);
   })});
   const original=createMediaService({db:guarded(true),bucket,now,clock,trialUids:ids,fault});
-  const service={read:original.read,inspect:original.inspect,
-   save:(auth,cmd)=>{
+  const known=r=>{if(r&&(!Object.values(fixture.ids).includes(r.revisionId)||!Object.values(fixture.backups).includes(r.backup)))fail('data-loss','Hay datos ajenos al corpus del ensayo; no se reemplazarán.');return r;};
+  const service={read:async(auth,cmd)=>known(await original.read(auth,cmd)),inspect:async(auth,cmd)=>{const r=await original.inspect(auth,cmd);if(r&&(!Object.values(fixture.ids).includes(r.operationId)||!Object.values(fixture.backups).some(raw=>hash(raw)===r.backupHash)))fail('data-loss','Recibo ajeno al corpus; requiere revisión.');return r;},
+   save:async(auth,cmd)=>{
     operation(cmd,'save');const raw=JSON.stringify(parseBackup(cmd.backup));
     if(!Object.values(fixture.backups).includes(raw))fail('permission-denied','Este ensayo solo acepta el corpus sintético fijado.');
-    if(!Object.values(fixture.ids).includes(cmd.operationId))fail('permission-denied','Operación fuera de las identidades del ensayo.');return original.save(auth,cmd);
-   },restore:(auth,cmd)=>{
-    operation(cmd,'restore');if(cmd.operationId!==fixture.ids.restore||cmd.restoreRevision!==fixture.ids.first)fail('permission-denied','Restauración fuera del ensayo fijado.');return original.restore(auth,cmd);
+    if(!Object.values(fixture.ids).includes(cmd.operationId))fail('permission-denied','Operación fuera de las identidades del ensayo.');known(await original.read(auth,{revisionId:null}));return original.save(auth,cmd);
+   },restore:async(auth,cmd)=>{
+    operation(cmd,'restore');if(cmd.operationId!==fixture.ids.restore||cmd.restoreRevision!==fixture.ids.first)fail('permission-denied','Restauración fuera del ensayo fijado.');known(await original.read(auth,{revisionId:null}));known(await original.read(auth,{revisionId:cmd.restoreRevision}));return original.restore(auth,cmd);
    }};
   return createHandler({db:guarded(false),service,settings,env,clock})(request);
  };

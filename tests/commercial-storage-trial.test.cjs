@@ -11,7 +11,7 @@ test('offline default has no network/CLI and private plan contains no UID or tok
  assert.equal(require('../remote-staging/settings.json').remoteEnabled,false);assert.equal(require('../staging/remote-config.example.json').enabled,false);assert.equal(require('../scripts/remote-staging-gcloud.cjs').prepare({env:{}}).releaseHash,require('../scripts/verify-remote-staging-release.cjs').EXPECTED.releaseHash);
 });
 test('exactly two identities, private expiry, artifact mutations and independent operation/hash approvals fail closed',async()=>{
- for(const change of [c=>c.uids.push('third'),c=>c.uids[1]=c.uids[0],c=>c.expiresAtMs++,c=>c.uids[0]='PASTE_A']){const c=structuredClone(x.config);change(c);assert.throws(()=>R.configCheck(c));}
+ for(const change of [c=>c.uids.push('third'),c=>c.uids[1]=c.uids[0],c=>c.expiresAtMs++,c=>c.expiresAtMs=String(c.expiresAtMs),c=>c.uids[0]='PASTE_A']){const c=structuredClone(x.config);change(c);assert.throws(()=>R.configCheck(c));}
  const env={FULLHOUSE_AUTHORIZE_STORAGE_TRIAL:'fullhouse-staging:deploy',FULLHOUSE_APPROVED_STORAGE_PLAN:x.release.plan.planHash,FULLHOUSE_APPROVED_STORAGE_RELEASE:x.release.plan.releaseHash};
  ops.gate('deploy',x.release,env,'22.23.5');for(const patch of [{FULLHOUSE_AUTHORIZE_STORAGE_TRIAL:'fullhouse-staging:open-write'},{FULLHOUSE_APPROVED_STORAGE_PLAN:'0'.repeat(64)},{FULLHOUSE_APPROVED_STORAGE_RELEASE:'0'.repeat(64)},{GOOGLE_APPLICATION_CREDENTIALS:'never-read'}])assert.throws(()=>ops.gate('deploy',x.release,{...env,...patch},'22.23.5'));
  const file=path.join(x.release.plan.artifact,'settings.json'),prior=fs.readFileSync(file);fs.appendFileSync(file,' ');assert.throws(()=>R.prepare(x.config,{out:path.dirname(x.release.plan.artifact)}));fs.writeFileSync(file,prior);
@@ -78,4 +78,11 @@ test('empty-account preflight rejects existing data, collections, objects or con
 test('expiry closes requests but explicit close remains possible; an owner-mismatched control is never overwritten',async()=>{
  const {ports,call}=harness({clock:()=>x.config.expiresAtMs});await assert.rejects(call('A','read',{revisionId:null}),{code:'unavailable'});await C.transition(ports.db,x.config,'close',x.config.expiresAtMs+1);
  ports.docs.get('stagingControl/remoteV1').trialId='other';const before=JSON.stringify([...ports.docs]);await assert.rejects(C.transition(ports.db,x.config,'close'));assert.equal(JSON.stringify([...ports.docs]),before);
+});
+test('unexpected account data appearing after preflight is never returned, adopted or overwritten by the fixed corpus',async()=>{
+ const {ports,call}=harness(),foreign='unrelated_existing_revision_0001',raw=JSON.stringify({version:1,goals:[],routines:[],events:[],logs:{original:{completed:false,checkedSteps:[],note:'Existing untouched'}}});
+ await require('../remote/service.cjs').createService(ports).save(x.auth('A'),{operationId:foreign,baseRevision:null,backup:raw});
+ const head=structuredClone(ports.docs.get(`users/${x.config.uids[0]}/storage/head`)),objects=[...ports.objects].map(([k,v])=>[k,R.hash(v)]);
+ await assert.rejects(call('A','read',{revisionId:null}),{code:'data-loss'});await assert.rejects(call('A','save',save(f,'first',foreign)),{code:'data-loss'});
+ assert.deepEqual(ports.docs.get(`users/${x.config.uids[0]}/storage/head`),head);assert.deepEqual([...ports.objects].map(([k,v])=>[k,R.hash(v)]),objects);
 });

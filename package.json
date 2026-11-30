@@ -65,7 +65,8 @@
     "plan:storage-trial": "node scripts/storage-trial-ops.cjs --plan",
     "build:storage-trial-page": "node scripts/build-storage-trial-page.cjs",
     "test:storage-trial": "node --test --test-concurrency=1 tests/commercial-storage-trial*.test.cjs",
-    "test:storage-trial:emulator": "node scripts/test-storage-trial-emulators.cjs"
+    "test:storage-trial:emulator": "node scripts/test-storage-trial-emulators.cjs",
+    "test:storage-trial:browser": "node tests/browser/storage-trial.cjs"
   },
   "engines": {
     "node": ">=24.15.0 <25"

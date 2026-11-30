@@ -1,3 +1,23 @@
+# Comercial · issue40: almacenamiento v1 de dos cuentas, preparación optativa
+
+- Base main b49c6082; artefacto separado para dos UID privados, corpus sintético,
+  caducidad de dos horas, aprobación por acción/planHash/releaseHash y builder
+  dedicado. Defaults, backend habitual, cliente público, reglas e IAM intactos.
+- Control/access deshabilitados al crear, apertura A/B explícita, pausa y cierre
+  preservan cuotas. El control participa también en la TX de publicación; uploads
+  previos pueden dejar huérfanos sin revisiones confirmadas. No se elimina nada.
+- Harness sin Planner, Auth/App Check reales preparados desde PR39, adaptador y
+  sesiones durables reutilizados con scope trial/UID; no importa metas locales.
+  Recibos, CAS, negativos de dueño/Auth, restore y Free explícitos. Premium/foto
+  positiva real aplazada, sin grants o pagos. Rollback cerrado por hash, sin retry.
+- Codex: 19/19 Node24; mismos 19 + dos startup Node22 = 21/21; 45/45 regresiones
+  cliente/durable; Chromium interceptado en tres perfiles (1280/390). Tipos/builds
+  aprobados. Sin solicitudes a servicios reales, deploy, activación o merge.
+- Emuladores: descarga de Firestore falló; cinco casos no ejecutados, pendientes
+  en Cloud Shell antes de activación. Dieciséis avisos moderados raíz pendientes.
+  Plan, permisos, comandos, costes/límites y cierre:
+  docs/COMMERCIAL_STORAGE_TWO_ACCOUNT_TRIAL.md.
+
 # Comercial · PR39: evidencia real de credenciales válidas y retirada del ensayo
 
 - Propietario confirmó el 30 nov 2026 el ensayo de 93e09f3 completo, Node24.22.1

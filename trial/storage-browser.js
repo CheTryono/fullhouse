@@ -33,7 +33,7 @@ async function connect(event){
  event.preventDefault();if(used)return;
  try{
   core.environment(location.origin,globalThis);core.publicConfig(globalThis.FULLHOUSE_STORAGE_FIREBASE);
-  const observed=JSON.parse($('observation').value);assert($('consent').checked&&$('hash').value===view.planHash&&observed.planHash===view.planHash&&observed.trialId===view.trialId&&observed.verified===true&&observed.checks.every(c=>c.status==='verified')&&observed.releaseHash===view.releaseHash&&Date.now()<view.expiresAtMs);
+  const observed=JSON.parse($('observation').value);assert($('consent').checked&&$('hash').value===view.planHash&&observed.planHash===view.planHash&&observed.trialId===view.trialId&&observed.verified===true&&observed.checks?.length===7&&observed.checks.every(c=>c.status==='verified')&&observed.releaseHash===view.releaseHash&&Date.now()<view.expiresAtMs);
   endpoint=observed.endpoint;assert(endpoint==='https://us-central1-fullhouse-staging.cloudfunctions.net/remoteV1'||/^https:\/\/remotev1-[a-z0-9]+-uc\.a\.run\.app\/$/.test(endpoint)||endpoint==='https://remotev1-664973716762.us-central1.run.app/');
   slot=$('slot').value;const uid=$('uid').value;assert(await digest(uid)===view.uidHashes[slot==='A'?0:1]);assert(/^6L[\w-]{20,200}$/.test($('site').value));
   used=true;$('credentials').disabled=true;setLogLevel('silent');app=initializeApp(globalThis.FULLHOUSE_STORAGE_FIREBASE.firebase,'fullhouse-storage-trial');auth=initializeAuth(app,{persistence:inMemoryPersistence});
