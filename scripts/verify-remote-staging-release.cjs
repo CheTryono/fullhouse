@@ -146,17 +146,19 @@ function diagnose(e,local){
  check('run.revision',r,v=>!!revision&&v.metadata?.name===revision&&namespace(v.metadata.namespace)&&v.metadata.uid&&v.metadata.labels?.['serving.knative.dev/service']==='remotev1'&&v.metadata.generation!==undefined&&String(v.status?.observedGeneration)===String(v.metadata.generation)&&ready(v),'Revisión inmutable Ready del servicio esperado.');
  check('provenance.functionRevision',c?.revision,v=>functionRevision(v,revision),'Asociación output-only Function.buildConfig.build → Function.serviceConfig.revision → revisión sirviendo tráfico.');
  const annotations=r?.metadata?.annotations;
- const buildAnnotations={};
- for(const key of ['run.googleapis.com/build-name','run.googleapis.com/build-id']){
-  buildAnnotations[key]=shapes.buildAnnotation(key,annotations?.[key],EXPECTED.buildId,{containerName:container?.name});
-  if(annotations?.[key]!==undefined)check('provenance.'+key,annotations[key],()=>buildAnnotations[key].status==='verified','UUID o recurso de la misma compilación y ámbito; desglose en diagnostics.buildAnnotations.');
- }
  const image=imageIdentity(r?.status?.imageDigest);
  check('image.runDigest',r?.status?.imageDigest,v=>!!imageIdentity(v),'Digest resuelto de la revisión, en repositorio aprobado; no se resuelven tags.');
  check('image.revisionInput',container?.image,v=>!!image&&(v===image.uri||v.startsWith(IMAGE_PREFIX)&&!v.includes('@')&&v.replace(/:[^/:]+$/,'')===image.uri.split('@')[0]),'Imagen declarada de la revisión corresponde al mismo artefacto; solo el digest resuelto prueba identidad.');
  check('image.artifactRegistry',e.image,v=>!!image&&v.uri===image.uri&&artifactName(v.name)===image.name&&Number(v.imageSizeBytes)>0,'Mismo recurso DockerImage y URI/digest en Artifact Registry.');
  check('run.runtime',rs,v=>v.serviceAccountName===id.RUNTIME&&v.containerConcurrency===1&&v.timeoutSeconds===60&&v.containers?.length===1&&!v.volumes?.length,'Identidad/capacidad de la revisión efectiva, sin sidecars ni volúmenes.');
  check('run.resources',container?.resources?.limits,v=>['512Mi','536870912'].includes(v.memory)&&['0.3333','333.3m'].includes(v.cpu)&&Object.keys(v).every(k=>['memory','cpu'].includes(k)),'512 MiB y CPU 0.3333, sin recursos adicionales.');
+ // A container map only corroborates a context already verified independently:
+ // exact release/source bytes/build, one Ready serving revision/container and AR digest.
+ const jsonContextVerified=checks.every(c=>!c.required||c.status==='verified'),buildAnnotations={};
+ for(const key of ['run.googleapis.com/build-name','run.googleapis.com/build-id']){
+  buildAnnotations[key]=shapes.buildAnnotation(key,annotations?.[key],EXPECTED.buildId,{containerName:container?.name,jsonContextVerified});
+  if(annotations?.[key]!==undefined)check('provenance.'+key,annotations[key],()=>buildAnnotations[key].status==='verified','UUID/recurso del mismo ámbito o mapa exacto del único contenedor verificado; véase diagnostics.buildAnnotations.');
+ }
  check('run.scaling',annotations,v=>v['autoscaling.knative.dev/maxScale']==='1'&&(v['autoscaling.knative.dev/minScale']??'0')==='0','Cero instancias mínimas y máximo uno.');
  const singleReadyRevision=['function.identity','function.capacity','run.service','run.traffic','run.revision','provenance.functionRevision'].every(name=>checks.some(c=>c.name===name&&c.status==='verified'));
  const scaling=shapes.scaling(s,r,c,singleReadyRevision);

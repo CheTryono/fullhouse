@@ -69,6 +69,22 @@ real todavía no se conoce**. No se declara ni legítimo ni contradictorio. La
 actualización siguiente corrige el escalado y caracteriza esa anotación sin
 imprimirla. Estos resultados reales pertenecen al propietario, no a Codex.
 
+### Tercera inspección del propietario: `8e930c3`
+
+El propietario comunicó **33 verified, un mismatch obligatorio (build-id), dos
+missing no obligatorios, un unverified Auth/App Check y un not equivalent SLSA**;
+14/14 consultas HTTP200. Escalado efectivo min(60,1)=1, las cuatro variables,
+fuente/ZIP, revisión, digest AR y estabilidad quedaron verificados. La anotación
+mostró un JSON con **un solo campo**, clave igual al nombre del contenedor activo
+y valor string de 36 caracteres igual al UUID aprobado. La clasificación
+redactada aportada en PR35 fundamenta el contrato exacto descrito abajo, sin pedir
+ni imprimir la anotación bruta. Codex no ejecutó esa inspección real.
+
+El intento de `nvm use 22.23.5` había fallado tras un reinicio de Cloud Shell;
+el runtime local de ese ensayo **no quedó confirmado**. No se atribuye a Node22
+solo por haberlo solicitado. El runtime Node22 de la Function es un dato distinto,
+comprobado en su metadata. Reinstalar/seleccionar Node22 antes del ensayo final.
+
 ## Qué comprueba el nuevo diagnóstico
 
 `scripts/verify-remote-staging-release.cjs` es independiente del deploy. Primero
@@ -143,7 +159,7 @@ entradas inválidas, emuladores, opciones de depuración/TLS y `NODE_OPTIONS`.
 El validador anterior toleraba extras no reconocidas: ahora se rechazan, como
 solicitó el propietario en PR35. No se acepta una variable por parecer de Google.
 
-### Máximo efectivo y anotación build-id todavía desconocida
+### Máximo efectivo y clasificación de anotaciones opacas
 
 El propietario aportó [la documentación oficial de máximos](https://docs.cloud.google.com/run/docs/configuring/max-instances):
 «Effective maximum instance limit is the lesser value between revision-level
@@ -189,10 +205,36 @@ Para un formato no admitido se añade `characterization`, sin consultas nuevas:
 `hintsOnly:true` y `authorizationEffect:none` dejan claro que encontrar el ID
 aprobado como fragmento, dentro de JSON o en una URL **no prueba identidad ni
 procedencia**. Se preservan `format:unsupported`, `observed:null` y el bloqueo.
-La salida permitirá reconocer el formato real y decidir si existe un contrato
-seguro para él, sin convertir supuestos en verificaciones. La página original
-del SDK describe anotaciones, pero no demuestra la semántica de este valor aún
-no observado. No se inventa un nuevo mapeo de contenedores a builds.
+Estos indicios siguen sin autorizar formatos desconocidos. La evidencia posterior
+del propietario permite admitir solo el mapa exacto de un contenedor descrito a
+continuación; no demuestra la validez de otros mapas o estructuras arbitrarias.
+
+### Mapa JSON exacto del contenedor verificado
+
+Solo para `run.googleapis.com/build-id`, se acepta `container-build-map` cuando:
+
+- La anotación es una string JSON válida, de hasta 4096 caracteres, con objeto
+  simple no nulo ni array; exactamente un miembro sintáctico y una clave propia.
+- La clave decodificada es exactamente `container.name` del único contenedor
+  efectivo de la revisión verificada. No se infiere ni se fija un nombre genérico.
+- El valor decodificado es una string **idéntica** al UUID aprobado. Sin recortes,
+  cambio de casing, búsqueda parcial, valores anidados ni recurso en vez de UUID.
+- Antes de evaluar esta forma ya pasan las comprobaciones independientes de
+  proyecto/Function/build, configuración cerrada, fuente/ZIP por archivo, servicio,
+  una revisión Ready con todo el tráfico, un contenedor y digest/repositorio AR.
+  Los controles posteriores de capacidad, env, invoker y estabilidad siguen siendo
+  obligatorios para el estado global verified.
+
+Se usa `JSON.parse` para validar tipos y valores y una gramática de un solo par
+de strings para impedir **claves duplicadas**, incluso con escapes equivalentes:
+`JSON.parse` por sí solo conservaría el último valor y podría ocultar un conflicto.
+Se permite el espaciado normal del formato JSON, nunca espacios dentro del UUID.
+Campos extra, otra clave, otro build, arrays, prototipos, anidación y cualquier
+contexto no verificado siguen bloqueados. `build-name` no acepta este formato.
+
+La salida indica `format:container-build-map`, `containerMatch`, `idMatch` y
+`contextVerified`, sin volcar el JSON. No convierte una anotación auxiliar en
+prueba autoritativa ni altera la distinción frente a SLSA o Auth/App Check.
 
 Si el nuevo resultado describe una diferencia real o no demostrada, conservar
 `blocked`, compartir el **JSON resumido** y revisar su causa antes de proponer
@@ -242,6 +284,16 @@ se ejecuta el diagnóstico. No se necesita ni se realiza impersonación runtime.
 
 Después de revisar esta PR, con su rama/commit actualizado, Node22 y gcloud592
 ya disponibles y la sesión personal del propietario autorizada:
+
+Si Cloud Shell perdió Node22 tras reiniciarse, preparar primero la shell y detenerse
+si falla la instalación/selección:
+
+```sh
+nvm install 22.23.5 && nvm use 22.23.5 && node --version
+```
+
+Comprobar `v22.23.5`. Esto prepara la shell, no modifica el runtime desplegado.
+Después, el único comando de inspección real sigue siendo:
 
 ```sh
 env -u GOOGLE_APPLICATION_CREDENTIALS npm run verify:remote-staging:release -- --run
@@ -321,10 +373,25 @@ La prueba integrada reproduce máximo de servicio 60 con formato build-id opaco
 mismas catorce peticiones GET y sin filtrar su texto. No es una nueva observación
 de los valores reales de Google Cloud.
 
+Última corrección: seis pruebas adicionales del mapa exacto, su contexto, claves
+duplicadas/prototipos, diferencias de identidad, privacidad y lectura integrada
+sin mutaciones. La primera regresión falló antes de la reparación.
+
+| Comprobación de la corrección final | Resultado de Codex |
+| --- | --- |
+| Suite específica Node22.23.5 / Node24.22.1 | 44/44 en ambos runtimes, cero fallos/omitidas/TODO |
+| `npm test`, Node24.22.1 | 725 casos: 719 aprobados, cero fallos/omitidas y seis TODO previos |
+| `check`, `check:history-contract`, `check:auth`, `check:remote`, `check:remote-client` | Aprobados |
+| Artefacto y diff protegido | Mismo SHA-256 aprobado; backend, clientes, app, workflow, dependencias y deployers intactos |
+
+La inspección completa se probó con catorce GET **simulados**, verificando el mapa
+exacto y manteniendo Auth/App Check sin probar y activación no autorizada. No es
+una nueva ejecución real por parte de Codex.
+
 No se repitió la inspección real desde Codex. Se necesita una ejecución del mismo
-comando en Cloud Shell con esta actualización, revisando `characterization` si
-queda el bloqueo de build-id. La PR35 permanece en borrador; no autorizar Auth/App
-Check por asumir que un formato desconocido es válido.
+comando en Cloud Shell con Node22 confirmado y esta actualización. La PR35
+permanece en borrador hasta revisar el resultado real; las pruebas negativas de
+Auth/App Check y cualquier activación requieren autorización independiente.
 
 No se repitieron emuladores, navegador ni ensayos runtime que no cambiaron.
 Firefox, WebKit y dispositivos físicos no se probaron en esta entrega. Los seis

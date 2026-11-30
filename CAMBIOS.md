@@ -1,3 +1,19 @@
+# Comercial · PR35: mapa JSON exacto del build del contenedor
+
+- Propietario informó 33 controles reales aprobados y un único bloqueo; la
+  clasificación mostró JSON con una clave del contenedor activo y UUID aprobado.
+  El runtime local del ensayo no se atribuye a Node22: falló nvm use tras reinicio.
+- Se admite solo ese mapa exacto, con contexto de fuente/ZIP/build/revisión/imagen
+  verificado independientemente. Sin coincidencias parciales, casing alterno,
+  otro contenedor, arrays, anidación, campos extra ni claves duplicadas. Las
+  duplicadas se rechazan antes de que JSON.parse pueda ocultarlas.
+- Sin imprimir datos arbitrarios y sin cambios de release/hash, backend, clientes,
+  usuarios, IAM, infraestructura, aplicación o deployers. Mismas catorce GET;
+  Auth/App Check reales siguen pendientes. PR35 permanece en borrador.
+- Codex: 44/44 pruebas específicas en Node22/24; suite general 719 aprobadas,
+  cero fallos y seis TODO previos (725 casos). Compilación/tipos aprobados.
+  Pendiente la inspección final del propietario con Node22 confirmado.
+
 # Comercial · PR35: máximo efectivo y caracterización de build-id
 
 - Propietario confirmó 32 controles reales verificados, cuatro variables env

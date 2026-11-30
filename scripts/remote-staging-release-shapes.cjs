@@ -2,6 +2,9 @@
 // Pure, redacted explanations of metadata already in memory. No API calls.
 const id=require('./remote-staging-build-identity.cjs');
 const UUID='[a-f0-9]{8}-[a-f0-9]{4}-[a-f0-9]{4}-[a-f0-9]{4}-[a-f0-9]{12}';
+const JSON_STRING=String.raw`"(?:[^"\\\u0000-\u001f]|\\(?:["\\/bfnrt]|u[0-9a-fA-F]{4}))*"`;
+// Exactly one syntactic member: JSON.parse alone would conceal duplicate keys.
+const SINGLE_MEMBER_JSON=new RegExp(String.raw`^[ \t\r\n]*\{[ \t\r\n]*${JSON_STRING}[ \t\r\n]*:[ \t\r\n]*${JSON_STRING}[ \t\r\n]*\}[ \t\r\n]*$`);
 function buildReference(key,value,approved){
  const full=typeof value==='string'&&value.length<=256?new RegExp(`^projects/([a-z0-9-]+)/locations/([a-z0-9-]+)/builds/(${UUID})$`).exec(value):null;
  const bare=typeof value==='string'&&new RegExp('^'+UUID+'$').test(value);
@@ -57,8 +60,18 @@ function characterizeAnnotation(value,approved,containerName){
  const result=describe(value,0);
  return {...result,hintsOnly:true,budget:{maxLength:MAX_LENGTH,maxDepth:MAX_DEPTH,maxNodes:MAX_NODES,maxMembers:MAX_MEMBERS,exceeded:limited},authorizationEffect:'none'};
 }
-function buildAnnotation(key,value,approved,{containerName}={}){
+function buildAnnotation(key,value,approved,{containerName,jsonContextVerified=false}={}){
  const result=buildReference(key,value,approved);
+ if(key==='run.googleapis.com/build-id'&&result.format==='unsupported'&&jsonContextVerified===true&&
+  typeof containerName==='string'&&/^[a-z][a-z0-9-]{0,62}$/.test(containerName)&&typeof value==='string'&&value.length<=4096&&SINGLE_MEMBER_JSON.test(value)){
+  try{
+   const parsed=JSON.parse(value);
+   if(parsed&&typeof parsed==='object'&&!Array.isArray(parsed)&&Object.getPrototypeOf(parsed)===Object.prototype&&Object.keys(parsed).length===1&&
+    Object.hasOwn(parsed,containerName)&&typeof parsed[containerName]==='string'&&parsed[containerName]===approved){
+    return {...result,format:'container-build-map',observed:null,status:'verified',idMatch:true,containerMatch:true,contextVerified:true,reason:'same-approved-build-for-verified-container'};
+   }
+  }catch{/* Invalid JSON never changes acceptance or leaks input/parser errors. */}
+ }
  return result.format==='unsupported'?{...result,characterization:characterizeAnnotation(value,approved,containerName)}:result;
 }
 function countField(annotations,key,defaultValue){

@@ -2,7 +2,7 @@
 
 ## Verificación retrospectiva de la release ACTIVE
 
-`npm run test:remote-staging:release`: treinta y ocho pruebas sintéticas de la forma de
+`npm run test:remote-staging:release`: cuarenta y cuatro pruebas sintéticas de la forma de
 metadata comunicada en issue #34 y de la nueva cadena Functions → fuente exacta
 por bytes / build → revisión Run → digest Artifact Registry. Se conservan ausentes
 los campos de Build, sin fabricar una atestación ni aprobar Auth/App Check.
@@ -14,8 +14,11 @@ mismo build, defaults de escalado/env, límites alterados, variables desconocida
 y ocultación de valores/secretos. La revisión posterior añade ocho pruebas de
 máximo efectivo min(servicio,revisión), caso reportado 60/1, requisitos de Ready y
 tráfico único, caracterización acotada de metadata opaca y ausencia de filtraciones.
-Permanece bloqueado cualquier formato build-id no demostrado; no se presenta
-su contenido real aún desconocido como un hecho probado.
+La corrección final añade seis pruebas del mapa de un solo contenedor a UUID
+exacto, claves duplicadas/prototipos, privacidad, contexto previo obligatorio y
+lectura integrada. El mapa positivo es una fixture sintética basada en la forma
+comunicada por el propietario, no una nueva lectura real. Los demás formatos
+build-id no demostrados continúan bloqueados.
 [Alcance, resultados y único comando real](../docs/COMMERCIAL_DEPLOYED_RELEASE_VERIFICATION.md).
 
 ## Eliminación dirigida y primera creación, separadas

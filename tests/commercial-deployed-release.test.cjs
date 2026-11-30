@@ -79,6 +79,60 @@ test('PR35: build-id resource form must identify the same approved project, regi
   assert.equal(v.diagnose(sync(e),x.local).status,'verified');
  }
 });
+test('PR35: one exact container-to-build JSON member corroborates the verified active container',()=>{
+ for(const pretty of [false,true]){
+  const e=fixture(x);e.revision.spec.containers[0].name='function';e.service.metadata.annotations['run.googleapis.com/maxScale']='60';
+  e.revision.metadata.annotations['run.googleapis.com/build-id']=JSON.stringify({function:v.EXPECTED.buildId},null,pretty?2:undefined);
+  const r=v.diagnose(sync(e),x.local),a=r.diagnostics.buildAnnotations['run.googleapis.com/build-id'];
+  assert.equal(r.status,'verified');assert.equal(a.format,'container-build-map');assert.equal(a.status,'verified');
+  assert.equal(a.observed,null);assert.equal(a.idMatch,true);assert.equal(a.containerMatch,true);assert.equal(a.contextVerified,true);
+  assert.equal(check(r,'source.bytes').status,'verified');assert.equal(check(r,'image.artifactRegistry').status,'verified');assert.equal(r.userActivationAuthorized,false);
+ }
+});
+test('PR35: container build map rejects extra fields, other names, nonexact IDs and every other JSON shape',()=>{
+ const approved=v.EXPECTED.buildId;
+ const values=[JSON.stringify({other:approved}),JSON.stringify({Function:approved}),JSON.stringify({function:approved,other:approved}),JSON.stringify({function:'00000000-0000-0000-0000-000000000000'}),
+  JSON.stringify({function:' '+approved}),JSON.stringify({function:approved+' '}),JSON.stringify({function:approved.toUpperCase()}),JSON.stringify({function:'prefix'+approved}),JSON.stringify({function:approved+'suffix'}),JSON.stringify({function:approved.replaceAll('-','')}),
+  JSON.stringify({function:`projects/fullhouse-staging/locations/us-central1/builds/${approved}`}),JSON.stringify({function:[approved]}),JSON.stringify({function:{id:approved}}),JSON.stringify({function:null}),JSON.stringify({function:42}),
+  JSON.stringify([{function:approved}]),JSON.stringify(JSON.stringify({function:approved})),'null','{}','{invalid JSON}',`{"function":"${approved}",}`,`{"function":"${approved}"} trailing`,
+  ' '.repeat(4096)+JSON.stringify({function:approved}),{function:approved}];
+ for(const value of values){
+  const e=fixture(x);e.revision.spec.containers[0].name='function';e.revision.metadata.annotations['run.googleapis.com/build-id']=value;
+  const r=blocked(sync(e),'provenance.run.googleapis.com/build-id','mismatch');assert.equal(r.diagnostics.buildAnnotations['run.googleapis.com/build-id'].observed,null);
+ }
+});
+test('PR35: duplicate JSON keys and prototype pollution cannot hide a conflicting container build',()=>{
+ const approved=v.EXPECTED.buildId;
+ const values=[`{"function":"other","function":"${approved}"}`,`{"function":"other","f\\u0075nction":"${approved}"}`,`{"function":"${approved}","function":"${approved}"}`,
+  `{"__proto__":"${approved}"}`,`{"constructor":"${approved}"}`,`{"function":"${approved}","__proto__":{"pr35Polluted":true}}`,
+  `{"function":"${approved}","constructor":{"prototype":{"pr35Polluted":true}}}`];
+ assert.equal(Object.hasOwn(Object.prototype,'pr35Polluted'),false);
+ for(const value of values){
+  const e=fixture(x);e.revision.spec.containers[0].name='function';e.revision.metadata.annotations['run.googleapis.com/build-id']=value;blocked(sync(e),'provenance.run.googleapis.com/build-id','mismatch');
+ }
+ assert.equal(Object.hasOwn(Object.prototype,'pr35Polluted'),false);
+});
+test('PR35: exact map never substitutes verified source, one container, Ready traffic or matching AR digest',()=>{
+ const changes=[e=>{delete e.revision.spec.containers[0].name;},e=>{e.revision.spec.containers[0].name='other';},e=>{e.revision.spec.containers.push({...e.revision.spec.containers[0]});},
+  e=>{delete e.zip;},e=>{e.fn.buildConfig.sourceProvenance.resolvedStorageSource.generation='1';},e=>{e.bucket.projectNumber='123';},e=>{e.build.id='other';},
+  e=>{e.fn.state='FAILED';},e=>{e.service.status.conditions[0].status='False';},e=>{e.revision.status.conditions[0].status='False';},
+  e=>{e.service.status.traffic=[{revisionName:e.revision.metadata.name,percent:50},{revisionName:'remotev1-00002-other',percent:50}];},
+  e=>{e.image.uri=e.image.uri.replace('a'.repeat(64),'b'.repeat(64));},e=>{e.fn.serviceConfig.revision='remotev1-00002-other';}];
+ for(const mutate of changes){
+  const e=fixture(x);e.revision.spec.containers[0].name='function';e.revision.metadata.annotations['run.googleapis.com/build-id']=JSON.stringify({function:v.EXPECTED.buildId});mutate(e);
+  blocked(sync(e),'provenance.run.googleapis.com/build-id','mismatch');
+ }
+ const shape=require(require('node:path').join(x.dir,'scripts/remote-staging-release-shapes.cjs'));
+ assert.equal(shape.buildAnnotation('run.googleapis.com/build-id',JSON.stringify({function:v.EXPECTED.buildId}),v.EXPECTED.buildId,{containerName:'function'}).status,'mismatch');
+ assert.equal(shape.buildAnnotation('run.googleapis.com/build-name',JSON.stringify({function:v.EXPECTED.buildId}),v.EXPECTED.buildId,{containerName:'function',jsonContextVerified:true}).status,'mismatch');
+});
+test('PR35: failed map comparisons retain redacted diagnostics and never print unexpected values',()=>{
+ for(const value of [JSON.stringify({function:'SECRET_NEVER_PRINT_PR35_MAP'}),JSON.stringify({function:v.EXPECTED.buildId,secret:'SECRET_NEVER_PRINT_PR35_EXTRA'}),
+  JSON.stringify({SECRET_NEVER_PRINT_PR35_KEY:v.EXPECTED.buildId})]){
+  const e=fixture(x);e.revision.spec.containers[0].name='function';e.revision.metadata.annotations['run.googleapis.com/build-id']=value;
+  const r=blocked(sync(e),'provenance.run.googleapis.com/build-id','mismatch');assert(!JSON.stringify(r).includes('SECRET_NEVER_PRINT_PR35'));assert.equal(r.diagnostics.buildAnnotations['run.googleapis.com/build-id'].characterization.hintsOnly,true);
+ }
+});
 test('PR35: automatic scaling with explicit inactive manual count zero retains min0/max1',()=>{
  const e=fixture(x);Object.assign(e.service.metadata.annotations,{'run.googleapis.com/scalingMode':'automatic','run.googleapis.com/manualInstanceCount':'0','run.googleapis.com/minScale':'0','run.googleapis.com/maxScale':'1'});
  assert.equal(v.diagnose(sync(e),x.local).status,'verified');
@@ -238,6 +292,16 @@ test('PR35: single read explains the remaining opaque annotation with service 60
  assert.equal(r.diagnostics.environment.status,'verified');assert.equal(r.diagnostics.environment.variables.length,4);
  assert.equal(r.diagnostics.buildAnnotations['run.googleapis.com/build-id'].characterization.type,'string');
  assert(!JSON.stringify(r).includes('SECRET_NEVER_PRINT_PR35_READ'));
+});
+test('PR35: single readonly inspection confirms exact container map while keeping Auth/App Check and activation pending',async()=>{
+ const e=fixture(x);e.revision.spec.containers[0].name='function';e.service.metadata.annotations['run.googleapis.com/maxScale']='60';
+ e.revision.metadata.annotations['run.googleapis.com/build-id']=JSON.stringify({function:v.EXPECTED.buildId});const map=responses(e),calls=[];
+ const data=await v.readEvidence({token:'synthetic-token',fetcher:async(url,opts)=>{
+  calls.push(url);assert.equal(opts.method,'GET');assert(map.has(url));const value=map.get(url);return new Response(Buffer.isBuffer(value)?value:JSON.stringify(value),{status:200});
+ }});
+ const r=v.diagnose(data,x.local);assert.equal(r.status,'verified');assert.deepEqual(r.blocked,[]);assert.equal(calls.length,14);
+ assert.equal(check(r,'auth.appCheck').status,'unverified');assert.equal(check(r,'provenance.signedAttestation').status,'not equivalent');
+ assert.equal(r.remoteEnabled,false);assert.equal(r.clientEnabled,false);assert.equal(r.userActivationAuthorized,false);
 });
 test('403, unavailable ZIP, malformed JSON, interrupted streams and oversize responses produce one blocked report',async()=>{
  for(const failure of ['denied','invalid-json','interrupted','oversize']){
