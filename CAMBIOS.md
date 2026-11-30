@@ -1,3 +1,39 @@
+# Comercial · PR37: evidencia real del ensayo negativo, actualización documental
+
+- Propietario confirmó Cloud Shell, 30 nov 2026, commit bc50d90 completo, Node22.23.5,
+  instalación raíz Node24.22.1/backend Node22 correcta, locales 14/14 y plan aprobado
+  f98e2c0c…f4fb266. Run 303e7ebb-8c46-40d9-8094-b73c41eec2ae:
+  negative-cases-confirmed, cuatro 401 UNAUTHENTICATED y un 400 INVALID_ARGUMENT.
+- Diez controles previos/posteriores verificados, seis GET HTTP200, after.unchanged
+  true y backend/cliente/activación false. Evidencia atribuida al propietario;
+  Codex no repitió el ensayo, suite general ni auditoría de infraestructura.
+- Se conserva la distinción: faltan credenciales válidas, Auth ausente probada
+  independientemente del cierre, aislamiento remoto y prueba de no escrituras
+  más allá de HTTP. Próxima etapa con cuentas ficticias y autorización distinta.
+- Pendiente precomercial: 16 vulnerabilidades moderadas en raíz y cero reportadas
+  en backend, según propietario; sin triage nuevo, upgrades o npm audit fix.
+  Solo documentación; runner, backend, cliente, configuración y dependencias intactos.
+
+# Comercial · issue36: preparación inicial sin ejecución remota de Codex
+
+- Base main 9d68270, PR35 fusionada y 34/34 controles reales confirmados por el
+  propietario. Nuevo plan offline y runner con proyecto/hash/consentimiento
+  independientes, cinco POST fijos y metadata mínima antes/después. No se repite
+  la auditoría operativa, ni se aceptan tokens/URL del usuario o reintentos.
+- Pruebas con SDK/Functions Framework reales en loopback y verificadores
+  sintéticos distinguen Auth inválida, App Check ausente/inválido y cierre del
+  backend. La falta de Auth puede quedar enmascarada por la guardia cerrada;
+  no se declara verificación independiente que el ensayo no puede demostrar.
+- Espías de puertos/cliente de datos, red y credenciales; se distingue la app
+  Admin de verificación del SDK de los clientes Firestore/Storage no inicializados.
+  Backend, clientes, permisos, infra, release/hash y datos intactos; no solicitudes
+  reales, usuarios, despliegue o activación. Procedimiento/limitaciones:
+  docs/COMMERCIAL_AUTH_APPCHECK_NEGATIVES.md.
+- Codex: selección Node24 29/29 (12 nuevas + 17 previas); Node22 14/14 (las
+  mismas 12 + dos runtime), sin fallos/omitidas. check/remote/sintaxis aprobados.
+  Plan CLI probado sin red; no se repitieron suite general o auditoría PR35 y
+  no se ejecutó el runner remoto. Requiere consentimiento independiente posterior.
+
 # Comercial · PR35: mapa JSON exacto del build del contenedor
 
 - Propietario informó 33 controles reales aprobados y un único bloqueo; la

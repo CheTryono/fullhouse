@@ -54,7 +54,10 @@
     "prepare:remote-staging:recreate": "node scripts/remote-staging-recreate.cjs",
     "test:remote-staging:recreate": "node --test tests/commercial-recreate.test.cjs",
     "verify:remote-staging:release": "node scripts/verify-remote-staging-release.cjs",
-    "test:remote-staging:release": "node --test tests/commercial-deployed-release.test.cjs"
+    "test:remote-staging:release": "node --test tests/commercial-deployed-release.test.cjs",
+    "probe:remote-staging:negative": "node scripts/probe-remote-staging-negative.cjs",
+    "test:remote-staging:negative": "node --test tests/commercial-negative.test.cjs",
+    "test:remote-staging:negative:local": "node --test tests/runtime/staging-negative.test.cjs"
   },
   "engines": {
     "node": ">=24.15.0 <25"
