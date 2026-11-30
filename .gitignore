@@ -5,6 +5,9 @@ dist-staging/
 dist-remote-lab/
 dist-remote-staging/
 dist-auth-trial/
+dist-storage-trial/
+dist-storage-trial-page/
+staging/storage-trial.local.json
 dist-remote-gcloud-closed*
 .firebase/
 .env
