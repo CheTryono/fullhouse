@@ -1,9 +1,32 @@
 # Almacenamiento real v1: ensayo de dos cuentas — issue #40
 
-Base `b49c6082fc3c9cfda93e60352436952bea929b53` (PR39 fusionada). **Preparado,
-no activado ni probado contra Firebase real por Codex.** No modifica el Planner
-público, los valores cerrados de main, reglas, IAM, cuentas, servicios o datos
-locales. No repite las auditorías/ensayos reales PR35/37/39.
+Base `b49c6082fc3c9cfda93e60352436952bea929b53` (PR39 fusionada). **Issue40 / PR41:
+ensayo real completado y cerrado satisfactoriamente, según el propietario**, sobre
+`77d27aa1243a3186843964631687e7225dcecd7c`. Evidencia al final de esta guía.
+Codex no realizó esas operaciones ni las repite: esta actualización es solo
+documental. El planificador público sigue desconectado del almacenamiento remoto.
+
+### Identidad operativa cerrada tras el ensayo
+
+| Dato confirmado por el propietario | Valor |
+| --- | --- |
+| Proyecto / función / región | fullhouse-staging / remoteV1 / us-central1 |
+| Hash de código de la release cerrada | `1e930e8ac0ef2ea68ce707abc013e07e4f31d53532370b0e72a3958195dfd1af` |
+| Nueva revisión cerrada | `remotev1-00003-nul` |
+| Nuevo build cerrado | `85bb2dbe-bfe0-48d8-8d8a-70054e22465c` |
+| Digest cerrado | `sha256:24d524d93da0935e5b054f4e8d2c22d25003280c8ecf6fe6ed7e6d31083c1a8c` |
+| Reversión / verificación posterior | 7/7 verificadas en cada operación |
+
+Es el mismo hash de código cerrado conocido, **otra identidad operativa** respecto
+de PR35. Los IDs y la evidencia histórica de PR35/37/39 no se sustituyen ni se
+presentan como inspecciones de esta revisión. No se cambian las constantes de
+los verificadores por esta actualización; una siguiente entrega debe revisar su
+base esperada antes de reutilizar guardas fijadas a la revisión histórica.
+
+El propietario confirmó control general y accesos A/B deshabilitados, con uso
+conservado. Hosting normal se republicó con 13 archivos sin laboratorio; curl/cmp
+confirmaron que la antigua URL devuelve el index normal. No hay una nueva
+autorización de activación ni indicación de repetir el ensayo.
 
 Recuperación: el checkpoint remoto `acd813a60d742079ada950ee69bd18b84c3b6eda`
 contenía 21 rutas; se conservaron los cambios posteriores, tres archivos nuevos
@@ -11,8 +34,8 @@ y tres documentos existentes adicionales, **27 rutas distintas frente a main**,
 en `8cdfdcc`. El recuento inicial de 24 omitía esos tres documentos, no trabajo.
 Ningún avance se reconstruyó o
 descartó. No quedaron procesos de pruebas activos; los Chromium restantes estaban
-terminados. Las pruebas de emuladores del propietario se atribuyen al checkpoint
-exacto, no a los cambios posteriores ni a Firebase real.
+terminados. El primer 5/5 de emuladores se atribuye a acd813a; la revalidación
+posterior de 77d27aa y el ensayo real se registran por separado al final.
 
 ## Arquitectura y contrato mínimo
 
@@ -85,7 +108,10 @@ privadas de datos y pueden aparecer en los registros administrados de Google.
 
 ## Autorizaciones independientes antes de operaciones reales
 
-Esta PR solo autoriza desarrollo/pruebas locales. El dueño debe aprobar:
+Esta sección conserva los bloques de autorización del ensayo ya completado.
+**No ejecutarlos de nuevo por esta actualización.** Cualquier nueva operación
+requiere consentimiento independiente; no se heredan las autorizaciones usadas.
+El dueño debía aprobar:
 
 1. Lectura de preflight de los dos UID existentes y recursos afectados.
 2. Creación **deshabilitada** de tres documentos de control, si todo está vacío.
@@ -115,11 +141,17 @@ serviceusage.services.use, actAs de builder/runtime y subida al bucket de fuente
 junto a las identidades administradas vigentes. No repite la auditoría completa
 ni asigna roles. Un error de build/permisos no autoriza cambiar builder o ampliar IAM.
 
-## Cloud Shell: preparación offline y pruebas
+## Cloud Shell: procedimiento histórico, no repetir
+
+El propietario ya completó los emuladores sobre el commit final y el ensayo real.
+Los comandos siguientes son referencia del procedimiento, no trabajo pendiente.
+Hay datos/controles de ensayo conservados: no iniciar otro trial mediante reset,
+sobrescritura o borrado. La integración del Planner requiere una entrega separada.
 
 Usar el commit final revisado de esta rama. No hacer pull/cambiar código durante
 un trial activo. Backend/operaciones necesitan Node22; instalación/compilación web,
-Node24. Los comandos reales de las secciones posteriores **NO se ejecutaron**.
+Node24. Codex no ejecutó los comandos reales de las secciones posteriores; el
+propietario confirmó las operaciones indicadas en la evidencia de cierre.
 
 ```sh
 cd ~/fullhouse
@@ -129,23 +161,23 @@ git pull --ff-only
 git rev-parse HEAD
 nvm use 24.22.1
 if [ ! -d node_modules ]; then npm ci; fi
-# Solo la suite de emuladores afectada por las guardas posteriores a acd813a:
+# Referencia: esta suite ya fue aprobada por el propietario sobre 77d27aa.
 nvm use 22.23.5
 if [ ! -d remote/node_modules ]; then npm ci --prefix remote --engine-strict; fi
 npm run test:storage-trial:emulator
 ```
 
 Los emuladores usan únicamente `demo-fullhouse-remote` y loopback, sin credenciales
-reales. El propietario ya aprobó los cinco casos **sobre acd813a** (evidencia
-abajo). La repetición indicada arriba se limita al runtime modificado después;
-no volver a ejecutar las 45 regresiones, Chromium, startup ni auditorías previas
-sin un cambio que las afecte. Instalar dependencias solo si faltan; lockfiles sin
+reales. El propietario aprobó los cinco casos tanto sobre **acd813a** como después
+sobre **77d27aa**; son evidencias distintas, registradas abajo. No volver a ejecutar
+emuladores, regresiones, Chromium, startup ni auditorías previas sin un cambio que
+las afecte y autorización correspondiente. Instalar dependencias solo si faltan; lockfiles sin
 cambios. Instalar `remote/` con Node22 si aún no está disponible; no usar Node22
 para reinstalar las dependencias raíz que requieren Node24.
 Si una versión de Node falta tras reiniciar Cloud Shell, instalar personalmente
 esa versión fijada con `nvm install 24.22.1` o `nvm install 22.23.5` antes de usarla.
-**Antes de activar: aprobar la suite de emuladores del commit final; no atribuirle
-automáticamente el 5/5 antiguo.**
+La condición de revalidar los emuladores del commit final **quedó satisfecha por
+el propietario**; no se le atribuye automáticamente el 5/5 del checkpoint antiguo.
 Si la descarga falla, conservar el error, no usar Firebase real como sustituto.
 
 Preparar el archivo privado sin sobrescribir uno existente:
@@ -177,7 +209,7 @@ La ventana empieza en createdAtMs; si vence antes de activar, parar y acordar
 otro plan. Una vez creados controles/datos, **no reusar estas cuentas para un
 nuevo trial mediante borrado/reset**: requiere un contrato explícito adicional.
 
-## Comandos reales por bloque — solo después de autorización
+## Comandos reales por bloque — referencia de las autorizaciones anteriores
 
 gcloud **592.0.0**, perfil de operador en `fullhouse-staging`. No leer/exportar
 tokens manualmente. Completar los literales revisados; no calcular la aprobación
@@ -221,7 +253,7 @@ Pages, reglas o Functions. Página pública sin ejecución automática ni secret
 `https://fullhouse-staging.web.app/storage-trial/index.html`. No usar preview/local
 como sustituto de origen autorizado o App Check real.
 
-## Procedimiento real: dos cuentas, perfiles separados
+## Procedimiento real completado: dos cuentas, perfiles separados
 
 Cada perfil pega `/tmp/fullhouse-storage-observed.json`, planHash, site key pública
 ya usada en PR39, slot A/B y sus propios UID/correo/contraseña. Las credenciales
@@ -380,7 +412,7 @@ puertos simulados como si fueran Firestore/Storage emulados.
 La prueba opcional Chromium requiere Playwright ya disponible en el entorno:
 `npm run test:storage-trial:browser`; no se añade dependencia al repositorio.
 
-### Evidencia de emuladores confirmada por el propietario
+### Primera evidencia de emuladores del propietario: checkpoint acd813a
 
 Ejecución desde Google Cloud Shell proporcionada por el propietario al retomar
 la tarea, **no realizada por Codex**:
@@ -401,10 +433,10 @@ la tarea, **no realizada por Codex**:
 | Real emulated TX rollback and lost response preserve retriable receipt; restore retains later snapshots | Aprobado |
 | Free denial, transactional pause and total close keep data/usage rather than deleting them | Aprobado |
 
-Esto demuestra el flujo contra **servicios emulados** en ese commit. No demuestra
-IAM, Auth/App Check reales en la release activa, autorización de los dos UID
-reales, persistencia remota de staging, costes o aislamiento real. No se ha
-desplegado ni activado el candidato.
+Ese resultado demuestra el flujo contra **servicios emulados** en ese commit.
+Por sí solo no demuestra IAM, Auth/App Check reales en la release activa,
+autorización de los dos UID reales, persistencia de staging, costes o aislamiento
+real. La revalidación final y la evidencia real posteriores están separadas abajo.
 
 ### Aplicabilidad de pruebas y verificación focalizada de la recuperación
 
@@ -423,12 +455,65 @@ desplegado ni activado el candidato.
 - El **5/5 de emuladores pertenece a acd813a**. El runtime posterior añade bloqueo
   de contenido/recibos ajenos y lectura de la base antes de save/restore. Aunque
   contrato, servicio v1, TX, controles, runner y archivo de cinco tests siguen
-  iguales, sus rutas sí atraviesan ese wrapper modificado. Por eso el procedimiento
-  pide validar esa única suite sobre el commit final antes del ensayo real;
-  no da por aprobado automáticamente el candidato final en emuladores.
+  iguales, sus rutas sí atraviesan ese wrapper modificado. Por eso se solicitó
+  revalidar sobre el commit final; el propietario confirmó después **5/5 sobre
+  77d27aa**, sin extrapolar el resultado del checkpoint.
 
 Se revisaron además diferencias, enlaces y archivos protegidos, sin solicitar
 credenciales ni ejecutar auditorías, despliegues o peticiones a servicios reales.
+
+### Evidencia final y ensayo real confirmados por el propietario — PR41
+
+**Informe del propietario**, no ejecución ni inspección independiente de Codex.
+Commit probado: `77d27aa1243a3186843964631687e7225dcecd7c`.
+
+- Emuladores finales: **5/5 aprobadas**, Node **22.23.5**, **salida 0**.
+  Se conserva separado el detalle de versiones/counters informado antes para acd813a;
+  no se inventan duración o campos no proporcionados para la revalidación final.
+- Preflight real: **10/10 controles verificados**, dos cuentas remotas inicialmente
+  vacías. Creación de controles deshabilitados y deploy experimental satisfactorios.
+- Trial ID: `55c0d8f4-3906-47b4-a88c-2af7368dfef4`.
+- Plan hash: `3d577963b255ed5e8c89ac230c5bf7bd8edb50149f0019fbfdf96f45b9f9850d`.
+- Release experimental: `4b5632cc84ca51233aec0430c23d1fd79a675a135b7f693e50da7c4d96b207c3`.
+- Revisión experimental: `remotev1-00002-yen`.
+- Build experimental: `e439201c-a88e-4905-af93-b1df349e4c2e`.
+- **7/7 controles** verificados tanto en deploy como en inspección.
+
+| Comprobación real informada por el propietario | Resultado |
+| --- | --- |
+| A autorizada y B denegada mientras su acceso estaba deshabilitado | Verificado |
+| Dos revisiones guardadas y confirmadas en cada cuenta | Verificado |
+| A: recibo recuperado tras simulación de pérdida de acuse y recarga reportadas | Verificado; pérdida simulada en el cliente, no fallo real atribuido al servidor |
+| A2: lectura de primera revisión; conflicto posterior, candidato durable conservado y exportado privadamente | Verificado |
+| A y B: aislamiento bidireccional, Auth ausente con App Check válido y UID inyectado | Verificado |
+| A y B: idempotencia y rechazo de reutilización indebida de identificadores | Verificado |
+| A: restauración de primera como revisión nueva, conservando segunda | Verificado |
+| A3: lectura independiente de la revisión restaurada y su misma huella | Verificado |
+| Fotografía nueva Free rechazada en ambas cuentas | Verificado; no es prueba positiva Premium |
+| Pausa de escrituras y cierre total, en Cloud Shell y pruebas A1 | Verificado |
+
+Hash original/restaurado, comprobado también por A3:
+`8c75032416c557764af0389b9fff6d916aabb8af3104644ab77d357154d815d9`.
+No se incorporan respaldos, paquetes privados, UID, correos o credenciales.
+La evidencia de persistencia/aislamiento se apoya en lecturas, recibos y hashes
+reportados; no se deduce únicamente de códigos HTTP.
+
+### Cierre real confirmado por el propietario
+
+- Control general y ambos accesos de ensayo **deshabilitados**, uso conservado.
+- Reversión al hash cerrado
+  `1e930e8ac0ef2ea68ce707abc013e07e4f31d53532370b0e72a3958195dfd1af`:
+  revisión **`remotev1-00003-nul`**, build
+  **`85bb2dbe-bfe0-48d8-8d8a-70054e22465c`**, digest
+  **`sha256:24d524d93da0935e5b054f4e8d2c22d25003280c8ecf6fe6ed7e6d31083c1a8c`**.
+- Reversión **7/7**, verificación posterior **7/7**. Esta es la nueva identidad
+  cerrada registrada al inicio, no la revisión histórica de PR35.
+- Hosting normal republicado con **13 archivos, sin laboratorio**. La antigua URL
+  devuelve el `index.html` habitual, comprobado mediante **curl y cmp**.
+
+La actualización actual solo comprueba el diff documental y conserva los resultados
+anteriores de Codex. No repite pruebas, auditorías, peticiones, compilaciones o
+deploys ni cambia código, dependencias, configuración, IAM, controles o datos.
 
 Las PR35/37/39 siguen como evidencia histórica: no se repitieron sus auditorías o
 ensayos reales. Los seis TODO anteriores y BUG-05 público no se declaran resueltos.
@@ -436,7 +521,10 @@ ensayos reales. Los seis TODO anteriores y BUG-05 público no se declaran resuel
 dependencias y lockfiles intactos, sin npm audit/fix. Firefox, WebKit y teléfonos
 físicos no probados. Chromium con viewport móvil no equivale a Android/iPhone.
 
-Tras este ensayo, solo con evidencia real revisada se podrá plantear conectar el
-Planner al guardado remoto en otra entrega. Antes de usuarios reales: prueba
-positiva de medios/Premium, privacidad/retención y borrado aprobados, capacidad y
-abuso, revisión de dependencias y paridad/UX de pendientes. No se habilitan en esta PR.
+El ensayo queda completado y cerrado con el alcance de estas dos cuentas y corpus
+sintético. **Siguen pendientes la fotografía Premium positiva, la integración del
+Planner, la prueba real de un tercer UID fuera de la allowlist (solo sintética)
+y la revisión de los 16 avisos moderados raíz.** Los límites de capacidad/abuso,
+privacidad/retención/borrado y paridad/UX siguen sujetos a sus revisiones específicas.
+El planificador público continúa local; conectar el almacenamiento validado y
+una beta limitada requiere una nueva entrega y autorización, no reabrir este ensayo.

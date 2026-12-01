@@ -1,3 +1,24 @@
+# Comercial · PR41: ensayo real de almacenamiento completado y cerrado
+
+- Propietario confirmó 77d27aa completo: emuladores finales 5/5, Node22.23.5,
+  salida 0; preflight real 10/10 y dos cuentas inicialmente vacías. Codex no repite
+  pruebas, auditorías o solicitudes; actualización exclusivamente documental.
+- Trial 55c0d8f4-3906-47b4-a88c-2af7368dfef4, plan 3d577963…f9850d,
+  release experimental 4b5632cc…07c3, revisión remotev1-00002-yen,
+  build e439201c-a88e-4905-af93-b1df349e4c2e: deploy/inspección 7/7 cada uno.
+- Guardados confirmados, recuperación por recibo tras pérdida simulada de acuse,
+  recarga/A2 con conflicto y candidato durable exportado, aislamiento bidireccional,
+  Auth ausente, dueño inyectado e idempotencia verificados por el propietario.
+- Restauración como revisión nueva conservó la segunda; A3 leyó independientemente
+  la restaurada. Huella idéntica 8c750324…815d9; Free rechazó nuevas fotos en A/B.
+- Pausa/cierre confirmados; control y accesos A/B deshabilitados, uso conservado.
+  Vuelta a código cerrado 1e930e8a…d1af: remotev1-00003-nul,
+  build 85bb2dbe-bfe0-48d8-8d8a-70054e22465c, digest sha256:24d524d9…c1a8c;
+  reversión y verificación 7/7 cada una. Identidad nueva, distinta de PR35.
+- Hosting normal 13 archivos, sin laboratorio; curl/cmp confirmó index habitual.
+  Pendientes: Premium positivo, conectar Planner, tercer UID real (solo sintético)
+  y 16 avisos moderados raíz. Evidencia completa: docs/COMMERCIAL_STORAGE_TWO_ACCOUNT_TRIAL.md.
+
 # Comercial · issue40: recuperación, evidencia de emuladores y cierre de preparación
 
 - Recuperado acd813a remoto sin reconstruir: 21 rutas del checkpoint, tres archivos
