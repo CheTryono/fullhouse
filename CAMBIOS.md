@@ -1,3 +1,64 @@
+# Comercial · PR41: ensayo real de almacenamiento completado y cerrado
+
+- Propietario confirmó 77d27aa completo: emuladores finales 5/5, Node22.23.5,
+  salida 0; preflight real 10/10 y dos cuentas inicialmente vacías. Codex no repite
+  pruebas, auditorías o solicitudes; actualización exclusivamente documental.
+- Trial 55c0d8f4-3906-47b4-a88c-2af7368dfef4, plan 3d577963…f9850d,
+  release experimental 4b5632cc…07c3, revisión remotev1-00002-yen,
+  build e439201c-a88e-4905-af93-b1df349e4c2e: deploy/inspección 7/7 cada uno.
+- Guardados confirmados, recuperación por recibo tras pérdida simulada de acuse,
+  recarga/A2 con conflicto y candidato durable exportado, aislamiento bidireccional,
+  Auth ausente, dueño inyectado e idempotencia verificados por el propietario.
+- Restauración como revisión nueva conservó la segunda; A3 leyó independientemente
+  la restaurada. Huella idéntica 8c750324…815d9; Free rechazó nuevas fotos en A/B.
+- Pausa/cierre confirmados; control y accesos A/B deshabilitados, uso conservado.
+  Vuelta a código cerrado 1e930e8a…d1af: remotev1-00003-nul,
+  build 85bb2dbe-bfe0-48d8-8d8a-70054e22465c, digest sha256:24d524d9…c1a8c;
+  reversión y verificación 7/7 cada una. Identidad nueva, distinta de PR35.
+- Hosting normal 13 archivos, sin laboratorio; curl/cmp confirmó index habitual.
+  Pendientes: Premium positivo, conectar Planner, tercer UID real (solo sintético)
+  y 16 avisos moderados raíz. Evidencia completa: docs/COMMERCIAL_STORAGE_TWO_ACCOUNT_TRIAL.md.
+
+# Comercial · issue40: recuperación, evidencia de emuladores y cierre de preparación
+
+- Recuperado acd813a remoto sin reconstruir: 21 rutas del checkpoint, tres archivos
+  nuevos y tres documentos existentes adicionales conservados en 8cdfdcc (27 rutas
+  frente a main; el recuento inicial de 24 omitía tres documentos). No pruebas activas.
+- Propietario confirmó 5/5 emuladores sobre acd813a60d742079ada950ee69bd18b84c3b6eda,
+  Node22.23.5, demo-fullhouse-remote, Firestore v1.22.0 Standard y Storage Rules
+  Runtime v1.1.3: cero fallos/canceladas/omitidas/TODO, salida 0 y cierre correcto.
+  Evidencia de Cloud Shell separada de Codex y de Firebase real.
+- Conservados 19/19 Node24, 21/21 Node22, 45 regresiones y Chromium en tres perfiles.
+  Recuperación verificó solo la regresión afectada de config/artefacto: 1/1 en
+  Node24 y el mismo 1/1 Node22, sin repetir suites anteriores.
+- Los cinco casos del propietario prueban acd813a; el wrapper de corpus se endureció
+  después. Su revalidación de emuladores final se identifica expresamente, sin
+  extender la evidencia antigua ni repetir auditorías PR35/37/39.
+- Guía completa de autorización, preflight, activación, pruebas, pausa, cierre y
+  rollback. No activación, solicitudes reales, configuración Firebase o merge.
+  Premium positivo y 16 avisos moderados raíz continúan pendientes.
+
+# Comercial · issue40: almacenamiento v1 de dos cuentas, preparación optativa
+
+- Base main b49c6082; artefacto separado para dos UID privados, corpus sintético,
+  caducidad de dos horas, aprobación por acción/planHash/releaseHash y builder
+  dedicado. Defaults, backend habitual, cliente público, reglas e IAM intactos.
+- Control/access deshabilitados al crear, apertura A/B explícita, pausa y cierre
+  preservan cuotas. El control participa también en la TX de publicación; uploads
+  previos pueden dejar huérfanos sin revisiones confirmadas. No se elimina nada.
+- Harness sin Planner, Auth/App Check reales preparados desde PR39, adaptador y
+  sesiones durables reutilizados con scope trial/UID; no importa metas locales.
+  Recibos, CAS, negativos de dueño/Auth, restore y Free explícitos. Premium/foto
+  positiva real aplazada, sin grants o pagos. Rollback cerrado por hash, sin retry.
+- Codex: 19/19 Node24; mismos 19 + dos startup Node22 = 21/21; 45/45 regresiones
+  cliente/durable; Chromium interceptado en tres perfiles (1280/390). Tipos/builds
+  aprobados. Sin solicitudes a servicios reales, deploy, activación o merge.
+- Emuladores: el intento inicial de Codex falló por descarga. El propietario
+  ejecutó después 5/5 sobre el checkpoint, registrado arriba; no Firebase real.
+  Dieciséis avisos moderados raíz pendientes.
+  Plan, permisos, comandos, costes/límites y cierre:
+  docs/COMMERCIAL_STORAGE_TWO_ACCOUNT_TRIAL.md.
+
 # Comercial · PR39: evidencia real de credenciales válidas y retirada del ensayo
 
 - Propietario confirmó el 30 nov 2026 el ensayo de 93e09f3 completo, Node24.22.1

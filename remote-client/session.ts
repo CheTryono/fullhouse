@@ -7,7 +7,7 @@ export type Phase='pending'|'confirming'|'confirmed'|'error'|'conflict';
 export interface Revision {revisionId:string;backup:string;backupHash:string}
 export interface Receipt {operationId:string;revisionId:string;sequence:number;baseRevision:string|null;backupHash:string}
 export interface Pending {kind:'save'|'restore';operationId:string;baseRevision:string|null;backup:string;restoreRevision?:string}
-interface Journal {format:1;project:string;uid:string;confirmed:Revision|null;pending:Pending}
+interface Journal {format:1;project:string;uid:string;scope?:string;confirmed:Revision|null;pending:Pending}
 export interface RemoteApi {
   readonly project?:string;
   read(id:string|null):Promise<Revision|null>;
@@ -29,7 +29,7 @@ export class RemoteSession {
   private journalRaw:string|null=null;private persisting:Promise<void>|null=null;private storageReady=false;
   private prefix:string;private flight:Promise<void>|null=null;private resolving=false;private opening=false;private listeners=new Set<()=>void>();
   readonly project:string;readonly preferencePrefix:string;
-  constructor(readonly uid:string,private store:Store,private api:RemoteApi,private active:()=>boolean,private makeId=()=>crypto.randomUUID(),environment:string|Scope=PROJECT){
+  constructor(readonly uid:string,private store:Store,private api:RemoteApi,private active:()=>boolean,private makeId:()=>string=()=>crypto.randomUUID(),environment:string|Scope=PROJECT){
     const scope=resolveScope(environment);this.project=scope.project;this.preferencePrefix=scope.preferencePrefix;
     if(!/^[A-Za-z0-9_-]{1,128}$/.test(uid)||(store.project&&store.project!==this.project)||(store.uid&&store.uid!==uid)||(api.project&&api.project!==this.project))throw Error('Cuenta/entorno remoto incompatible.');
     this.prefix=scope.prefix+this.project+':'+uid+':';
@@ -57,6 +57,9 @@ export class RemoteSession {
   private decode(raw:string,op:string):Journal {
     if(new TextEncoder().encode(raw).length>JOURNAL_LIMIT)throw Error('El paquete supera el límite local de recuperación. Conserva el original.');
     const j=JSON.parse(raw) as Journal,p=j.pending;
+    // Existing ordinary v1 journals without scope remain compatible. New isolated
+    // trials require their exact prefix, including trial identity and account.
+    if(j.scope!==undefined&&j.scope!==this.prefix||this.prefix.startsWith('fullhouse-storage-trial:')&&j.scope!==this.prefix)throw Error('El paquete pertenece a otro alcance de recuperación.');
     if(j.format!==1||j.project!==this.project||j.uid!==this.uid||!p||p.operationId!==op||!id(op)||!['save','restore'].includes(p.kind)||!(p.baseRevision===null||id(p.baseRevision))||p.baseRevision!==(j.confirmed?.revisionId||null)||(p.kind==='restore'&&!id(p.restoreRevision)))throw Error('El candidato local no pertenece a esta cuenta/base.');
     if(canonical(p.backup)!==p.backup)throw Error('El candidato local fue alterado.');
     return j;
@@ -85,7 +88,7 @@ export class RemoteSession {
     const pending:Pending={kind,operationId,baseRevision:this.confirmed?.revisionId||null,backup:canonical(raw),...(kind==='restore'?{restoreRevision}: {})};
     if(kind==='restore'&&!id(restoreRevision))throw Error('Revisión de restauración incompatible.');
     if(this.store.getItem(this.key(operationId))!==null)throw Error('La identidad ya pertenece a otro candidato.');
-    const journal:Journal={format:1,project:this.project,uid:this.uid,confirmed:this.confirmed,pending};
+    const journal:Journal={format:1,project:this.project,uid:this.uid,scope:this.prefix,confirmed:this.confirmed,pending};
     const rawJournal=JSON.stringify(journal);
     if(!this.store.persist)this.store.setItem(this.key(operationId),rawJournal);
     this.journalRaw=rawJournal;this.pending=Object.freeze(pending);this.durability=this.store.persist?'memory':'durable';this.phase='pending';this.message='Candidato preparado; comprueba su copia local y confirmación remota.';

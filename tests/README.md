@@ -1,5 +1,41 @@
 # Base de regresión de Fullhouse
 
+## Almacenamiento v1, dos cuentas: preparación optativa (issue40)
+
+`npm run test:storage-trial`: 19 casos enfocados de artefacto/aprobación, controles,
+aislamiento, CAS, fallos, recibos, restore, corpus ajeno y scopes durables; 19/19
+Node24.22.1. Mismos 19 más `tests/runtime/storage-trial-startup.test.cjs` en
+Node22.23.5: 21/21, dos de Framework loopback con verificadores sintéticos.
+Regresiones cliente/staging/durable afectadas: 45/45. No son pruebas Firebase real.
+`npm run test:storage-trial:browser`: tres perfiles Chromium con SDK Web e IndexedDB
+nativa, todo tráfico interceptado; originales locales conservados, pérdida de
+acuse/recarga/conflicto entre perfiles/restore/aislamiento/pausa/cierre comprobados.
+`npm run test:storage-trial:emulator`: **5/5 aprobados por el propietario** en
+Cloud Shell, acd813a60d742079ada950ee69bd18b84c3b6eda / Node22.23.5,
+demo-fullhouse-remote; Auth/Firestore v1.22.0 Standard/Storage Rules Runtime1.1.3,
+cero fallos/canceladas/omitidas/TODO, salida 0. Codex había quedado bloqueado por
+descarga; son evidencias distintas y no son peticiones a Firebase real.
+El wrapper de corpus cambió después del checkpoint: su primer 5/5 no se extrapoló.
+**El propietario confirmó después 5/5 de emuladores sobre el commit final
+77d27aa1243a3186843964631687e7225dcecd7c, Node22.23.5, salida 0**.
+Las guardas nuevas tienen cobertura local y de navegador previa.
+Al recuperar se ejecutó solo la regresión de config/artefacto
+afectada por el último cambio: 1/1 en Node24 y el mismo 1/1 en Node22.
+
+**Ensayo real PR41 informado por el propietario:** trial
+`55c0d8f4-3906-47b4-a88c-2af7368dfef4`, preflight10/10, deploy/inspección7/7;
+guardados A/B, recibo tras acuse simulado perdido, A2 con conflicto/candidato
+durable, aislamiento bidireccional, Auth ausente, UID inyectado, idempotencia y
+restore conservando la segunda. A3 verificó la misma huella restaurada.
+Free denegado en A/B; pausa y cierre confirmados. Rollback/verificación7/7 a
+`remotev1-00003-nul`, build `85bb2dbe-bfe0-48d8-8d8a-70054e22465c`,
+código cerrado `1e930e8ac0ef2ea68ce707abc013e07e4f31d53532370b0e72a3958195dfd1af`.
+Hosting13 sin laboratorio, curl/cmp al index habitual. Es evidencia real del
+propietario, separada de emuladores y de Codex; no se repite en esta actualización.
+La identidad cerrada nueva no sustituye los IDs históricos de PR35. Premium
+positivo, Planner conectado, tercer UID real y 16 avisos raíz siguen pendientes.
+[Plan de autorización, ejecución y reversión](../docs/COMMERCIAL_STORAGE_TWO_ACCOUNT_TRIAL.md).
+
 ## Negativos Auth/App Check del backend cerrado (issue36)
 
 `test:remote-staging:negative`: doce pruebas del plan sin red, consentimiento,

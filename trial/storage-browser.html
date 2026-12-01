@@ -1,0 +1,26 @@
+<!doctype html><html lang="es"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="referrer" content="no-referrer">
+<title>Fullhouse · ensayo privado de almacenamiento</title>
+<style>body{font:17px/1.5 system-ui;max-width:900px;margin:2rem auto;padding:0 1rem;background:#101c30;color:#f2f5ff}label{display:block;margin:1rem 0}input:not([type=checkbox]),textarea,select,button{font:inherit;padding:.6rem;box-sizing:border-box;width:100%}textarea{height:6rem}button{margin:.3rem 0;cursor:pointer}pre{white-space:pre-wrap;overflow-wrap:anywhere}fieldset{margin:1rem 0}:focus-visible{outline:3px solid #ffe083;outline-offset:3px}</style>
+<h1>Almacenamiento v1 · dos cuentas de ensayo</h1><p>Solo corpus sintético nuevo. No se abre el planificador, no se importan metas locales y no se borran revisiones. Sigue el orden de la guía; cada botón puede llamar al servicio real.</p>
+<form id="login" autocomplete="off"><fieldset id="credentials"><legend>Conectar una cuenta existente</legend>
+<label>Resultado público de --inspect<textarea id="observation" required spellcheck="false"></textarea></label>
+<label>Hash aprobado del plan<input id="hash" required pattern="[a-f0-9]{64}"></label>
+<label>Site key pública Fraud Defense<input id="site" required></label><label>Cuenta del ensayo<select id="slot"><option>A</option><option>B</option></select></label>
+<label>UID esperado (privado, desde Console)<input id="uid" required autocomplete="off"></label>
+<label>Correo de ensayo<input id="email" type="email" required autocomplete="off"></label><label>Contraseña<input id="password" type="password" required autocomplete="off"></label>
+<label><input id="consent" type="checkbox" required> Autorizo iniciar sesión y las operaciones de ensayo que seleccione. No usaré datos personales.</label><button>Conectar y leer mi cuenta</button></fieldset></form>
+<p id="status" role="status" aria-live="polite">Sin solicitudes ni credenciales.</p><pre id="summary"></pre>
+<fieldset id="actions" disabled><legend>Operaciones explícitas; sin reintentos automáticos</legend>
+<label><input id="lose" type="checkbox"> Descartar localmente el próximo acuse de guardado (simulación explícita)</label>
+<button data-action="first">Guardar primera revisión sintética</button><button data-action="second">Guardar segunda revisión sintética</button>
+<button data-action="race1">Preparar/guardar candidato concurrente 1</button><button data-action="race2">Preparar/guardar candidato concurrente 2</button>
+<button data-action="retry">Inspeccionar recibo y reintentar el mismo candidato</button><button data-action="read">Leer y verificar mi revisión actual</button>
+<button data-action="history">Leer y verificar primera y segunda revisiones</button><button data-action="duplicate">Repetir comando primero: idempotencia</button><button data-action="reuse">Reutilizar ID con otro contenido: debe rechazarse</button>
+<button data-action="isolation">Intentar leer/inspeccionar/restaurar revisión ajena</button><button data-action="missing">Auth ausente con App Check válido: debe rechazarse</button><button data-action="injection">UID inyectado: debe rechazarse</button>
+<button data-action="disabled">Comprobar cuenta B deshabilitada en control</button><button data-action="restore">Restaurar primera como revisión nueva</button>
+<button data-action="freephoto">Intentar nueva foto Free: debe rechazarse</button><button data-action="paused">Comprobar pausa: save rechazado, read/inspect disponibles</button>
+<button data-action="closed">Comprobar cierre total: read/inspect rechazados</button><button data-action="server">Archivar candidato y cargar servidor (confirmación)</button>
+<button data-action="pending">Exportar paquete pendiente PRIVADO (contiene UID)</button><label>Recuperar paquete PRIVADO propio<input id="packet" type="file" accept="application/json"></label><button data-action="recover">Recuperar paquete propio (confirmación)</button>
+<button data-action="evidence">Descargar evidencia segura sin UID ni credenciales</button><button data-action="logout">Cerrar sesión y conservar pendientes durables</button></fieldset>
+<pre id="evidence"></pre><p>Una confirmación incierta conserva el candidato: inspecciona antes de repetir. No compartas paquetes privados, HAR, contraseñas ni tokens.</p>
+<script src="./storage-config.js"></script><script src="./storage-trial.js"></script></html>

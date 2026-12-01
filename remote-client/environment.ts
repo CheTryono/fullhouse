@@ -10,3 +10,9 @@ export function stagingScope(c:StagingConfig,origin:string):Scope {
  const scope=Object.freeze({project:STAGING_PROJECT,database:'fullhouse-staging-work-v1',prefix:'fullhouse-remote-staging-v1:',preferencePrefix:'fullhouse-remote-staging-pref:'});known.add(scope);return scope;
 }
 export function resolveScope(value:string|Scope=DEMO_PROJECT):Scope {if(value===DEMO_PROJECT)return demo;if(typeof value==='object'&&value&&known.has(value))return value;throw Error('Entorno remoto no autorizado.');}
+// Opt-in commercial trial only. Existing account journals/local Planner are untouched.
+export function stagingTrialScope(c:StagingConfig,origin:string,trialId:string):Scope {
+ stagingScope(c,origin);
+ if(!/^[a-f0-9]{8}-[a-f0-9]{4}-4[a-f0-9]{3}-[89ab][a-f0-9]{3}-[a-f0-9]{12}$/.test(trialId))throw Error('Identidad de ensayo inválida.');
+ const scope=Object.freeze({project:STAGING_PROJECT,database:'fullhouse-lab-storage-trial-'+trialId,prefix:'fullhouse-storage-trial:'+trialId+':',preferencePrefix:'fullhouse-storage-trial-pref:'+trialId+':'});known.add(scope);return scope;
+}
