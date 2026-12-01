@@ -15,6 +15,9 @@ test('exactly two identities, private expiry, artifact mutations and independent
  const env={FULLHOUSE_AUTHORIZE_STORAGE_TRIAL:'fullhouse-staging:deploy',FULLHOUSE_APPROVED_STORAGE_PLAN:x.release.plan.planHash,FULLHOUSE_APPROVED_STORAGE_RELEASE:x.release.plan.releaseHash};
  ops.gate('deploy',x.release,env,'22.23.5');for(const patch of [{FULLHOUSE_AUTHORIZE_STORAGE_TRIAL:'fullhouse-staging:open-write'},{FULLHOUSE_APPROVED_STORAGE_PLAN:'0'.repeat(64)},{FULLHOUSE_APPROVED_STORAGE_RELEASE:'0'.repeat(64)},{GOOGLE_APPLICATION_CREDENTIALS:'never-read'}])assert.throws(()=>ops.gate('deploy',x.release,{...env,...patch},'22.23.5'));
  const file=path.join(x.release.plan.artifact,'settings.json'),prior=fs.readFileSync(file);fs.appendFileSync(file,' ');assert.throws(()=>R.prepare(x.config,{out:path.dirname(x.release.plan.artifact)}));fs.writeFileSync(file,prior);
+ const linkOut=path.join(x.dir,'private-link-fixture'),linked=R.prepare(x.config,{out:linkOut}),privateEnvFile=linked.plan.envFile;
+ fs.renameSync(privateEnvFile,privateEnvFile+'.original');fs.symlinkSync(privateEnvFile+'.original',privateEnvFile);
+ try{assert.throws(()=>R.prepare(x.config,{out:linkOut}));}finally{fs.unlinkSync(privateEnvFile);fs.renameSync(privateEnvFile+'.original',privateEnvFile);}
  let operator=0;await assert.rejects(ops.act('deploy',x.release,{env:{},nodeVersion:'22.23.5',getOperator:()=>{operator++;throw Error();}}));assert.equal(operator,0);
 });
 test('missing Auth, wrong app, unverified email, third UID and invalid allowlist touch no data',async()=>{

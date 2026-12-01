@@ -10,9 +10,15 @@ Regresiones cliente/staging/durable afectadas: 45/45. No son pruebas Firebase re
 `npm run test:storage-trial:browser`: tres perfiles Chromium con SDK Web e IndexedDB
 nativa, todo tráfico interceptado; originales locales conservados, pérdida de
 acuse/recarga/conflicto entre perfiles/restore/aislamiento/pausa/cierre comprobados.
-`npm run test:storage-trial:emulator`: cinco casos preparados con Auth/Firestore/
-Storage demo; **pendientes**, falló descarga del JAR de Firestore antes de arrancar
-las pruebas. No se cuentan como aprobadas ni como fallos del BUG-05 conocido.
+`npm run test:storage-trial:emulator`: **5/5 aprobados por el propietario** en
+Cloud Shell, acd813a60d742079ada950ee69bd18b84c3b6eda / Node22.23.5,
+demo-fullhouse-remote; Auth/Firestore v1.22.0 Standard/Storage Rules Runtime1.1.3,
+cero fallos/canceladas/omitidas/TODO, salida 0. Codex había quedado bloqueado por
+descarga; son evidencias distintas y no son peticiones a Firebase real.
+El wrapper de corpus cambió después del checkpoint: el 5/5 no se atribuye sin
+revalidación al commit final. Las guardas nuevas tienen cobertura local y de
+navegador previa. Al recuperar se ejecutó solo la regresión de config/artefacto
+afectada por el último cambio: 1/1 en Node24 y el mismo 1/1 en Node22.
 [Plan de autorización, ejecución y reversión](../docs/COMMERCIAL_STORAGE_TWO_ACCOUNT_TRIAL.md).
 
 ## Negativos Auth/App Check del backend cerrado (issue36)

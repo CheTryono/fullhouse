@@ -5,6 +5,15 @@ no activado ni probado contra Firebase real por Codex.** No modifica el Planner
 público, los valores cerrados de main, reglas, IAM, cuentas, servicios o datos
 locales. No repite las auditorías/ensayos reales PR35/37/39.
 
+Recuperación: el checkpoint remoto `acd813a60d742079ada950ee69bd18b84c3b6eda`
+contenía 21 rutas; se conservaron los cambios posteriores, tres archivos nuevos
+y tres documentos existentes adicionales, **27 rutas distintas frente a main**,
+en `8cdfdcc`. El recuento inicial de 24 omitía esos tres documentos, no trabajo.
+Ningún avance se reconstruyó o
+descartó. No quedaron procesos de pruebas activos; los Chromium restantes estaban
+terminados. Las pruebas de emuladores del propietario se atribuyen al checkpoint
+exacto, no a los cambios posteriores ni a Firebase real.
+
 ## Arquitectura y contrato mínimo
 
 - Reutiliza contrato, snapshots inmutables, fotos, CAS, recibos y restauración v1
@@ -118,20 +127,25 @@ git fetch origin
 git switch feat/commercial-two-account-storage-trial
 git pull --ff-only
 git rev-parse HEAD
-nvm install 24.22.1
 nvm use 24.22.1
-npm ci
-npm run test:storage-trial
-npm run check:remote-client
-npm run test:storage-trial:emulator
-nvm install 22.23.5
+if [ ! -d node_modules ]; then npm ci; fi
+# Solo la suite de emuladores afectada por las guardas posteriores a acd813a:
 nvm use 22.23.5
-npm ci --prefix remote --engine-strict
-node --test tests/runtime/storage-trial-startup.test.cjs
+if [ ! -d remote/node_modules ]; then npm ci --prefix remote --engine-strict; fi
+npm run test:storage-trial:emulator
 ```
 
 Los emuladores usan únicamente `demo-fullhouse-remote` y loopback, sin credenciales
-reales. **No autorizar activación hasta aprobar sus cinco casos pendientes.**
+reales. El propietario ya aprobó los cinco casos **sobre acd813a** (evidencia
+abajo). La repetición indicada arriba se limita al runtime modificado después;
+no volver a ejecutar las 45 regresiones, Chromium, startup ni auditorías previas
+sin un cambio que las afecte. Instalar dependencias solo si faltan; lockfiles sin
+cambios. Instalar `remote/` con Node22 si aún no está disponible; no usar Node22
+para reinstalar las dependencias raíz que requieren Node24.
+Si una versión de Node falta tras reiniciar Cloud Shell, instalar personalmente
+esa versión fijada con `nvm install 24.22.1` o `nvm install 22.23.5` antes de usarla.
+**Antes de activar: aprobar la suite de emuladores del commit final; no atribuirle
+automáticamente el 5/5 antiguo.**
 Si la descarga falla, conservar el error, no usar Firebase real como sustituto.
 
 Preparar el archivo privado sin sobrescribir uno existente:
@@ -357,11 +371,64 @@ validado), conservando UUID por defecto. La primera invocación de emuladores
 detectó una sanitización que eliminaba su propia ruta de caché; se corrigió sin
 cambiar puertos/proyecto ni habilitar fallback.
 
-La suite de emuladores se intentó de nuevo con caché local correcta:
-falló la descarga de `cloud-firestore-emulator-v1.22.0.jar`; **no arrancaron los
-cinco tests**. Requieren ejecución en Cloud Shell antes de autorizar activación.
+El intento anterior de Codex con caché local correcta falló al descargar
+`cloud-firestore-emulator-v1.22.0.jar`; no arrancaron las pruebas. Se conserva
+ese resultado histórico separado del 5/5 posterior informado por el propietario.
+No se volvió a intentar la descarga: no existe el JAR en el entorno recuperado
+y su host sigue fuera de los destinos habilitados. No se presentan pruebas con
+puertos simulados como si fueran Firestore/Storage emulados.
 La prueba opcional Chromium requiere Playwright ya disponible en el entorno:
 `npm run test:storage-trial:browser`; no se añade dependencia al repositorio.
+
+### Evidencia de emuladores confirmada por el propietario
+
+Ejecución desde Google Cloud Shell proporcionada por el propietario al retomar
+la tarea, **no realizada por Codex**:
+
+- Commit: `acd813a60d742079ada950ee69bd18b84c3b6eda`.
+- Node **22.23.5**; comando **`npm run test:storage-trial:emulator`**.
+- Proyecto ficticio **`demo-fullhouse-remote`**; Authentication, Firestore y Storage
+  iniciados correctamente. Firestore Emulator **v1.22.0**, edición **Standard**;
+  Storage Rules Runtime **v1.1.3**.
+- **5/5 aprobadas**, cero fallos, cancelaciones, omisiones o TODO, **salida 0**.
+  Emuladores detenidos correctamente. No se informó duración; no se inventa.
+
+| Caso ejecutado por el propietario | Resultado |
+| --- | --- |
+| Emulated Auth, two accounts, immutable Storage snapshots and Firestore receipts confirm exact hashes | Aprobado |
+| Bidirectional remote scope, missing identity and owner injection are rejected without replacing heads | Aprobado |
+| Two data transactions race on the same base: one publication, no duplicate identity | Aprobado |
+| Real emulated TX rollback and lost response preserve retriable receipt; restore retains later snapshots | Aprobado |
+| Free denial, transactional pause and total close keep data/usage rather than deleting them | Aprobado |
+
+Esto demuestra el flujo contra **servicios emulados** en ese commit. No demuestra
+IAM, Auth/App Check reales en la release activa, autorización de los dos UID
+reales, persistencia remota de staging, costes o aislamiento real. No se ha
+desplegado ni activado el candidato.
+
+### Aplicabilidad de pruebas y verificación focalizada de la recuperación
+
+- Las **45 regresiones** conservan validez: `remote-client/` no cambió después
+  de acd813a. No se repitieron. Los **19/19 Node24**, **21/21 Node22** y el flujo
+  Chromium de tres perfiles se conservaron desde la ejecución anterior; cubrieron
+  las guardas de corpus, la equivalencia proyecto ID/número y la exigencia de los
+  siete controles antes de iniciar la página. No se reejecutaron suites completas.
+- Lo último que faltaba verificar era el endurecimiento de la configuración
+  privada y de los archivos/directorios de artefacto. Se amplió la regresión
+  existente para un archivo de variables enlazado y se ejecutó **solo ese caso**:
+  **1/1 Node24.22.1 y el mismo 1/1 Node22.23.5**, cero fallos/canceladas/omitidas/TODO.
+  Incluye fechas de tipo incorrecto, mutación de artefacto y autorización/hash.
+  Al editar la prueba se corrigió una declaración local duplicada; no se modificó
+  el runtime para hacerla pasar ni se ocultó el error bajo BUG-05.
+- El **5/5 de emuladores pertenece a acd813a**. El runtime posterior añade bloqueo
+  de contenido/recibos ajenos y lectura de la base antes de save/restore. Aunque
+  contrato, servicio v1, TX, controles, runner y archivo de cinco tests siguen
+  iguales, sus rutas sí atraviesan ese wrapper modificado. Por eso el procedimiento
+  pide validar esa única suite sobre el commit final antes del ensayo real;
+  no da por aprobado automáticamente el candidato final en emuladores.
+
+Se revisaron además diferencias, enlaces y archivos protegidos, sin solicitar
+credenciales ni ejecutar auditorías, despliegues o peticiones a servicios reales.
 
 Las PR35/37/39 siguen como evidencia histórica: no se repitieron sus auditorías o
 ensayos reales. Los seis TODO anteriores y BUG-05 público no se declaran resueltos.

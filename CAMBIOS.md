@@ -1,3 +1,22 @@
+# Comercial · issue40: recuperación, evidencia de emuladores y cierre de preparación
+
+- Recuperado acd813a remoto sin reconstruir: 21 rutas del checkpoint, tres archivos
+  nuevos y tres documentos existentes adicionales conservados en 8cdfdcc (27 rutas
+  frente a main; el recuento inicial de 24 omitía tres documentos). No pruebas activas.
+- Propietario confirmó 5/5 emuladores sobre acd813a60d742079ada950ee69bd18b84c3b6eda,
+  Node22.23.5, demo-fullhouse-remote, Firestore v1.22.0 Standard y Storage Rules
+  Runtime v1.1.3: cero fallos/canceladas/omitidas/TODO, salida 0 y cierre correcto.
+  Evidencia de Cloud Shell separada de Codex y de Firebase real.
+- Conservados 19/19 Node24, 21/21 Node22, 45 regresiones y Chromium en tres perfiles.
+  Recuperación verificó solo la regresión afectada de config/artefacto: 1/1 en
+  Node24 y el mismo 1/1 Node22, sin repetir suites anteriores.
+- Los cinco casos del propietario prueban acd813a; el wrapper de corpus se endureció
+  después. Su revalidación de emuladores final se identifica expresamente, sin
+  extender la evidencia antigua ni repetir auditorías PR35/37/39.
+- Guía completa de autorización, preflight, activación, pruebas, pausa, cierre y
+  rollback. No activación, solicitudes reales, configuración Firebase o merge.
+  Premium positivo y 16 avisos moderados raíz continúan pendientes.
+
 # Comercial · issue40: almacenamiento v1 de dos cuentas, preparación optativa
 
 - Base main b49c6082; artefacto separado para dos UID privados, corpus sintético,
@@ -13,8 +32,9 @@
 - Codex: 19/19 Node24; mismos 19 + dos startup Node22 = 21/21; 45/45 regresiones
   cliente/durable; Chromium interceptado en tres perfiles (1280/390). Tipos/builds
   aprobados. Sin solicitudes a servicios reales, deploy, activación o merge.
-- Emuladores: descarga de Firestore falló; cinco casos no ejecutados, pendientes
-  en Cloud Shell antes de activación. Dieciséis avisos moderados raíz pendientes.
+- Emuladores: el intento inicial de Codex falló por descarga. El propietario
+  ejecutó después 5/5 sobre el checkpoint, registrado arriba; no Firebase real.
+  Dieciséis avisos moderados raíz pendientes.
   Plan, permisos, comandos, costes/límites y cierre:
   docs/COMMERCIAL_STORAGE_TWO_ACCOUNT_TRIAL.md.
 
