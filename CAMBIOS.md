@@ -1,3 +1,28 @@
+# Comercial · issue44: ensayo Premium y aceptación puntual, preparación desactivada
+
+- Base ed1a551 (PR43 fusionada). Un artefacto optativo reutiliza Planner v1,
+  sesiones/IDB, recibos y medios. Foto sintética pequeña desde el Planner, lectura
+  con huella en otro perfil, pruebas Free/tras revocar, restore textual exacto,
+  recuperación tras recarga y negativas explícitas de pausa/cierre.
+- Plan offline e inventario dirigido desde la identidad cerrada remotev1-00005-wag.
+  Capacidad real obligatoria antes de aprobar; transición con huella sin borrar
+  datos/uso ni ampliar64MiB. Un grant staging-owner por una hora, solo del propio
+  ensayo; se rechazan derechos ajenos, revocación explícita y no destructiva.
+- Tercer UID preparado fuera de allowlist para una lectura negativa al backend
+  con Auth/App Check real, únicamente después de alta/autorización del propietario.
+  Informes automáticos acotados sin UID/credenciales/contenidos. El descarte de
+  acuse es deliberado **después de verificar commit**, no pérdida accidental real.
+- Codex:14/14 pruebas nuevas en Node24 y14/14 en Node22;59/59 regresiones
+  focalizadas. Chromium156 con cuatro perfiles/IDB nativa/1280 y390px/teclado,
+  todo tráfico interceptado, cero erroresJS. Check/app sincronizado y cliente TS
+  correctos; build habitual13 archivos y sin conexión remota.
+- Nuevos emuladores pendientes: descarga Firestore JAR1.22.0 bloqueada. No se
+  sustituyen por servicios reales. No se repiten auditorías/suites no afectadas.
+- Sin operaciones reales, IAM/reglas/despliegues, cambios al Planner público ni
+  dependencias. Ensayo real pendiente;16 avisos moderados raíz, privacidad,
+  cuotas/retención, suscripciones/soporte, BUG05 y seis TODO conservados.
+  Guía y comandos: docs/COMMERCIAL_PREMIUM_ACCEPTANCE.md.
+
 # Comercial · PR43: ensayo real del Planner concluido y cierre documentado
 
 - Evidencia proporcionada por el propietario sobre el commit funcional

@@ -1,5 +1,10 @@
 # Planner v1 conectado · issue #42
 
+Preparación posterior del ensayo único pendiente (issue44):
+[Premium y aceptación puntual](COMMERCIAL_PREMIUM_ACCEPTANCE.md). Usa la identidad
+cerrada PR43 descrita aquí y conserva cuotas/datos; no reutiliza el runner PR41.
+No convierte las observaciones parciales siguientes en verificaciones completas.
+
 Base `92a464678dd38bb7f1910d310df5c9809a3d917e`, PR41 fusionada. El propietario
 comunicó la conclusión del ensayo real de issue42 / PR43 sobre el commit funcional
 **`2a13b5b430e36085a8c8650cc01434086eed1310`**, seguido de su cierre operativo.

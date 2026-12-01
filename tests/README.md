@@ -1,5 +1,33 @@
 # Base de regresión de Fullhouse
 
+## Premium y aceptación puntual del Planner (issue44, solo preparación)
+
+`npm run test:premium-trial`:14/14 Node24.22.1 y los mismos14/14 con
+Node22.23.5, puertos simulados y fake-indexeddb. Incluye inventario/capacidad,
+grant propio/ausente/vencido/ajeno, cambios antes de TX, imágenes privadas,
+restauración exacta y posterior conservada, recuperación antes de envío y descarte
+deliberado tras commit verificado, cierre/pausa, ámbitos e instrumentación aislada.
+Regresiones focalizadas cliente/durable/medios/Planner conectado:59/59.
+`npm run check` y `npm run check:remote-client` correctos; build habitual13 archivos,
+sin módulo Premium ni conexión remota; Planner público sin cambios.
+
+`npm run test:premium-trial:browser`: Chromium156, cuatro perfiles,1280/390px,
+SDK/tráfico interceptados e IDB nativa, Planner real/foto procesada, segundo perfil
+y huella, aislamiento/Free/revoke/tercer UID, restore exacto/recargas/recibos,
+pausa/cierre por RPC, informes sin contenido, teclado y originales locales; cero
+erroresJS. No acredita Firebase real, Firefox/WebKit ni dispositivo físico.
+Requiere Playwright y Chromium disponibles; no se añaden dependencias.
+
+`npm run test:premium-trial:emulator`: tres casos preparados contra Auth/Firestore/
+Storage en demo-fullhouse-remote. **No ejecutados**: descarga de Firestore1.22.0
+falló en este entorno. Ejecutar en Cloud Shell con Node24, sin fallback real.
+No atribuirle los3/3 históricos PR43 ni5/5 PR41 del propietario.
+
+[Guía por acción, resultado esperado e informe seguro](../docs/COMMERCIAL_PREMIUM_ACCEPTANCE.md).
+Los resultados reales siguen pendientes de autorización. Se conservan BUG05,
+seis TODO y revisión separada de16 avisos moderados raíz. No se repiten las
+auditorías ni las suites históricas completas no afectadas.
+
 ## Almacenamiento v1, dos cuentas: preparación optativa (issue40)
 
 `npm run test:storage-trial`: 19 casos enfocados de artefacto/aprobación, controles,

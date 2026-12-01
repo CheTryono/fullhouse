@@ -84,7 +84,7 @@ function render(){
   const workspace=plannerPort(lease.session,localStorage,()=>valid(lease),planner=>{
     if(lease.planner)return;lease.planner=planner;lease.drafts=new DraftCheckpoints(planner,lease.session,lease.store,(window as any).FullhouseLabBuild,lease.frame.contentDocument!);lease.drafts.onChange(()=>{if(valid(lease)){const label=status.querySelector<HTMLElement>('[data-draft]');if(label){label.dataset.draft=lease.drafts!.status;label.textContent=lease.drafts!.message;}}});
     if(options.connected){
-      // Trial is Free-only. Leave existing bytes and local tools untouched.
+      // Default connected trial is Free-only; the opt-in acceptance hook supplies images.
       if(!options.images?.(lease.session))planner.saveEvidence=async()=>{planner.notice('Las nuevas fotografías en la nube requieren Premium. Este ensayo permite texto; tus fotografías anteriores se conservan.');};
       planner.importData=(event:any)=>{event.target.value='';planner.notice('La importación está desactivada en este ensayo. No se han asociado datos locales a tu cuenta.');};
       planner.reset=()=>{planner.notice('No se restablecen datos desde el ensayo conectado. Usa las revisiones y la recuperación explícita.');};

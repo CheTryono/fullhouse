@@ -20,8 +20,8 @@ function assess(s,c,ms=Date.now()){
   try{check(ledger.exists&&ledgerCheck(ledger.data()).complete===true,slot+':media-inventory-incomplete');}catch{issues.push(slot+':media-inventory-unverified');}
   check(h?.uid===c.uids[i]&&h.format===1&&Number.isSafeInteger(h.sequence)&&h.sequence>0&&rev?.uid===h.uid&&rev.revisionId===h.revisionId&&rev.sequence===h.sequence&&/^[a-f0-9]{64}$/.test(rev.backupHash||'')&&/^[a-f0-9]{64}$/.test(rev.snapshotHash||'')&&Number.isSafeInteger(rev.snapshotBytes)&&rev.snapshotBytes>0&&rev.snapshotBytes<=32768&&rev.photoCount===0,slot+':textual-base-unverified-or-too-large');
   const operations=(c.restoreSlot===slot?5:0)+(c.premiumSlot===slot?4:1),bytes=(c.restoreSlot===slot?17*1024*1024:0)+(operations-(c.restoreSlot===slot?1:0))*128*1024;
-  const item={slot,remainingOperations:24-(q?.totalOperations??24),remainingReservedBytes:CAP-(q?.reservedBytes??CAP),remainingRpc:240-(q?.day===Math.floor(ms/86400000)?q.dayRpc:0),neededOperations:operations,neededReservedBytes:bytes};capacity.push(item);
-  check(item.remainingOperations>=operations&&item.remainingReservedBytes>=bytes&&item.remainingRpc>=80,slot+':insufficient-capacity-no-reset');
+  const item={slot,remainingOperations:Math.min(24-(q?.totalOperations??24),24-(q?.day===Math.floor(ms/86400000)?q.dayOperations:0)),remainingDownloadBytes:8*1024*1024-(q?.day===Math.floor(ms/86400000)?q.dayReadBytes:0),neededDownloadBytes:2*1024*1024,remainingReservedBytes:CAP-(q?.reservedBytes??CAP),remainingRpc:240-(q?.day===Math.floor(ms/86400000)?q.dayRpc:0),neededOperations:operations,neededReservedBytes:bytes};capacity.push(item);
+  check(item.remainingOperations>=operations&&item.remainingReservedBytes>=bytes&&item.remainingRpc>=80&&item.remainingDownloadBytes>=item.neededDownloadBytes,slot+':insufficient-capacity-no-reset');
  }
  return {canStart:issues.length===0,issues,capacity,stateHash:fingerprint(s),previousTrialId:PREVIOUS,heads:s.slice(3,5).map((h,i)=>({slot:i?'B':'A',revisionId:h.data()?.revisionId??null,backupHash:s[i+9]?.data()?.backupHash??null})),usagePreserved:true};
 }
