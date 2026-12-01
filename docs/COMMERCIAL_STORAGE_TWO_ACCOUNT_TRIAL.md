@@ -6,7 +6,13 @@ ensayo real completado y cerrado satisfactoriamente, según el propietario**, so
 Codex no realizó esas operaciones ni las repite: esta actualización es solo
 documental. El planificador público sigue desconectado del almacenamiento remoto.
 
-### Identidad operativa cerrada tras el ensayo
+La identidad cerrada vigente después del ensayo posterior PR43 es
+**`remotev1-00005-wag`**, build `aadeaa64-196a-42e4-82e1-bc3c72a2919d`, mismo
+hash de código cerrado. [Identidad completa y límites de evidencia de PR43](COMMERCIAL_CONNECTED_PLANNER.md).
+La tabla y los resultados siguientes conservan el cierre propio de PR41; no se
+presentan como observaciones de la revisión vigente ni como pruebas del nuevo Planner.
+
+### Identidad operativa cerrada tras PR41 — histórica
 
 | Dato confirmado por el propietario | Valor |
 | --- | --- |
@@ -522,9 +528,10 @@ dependencias y lockfiles intactos, sin npm audit/fix. Firefox, WebKit y teléfon
 físicos no probados. Chromium con viewport móvil no equivale a Android/iPhone.
 
 El ensayo queda completado y cerrado con el alcance de estas dos cuentas y corpus
-sintético. **Siguen pendientes la fotografía Premium positiva, la integración del
-Planner, la prueba real de un tercer UID fuera de la allowlist (solo sintética)
-y la revisión de los 16 avisos moderados raíz.** Los límites de capacidad/abuso,
+sintético. Al cerrar PR41 quedaba pendiente conectar el Planner; el ensayo posterior
+PR43 ya concluyó, con lagunas explícitas de evidencia en su guía. **Siguen pendientes
+la fotografía Premium positiva, la prueba real de un tercer UID fuera de la allowlist
+(solo sintética) y la revisión de los 16 avisos moderados raíz.** Los límites de capacidad/abuso,
 privacidad/retención/borrado y paridad/UX siguen sujetos a sus revisiones específicas.
 El planificador público continúa local; conectar el almacenamiento validado y
 una beta limitada requiere una nueva entrega y autorización, no reabrir este ensayo.

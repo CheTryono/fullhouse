@@ -1,10 +1,34 @@
 # Planner v1 conectado · issue #42
 
-Base `92a464678dd38bb7f1910d310df5c9809a3d917e`, PR41 fusionada. Variante
-optativa para las dos cuentas de ensayo existentes. **Sin activación, solicitudes
-reales, despliegue, cambio de IAM/reglas o importación de datos en esta entrega.**
-Pages, la compilación habitual de Staging y `app.tsx`/`app.js` siguen locales.
-No se incorpora el motor histórico experimental v2.
+Base `92a464678dd38bb7f1910d310df5c9809a3d917e`, PR41 fusionada. El propietario
+comunicó la conclusión del ensayo real de issue42 / PR43 sobre el commit funcional
+**`2a13b5b430e36085a8c8650cc01434086eed1310`**, seguido de su cierre operativo.
+Los guardados desde Planner y la recuperación de un borrador se confirmaron;
+la restauración y la supervivencia del candidato tras recarga tienen evidencia
+parcial, detallada al final. No se equiparan con las pruebas locales de Codex.
+
+**Actualización exclusivamente documental:** Codex no repite pruebas,
+compilaciones, auditorías, solicitudes a servicios ni despliegues, ni cambia código,
+dependencias, IAM, infraestructura, controles o datos. Pages y el Staging habitual
+siguen locales; la página temporal conectada fue retirada por el propietario.
+No se incorpora el motor histórico experimental v2 ni se autoriza una beta abierta.
+
+## Identidad cerrada vigente tras PR43 — informe del propietario
+
+| Dato | Valor |
+| --- | --- |
+| Proyecto / función / región | fullhouse-staging / remoteV1 / us-central1 |
+| Código cerrado | `1e930e8ac0ef2ea68ce707abc013e07e4f31d53532370b0e72a3958195dfd1af` |
+| Nueva revisión cerrada | `remotev1-00005-wag` |
+| Build | `aadeaa64-196a-42e4-82e1-bc3c72a2919d` |
+| Digest | `sha256:3ba0197a28d5b61ba9a355a8f9f2d693903003e62a7fbbc379d11530058ea612` |
+| Reversión / verificación posterior | `rollback-verified` 7/7 y `closed-release-verified` 7/7 |
+
+El hash de código coincide con el cierre anterior; revisión, build y digest son
+nuevos. `remotev1-00003-nul` corresponde al cierre histórico de PR41, y PR35
+conserva su evidencia original. Ninguno se presenta como inspección de esta revisión.
+Accesos A/B y escrituras quedaron deshabilitados, con uso conservado, según el
+propietario. Esto no afirma que se hayan deshabilitado o eliminado usuarios en Auth.
 
 ## Implementación y datos
 
@@ -109,7 +133,7 @@ La pausa/cierre participan en las transacciones de datos; no se anuncia una fila
 parcial como guardada. Una subida previa puede dejar un objeto huérfano privado;
 no se elimina automáticamente. No se conceden derechos Premium ni permisos nuevos.
 
-## Transición desde PR41 y cierre conocido
+## Transición histórica desde PR41 y cierre inicial del ensayo
 
 Identidad cerrada inicial aprobada por el propietario, **distinta de PR35**:
 
@@ -136,11 +160,20 @@ Es una transición dirigida de una sola generación de ensayo. Si caduca despué
 la transición, falla un deploy o la identidad operativa cambia, detenerse y revisar
 el estado conservado; no crear otro plan para resetear/reemplazar controles.
 
-## Procedimiento posterior — NO ejecutado por esta PR
+## Procedimiento preparado para el ensayo concluido — referencia histórica
 
-Primero revisar/fusionar la entrega y completar la suite nueva de emuladores.
-No autoriza activar usuarios generales. Usar únicamente las dos cuentas existentes
-y datos sintéticos nuevos; los datos de PR41 permanecen y se leen como base.
+La secuencia siguiente se conserva para explicar el plan original, no para
+repetir operaciones. El propietario ejecutó el ensayo y su cierre; la evidencia
+al final especifica qué se confirmó y qué objetivos de esta secuencia no quedaron
+plenamente demostrados. La suite de emuladores ya fue aprobada por el propietario.
+No se solicita otra ejecución ni se autoriza activar usuarios generales.
+
+**No reutilizar este procedimiento para reabrir el ensayo.** El runner conserva
+la identidad inicial `remotev1-00003-nul` y la transición desde los controles de
+PR41. Hoy la revisión cerrada es `remotev1-00005-wag` y los controles pertenecen al
+trial de PR43. Las constantes y guardas no se modifican en esta actualización;
+cualquier ensayo futuro requiere revisar esas precondiciones y autorización nueva,
+sin resetear datos, cuotas o controles para hacerlas coincidir.
 
 1. **Preparar offline** en Cloud Shell, con dependencias web instaladas en Node24
    y backend en Node22. La suite nueva de emuladores usa el CLI raíz con Node24.
@@ -245,14 +278,15 @@ uso, pero no son un techo monetario ni sustituyen las alertas del presupuesto
 aprobado (~100 MXN/mes). No se estima ahorro o latencia sin medición real de esta
 variante. Retención y huérfanos siguen consumiendo almacenamiento después del cierre.
 
-Pendientes antes de beta: integración real en Staging todavía no ejecutada,
+Pendientes antes de beta: cerrar las lagunas de evidencia real descritas abajo
+(restauración exacta, candidato/acuse y denegaciones UI tras pausa/cierre),
 Premium positivo/carga privada, tercer UID fuera de allowlist real (solo sintético),
 triage de los **16 avisos moderados raíz**, cuotas de producto/abuso, privacidad,
 retención/borrado, suscripciones y soporte. Firefox, WebKit y teléfonos físicos
 no probados. Chromium móvil es viewport de escritorio. No se declara resuelto
 BUG05 ni completadas las seis pruebas TODO históricas.
 
-## Evidencia de esta entrega
+## Evidencia local y sintética anterior de Codex
 
 Checkpoint de implementación conservado en `a26f655`; el ajuste final difiere
 App Check hasta una llamada de datos autorizada y se revalidó en Chromium. Codex ejecutó 13/13 casos nuevos en Node24
@@ -260,9 +294,91 @@ y los mismos 13/13 en Node22, 270 regresiones afectadas, subconjunto final35/35 
 11/11 del helper de credenciales. Chromium nuevo pasó en tres perfiles y cinco
 paletas; regresiones 3B y 3B.2 con Auth emulado también pasaron. La suite nueva de
 Auth/Firestore/Storage quedó bloqueada antes de ejecutar tres casos por descarga
-del JAR. No se considera aprobada.
+del JAR. Ese intento no ejecutó casos ni produjo aprobaciones de Codex.
 
-Las pruebas locales/sintéticas de Codex y el intento de emuladores se detallan
-en `tests/README.md`. Los resultados reales de PR35/37/39/41 permanecen atribuidos
-al propietario en sus informes originales; no certifican esta variante nueva y
-no se repitieron. No se han ejecutado los pasos operativos anteriores.
+Las pruebas locales/sintéticas de Codex y su intento de emuladores se conservan
+en `tests/README.md`. El bloqueo de descarga fue el resultado de Codex en esa
+preparación; el propietario aprobó después los tres casos en Cloud Shell.
+Los resultados reales de PR35/37/39/41 permanecen en sus informes originales y
+no se repitieron. El ensayo real siguiente tiene autoría y límites propios.
+
+
+## Ensayo real de PR43 — evidencia proporcionada por el propietario
+
+Esta sección registra el informe del propietario sobre el commit funcional
+`2a13b5b430e36085a8c8650cc01434086eed1310`. **Codex no ejecutó ni volvió a
+comprobar estas operaciones.** No se incorporan credenciales, UID, respaldos o
+paquetes de recuperación privados. No se infieren versiones o métricas no aportadas.
+
+### Emuladores, preparación y despliegue
+
+- Emuladores en Cloud Shell: **3/3 aprobados**, Node **24.22.1**, salida **0**.
+  Evidencia separada del intento local bloqueado de Codex y de Firebase real.
+- Preflight satisfactorio: **`canStart: true`**, cuentas cerradas y uso/revisiones
+  anteriores conservados. No se exige vaciar las cuentas para explicar el resultado.
+- Transición de controles deshabilitados confirmada, sin reiniciar cuotas ni
+  eliminar datos.
+
+| Identidad del ensayo | Valor proporcionado |
+| --- | --- |
+| Trial ID | `2ff0bd5b-f0a1-4817-9f3f-68c32d755a9f` |
+| Plan hash | `154ea3d5ed351e50746cc3337d851ad082b90033a4449c575d0c8d37295c1c4b` |
+| Release de ensayo | `fe05da2bb9f43c95710a970e1dcd1b3b6c25333849c43c52e07f4096141b4f44` |
+| Revisión | `remotev1-00004-fus` |
+| Build | `38a62080-4284-426d-83af-51c3aa1765fc` |
+| Digest | `sha256:8b1b24c376cef8dc937b000e699c1879c327dc5d557ed8ce97bdf148e14f40fd` |
+| Despliegue | **7/7 verificado** |
+
+### Resultados funcionales y alcance real de la evidencia
+
+| Comprobación informada | Clasificación |
+| --- | --- |
+| Apertura inicial de lectura: A recibió su revisión anterior de PR41, B bloqueada | Confirmado por el propietario |
+| Apertura de escrituras para ambas cuentas | Confirmado por el propietario |
+| Guardados desde el Planner real con huella verificada; datos independientes A/B | Confirmado por el propietario; no se aportó un valor de hash para reproducir aquí |
+| A2 cargó explícitamente servidor y la UI indicó conservar la copia de recuperación del candidato anterior | Confirmado como acción y mensaje de interfaz; no se extrapola a verificación independiente por hash de la copia |
+| Recuperación de un borrador después de recargar | Confirmada por el propietario |
+| Consulta y exportación de una revisión posterior | Realizadas, según el propietario |
+| Restauración que pareció recuperar el contenido anterior | **Observación parcial**: sin certeza plena, igualdad exacta de huellas ni restauración integral demostradas |
+| Supervivencia del candidato al recargar durante desconexión | **Observación parcial**: no acredita identidad estable del candidato ni pérdida real de acuse |
+
+Últimas revisiones **observadas**, no una prueba de que fueran cabezas simultáneas
+ni de cómo se originó cada una:
+
+| Sesión | Revisión observada |
+| --- | --- |
+| A1 | `39906109-a1b7-47a1-8b0b-25199740a696` |
+| A2 | `63784ced-5aa6-4e3a-b039-e9e2357a4e4a` |
+| B | `9cc4b308-2368-4064-8e61-3aa27a978e5f` |
+
+No se convierten estas observaciones en demostraciones de conflicto CAS,
+idempotencia o recuperación por recibo desde esta interfaz. Su cobertura local,
+simulada y de emuladores se conserva por separado. PR41 sí tiene su propia
+evidencia real de recibos/restauración/huellas, pero no completa automáticamente
+las lagunas del nuevo ensayo del Planner.
+
+### Cierre operativo comunicado
+
+- Reanudación de escrituras confirmada.
+- **`pause-confirmed` y `close-confirmed`**: accesos de ambas cuentas finalmente
+  deshabilitados, escrituras deshabilitadas y uso conservado. **No hay evidencia
+  explícita suficiente del rechazo desde la interfaz después de pausa/cierre.**
+  Confirmar controles no demuestra por sí solo esas denegaciones de la UI.
+- **`rollback-verified` y `closed-release-verified`, 7/7 cada uno**, hacia el código
+  cerrado `1e930e8ac0ef2ea68ce707abc013e07e4f31d53532370b0e72a3958195dfd1af`.
+  Nueva revisión **`remotev1-00005-wag`**, build
+  **`aadeaa64-196a-42e4-82e1-bc3c72a2919d`**, digest
+  **`sha256:3ba0197a28d5b61ba9a355a8f9f2d693903003e62a7fbbc379d11530058ea612`**.
+- Hosting habitual de Staging restaurado con **13 archivos**, sin la página
+  temporal conectada. Retirada comprobada por el propietario con **curl/cmp**:
+  «Página de ensayo retirada correctamente».
+- Autorizaciones temporales retiradas de Cloud Shell. No se infiere de ello
+  una modificación de roles IAM.
+
+El ensayo concluyó y quedó cerrado; no es una certificación completa de beta.
+Permanecen pendientes las observaciones parciales y las denegaciones UI citadas,
+**Premium positivo**, **tercer UID real fuera de allowlist** (solo sintético),
+revisión precomercial de **16 avisos moderados raíz**, privacidad, cuotas/abuso,
+retención/borrado, suscripciones y soporte. BUG05 y los **seis TODO históricos**
+no se declaran resueltos. Esta actualización no modifica el plan, los hashes
+funcionales ensayados ni las guardas para volver a operar: solo registra evidencia.

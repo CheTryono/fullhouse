@@ -1,4 +1,34 @@
-# Comercial · issue42: Planner v1 conectado, variante optativa desactivada
+# Comercial · PR43: ensayo real del Planner concluido y cierre documentado
+
+- Evidencia proporcionada por el propietario sobre el commit funcional
+  2a13b5b430e36085a8c8650cc01434086eed1310. Emuladores Cloud Shell 3/3,
+  Node 24.22.1, salida 0. Codex conserva su intento anterior bloqueado y sus
+  pruebas locales/simuladas como evidencia distinta; no repite operaciones.
+- Preflight canStart:true, controles cerrados, datos/revisiones/uso conservados;
+  transición deshabilitada sin reset. Trial 2ff0bd5b-f0a1-4817-9f3f-68c32d755a9f,
+  plan 154ea3d5…5c1c4b, release fe05da2b…b4f44; deploy 7/7,
+  remotev1-00004-fus, build 38a62080-4284-426d-83af-51c3aa1765fc.
+- A leyó su revisión PR41 y B fue bloqueada; luego escritura A/B abierta y
+  guardados con huella verificada, datos independientes. A2 eligió servidor y
+  la UI indicó conservar recuperación del candidato. Borrador recuperado tras
+  recarga; consulta/exportación de revisión posterior realizadas.
+- Restauración visual parcial: sin igualdad exacta de huellas ni restauración
+  integral demostradas. Candidato tras desconexión/recarga: observación parcial,
+  sin identidad estable ni pérdida real de acuse demostradas.
+- Reanudación de escrituras y pause-confirmed/close-confirmed comunicados;
+  accesos A/B y escrituras deshabilitados, uso conservado. No evidencia explícita
+  suficiente de denegaciones UI tras pausa/cierre.
+- Rollback/verificación 7/7 cada uno al mismo código cerrado 1e930e8a…d1af,
+  nueva identidad remotev1-00005-wag, build aadeaa64-196a-42e4-82e1-bc3c72a2919d,
+  digest sha256:3ba0197a…8ea612. PR41/PR35 conservan sus identidades históricas.
+- Hosting habitual restaurado: 13 archivos, página temporal retirada según
+  curl/cmp del propietario. Autorizaciones temporales Cloud Shell retiradas.
+- Solo documentación; runners/constantes funcionales intactos. Pendientes lagunas
+  de evidencia, Premium positivo, tercer UID real, 16 avisos moderados raíz,
+  privacidad, cuotas, retención, suscripciones y soporte. BUG05 y seis TODO
+  históricos sin resolver. Evidencia completa: docs/COMMERCIAL_CONNECTED_PLANNER.md.
+
+# Comercial · issue42: preparación inicial del Planner v1 conectado (histórico)
 
 - Base 92a4646 / PR41 fusionada. Se reutiliza el Planner real y se extrae la UI del
   laboratorio 3B/3B.2: mismo puerto, sesiones, candidatos IDB y borradores. La nueva

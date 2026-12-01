@@ -6,6 +6,12 @@
 > Los negativos Auth/App Check se preparan por separado en
 > [issue36](COMMERCIAL_AUTH_APPCHECK_NEGATIVES.md), sin activar el backend.
 
+> Referencia posterior: tras PR43, el propietario confirmó el cierre vigente
+> `remotev1-00005-wag`, build `aadeaa64-196a-42e4-82e1-bc3c72a2919d`.
+> [Código, digest y evidencia de PR43](COMMERCIAL_CONNECTED_PLANNER.md).
+> Los IDs, 34 controles y comandos de PR35 se conservan como historia;
+> no constituyen una inspección ni una autorización de la revisión actual.
+
 Esta entrega solo inspecciona. No modifica el artefacto, los ejecutores de
 deploy/delete/create, IAM, datos, usuarios, Hosting ni el cliente. Base:
 `7e613727dec05972a7f495601c64be8f1fa15f52`. La autorización de despliegue ya
