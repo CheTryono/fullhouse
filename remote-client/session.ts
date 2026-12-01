@@ -59,7 +59,7 @@ export class RemoteSession {
     const j=JSON.parse(raw) as Journal,p=j.pending;
     // Existing ordinary v1 journals without scope remain compatible. New isolated
     // trials require their exact prefix, including trial identity and account.
-    if(j.scope!==undefined&&j.scope!==this.prefix||this.prefix.startsWith('fullhouse-storage-trial:')&&j.scope!==this.prefix)throw Error('El paquete pertenece a otro alcance de recuperación.');
+    if(j.scope!==undefined&&j.scope!==this.prefix||['fullhouse-storage-trial:','fullhouse-connected-planner:'].some(prefix=>this.prefix.startsWith(prefix))&&j.scope!==this.prefix)throw Error('El paquete pertenece a otro alcance de recuperación.');
     if(j.format!==1||j.project!==this.project||j.uid!==this.uid||!p||p.operationId!==op||!id(op)||!['save','restore'].includes(p.kind)||!(p.baseRevision===null||id(p.baseRevision))||p.baseRevision!==(j.confirmed?.revisionId||null)||(p.kind==='restore'&&!id(p.restoreRevision)))throw Error('El candidato local no pertenece a esta cuenta/base.');
     if(canonical(p.backup)!==p.backup)throw Error('El candidato local fue alterado.');
     return j;

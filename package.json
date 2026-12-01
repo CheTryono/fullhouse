@@ -66,7 +66,12 @@
     "build:storage-trial-page": "node scripts/build-storage-trial-page.cjs",
     "test:storage-trial": "node --test --test-concurrency=1 tests/commercial-storage-trial*.test.cjs",
     "test:storage-trial:emulator": "node scripts/test-storage-trial-emulators.cjs",
-    "test:storage-trial:browser": "node tests/browser/storage-trial.cjs"
+    "test:storage-trial:browser": "node tests/browser/storage-trial.cjs",
+    "plan:connected-planner": "node scripts/connected-planner-ops.cjs --plan",
+    "build:connected-planner": "node scripts/build-connected-planner.cjs",
+    "test:connected-planner": "node --test tests/connected-planner*.test.cjs",
+    "test:connected-planner:browser": "node tests/browser/connected-planner.cjs",
+    "test:connected-planner:emulator": "node scripts/test-storage-trial-emulators.cjs --connected-planner"
   },
   "engines": {
     "node": ">=24.15.0 <25"

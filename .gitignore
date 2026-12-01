@@ -8,6 +8,9 @@ dist-auth-trial/
 dist-storage-trial/
 dist-storage-trial-page/
 staging/storage-trial.local.json
+staging/connected-planner.local.json
+dist-connected-planner-release/
+dist-connected-planner-page/
 dist-remote-gcloud-closed*
 .firebase/
 .env

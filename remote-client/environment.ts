@@ -16,3 +16,8 @@ export function stagingTrialScope(c:StagingConfig,origin:string,trialId:string):
  if(!/^[a-f0-9]{8}-[a-f0-9]{4}-4[a-f0-9]{3}-[89ab][a-f0-9]{3}-[a-f0-9]{12}$/.test(trialId))throw Error('Identidad de ensayo inválida.');
  const scope=Object.freeze({project:STAGING_PROJECT,database:'fullhouse-lab-storage-trial-'+trialId,prefix:'fullhouse-storage-trial:'+trialId+':',preferencePrefix:'fullhouse-storage-trial-pref:'+trialId+':'});known.add(scope);return scope;
 }
+// Separate from PR41 and ordinary account work: never adopts their pending work.
+export function connectedPlannerScope(c:StagingConfig,origin:string):Scope {
+ stagingScope(c,origin);
+ const scope=Object.freeze({project:STAGING_PROJECT,database:'fullhouse-lab-connected-planner-v1',prefix:'fullhouse-connected-planner:v1:',preferencePrefix:'fullhouse-connected-planner-pref:v1:'});known.add(scope);return scope;
+}

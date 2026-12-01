@@ -32,8 +32,10 @@ Free denegado en A/B; pausa y cierre confirmados. Rollback/verificación7/7 a
 código cerrado `1e930e8ac0ef2ea68ce707abc013e07e4f31d53532370b0e72a3958195dfd1af`.
 Hosting13 sin laboratorio, curl/cmp al index habitual. Es evidencia real del
 propietario, separada de emuladores y de Codex; no se repite en esta actualización.
-La identidad cerrada nueva no sustituye los IDs históricos de PR35. Premium
-positivo, Planner conectado, tercer UID real y 16 avisos raíz siguen pendientes.
+La identidad de cierre PR41 no sustituye los IDs históricos de PR35. El ensayo
+posterior del Planner PR43 concluyó con evidencia parcial, descrita al final;
+la identidad vigente es ahora `remotev1-00005-wag`. Premium positivo, tercer UID
+real y 16 avisos raíz siguen pendientes.
 [Plan de autorización, ejecución y reversión](../docs/COMMERCIAL_STORAGE_TWO_ACCOUNT_TRIAL.md).
 
 ## Negativos Auth/App Check del backend cerrado (issue36)
@@ -972,3 +974,97 @@ SDK Firebase real y emuladores Auth/Hosting: registro, correo, acceso, salida, c
 anterior/nueva y dos cuentas en 1280/390 px. No hay correo real ni proyecto real probado.
 Consultar [configuración y límites](../docs/COMMERCIAL_AUTH_STAGING.md). Los seis TODO
 de historia siguen explícitos. Las guardas comerciales v1 y su reproducción no cambian.
+
+
+## Comercial · issue42: Planner v1 conectado, opt-in de Staging
+
+Base `92a4646`, PR41 fusionada; checkpoint de implementación `a26f655`,
+con el ajuste final de inicialización diferida de App Check verificado en Chromium.
+El propietario ensayó después el commit funcional final
+`2a13b5b430e36085a8c8650cc01434086eed1310`; su evidencia consta abajo.
+La preparación reutilizó el Planner real y el puerto 3B/3B.2 sin activar el backend.
+Los comandos siguientes son referencia, no una petición de repetir pruebas.
+
+```sh
+npm run check
+npm run check:auth
+npm run check:remote-client
+npm run check:remote
+npm run test:connected-planner
+NODE_PATH=/workspace/.fullhouse-tools/node_modules npm run test:connected-planner:browser
+npm run test:connected-planner:emulator
+```
+
+Pruebas realizadas por **Codex localmente** (no por el propietario, no Firebase real):
+
+| Evidencia | Resultado y alcance |
+| --- | --- |
+| Tipos/build/sintaxis | `check`, `check:auth`, `check:remote-client`, `check:remote` aprobados; app.js sincronizado sin escribirlo |
+| Nuevas unitarias Node 24.22.1 | **13/13**, cero fallos/omitidas/TODO; puertos en memoria y fake-indexeddb. Contrato operativo, transición CAS conservando uso/cabezas, capacidad insuficiente, nuevas revisiones/restauración, scopes, eventos reales de Planner y builds aislados |
+| Mismas unitarias Node 22.23.5 | **13/13**, cero fallos/omitidas/TODO. No son otras trece pruebas independientes ni ejecución de Functions real |
+| Regresiones afectadas | **270/270** Auth/cliente/durable/staging/PR41/Planner público. Tras últimos ajustes compartidos se repitió el subconjunto Auth/staging/operaciones: **35/35**; no sumar ambos conjuntos como únicos |
+| Helper compartido Auth/App Check | **11/11** regresiones locales de PR39 tras exportar su allowlist de endpoints; no se repitió su ensayo remoto |
+| Nueva UI Chromium 156 | Tres perfiles independientes, 1280/390 px, cinco paletas y foco por teclado; cero errores JS. SDK Web real, firmas/tokens y TODO el tráfico de servicios interceptados. Crear/editar meta/rutina/evento, progreso, recibo/ID estable, reload, CAS, conflicto/archivo, cambio de cuenta, borrador/recuperación/salida durable, restauración, bloqueo Free/import/reset, red fallida, cuota inyectada/exportación. Caducidad permite copia local autenticada y cero llamadas de datos. Informes de plan/release/controles/endpoint incorrectos bloquean la preparación |
+| Regresión 3B Chromium | Auth emulado real + datos simulados: confirmación, pérdida de acuse, dos sesiones/CAS, cambio de cuenta y foto asíncrona; 1280/390, cero errores JS |
+| Regresión 3B.2 Chromium | Auth emulado real + datos simulados e IDB nativo: paquete de 12.003.289 bytes, PNG sintético de 7.871.688 bytes conservado/descargado por hash, recuperación en contexto nuevo, borradores/notas, cuota/aborto; cero errores JS. **No demuestra fotografía Premium en el backend real** |
+| Intento inicial de Codex: nuevos emuladores Auth/Firestore/Storage | **Bloqueado antes de ejecutar los tres casos nuevos**: no pudo descargarse cloud-firestore-emulator-v1.22.0.jar de storage.googleapis.com. En ese intento no se ejecutaron casos. El propietario confirmó después 3/3 en Cloud Shell, registrado por separado abajo |
+
+La suite nueva de emuladores usa proyecto `demo-fullhouse-remote` y puertos fijos;
+rechaza credenciales/configuración real. Usa SDK Admin/Auth y transacciones/objetos
+emulados; no es el despliegue HTTP real de Auth/App Check. Su fixture conserva
+revisiones/cabezas sintéticas anteriores al transicionar: no borra placeholders ni
+resetea uso. Solo puede ejecutarse en emuladores desechables.
+
+La cuota del recorrido nuevo se inyecta para comprobar la UX y que no se envía antes
+de IDB; no simula pérdida física de disco. La regresión durable anterior incluye
+la prueba de cuota del navegador. Los viewports no son Android/iPhone; Firefox,
+WebKit y dispositivos físicos no probados.
+
+No se repitió `npm test` global ni auditorías/solicitudes/ensayos de PR35/37/39/41.
+Se conservan los seis TODO históricos y la reproducción BUG05; las guardas PR19
+no recuperan definiciones ya perdidas. Los resultados reales 5/5 y almacenamiento
+PR41 siguen atribuidos al propietario y no certifican esta interfaz nueva.
+
+La suite de emuladores y el ensayo real fueron completados después por el
+propietario. Sus límites no se sustituyen por las garantías locales anteriores.
+[Guía y evidencia completa](../docs/COMMERCIAL_CONNECTED_PLANNER.md).
+
+### PR43 · Cloud Shell y ensayo real comunicados por el propietario
+
+Commit funcional ensayado: `2a13b5b430e36085a8c8650cc01434086eed1310`.
+Codex no ejecutó estas operaciones ni las repite en esta actualización documental.
+
+- Emuladores: **3/3 aprobados**, Node **24.22.1**, salida **0**. Es evidencia de
+  emuladores, separada tanto del intento local de Codex como de Firebase real.
+- Preflight satisfactorio `canStart:true`; cuentas cerradas, uso/revisiones
+  conservados. Transición deshabilitada sin reset de cuotas ni eliminación.
+- Trial `2ff0bd5b-f0a1-4817-9f3f-68c32d755a9f`, plan
+  `154ea3d5ed351e50746cc3337d851ad082b90033a4449c575d0c8d37295c1c4b`,
+  release `fe05da2bb9f43c95710a970e1dcd1b3b6c25333849c43c52e07f4096141b4f44`.
+  Deploy **7/7**, revisión `remotev1-00004-fus`, build
+  `38a62080-4284-426d-83af-51c3aa1765fc`; digest completo en la guía.
+- A recibió su revisión PR41 y B fue bloqueada en lectura inicial. Apertura de
+  escrituras A/B confirmada; guardados con huella verificada y datos independientes.
+  A2 eligió servidor y la interfaz indicó conservar la copia de recuperación.
+  Borrador recuperado tras recarga; consulta/exportación de revisión posterior.
+- **Restauración parcial observada**, sin certeza plena ni igualdad de huellas
+  o restauración integral demostradas. **Candidato tras desconexión/recarga:
+  observación parcial**, sin identidad estable ni pérdida real de acuse acreditadas.
+  Los IDs A1/A2/B observados se conservan en la guía sin inferir cabezas simultáneas.
+- Reanudación de escrituras, `pause-confirmed` y `close-confirmed`: accesos A/B
+  y escrituras deshabilitados al final, uso conservado. **No evidencia explícita
+  suficiente de los rechazos desde la UI después de pausa/cierre.**
+- `rollback-verified` y `closed-release-verified`: **7/7 cada uno**, mismo código
+  `1e930e8ac0ef2ea68ce707abc013e07e4f31d53532370b0e72a3958195dfd1af`, nueva
+  revisión cerrada **`remotev1-00005-wag`**, build
+  **`aadeaa64-196a-42e4-82e1-bc3c72a2919d`**, digest
+  **`sha256:3ba0197a28d5b61ba9a355a8f9f2d693903003e62a7fbbc379d11530058ea612`**.
+- Hosting habitual: **13 archivos**, página temporal retirada; curl/cmp del
+  propietario devolvió «Página de ensayo retirada correctamente». Autorizaciones
+  temporales de Cloud Shell retiradas; no se infieren cambios IAM.
+
+Permanecen pendientes las lagunas reales anteriores, Premium positivo, tercer UID
+real fuera de allowlist (solo sintético), 16 avisos moderados raíz, privacidad,
+cuotas/abuso, retención/borrado, suscripciones y soporte. BUG05 y seis TODO
+históricos no se declaran resueltos. No se han repetido pruebas, compilaciones,
+auditorías, solicitudes a servicios o despliegues; solo se revisa el diff documental.

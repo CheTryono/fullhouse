@@ -1,5 +1,5 @@
 import { initializeApp, type FirebaseOptions } from 'firebase/app';
-import { getAuth, setPersistence, browserSessionPersistence, connectAuthEmulator,
+import { getAuth, setPersistence, browserSessionPersistence, inMemoryPersistence, connectAuthEmulator,
   onIdTokenChanged, createUserWithEmailAndPassword, signInWithEmailAndPassword,
   signOut, sendEmailVerification, sendPasswordResetEmail, reload, getIdToken,
   applyActionCode, verifyPasswordResetCode, confirmPasswordReset, type User } from 'firebase/auth';
@@ -12,10 +12,10 @@ export function validateConfig(value:unknown,hostname:string):RuntimeConfig {
   if(c.emulatorUrl){const u=new URL(c.emulatorUrl);if(!['localhost','127.0.0.1','[::1]'].includes(hostname)||!['localhost','127.0.0.1','[::1]'].includes(u.hostname)||u.protocol!=='http:'||u.username||u.password||u.search||u.hash||u.pathname!=='/'||!c.firebase.projectId?.startsWith('demo-'))throw Error('El emulador solo se permite en loopback con un proyecto demo-.');}
   return {firebase:{...c.firebase},...(c.emulatorUrl?{emulatorUrl:c.emulatorUrl}:{})};
 }
-export async function connectFirebase(config:RuntimeConfig){
+export async function connectFirebase(config:RuntimeConfig,memoryOnly=false){
   const app=initializeApp(config.firebase),auth=getAuth(app);
   if(config.emulatorUrl)connectAuthEmulator(auth,config.emulatorUrl,{disableWarnings:true});
-  await setPersistence(auth,browserSessionPersistence);
+  await setPersistence(auth,memoryOnly?inMemoryPersistence:browserSessionPersistence);
   return {
     get user(){return auth.currentUser;},
     watch(listener:(user:User|null)=>void,onError:(e:unknown)=>void){return onIdTokenChanged(auth,listener,onError);},

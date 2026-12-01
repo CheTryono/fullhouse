@@ -1,8 +1,8 @@
 'use strict';
 const fs=require('node:fs'),path=require('node:path'),{build}=require('esbuild'),root=path.resolve(__dirname,'..');
-async function buildStaging({emulator=false,configFile=path.join(root,'staging/firebase-config.local.json')}={}){
+async function buildStaging({emulator=false,configFile=path.join(root,'staging/firebase-config.local.json'),out=path.join(root,'dist-staging')}={}){
  require('node:child_process').execFileSync(process.execPath,[path.join(root,'scripts/check-build.cjs')],{cwd:root,stdio:'pipe'});
- const out=path.join(root,'dist-staging');fs.rmSync(out,{recursive:true,force:true});fs.mkdirSync(out,{recursive:true});
+ fs.rmSync(out,{recursive:true,force:true});fs.mkdirSync(out,{recursive:true});
  // Only public files; no laboratory, history modules, source maps or credentials.
  for(const file of ['app.js','styles.css','logo.svg'])fs.copyFileSync(path.join(root,file),path.join(out,file));fs.cpSync(path.join(root,'vendor'),path.join(out,'vendor'),{recursive:true});
  for(const [source,target]of [['index.html','index.html'],['auth.css','auth.css']])fs.copyFileSync(path.join(root,'staging',source),path.join(out,target));
