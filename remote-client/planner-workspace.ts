@@ -8,6 +8,8 @@ export interface WorkspaceOptions {
  connected?:boolean;
  basePath?:string;
  create:(uid:string,current:()=>any)=>Promise<{session:RemoteSession;store:DurableWorkStore;active:()=>boolean}>;
+ images?:(session:RemoteSession)=>boolean;
+ onPlanner?:(context:{planner:any;session:RemoteSession;store:DurableWorkStore;frame:HTMLIFrameElement;active:()=>boolean;busy:()=>boolean;confirm:(title:string,text:string,label:string)=>Promise<boolean>;reload:()=>void})=>void;
 }
 export function startPlannerWorkspace(access:Promise<AuthPort>,options:WorkspaceOptions){
 const root=document.getElementById('workspace')!,status=document.getElementById('remote-status')!,login=document.getElementById('login') as HTMLFormElement;
@@ -83,22 +85,23 @@ function render(){
     if(lease.planner)return;lease.planner=planner;lease.drafts=new DraftCheckpoints(planner,lease.session,lease.store,(window as any).FullhouseLabBuild,lease.frame.contentDocument!);lease.drafts.onChange(()=>{if(valid(lease)){const label=status.querySelector<HTMLElement>('[data-draft]');if(label){label.dataset.draft=lease.drafts!.status;label.textContent=lease.drafts!.message;}}});
     if(options.connected){
       // Trial is Free-only. Leave existing bytes and local tools untouched.
-      planner.saveEvidence=async()=>{planner.notice('Las nuevas fotografías en la nube requieren Premium. Este ensayo permite texto; tus fotografías anteriores se conservan.');};
+      if(!options.images?.(lease.session))planner.saveEvidence=async()=>{planner.notice('Las nuevas fotografías en la nube requieren Premium. Este ensayo permite texto; tus fotografías anteriores se conservan.');};
       planner.importData=(event:any)=>{event.target.value='';planner.notice('La importación está desactivada en este ensayo. No se han asociado datos locales a tu cuenta.');};
       planner.reset=()=>{planner.notice('No se restablecen datos desde el ensayo conectado. Usa las revisiones y la recuperación explícita.');};
       const evidence=planner.evidenceSection.bind(planner),react=(lease.frame.contentWindow as any).React;
-      planner.evidenceSection=(...args:any[])=>{const section=evidence(...args);return react.cloneElement(section,{},react.createElement('p',{className:'caption'},'Gratis: sin nuevas fotos en la nube. Fotografías Premium pendientes de validación.'),section.props.children[1]);};
+      if(!options.images?.(lease.session))planner.evidenceSection=(...args:any[])=>{const section=evidence(...args);return react.cloneElement(section,{},react.createElement('p',{className:'caption'},'Gratis: sin nuevas fotos en la nube. Fotografías Premium pendientes de validación.'),section.props.children[1]);};
       const labels=()=>{const doc=lease.frame.contentDocument!,pill=doc.querySelector('.topbar .pill');if(pill?.textContent?.includes('Datos locales'))pill.textContent='Ensayo remoto · estado en panel superior';};
       new MutationObserver(labels).observe(lease.frame.contentDocument!.body,{childList:true,subtree:true});labels();
     }
     const photo=planner.saveEvidence;planner.saveEvidence=async(e:any,date:string,stepId:string,file:File)=>{
       if(!valid(lease)||lease.session.blocked()||legacyBlocked(lease))return;
-      if(options.connected){await photo(e,date,stepId,file);return;}
+      if(options.connected&&!options.images?.(lease.session)){await photo(e,date,stepId,file);return;}
       const id=crypto.randomUUID(),context={eventId:e.id,date,stepId,baseRevision:lease.session.confirmed?.revisionId||null};lease.volatile.set(id,{file,context});lease.tasks++;render();
       try{await lease.store.savePhoto(id,context,file);lease.volatile.delete(id);await copies(lease);if(!valid(lease))await new Promise<void>(resolve=>lease.resolvers.push(resolve));await photo(e,date,stepId,file);}
       catch{message.textContent='No se completó la foto. Conserva o descarga el original desde recuperación; no afirmamos que esté adjunta.';}
       finally{lease.tasks--;render();}
     };
+    options.onPlanner?.({planner,session:lease.session,store:lease.store,frame:lease.frame,active:()=>valid(lease),busy:()=>lease.tasks>0,confirm:(title,text,label)=>confirm(lease,title,text,label),reload:()=>refreshPlanner(lease)});
     void copies(lease).catch(()=>{message.textContent='No pudimos consultar las copias locales.';});render();
   },()=>valid(lease)?Promise.resolve():new Promise<void>(resolve=>lease.resolvers.push(resolve)));
   return {...workspace,storage:{...workspace.storage,setItem:(name:string,value:string)=>{if(name==='fullhouse-v01'&&legacyBlocked(lease))throw Error(legacyBlocked(lease));workspace.storage.setItem(name,value);}},persistence:{...workspace.persistence,blocked:()=>legacyBlocked(lease)||workspace.persistence.blocked()}};

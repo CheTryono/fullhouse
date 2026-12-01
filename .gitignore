@@ -11,6 +11,10 @@ staging/storage-trial.local.json
 staging/connected-planner.local.json
 dist-connected-planner-release/
 dist-connected-planner-page/
+staging/premium-trial.local.json
+staging/premium-inventory.local.json
+dist-premium-trial-release/
+dist-premium-trial-page/
 dist-remote-gcloud-closed*
 .firebase/
 .env
