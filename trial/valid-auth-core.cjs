@@ -86,4 +86,4 @@ function reportCheck(r,hash,now=Date.now()){
  for(let i=0;i<CASES.length;i++){const c=r.cases[i],e=CASES[i];exact(c,['case','http','rpc','expected']);if(c.case!==e.id||c.http!==e.http||c.rpc!==e.rpc||c.expected!==true)stop();}
  return r;
 }
-module.exports={PROJECT,NUMBER,APP,ORIGINS,CASES,BODY,UUID,environment,publicConfig,ticketCheck,identities,run,reportCheck};
+module.exports={PROJECT,NUMBER,APP,ORIGINS,CASES,BODY,UUID,endpoint,environment,publicConfig,ticketCheck,identities,run,reportCheck};
