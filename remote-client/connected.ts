@@ -25,7 +25,7 @@ $('prepare').onclick=()=>{if(started)return;void (async()=>{try{
  // Keep credentials in memory. Reuse the saved IDB factory for account work only.
  core.environment(location.origin,globalThis);setLogLevel('silent');
  const config=(window as any).FULLHOUSE_CONNECTED_FIREBASE,access=connectFirebase(config,true),port=await access;
- const app=initializeAppCheck(getApp(),{provider:new ReCaptchaEnterpriseProvider(site),isTokenAutoRefreshEnabled:false});
+ let app:ReturnType<typeof initializeAppCheck>|undefined;
  let requests=0;
  const request:typeof fetch=async(url,opts)=>{
   check();if(url!=='https://us-central1-fullhouse-staging.cloudfunctions.net/remoteV1'||++requests>120||typeof opts?.body!=='string'||new TextEncoder().encode(opts.body).length>512*1024)throw Error('Límite del ensayo alcanzado. Conserva el candidato.');
@@ -40,7 +40,8 @@ $('prepare').onclick=()=>{if(started)return;void (async()=>{try{
   check(true);if(!settings.uidHashes.includes(await digest(uid)))throw Error('Cuenta fuera de las dos identidades autorizadas.');
   const f=config.firebase;
   return stagingWorkspace({projectId:f.projectId,appId:f.appId,authDomain:f.authDomain,storageBucket:f.storageBucket,enabled:true,appCheckSiteKey:site},location.origin,uid,current,async()=>{
-   check();const user=port.user;if(!user)throw Error('Falta la sesión.');const auth=await user.getIdToken(),token=await getToken(app,false);
+   check();const user=port.user;if(!user)throw Error('Falta la sesión.');const auth=await user.getIdToken();check();
+   app??=initializeAppCheck(getApp(),{provider:new ReCaptchaEnterpriseProvider(site),isTokenAutoRefreshEnabled:false});const token=await getToken(app,false);
    core.identities(auth,token.token,uid,(s:string)=>atob(s.replace(/-/g,'+').replace(/_/g,'/')),Date.now());return token.token;
   },factory,request,undefined,true);
  }});

@@ -1,3 +1,25 @@
+# Comercial · issue42: Planner v1 conectado, variante optativa desactivada
+
+- Base 92a4646 / PR41 fusionada. Se reutiliza el Planner real y se extrae la UI del
+  laboratorio 3B/3B.2: mismo puerto, sesiones, candidatos IDB y borradores. La nueva
+  página aislada conecta metas/rutinas/calendario/progreso, con confirmación por
+  recibo/hash, CAS, recuperación y restauración propia como revisión nueva.
+- Auth en memoria, correo verificado y Enterprise real preparados; origen/app/
+  proyecto y endpoint del informe oficial fijados. Scope propio, sin adoptar
+  candidatos PR41 ni datos locales. Respuestas tardías y trabajo de cuentas se
+  aíslan. Se conservan las guardas PR19 y app.tsx/app.js sin modificar.
+- Gratis sin nuevas fotos, importación y ejemplos bloqueados solo en variante;
+  exportación v1, borradores y candidatos se conservan. Cierre con copia durable
+  explícito; recuperación local autenticada tras caducidad sin llamadas de datos.
+- Perfil temporal del mismo backend v1: dos UID, dos horas y límites propuestos
+  en plan. Transición CAS desde controles PR41 cerrados conserva cabezas, uso,
+  reservas y revisiones. Capacidad insuficiente bloquea antes de transición.
+  Deploy/apertura/cierre/rollback con consentimientos separados, sin acciones reales.
+- Pruebas focalizadas y procedimiento: docs/COMMERCIAL_CONNECTED_PLANNER.md y
+  tests/README.md. No se repiten auditorías/ensayos reales anteriores. Pendientes
+  emuladores completos y Staging de la nueva variante, Premium positivo, tercer
+  UID real, 16 avisos moderados raíz y políticas/cuotas/pagos de beta.
+
 # Comercial · PR41: ensayo real de almacenamiento completado y cerrado
 
 - Propietario confirmó 77d27aa completo: emuladores finales 5/5, Node22.23.5,

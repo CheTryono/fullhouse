@@ -55,6 +55,12 @@ El primer despliegue cerrado se prepara ahora mediante Cloud Functions v2/gcloud
 con builder dedicado, fuentes y repositorio separados. Continúa bloqueado y el
 cliente sigue local. [Procedimiento vigente, pruebas y límites](docs/COMMERCIAL_GCLOUD_CLOSED_DEPLOY.md).
 
+La issue **#42** prepara una variante separada del **Planner real** con guardado
+remoto confirmado y recuperación durable. La compilación habitual continúa local;
+no importa datos ni adopta pendientes de los ensayos anteriores. El ensayo real de
+PR41 se conserva como evidencia del backend y no certifica esta interfaz nueva.
+[Alcance, pruebas y procedimiento optativo](docs/COMMERCIAL_CONNECTED_PLANNER.md).
+
 ## Cómo empezar
 
 ### Abrir en tu equipo

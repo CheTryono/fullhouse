@@ -972,3 +972,55 @@ SDK Firebase real y emuladores Auth/Hosting: registro, correo, acceso, salida, c
 anterior/nueva y dos cuentas en 1280/390 px. No hay correo real ni proyecto real probado.
 Consultar [configuración y límites](../docs/COMMERCIAL_AUTH_STAGING.md). Los seis TODO
 de historia siguen explícitos. Las guardas comerciales v1 y su reproducción no cambian.
+
+
+## Comercial · issue42: Planner v1 conectado, opt-in de Staging
+
+Base `92a4646`, PR41 fusionada; checkpoint de implementación `a26f655`,
+con el ajuste final de inicialización diferida de App Check verificado en Chromium. Reutiliza el Planner
+real y el puerto 3B/3B.2. No activa el backend ni cambia Pages/Hosting, reglas o IAM.
+
+```sh
+npm run check
+npm run check:auth
+npm run check:remote-client
+npm run check:remote
+npm run test:connected-planner
+NODE_PATH=/workspace/.fullhouse-tools/node_modules npm run test:connected-planner:browser
+npm run test:connected-planner:emulator
+```
+
+Pruebas realizadas por **Codex localmente** (no por el propietario, no Firebase real):
+
+| Evidencia | Resultado y alcance |
+| --- | --- |
+| Tipos/build/sintaxis | `check`, `check:auth`, `check:remote-client`, `check:remote` aprobados; app.js sincronizado sin escribirlo |
+| Nuevas unitarias Node 24.22.1 | **13/13**, cero fallos/omitidas/TODO; puertos en memoria y fake-indexeddb. Contrato operativo, transición CAS conservando uso/cabezas, capacidad insuficiente, nuevas revisiones/restauración, scopes, eventos reales de Planner y builds aislados |
+| Mismas unitarias Node 22.23.5 | **13/13**, cero fallos/omitidas/TODO. No son otras trece pruebas independientes ni ejecución de Functions real |
+| Regresiones afectadas | **270/270** Auth/cliente/durable/staging/PR41/Planner público. Tras últimos ajustes compartidos se repitió el subconjunto Auth/staging/operaciones: **35/35**; no sumar ambos conjuntos como únicos |
+| Helper compartido Auth/App Check | **11/11** regresiones locales de PR39 tras exportar su allowlist de endpoints; no se repitió su ensayo remoto |
+| Nueva UI Chromium 156 | Tres perfiles independientes, 1280/390 px, cinco paletas y foco por teclado; cero errores JS. SDK Web real, firmas/tokens y TODO el tráfico de servicios interceptados. Crear/editar meta/rutina/evento, progreso, recibo/ID estable, reload, CAS, conflicto/archivo, cambio de cuenta, borrador/recuperación/salida durable, restauración, bloqueo Free/import/reset, red fallida, cuota inyectada/exportación. Caducidad permite copia local autenticada y cero llamadas de datos. Informes de plan/release/controles/endpoint incorrectos bloquean la preparación |
+| Regresión 3B Chromium | Auth emulado real + datos simulados: confirmación, pérdida de acuse, dos sesiones/CAS, cambio de cuenta y foto asíncrona; 1280/390, cero errores JS |
+| Regresión 3B.2 Chromium | Auth emulado real + datos simulados e IDB nativo: paquete de 12.003.289 bytes, PNG sintético de 7.871.688 bytes conservado/descargado por hash, recuperación en contexto nuevo, borradores/notas, cuota/aborto; cero errores JS. **No demuestra fotografía Premium en el backend real** |
+| Nuevos emuladores Auth/Firestore/Storage | **Bloqueados antes de ejecutar los tres casos nuevos**: no pudo descargarse cloud-firestore-emulator-v1.22.0.jar de storage.googleapis.com. No hay pruebas de estos tres casos aprobadas ni omitidas artificialmente. Script y pruebas preparados para Cloud Shell |
+
+La suite nueva de emuladores usa proyecto `demo-fullhouse-remote` y puertos fijos;
+rechaza credenciales/configuración real. Usa SDK Admin/Auth y transacciones/objetos
+emulados; no es el despliegue HTTP real de Auth/App Check. Su fixture conserva
+revisiones/cabezas sintéticas anteriores al transicionar: no borra placeholders ni
+resetea uso. Solo puede ejecutarse en emuladores desechables.
+
+La cuota del recorrido nuevo se inyecta para comprobar la UX y que no se envía antes
+de IDB; no simula pérdida física de disco. La regresión durable anterior incluye
+la prueba de cuota del navegador. Los viewports no son Android/iPhone; Firefox,
+WebKit y dispositivos físicos no probados.
+
+No se repitió `npm test` global ni auditorías/solicitudes/ensayos de PR35/37/39/41.
+Se conservan los seis TODO históricos y la reproducción BUG05; las guardas PR19
+no recuperan definiciones ya perdidas. Los resultados reales 5/5 y almacenamiento
+PR41 siguen atribuidos al propietario y no certifican esta interfaz nueva.
+
+Pendientes: suite completa nueva de emuladores y ensayo autorizado del Planner en
+Staging; Premium positivo, tercer UID real fuera de allowlist (solo sintético),
+16 avisos moderados raíz y decisiones de cuotas/abuso/privacidad/retención/pagos.
+[Procedimiento completo de apertura y cierre](../docs/COMMERCIAL_CONNECTED_PLANNER.md).
