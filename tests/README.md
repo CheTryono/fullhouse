@@ -2,12 +2,25 @@
 
 ## Premium y aceptación puntual del Planner (issue44, solo preparación)
 
+**Handoff posterior a34f113f:** propietario confirmó instalación limpia,
+backend0/raíz13 moderados, emuladores con locks corregidos3/3/salida0,
+closed-patch-base-verified7/7 y patched-closed-release-verified7/7,
+verified/controlsUnchanged:true, premiumTrialStillBlocked:true en el runner
+anterior. Código ad46e174…ffbe15, nueva revisión00006-pex/build9bf53cfa/digest40924e18,
+fingerprint26dcecc6; ventana Premium sin iniciar. Registro completo en la guía.
+Codex fija proveedor/preflight/rollback corregidos: pruebas nuevas7/7 Node24 y
+7/7 Node22, dos selecciones Premium y dos del procedimiento cerrado anterior.
+Todos locales/sintéticos. No se repiten emuladores, Chromium ni suites generales.
+Los resultados previos siguientes se conservan con su alcance temporal;
+00005/1e930e8a permanecen históricos y no son el rollback Premium.
+
 Actualización de seguridad posterior a9dcd1bf:
 [evidencia y procedimiento](../docs/COMMERCIAL_DEPENDENCY_REVIEW.md).
 Propietario: **3/3 emuladores**, Node24.22.1, demo-fullhouse-remote,
 Auth/Firestore/Storage, cero fallos/salida0, plan offline correcto; ventana sin
 iniciar. Evidencia distinta del bloqueo de descarga de Codex y no extrapolable
-a los locks nuevos. Su repetición focalizada permanece pendiente.
+a los locks nuevos en aquel momento; el propietario confirmó después otros3/3
+sobre34f113f, como se indica arriba.
 
 Con locks nuevos: `test:commercial-security`6/6 en Node24 yNode22;94/94
 regresiones Premium/Planner/release/Auth locales;50/50 Node22 de backend/medios/
@@ -18,7 +31,7 @@ omit-dev5→0, backend6→0. Los históricos rollback/identidad se prueban ahora
 como retirado/inmutable y candidato distinto; no se borran pruebas fallidas.
 El histórico1e930e8a sigue verificable con once archivos y sin comandos deploy.
 La candidata nueva se ensaya con doble hash, estado cerrado y cero escrituras
-en controles; Premium deploy/rollback esperan aprobación de la nueva base.
+en controles; el handoff posterior fija ahora la nueva base aprobada.
 
 `npm run test:premium-trial`:14/14 Node24.22.1 y los mismos14/14 con
 Node22.23.5, puertos simulados y fake-indexeddb. Incluye inventario/capacidad,
@@ -80,7 +93,8 @@ Hosting13 sin laboratorio, curl/cmp al index habitual. Es evidencia real del
 propietario, separada de emuladores y de Codex; no se repite en esta actualización.
 La identidad de cierre PR41 no sustituye los IDs históricos de PR35. El ensayo
 posterior del Planner PR43 concluyó con evidencia parcial, descrita al final;
-la identidad vigente es ahora `remotev1-00005-wag`. Premium positivo, tercer UID
+la identidad de cierre de aquel ensayo es `remotev1-00005-wag`;
+la vigente tras la corrección de dependencias PR45 es `remotev1-00006-pex`. Premium positivo, tercer UID
 real y 16 avisos raíz siguen pendientes.
 [Plan de autorización, ejecución y reversión](../docs/COMMERCIAL_STORAGE_TWO_ACCOUNT_TRIAL.md).
 

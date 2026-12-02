@@ -2,7 +2,8 @@
 
 Preparación posterior del ensayo único pendiente (issue44):
 [Premium y aceptación puntual](COMMERCIAL_PREMIUM_ACCEPTANCE.md). Usa la identidad
-cerrada PR43 descrita aquí y conserva cuotas/datos; no reutiliza el runner PR41.
+cerrada corregida00006 de PR45 y conserva cuotas/datos; no reutiliza el runner PR41.
+La identidad00005 y la evidencia siguientes son el cierre histórico de PR43.
 No convierte las observaciones parciales siguientes en verificaciones completas.
 
 Base `92a464678dd38bb7f1910d310df5c9809a3d917e`, PR41 fusionada. El propietario

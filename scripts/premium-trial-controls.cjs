@@ -1,7 +1,7 @@
 'use strict';
 // Directed transition from PR43. No reset, deletion, entitlement adoption or IAM.
 const R=require('./storage-trial-release.cjs'),{canonical}=require('./remote-staging-recovery.cjs'),C=require('./storage-trial-controls.cjs');
-let media;const ledgerCheck=value=>{media??=require(require('node:path').join(require('./storage-trial-ops.cjs').closedRelease().plan.artifact,'media.cjs'));return media.evaluate({candidate:{bindings:{},sources:new Map(),textBytes:0},ledger:value,uid:'inventory-only',ms:Date.now()}).ledger;};
+let media;const ledgerCheck=value=>{media??=require(require('node:path').join(require('./storage-trial-ops.cjs').approvedClosedRelease().plan.artifact,'media.cjs'));return media.evaluate({candidate:{bindings:{},sources:new Map(),textBytes:0},ledger:value,uid:'inventory-only',ms:Date.now()}).ledger;};
 const PREVIOUS='2ff0bd5b-f0a1-4817-9f3f-68c32d755a9f',CAP=64*1024*1024;
 const norm=x=>x&&typeof x.toMillis==='function'?{millis:x.toMillis()}:Array.isArray(x)?x.map(norm):x&&typeof x==='object'?Object.fromEntries(Object.entries(x).map(([k,v])=>[k,norm(v)])):x;
 const fingerprint=s=>R.hash(canonical(s.map(x=>x.exists?norm(x.data()):null)));

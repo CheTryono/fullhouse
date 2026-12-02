@@ -1,5 +1,51 @@
 # Dependencias comerciales · revisión selectiva de PR45
 
+## Actualización posterior: ejecución real del propietario y handoff
+
+**Evidencia del propietario sobre34f113f8256d63f7662de8048ed2c14f4a4d786f:**
+instalación limpia `--ignore-scripts`, backend0 avisos, raíz13 moderados/0 altos/
+0 críticos, emuladores Premium con locks corregidos3/3, cero fallos/salida0 y
+plan offline correcto. Inspección `closed-patch-base-verified`7/7, controles
+cerrados; despliegue `patched-closed-release-verified`7/7, `verified:true`,
+`controlsUnchanged:true`, `premiumTrialStillBlocked:true` en el runner previo.
+La ventana Premium no ha comenzado. Codex no repite ni se atribuye esa ejecución.
+
+| Nueva identidad cerrada vigente | Evidencia del propietario |
+| --- | --- |
+| Release | `ad46e1745248ec5712b36182b1f84e4e852b4a5ab246ac520960e46336ffbe15` |
+| Plan usado en Cloud Shell, solo evidencia histórica | `6c37d2e99b6d99e22a50f5bef73370c4fbe073961152d85ba7189252dee0b550` |
+| Revisión | `remotev1-00006-pex` |
+| Build | `9bf53cfa-0ffd-4aa2-8313-3790aac60ed4` |
+| Digest | `sha256:40924e1833944a3881af7091a972749cb1d1b18d151a0b510b9000422f9ae988` |
+| Fingerprint | `26dcecc66e24a5289560e38995ce21959368b614adc3d85cf4c868d5bfdb59cc` |
+| Endpoint | `https://us-central1-fullhouse-staging.cloudfunctions.net/remoteV1` |
+
+**Handoff de Codex, exclusivamente local/sintético:** el proveedor
+`approvedClosedRelease()` prepara/verifica el SHA completo corregido y once
+archivos, UID vacíos y backend cerrado; nunca usa el lock histórico. El preflight
+Premium exige00006/build/digest/fingerprint/endpoint exactos y siete controles
+únicos. El rollback apunta al mismo código corregido: exige siete controles,
+cierre y grant propio revocado/ausente, pero acepta la nueva identidad de revisión
+que cree Google al redesplegar. Se retira la falta de base, no las autorizaciones
+por acción/hash ni los límites/controles por defecto. No se ha activado el ensayo.
+
+Pruebas nuevas7/7 en Node24 y7/7 en Node22, más dos selecciones del puerto
+Premium y dos del mecanismo cerrado previo. Se rechazan historia00005,
+identidad desconocida/alterada, bytes distintos, checks incompletos y aprobación
+de hash antiguo; interrupción sin reintento. Sin repetir emuladores/Chromium,
+auditorías ni suites generales. Dependencias, backend desplegado, IAM, reglas,
+Hosting, datos y cuotas sin cambios de Codex. Continúan13 moderados de tooling,
+pin temporal tar7.5.21 y demás riesgos descritos abajo.
+
+**No repetir el despliegue cerrado ya concluido.** El procedimiento antiguo al
+final queda como historial; el siguiente paso es la
+[preparación privada, tercera cuenta e inventario Premium](COMMERCIAL_PREMIUM_ACCEPTANCE.md#preparación-local-y-autorizaciones).
+Config/inventario/plan Premium anteriores se conservan y sustituyen solo por
+preparación nueva explícita, sin resetear el estado remoto. Las identidades
+PR35/PR41/PR43/00005 permanecen en sus documentos y proveedor histórico de lectura.
+
+## Revisión original y procedimiento histórico (no volver a ejecutar)
+
 Actualización sobre `9dcd1bf4cd68923cf3365574e9f7a72bb50f5c78`, misma rama/PR45.
 No se ejecutaron solicitudes a Firebase real, despliegues, IAM, reglas ni datos.
 La ventana Premium no está iniciada. Se mantienen Firebase Tools15.37.0, SDK Web
@@ -40,8 +86,8 @@ npm --prefix remote audit --omit=dev
 Antes hay siete paquetes origen con nueve GHSA; después tres paquetes origen con
 cuatro GHSA y diez padres afectados (13 entradas npm). No se ocultan avisos por
 omitir dev: se conserva la comparación completa. Audit no certifica el bundle,
-vendor/ ni la imagen desplegada: el árbol instalado en `remotev1-00005-wag` sigue
-siendo el histórico hasta una actualización autorizada; Framework/base image que
+vendor/ ni toda la imagen desplegada: en aquel momento00005 conservaba el lock
+histórico; la actualización autorizada posterior es00006, descrita arriba. Framework/base image que
 inyecte Google fuera del lock no están inspeccionados aquí.
 
 ## Cambios y aplicabilidad
@@ -132,11 +178,11 @@ Si cambia un byte histórico, falla. La identidad original sigue siendo:
 `sha256:3ba0197a28d5b61ba9a355a8f9f2d693903003e62a7fbbc379d11530058ea612`.
 Los verificadores históricos siguen verificando el código1e930e8a, no la candidata.
 
-**Candidata cerrada nueva**, no desplegada:
+**Candidata cerrada al preparar34f113f** (ya desplegada después por el propietario):
 `ad46e1745248ec5712b36182b1f84e4e852b4a5ab246ac520960e46336ffbe15`.
 Se mantiene en PR45 porque el cambio backend es un único parche transitivo y su
 cadena de preparación/reversión debe revisarse junto con el ensayo. El gate de
-deploy/rollback Premium queda bloqueado hasta aprobar/fijar esa nueva base.
+deploy/rollback Premium quedó bloqueado hasta el handoff documentado arriba.
 No se redistribuye automáticamente el lock vulnerable como reversión.
 
 1. Propietario: repetir los tres emuladores sobre el **commit final nuevo**. No

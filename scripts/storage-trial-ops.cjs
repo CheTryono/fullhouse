@@ -24,6 +24,7 @@ async function verifyUsers(c,token){
  finally{await a.deleteApp(app);}
 }
 function closedRelease(){return require('./historical-closed-release.cjs').historical();}
+function approvedClosedRelease(){return require('./approved-closed-release.cjs').approved();}
 async function act(action,release,{env=process.env,nodeVersion=process.versions.node,execute=(a,o)=>execFileSync('gcloud',a,o),getOperator=operator,createPorts=portsFor,checkUsers=verifyUsers,inspect=O.inspect,fetcher=fetch}={}){
  if(!['preflight','create-controls','deploy','inspect','open-read','open-write','pause','close','rollback','verify-closed'].includes(action))throw Error('Acción fuera del plan.');
  gate(action,release,env,nodeVersion);const c=release.config;
@@ -59,7 +60,7 @@ async function act(action,release,{env=process.env,nodeVersion=process.versions.
   ports=createPorts(token);return await C.transition(ports.db,c,action);
  }finally{await ports?.close();}
 }
-module.exports={gate,operator,portsFor,closedRelease,act};
+module.exports={gate,operator,portsFor,closedRelease,approvedClosedRelease,act};
 if(require.main===module)(async()=>{
  const args=process.argv.slice(2);if(args.length>1||args[0]&&!/^--(?:plan|preflight|create-controls|deploy|inspect|open-read|open-write|pause|close|rollback|verify-closed)$/.test(args[0]))throw Error('Solo acciones fijadas; no flags libres.');
  if(!fs.existsSync(R.CONFIG)&&(!args.length||args[0]==='--plan'))return console.log(JSON.stringify(R.offline(),null,2));

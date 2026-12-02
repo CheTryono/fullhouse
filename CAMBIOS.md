@@ -1,3 +1,25 @@
+# Comercial · PR45: handoff de la base cerrada corregida
+
+- Propietario confirmó34f113f: instalación limpia sin scripts, backend0 avisos,
+  raíz13 moderados/0 altos/0 críticos, emuladores Premium3/3/salida0, plan offline,
+  inspección base7/7 y despliegue corregido7/7; verified/controlsUnchanged:true,
+  premiumTrialStillBlocked:true en el procedimiento anterior. Ventana sin iniciar.
+- Nueva base aprobada ad46e174…ffbe15: remotev1-00006-pex, build
+  9bf53cfa-0ffd-4aa2-8313-3790aac60ed4, digest40924e18…ae988,
+  fingerprint26dcecc6…59cc. Registro completo y plan6c37d2e9…b550 en la guía.
+- Proveedor operativo separado: hash/once archivos corregidos, backend cerrado,
+  UID vacíos y mismas identidades/capacidades. Preflight exige revisión/build/
+  digest/fingerprint/endpoint y siete controles. Rollback Premium corregido con
+  aprobación separada, sin reutilizar lock vulnerable ni exigir la antigua revisión
+  al verificar la nueva que genere Google. Historia PR35/41/43/00005 intacta.
+- Handoff probado localmente:7/7 Node24 y7/7 Node22, dos selecciones Premium y
+  dos del mecanismo previo. Sin repetir emuladores, Chromium o suites generales;
+  sin operaciones reales. Guía con comandos de preparación privada, tercera
+  cuenta, inventario y plan nuevos, conservación de archivos y permisos por fase.
+- No se cambian dependencias, cuotas, datos, backend desplegado, IAM, reglas ni
+  Hosting. Continúan13 moderados dev y pin temporal tar. Retirar la falta de base
+  no activa el ensayo ni autoriza deploy, usuarios o merge.
+
 # Comercial · PR45: evidencia de emuladores y correcciones selectivas de dependencias
 
 - Propietario:9dcd1bf, Node24.22.1, demo-fullhouse-remote con Auth/Firestore/Storage,

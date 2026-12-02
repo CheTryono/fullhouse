@@ -1,17 +1,17 @@
 'use strict';
 // Only --plan is implicit. No creation of accounts/resources, IAM or deletion.
-const fs=require('node:fs'),{execFileSync}=require('node:child_process'),P=require('./premium-trial-plan.cjs'),R=require('./storage-trial-release.cjs'),C=require('./premium-trial-controls.cjs'),T=require('./storage-trial-controls.cjs'),O=require('./storage-trial-observe.cjs'),old=require('./storage-trial-ops.cjs'),g=require('./remote-staging-gcloud.cjs');
+const fs=require('node:fs'),{execFileSync}=require('node:child_process'),P=require('./premium-trial-plan.cjs'),R=require('./storage-trial-release.cjs'),C=require('./premium-trial-controls.cjs'),T=require('./storage-trial-controls.cjs'),O=require('./storage-trial-observe.cjs'),old=require('./storage-trial-ops.cjs'),g=require('./remote-staging-gcloud.cjs'),approved=require('./approved-closed-release.cjs');
 function gate(action,hash,env,version){if(version.split('.')[0]!=='22'||env.FULLHOUSE_AUTHORIZE_PREMIUM_TRIAL!=='fullhouse-staging:'+action||env[action==='inventory'?'FULLHOUSE_APPROVED_PREMIUM_INVENTORY':'FULLHOUSE_APPROVED_PREMIUM_PLAN']!==hash)throw Error('Faltan Node22 y consentimiento/hash independiente.');g.closed(undefined,undefined,env);if(env.NODE_OPTIONS||env.NODE_TLS_REJECT_UNAUTHORIZED&&env.NODE_TLS_REJECT_UNAUTHORIZED!=='1')throw Error('Entorno inseguro.');}
 async function act(action,c,release,{env=process.env,version=process.versions.node,execute=(a,o)=>execFileSync('gcloud',a,o),operator=old.operator,portsFor=old.portsFor,inspect=O.inspect,clock=Date.now}={}){
  if(!['inventory','transition','deploy','inspect','grant','revoke','open-read','open-write','pause','close','rollback','verify-closed'].includes(action))throw Error('Acción no autorizada.');P.config(c);const ip=P.inventoryPlan(c);gate(action,action==='inventory'?ip.inventoryHash:release?.plan.planHash,env,version);
  if(action!=='inventory'&&release.plan.profile!=='premium-acceptance-v1')throw Error('Perfil incompatible.');
- if(['deploy','rollback'].includes(action)&&env.FULLHOUSE_APPROVED_PREMIUM_RELEASE!==(action==='deploy'?release.plan.releaseHash:old.closedRelease().plan.releaseHash))throw Error('Falta aprobar SHA256 de release.');
- if(['deploy','rollback'].includes(action)&&old.closedRelease().plan.historicalReadOnly)throw Error('Primero aprobar, publicar y fijar una nueva base cerrada corregida; la base histórica no se redespliega.');
+ if(['deploy','rollback'].includes(action)&&env.FULLHOUSE_APPROVED_PREMIUM_RELEASE!==(action==='deploy'?release.plan.releaseHash:old.approvedClosedRelease().plan.releaseHash))throw Error('Falta aprobar SHA256 de release.');
+ if(['deploy','rollback'].includes(action)&&old.approvedClosedRelease().plan.historicalReadOnly)throw Error('Primero aprobar, publicar y fijar una nueva base cerrada corregida; la base histórica no se redespliega.');
  if(!['inventory','pause','close','revoke','rollback','verify-closed','inspect'].includes(action))R.configCheck(P.base(c),clock());
- const {token,opts}=operator(env,execute);let ports;const closed=()=>old.closedRelease();
- const before=async()=>{const r=await inspect(token,closed());if(!r.verified||Object.entries(P.CLOSED).some(([k,v])=>r[k]!==v))throw Error('La identidad cerrada difiere de PR43.');return r;};
+ const {token,opts}=operator(env,execute);let ports;const closed=()=>old.approvedClosedRelease();
+ const before=async()=>approved.assertBaseline(await inspect(token,closed()));
  try{
-  if(action==='verify-closed')return {status:'closed-release-observed',...await inspect(token,closed())};
+  if(action==='verify-closed')return {status:'closed-release-observed',releaseHash:approved.HASH,...approved.assertVerified(await inspect(token,closed()))};
   ports=portsFor(token);
   if(action==='inventory'){await before();return {kind:'premium-inventory-v1',inventoryHash:ip.inventoryHash,observedAtMs:clock(),...await C.inspect(ports.db,c,clock())};}
   if(action==='transition'){await before();if(clock()-release.plan.acceptance.inventoryObservedAtMs>15*60*1000)throw Error('Inventario obsoleto.');return await C.transition(ports.db,c,release.plan.acceptance.stateHash);}
@@ -21,7 +21,7 @@ async function act(action,c,release,{env=process.env,version=process.versions.no
   if(['deploy','rollback'].includes(action)){
    const state=await T.state(ports.db,c);if(state.enabled||state.writesEnabled||state.accounts.some(x=>x.enabled))throw Error('Primero cerrar controles.');
    if(action==='deploy')await before();else{await C.grantClosed(ports.db,c);if(!(await inspect(token,release)).verified)throw Error('No reemplazar una release desconocida.');}
-   const target=action==='deploy'?release:closed();execute(target.plan.args.filter(a=>a!=='--allow-unauthenticated'),{...opts,timeout:1200000,maxBuffer:8*1024*1024});const result=await inspect(token,target);if(!result.verified)throw Error('Deploy incierto; inspeccionar, sin reintento ni eliminación.');return {status:action+'-verified',releaseHash:target.plan.releaseHash,...result};
+   const target=action==='deploy'?release:closed();execute(target.plan.args.filter(a=>a!=='--allow-unauthenticated'),{...opts,timeout:1200000,maxBuffer:8*1024*1024});const result=approved.assertVerified(await inspect(token,target));return {status:action+'-verified',releaseHash:target.plan.releaseHash,...result};
   }
   if(!(await inspect(token,release)).verified)throw Error('Release no verificada; no abrir ni conceder grant.');
   if(action==='grant')return await C.grant(ports.db,c);
