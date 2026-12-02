@@ -14,7 +14,10 @@ no introduce hashes, claves ni configuración de operador. Se reutilizan Planner
 `plannerPort`, `RemoteSession`, recibos/CAS, `DurableWorkStore`, borradores,
 procesamiento fotográfico y política de medios/derechos existentes.
 
-El plan se consulta al servidor: cantidades, reserva acumulada, guardados del mes,
+La cuota mensual propuesta permite un promedio de20 guardados/día Gratis y50
+Premium, con picos de30/60: no limita Gratis a unas pocas marcas diarias. Sigue
+sujeta a reservas acumuladas y transferencia; no se garantiza ese número de
+guardados si el documento crece. El plan se consulta al servidor: cantidades, reserva acumulada, guardados del mes,
 pausa y derecho a nuevas fotos. No se confía en un selector Premium del navegador.
 Los cambios se anuncian como confirmados después de comprobar el recibo y la
 huella. Un error de cuota o permiso conserva el candidato, con exportación y
@@ -80,7 +83,7 @@ controles, nunca reseteo o actualización silenciosa.
 | Nuevas imágenes | No | JPEG/PNG/WebP; 600.000 bytes de data URL por imagen, aprox.450 kB decodificados |
 | Inventario acumulado de medios, contrato existente | Solo conservar/leer/exportar | 100 imágenes únicas, 200 referencias, 50 MiB de fuentes |
 | Reserva acumulada de revisiones/objetos/intentos | 32 MiB | 128 MiB |
-| Operaciones nuevas por día / mes UTC | 30 / 120 | 60 / 300 |
+| Operaciones nuevas por día / mes UTC | 30 / 600 | 60 / 1.500 |
 | RPC por minuto / día UTC | 30 / 300 | 60 / 1.000 |
 | Transferencia contabilizada por día UTC | 32 MiB | 64 MiB |
 
