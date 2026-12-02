@@ -1,0 +1,19 @@
+{
+  "format": 1,
+  "files": {
+    "index.cjs": "2f6da0010281aa20d22253a5239e94e52a9392c46c46fea8824e6dd12b395cd5",
+    "policy.cjs": "908a70c2565f5dafd6a59757a9874a142a318ec154295428d42d9e8a450f2185",
+    "media.cjs": "47a8198b2eefdd4b972ec3ca377d5736d7c86d550f59aac106e9b6e8826026c9",
+    "settings.json": "b6dc8ad7ba917913b085901afce330cf6f398e735f134cc9b927433e0dc7128a",
+    "contract.cjs": "e2cdd2266e4c0e7bcd618045b52465a9edba6f48300fa6da158c42c482356a81",
+    "service.cjs": "9bfaaa9c16d20f6039d001c2c2ba416dd79f9a781e7411d30640e4f3d1150d5c",
+    "v1-validator.cjs": "2f7f0bc3b90646d2ae97360297a8c6c9c2f31d653b5b5ffafdad8e2ab19e2b11",
+    "package.json": "4112636a53c779e9a5a71f83370c4791d0658d698d23d56aa6e11e467f5b50c0",
+    "package-lock.json": "61cfc6a46a84320b99ba4e27e84ca8c316151967face47eded06212a8df9a25d"
+  },
+  "configuration": {
+    "firebase.remote-staging.json": "d51efb5ef470111850504f65c007d800dc4aaec0633dd95a6bd0619025becfbe",
+    "remote-staging/firestore.rules": "16446807229f31d22a5571a211e15cd3116b6ac3590307aacd55a52b9b0308a6",
+    "remote/storage.rules": "2311de2c6198b921dec68e7313e04d02c9f3c1e46cfa69164df46677969ed358"
+  }
+}

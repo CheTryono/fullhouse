@@ -22,7 +22,7 @@ function setup(){
  // Restore exact source bytes, including formatting; no approval/hash shortcut.
  fs.copyFileSync(path.resolve(__dirname,'../../remote-staging/settings.json'),path.join(isolated.dir,'remote-staging/settings.json'));
  const v=require(path.join(isolated.dir,'scripts/verify-remote-staging-release.cjs'));
- const local=v.localRelease(),plan=isolated.module.prepare({env:{}});
+ const local=v.localRelease(),evidence=require(path.join(isolated.dir,'scripts/historical-closed-release.cjs')).historical(),plan={...evidence.plan,env:evidence.env};
  const files=Object.keys(plan.hashes).map(name=>[name,fs.readFileSync(path.join(plan.artifact,name))]);
  return {dir:isolated.dir,v,local,files,plan};
 }

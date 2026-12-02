@@ -1,0 +1,32 @@
+{
+  "version": 1,
+  "role": "historical-read-only-never-deploy",
+  "releaseHash": "1e930e8ac0ef2ea68ce707abc013e07e4f31d53532370b0e72a3958195dfd1af",
+  "hashes": {
+    "index.cjs": "2f6da0010281aa20d22253a5239e94e52a9392c46c46fea8824e6dd12b395cd5",
+    "policy.cjs": "908a70c2565f5dafd6a59757a9874a142a318ec154295428d42d9e8a450f2185",
+    "media.cjs": "47a8198b2eefdd4b972ec3ca377d5736d7c86d550f59aac106e9b6e8826026c9",
+    "settings.json": "b6dc8ad7ba917913b085901afce330cf6f398e735f134cc9b927433e0dc7128a",
+    "contract.cjs": "e2cdd2266e4c0e7bcd618045b52465a9edba6f48300fa6da158c42c482356a81",
+    "service.cjs": "9bfaaa9c16d20f6039d001c2c2ba416dd79f9a781e7411d30640e4f3d1150d5c",
+    "v1-validator.cjs": "2f7f0bc3b90646d2ae97360297a8c6c9c2f31d653b5b5ffafdad8e2ab19e2b11",
+    "package.json": "4112636a53c779e9a5a71f83370c4791d0658d698d23d56aa6e11e467f5b50c0",
+    "package-lock.json": "61cfc6a46a84320b99ba4e27e84ca8c316151967face47eded06212a8df9a25d",
+    "build.json": "ee5c5507f308f1e21b33002785870647801eb2081f51a61f154f8feafffd0151",
+    ".gcloudignore": "2ec34ade90d488215c69059b07c28ecbecea9782528a4606b91d851b35946141"
+  },
+  "env": {
+    "FULLHOUSE_REMOTE_STAGING_ENABLED": "0",
+    "FULLHOUSE_STAGING_TEST_UIDS": "",
+    "FIREBASE_CONFIG": "{\"projectId\":\"fullhouse-staging\",\"storageBucket\":\"fullhouse-staging.firebasestorage.app\"}",
+    "LOG_EXECUTION_ID": "true"
+  },
+  "recipe": {
+    "control": "40c4fb600b55377e7f97cfd521c5c7fc26826ddb1053e5e43ab25eaa56ff414a",
+    "sdk": "592.0.0",
+    "source": "fullhouse-staging-build-sources-664973716762",
+    "repository": "projects/fullhouse-staging/locations/us-central1/repositories/fullhouse-remote-functions",
+    "builder": "projects/fullhouse-staging/serviceAccounts/fullhouse-remote-build@fullhouse-staging.iam.gserviceaccount.com",
+    "cpu": "0.3333"
+  }
+}

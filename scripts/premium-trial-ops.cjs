@@ -6,6 +6,7 @@ async function act(action,c,release,{env=process.env,version=process.versions.no
  if(!['inventory','transition','deploy','inspect','grant','revoke','open-read','open-write','pause','close','rollback','verify-closed'].includes(action))throw Error('Acción no autorizada.');P.config(c);const ip=P.inventoryPlan(c);gate(action,action==='inventory'?ip.inventoryHash:release?.plan.planHash,env,version);
  if(action!=='inventory'&&release.plan.profile!=='premium-acceptance-v1')throw Error('Perfil incompatible.');
  if(['deploy','rollback'].includes(action)&&env.FULLHOUSE_APPROVED_PREMIUM_RELEASE!==(action==='deploy'?release.plan.releaseHash:old.closedRelease().plan.releaseHash))throw Error('Falta aprobar SHA256 de release.');
+ if(['deploy','rollback'].includes(action)&&old.closedRelease().plan.historicalReadOnly)throw Error('Primero aprobar, publicar y fijar una nueva base cerrada corregida; la base histórica no se redespliega.');
  if(!['inventory','pause','close','revoke','rollback','verify-closed','inspect'].includes(action))R.configCheck(P.base(c),clock());
  const {token,opts}=operator(env,execute);let ports;const closed=()=>old.closedRelease();
  const before=async()=>{const r=await inspect(token,closed());if(!r.verified||Object.entries(P.CLOSED).some(([k,v])=>r[k]!==v))throw Error('La identidad cerrada difiere de PR43.');return r;};

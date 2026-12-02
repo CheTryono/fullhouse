@@ -76,7 +76,9 @@
     "build:premium-trial": "node scripts/build-connected-planner.cjs --premium",
     "test:premium-trial": "node --test tests/premium-trial*.test.cjs",
     "test:premium-trial:browser": "node tests/browser/premium-trial.cjs",
-    "test:premium-trial:emulator": "node scripts/test-storage-trial-emulators.cjs --premium"
+    "test:premium-trial:emulator": "node scripts/test-storage-trial-emulators.cjs --premium",
+    "test:commercial-security": "node --test tests/commercial-dependencies.test.cjs",
+    "prepare:closed-dependencies": "node scripts/closed-dependency-release.cjs"
   },
   "engines": {
     "node": ">=24.15.0 <25"
@@ -92,6 +94,13 @@
     "firebase": "13.4.0"
   },
   "overrides": {
-    "@grpc/grpc-js": "1.14.7"
+    "@grpc/grpc-js": "1.14.7",
+    "gaxios@6.7.1": {
+      "uuid": "11.1.1"
+    },
+    "cloudevents@10.0.0": {
+      "uuid": "11.1.1"
+    },
+    "tar": "7.5.21"
   }
 }

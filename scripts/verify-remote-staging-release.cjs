@@ -59,7 +59,7 @@ function planned(){return {
  limits:'Missing evidence blocks verification, never triggers deploy/delete/retry. Auth/App Check live tests remain pending.'
 };}
 function localRelease(){
- const plan=g.prepare({env:{}});g.verifyPlan(plan);
+ const {plan}=require('./historical-closed-release.cjs').historical();
  if(plan.releaseHash!==EXPECTED.releaseHash)throw Error('La release local difiere del hash aprobado; no se consulta la nube.');
  return {releaseHash:plan.releaseHash,files:Object.fromEntries(Object.entries(plan.hashes).map(([name,hash])=>[name,{sha256:hash,size:fs.statSync(path.join(plan.artifact,name)).size}]))};
 }

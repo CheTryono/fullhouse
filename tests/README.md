@@ -2,6 +2,24 @@
 
 ## Premium y aceptación puntual del Planner (issue44, solo preparación)
 
+Actualización de seguridad posterior a9dcd1bf:
+[evidencia y procedimiento](../docs/COMMERCIAL_DEPENDENCY_REVIEW.md).
+Propietario: **3/3 emuladores**, Node24.22.1, demo-fullhouse-remote,
+Auth/Firestore/Storage, cero fallos/salida0, plan offline correcto; ventana sin
+iniciar. Evidencia distinta del bloqueo de descarga de Codex y no extrapolable
+a los locks nuevos. Su repetición focalizada permanece pendiente.
+
+Con locks nuevos: `test:commercial-security`6/6 en Node24 yNode22;94/94
+regresiones Premium/Planner/release/Auth locales;50/50 Node22 de backend/medios/
+arranque y seguridad;41/41 herramientas/contrato anterior/gcloud incluyendo
+seguridad (cuentas superpuestas, no sumar como pruebas únicas). Chromium cuatro
+perfiles interceptados vuelve a pasar. Audit: raíz32→13 (solo moderados dev),
+omit-dev5→0, backend6→0. Los históricos rollback/identidad se prueban ahora
+como retirado/inmutable y candidato distinto; no se borran pruebas fallidas.
+El histórico1e930e8a sigue verificable con once archivos y sin comandos deploy.
+La candidata nueva se ensaya con doble hash, estado cerrado y cero escrituras
+en controles; Premium deploy/rollback esperan aprobación de la nueva base.
+
 `npm run test:premium-trial`:14/14 Node24.22.1 y los mismos14/14 con
 Node22.23.5, puertos simulados y fake-indexeddb. Incluye inventario/capacidad,
 grant propio/ausente/vencido/ajeno, cambios antes de TX, imágenes privadas,

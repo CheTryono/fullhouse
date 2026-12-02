@@ -5,6 +5,15 @@ Preparado desde `ed1a551884d861e0e015d20a0b7ae61255995144` (PR43 fusionada).
 merge y autorización independiente por fase. El Planner publicado sigue local;
 backend/cliente habituales cerrados. No incorpora historial v2 ni pagos.
 
+**Prerrequisito de seguridad posterior:** el propietario aprobó3/3 emuladores
+sobre9dcd1bf (Node24.22.1, demo-fullhouse-remote, salida0) y el plan preliminar,
+sin iniciar la ventana. Después aparecieron avisos de dependencias. La
+[revisión selectiva y actualización cerrada](COMMERCIAL_DEPENDENCY_REVIEW.md)
+parchea los locks y mantiene la identidad00005 histórica. **Deploy/rollback
+Premium quedan bloqueados** hasta aprobar/verificar y fijar una base cerrada
+corregida. Los comandos de activación de esta guía no se ejecutan todavía;
+inventario/plan/release deberán regenerarse tras ese handoff. No sustituir hashes.
+
 ## Alcance y base conservada
 
 Reutiliza Planner v1, `plannerPort`, `RemoteSession`, `DurableWorkStore`,
@@ -269,15 +278,20 @@ Ejecutadas por Codex, **locales/sintéticas**:
   SDK/tráfico interceptados, IDB nativa; **no Firebase real ni teléfono físico**.
 - `npm run check`, `npm run check:remote-client`, plan sin red y builds habitual/
   optativo verificados. App/JS sincronizados y bytes públicos sin cambios.
-- Emuladores nuevos **no ejecutados**: descarga del JAR Firestore1.22.0 falló,
-  suite detenida sin fallback real. Tres pruebas preparadas; comando pendiente
-  Cloud Shell: `npm run test:premium-trial:emulator` (Node24).
+- Codex: descarga del JAR Firestore1.22.0 falló, sin fallback real.
+  **Propietario:**3/3 emuladores aprobados sobre9dcd1bf, Node24.22.1,
+  Auth/Firestore/Storage demo, cero fallos y salida0; plan offline correcto.
+  No se ha iniciado la ventana. Esta evidencia no se atribuye a Codex ni se
+  extrapola a los locks nuevos: su repetición focalizada sigue pendiente en Cloud
+  Shell, `npm run test:premium-trial:emulator` (Node24); Codex volvió a quedar
+  bloqueado por la descarga al verificar los cambios de dependencias.
 
 Firefox/WebKit/dispositivos físicos no probados. La evidencia real histórica
 PR41/43 se conserva en sus guías; **Premium positivo real, tercer UID real, restore
 exacto/acuse y rechazos UI reales de este ensayo siguen pendientes** hasta su
 ejecución autorizada. No se extrapolan pruebas simuladas.
 
-Antes de beta: triage separado de **16 avisos moderados raíz**, privacidad,
+Antes de beta: seguimiento de **13 entradas moderadas de tooling** tras la
+revisión selectiva (el informe inicial era16), privacidad,
 cuotas/abuso comerciales, retención/borrado, suscripciones y soporte. BUG05 y los
 seis TODO históricos siguen abiertos; no se declara activación comercial ni 4C.

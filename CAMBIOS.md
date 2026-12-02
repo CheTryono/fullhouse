@@ -1,3 +1,29 @@
+# Comercial · PR45: evidencia de emuladores y correcciones selectivas de dependencias
+
+- Propietario:9dcd1bf, Node24.22.1, demo-fullhouse-remote con Auth/Firestore/Storage,
+  3/3, cero fallos/salida0 y plan offline correcto. Ventana Premium no iniciada.
+  Es evidencia del propietario sobre el commit anterior, no de Codex/locks nuevos.
+- Mantiene Tools15.37.0 y SDKs. Locks: cross-spawn7.1.2, websocket-driver0.8.3
+  raíz/backend; uuid11.1.1 solo para cloudevents/gaxios6. Pin temporal tar7.5.21
+  no afectado por regresión>=7.5.22; no se fuerza tar8 incompatible con streams
+  node-gyp. Sin audit fix, cambios masivos ni aprobación de scripts de instalación.
+- Auditoría independiente Codex: raíz32→13 (moderados dev), producción web5→0 y
+  backend6→0. El propietario había comunicado19/1; no se confunden contadores
+  ni se declara la imagen desplegada corregida. Pendientes individualizados:
+  OpenTelemetry/glob/minimatch, cuatro GHSA y diez padres.
+- Lock backend invalida el código cerrado local: se conserva evidencia exacta
+  de1e930e8a/once archivos, identidad00005-wag intacta, sin argumentos deploy
+  ni instalación del lock histórico. Candidata cerrada nueva ad46e174…ffbe15;
+  runner cerrado con aprobación separada de acción/plan/release, siete controles,
+  mismas identidades/capacidad, sin IAM/activación/reintentos/borrado automáticos.
+  Deploy/rollback Premium bloqueados hasta aprobar y fijar la nueva base segura.
+- Codex:6/6 seguridad Node24/22,94/94 focalizadas,50/50 backend/arranque Node22,
+  41/41 herramientas/gcloud (grupos superpuestos), Chromium cuatro perfiles
+  sintéticos y checks correctos. npm ci limpio sin scripts en ambos runtimes.
+  Descarga de emulador bloquea repetición con locks nuevos; Cloud Shell pendiente.
+  Sin operaciones reales, infraestructura, reglas, datos ni Planner público.
+  docs/COMMERCIAL_DEPENDENCY_REVIEW.md detalla riesgos y siguiente autorización.
+
 # Comercial · issue44: ensayo Premium y aceptación puntual, preparación desactivada
 
 - Base ed1a551 (PR43 fusionada). Un artefacto optativo reutiliza Planner v1,

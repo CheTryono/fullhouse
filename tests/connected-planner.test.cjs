@@ -41,7 +41,7 @@ test('operational runner pins current PR41 closure, keeps transition/deploy/open
  fail=true;await assert.rejects(P.act('deploy',x.release,options('deploy')));assert.equal(calls.length,1);assert.equal(p.docs.get('stagingControl/remoteV1').enabled,false);fail=false;
  assert.equal((await P.act('deploy',x.release,options('deploy'))).status,'deploy-verified');assert.equal(calls.length,2);assert(calls.every(a=>a.includes('--build-service-account=projects/fullhouse-staging/serviceAccounts/fullhouse-remote-build@fullhouse-staging.iam.gserviceaccount.com')));
  await P.act('open-write',x.release,options('open-write'));assert.equal(p.docs.get('stagingControl/remoteV1').writesEnabled,true);await assert.rejects(P.act('rollback',x.release,options('rollback')));assert.equal(calls.length,2);
- await P.act('close',x.release,options('close'));await P.act('rollback',x.release,options('rollback'));assert.equal(calls.length,3);assert(closedPorts>=8);
+ await P.act('close',x.release,options('close'));await assert.rejects(P.act('rollback',x.release,options('rollback')),/Historical vulnerable rollback retired/);assert.equal(calls.length,2);assert(closedPorts>=7);
 });
 test('actual arbitrary v1 edits, retry/receipt and restore preserve old heads and backup hashes',async()=>{
  const {call}=harness(),first='connected_first_revision',second='connected_second_revision',restore='connected_restore_revision';

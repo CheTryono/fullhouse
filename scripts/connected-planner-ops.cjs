@@ -6,6 +6,7 @@ const CONFIG=path.join(R.ROOT,'staging/connected-planner.local.json'),OUT=path.j
 const CLOSED={revision:'remotev1-00003-nul',buildId:'85bb2dbe-bfe0-48d8-8d8a-70054e22465c',digest:'sha256:24d524d93da0935e5b054f4e8d2c22d25003280c8ecf6fe6ed7e6d31083c1a8c'};
 function prepare(c=R.loadConfig(CONFIG),{out=OUT}={}){if(c.trialId===P.PREVIOUS)throw Error('El Planner necesita una identidad de ensayo nueva, sin adoptar pendientes de PR41.');return R.prepare(c,{out,ms:c.createdAtMs,profile:'planner-v1'});}
 function gate(action,release,env,version){
+ if(action==='rollback'&&require('./storage-trial-ops.cjs').closedRelease().plan.historicalReadOnly)throw Error('Historical vulnerable rollback retired; approve a patched closed baseline first.');
  if(version.split('.')[0]!=='22'||env.FULLHOUSE_AUTHORIZE_CONNECTED_PLANNER!=='fullhouse-staging:'+action||env.FULLHOUSE_APPROVED_CONNECTED_PLAN!==release.plan.planHash||release.plan.profile!=='planner-v1')throw Error('Faltan Node22, consentimiento por acción y plan específico.');
  g.closed(undefined,undefined,env);if(env.NODE_OPTIONS||env.NODE_TLS_REJECT_UNAUTHORIZED&&env.NODE_TLS_REJECT_UNAUTHORIZED!=='1')throw Error('Entorno de proceso inseguro.');
  if(['deploy','rollback'].includes(action)&&env.FULLHOUSE_APPROVED_CONNECTED_RELEASE!==(action==='deploy'?release.plan.releaseHash:old.closedRelease().plan.releaseHash))throw Error('Falta autorización de la release completa.');
