@@ -5,7 +5,7 @@ const g=require('../../scripts/remote-staging-gcloud.cjs'),probe=require('../../
 assert.equal(process.versions.node.split('.')[0],'22','Run local backend tests with Node22.');
 const root=path.resolve(__dirname,'../..'),framework=path.join(path.dirname(require.resolve('@google-cloud/functions-framework')),'main.js');
 async function launch(t,synthetic){
- const dir=fs.mkdtempSync(path.join(os.tmpdir(),'fullhouse-negative-local-')),plan=g.prepare({out:path.join(dir,'artifact'),env:{}});g.verifyPlan(plan,{expectedOut:plan.artifact});assert.equal(plan.releaseHash,require('../../scripts/verify-remote-staging-release.cjs').EXPECTED.releaseHash);
+ const dir=fs.mkdtempSync(path.join(os.tmpdir(),'fullhouse-negative-local-')),plan=g.prepare({out:path.join(dir,'artifact'),env:{}});g.verifyPlan(plan,{expectedOut:plan.artifact});assert.notEqual(plan.releaseHash,require('../../scripts/verify-remote-staging-release.cjs').EXPECTED.releaseHash);assert.equal(require('../../scripts/historical-closed-release.cjs').historical().plan.releaseHash,require('../../scripts/verify-remote-staging-release.cjs').EXPECTED.releaseHash);
  const reservation=net.createServer();await new Promise(r=>reservation.listen(0,'127.0.0.1',r));const port=reservation.address().port;await new Promise(r=>reservation.close(r));
  const child=spawn(process.execPath,['--require',path.join(root,'tests/helpers/negative-runtime-preload.cjs'),framework,`--source=${plan.artifact}`,'--target=remoteV1','--signature-type=http',`--port=${port}`],
   {env:{...g.ENV,NODE_PATH:path.join(root,'remote/node_modules'),FULLHOUSE_LOCAL_SYNTHETIC_VERIFY:synthetic?'1':'0'},stdio:['ignore','pipe','pipe','ipc']});

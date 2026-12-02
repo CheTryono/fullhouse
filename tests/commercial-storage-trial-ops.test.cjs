@@ -30,9 +30,9 @@ test('explicit deployment uses only dedicated identities with controls disabled;
  const denied=options('deploy',{allow:false});await assert.rejects(ops.act('deploy',x.release,denied.opts));assert.equal(denied.commands.length,0);
  const changed=options('deploy');changed.ports.docs.get('stagingControl/remoteV1').enabled=true;await assert.rejects(ops.act('deploy',x.release,changed.opts));assert.equal(changed.commands.length,0);
 });
-test('interrupted or unverifiable deployment is never retried/removed; rollback requires closed controls and exact approved hash',async()=>{
+test('interrupted or unverifiable deployment is never retried/removed; historical vulnerable rollback is retired before credentials',async()=>{
  for(const opt of [{interrupted:true},{observed:false}]){const h=options('deploy',opt);await assert.rejects(ops.act('deploy',x.release,h.opts));assert.equal(h.commands.length,1);assert.equal(h.commands.some(c=>c.args.includes('delete')),false);}
- const h=options('rollback'),r=await ops.act('rollback',x.release,h.opts);assert.equal(r.status,'known-closed-release-verified');assert.equal(h.commands.length,1);assert(!h.commands[0].args.includes('--allow-unauthenticated'));
+ const h=options('rollback');await assert.rejects(ops.act('rollback',x.release,h.opts),/Historical vulnerable rollback retired/);assert.equal(h.commands.length,0);assert.equal(h.getters(),0);
  const bad=options('rollback');bad.opts.env.FULLHOUSE_APPROVED_STORAGE_RELEASE='0'.repeat(64);let operators=0;bad.opts.getOperator=()=>{operators++;throw Error();};await assert.rejects(ops.act('rollback',x.release,bad.opts));assert.equal(operators,0);
 });
 test('operator profile never falls back to ADC/default project or impersonation; tokens are not printed in results',()=>{

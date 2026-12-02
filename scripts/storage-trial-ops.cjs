@@ -3,6 +3,7 @@
 const fs=require('node:fs'),path=require('node:path'),{execFileSync}=require('node:child_process'),{createRequire}=require('node:module');
 const R=require('./storage-trial-release.cjs'),g=require('./remote-staging-gcloud.cjs'),id=require('./remote-staging-build-identity.cjs'),negative=require('./probe-remote-staging-negative.cjs'),O=require('./storage-trial-observe.cjs'),C=require('./storage-trial-controls.cjs');
 function gate(action,release,env,version){
+ if(action==='rollback'&&closedRelease().plan.historicalReadOnly)throw Error('Historical vulnerable rollback retired; approve a patched closed baseline first.');
  if(version.split('.')[0]!=='22'||env.FULLHOUSE_AUTHORIZE_STORAGE_TRIAL!==id.PROJECT+':'+action||env.FULLHOUSE_APPROVED_STORAGE_PLAN!==release.plan.planHash)throw Error('Faltan Node22, consentimiento de esta acción o hash exacto.');
  g.closed(undefined,undefined,env);if(env.NODE_OPTIONS||env.NODE_TLS_REJECT_UNAUTHORIZED&&env.NODE_TLS_REJECT_UNAUTHORIZED!=='1')throw Error('Entorno de proceso inseguro.');
  if(['deploy','rollback'].includes(action)&&env.FULLHOUSE_APPROVED_STORAGE_RELEASE!==(action==='deploy'?release.plan.releaseHash:require('./verify-remote-staging-release.cjs').EXPECTED.releaseHash))throw Error('Falta hash de release independiente.');
@@ -22,7 +23,8 @@ async function verifyUsers(c,token){
  try{const auth=admin('firebase-admin/auth').getAuth(app);for(const uid of c.uids){const user=await auth.getUser(uid);if(user.disabled||!user.emailVerified||!user.providerData.some(p=>p.providerId==='password'))throw Error('La cuenta de ensayo no está preparada.');}}
  finally{await a.deleteApp(app);}
 }
-function closedRelease(){const plan=g.prepare({env:{}});g.verifyPlan(plan);if(plan.releaseHash!==require('./verify-remote-staging-release.cjs').EXPECTED.releaseHash)throw Error('Rollback no corresponde a la release cerrada aprobada.');return {plan:{...plan,files:Object.fromEntries(Object.entries(plan.hashes).map(([k,sha256])=>[k,{sha256,size:fs.statSync(path.join(plan.artifact,k)).size}]))},env:g.ENV};}
+function closedRelease(){return require('./historical-closed-release.cjs').historical();}
+function approvedClosedRelease(){return require('./approved-closed-release.cjs').approved();}
 async function act(action,release,{env=process.env,nodeVersion=process.versions.node,execute=(a,o)=>execFileSync('gcloud',a,o),getOperator=operator,createPorts=portsFor,checkUsers=verifyUsers,inspect=O.inspect,fetcher=fetch}={}){
  if(!['preflight','create-controls','deploy','inspect','open-read','open-write','pause','close','rollback','verify-closed'].includes(action))throw Error('Acción fuera del plan.');
  gate(action,release,env,nodeVersion);const c=release.config;
@@ -58,7 +60,7 @@ async function act(action,release,{env=process.env,nodeVersion=process.versions.
   ports=createPorts(token);return await C.transition(ports.db,c,action);
  }finally{await ports?.close();}
 }
-module.exports={gate,operator,portsFor,closedRelease,act};
+module.exports={gate,operator,portsFor,closedRelease,approvedClosedRelease,act};
 if(require.main===module)(async()=>{
  const args=process.argv.slice(2);if(args.length>1||args[0]&&!/^--(?:plan|preflight|create-controls|deploy|inspect|open-read|open-write|pause|close|rollback|verify-closed)$/.test(args[0]))throw Error('Solo acciones fijadas; no flags libres.');
  if(!fs.existsSync(R.CONFIG)&&(!args.length||args[0]==='--plan'))return console.log(JSON.stringify(R.offline(),null,2));

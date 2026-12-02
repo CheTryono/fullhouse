@@ -1,3 +1,104 @@
+# Comercial · PR45: ensayo Premium completado y cierre documental
+
+- Evidencia del propietario sobre01c91341cfe8d4e5d17a1ccb8095300c93466bc7:
+  trial505d657c-087d-4335-92ed-292c7be66b30, inventario canStart:true sin incidencias,
+  uso/cabezas conservados, transición cerrada y deploy/inspect7/7. Plan, inventario,
+  release a17de36c y demás identidades completos en COMMERCIAL_PREMIUM_ACCEPTANCE.
+- A/A2 verificaron fotografía sintética desde Planner, lectura y mismas huellas;
+  B confirmó aislamiento y negativa Gratis. Revocación comprobada; A conservó
+  foto/huellas al guardar texto y rechazó nuevas fotos. Restauración exacta B
+  como revisión nueva conservó la posterior; recuperación antes de enviar y
+  después de commit verificado mantuvo ID/base/hash. Tercer UID real rechazado;
+  pausa/cierre y sus negativas desde UI confirmados. Aceptación específica satisfecha.
+- Informes cliente revisados por propietario y ChatGPT, sin firma ni certificación
+  independiente. photo-candidate sigue parcial; dos despachos negativos del mismo
+  ID no son dos commits. Acuse descartado deliberadamente tras commit real,
+  sin afirmar desconexión accidental ni expiración natural de Premium probada.
+- Rollback/observación cerrada7/7: código corregido ad46e174…ffbe15, nueva revisión
+  remotev1-00008-mex, build d6d3daaa-88ba-4be1-ac52-609147ea6d6b,
+  digest539e9b88…49d6b y fingerprint f904a383…a575. Hosting13 restaurado,
+  página retirada curl/cmp y autorizaciones temporales retiradas, según propietario.
+- Historia PR35/41/43/00005/00006 intacta. Código/precondiciones siguen en00006;
+  próxima entrega deberá fijar00008 y considerar foto persistida, grant revocado
+  y uso acumulado, sin resetear cuotas ni borrar datos para reabrir el ensayo.
+- Solo documentación; Codex no repitió pruebas, auditorías, builds ni operaciones
+  de servicios. Sin código/dependencias/IAM/reglas/datos/Hosting modificados.
+  Pendientes13 moderados dev, pin tar, cuotas/abuso, retención/borrado, privacidad,
+  suscripciones, pagos, soporte y publicación; BUG05 y seis TODO siguen abiertos.
+
+# Comercial · PR45: handoff de la base cerrada corregida
+
+- Propietario confirmó34f113f: instalación limpia sin scripts, backend0 avisos,
+  raíz13 moderados/0 altos/0 críticos, emuladores Premium3/3/salida0, plan offline,
+  inspección base7/7 y despliegue corregido7/7; verified/controlsUnchanged:true,
+  premiumTrialStillBlocked:true en el procedimiento anterior. Ventana sin iniciar.
+- Nueva base aprobada ad46e174…ffbe15: remotev1-00006-pex, build
+  9bf53cfa-0ffd-4aa2-8313-3790aac60ed4, digest40924e18…ae988,
+  fingerprint26dcecc6…59cc. Registro completo y plan6c37d2e9…b550 en la guía.
+- Proveedor operativo separado: hash/once archivos corregidos, backend cerrado,
+  UID vacíos y mismas identidades/capacidades. Preflight exige revisión/build/
+  digest/fingerprint/endpoint y siete controles. Rollback Premium corregido con
+  aprobación separada, sin reutilizar lock vulnerable ni exigir la antigua revisión
+  al verificar la nueva que genere Google. Historia PR35/41/43/00005 intacta.
+- Handoff probado localmente:7/7 Node24 y7/7 Node22, dos selecciones Premium y
+  dos del mecanismo previo. Sin repetir emuladores, Chromium o suites generales;
+  sin operaciones reales. Guía con comandos de preparación privada, tercera
+  cuenta, inventario y plan nuevos, conservación de archivos y permisos por fase.
+- No se cambian dependencias, cuotas, datos, backend desplegado, IAM, reglas ni
+  Hosting. Continúan13 moderados dev y pin temporal tar. Retirar la falta de base
+  no activa el ensayo ni autoriza deploy, usuarios o merge.
+
+# Comercial · PR45: evidencia de emuladores y correcciones selectivas de dependencias
+
+- Propietario:9dcd1bf, Node24.22.1, demo-fullhouse-remote con Auth/Firestore/Storage,
+  3/3, cero fallos/salida0 y plan offline correcto. Ventana Premium no iniciada.
+  Es evidencia del propietario sobre el commit anterior, no de Codex/locks nuevos.
+- Mantiene Tools15.37.0 y SDKs. Locks: cross-spawn7.1.2, websocket-driver0.8.3
+  raíz/backend; uuid11.1.1 solo para cloudevents/gaxios6. Pin temporal tar7.5.21
+  no afectado por regresión>=7.5.22; no se fuerza tar8 incompatible con streams
+  node-gyp. Sin audit fix, cambios masivos ni aprobación de scripts de instalación.
+- Auditoría independiente Codex: raíz32→13 (moderados dev), producción web5→0 y
+  backend6→0. El propietario había comunicado19/1; no se confunden contadores
+  ni se declara la imagen desplegada corregida. Pendientes individualizados:
+  OpenTelemetry/glob/minimatch, cuatro GHSA y diez padres.
+- Lock backend invalida el código cerrado local: se conserva evidencia exacta
+  de1e930e8a/once archivos, identidad00005-wag intacta, sin argumentos deploy
+  ni instalación del lock histórico. Candidata cerrada nueva ad46e174…ffbe15;
+  runner cerrado con aprobación separada de acción/plan/release, siete controles,
+  mismas identidades/capacidad, sin IAM/activación/reintentos/borrado automáticos.
+  Deploy/rollback Premium bloqueados hasta aprobar y fijar la nueva base segura.
+- Codex:6/6 seguridad Node24/22,94/94 focalizadas,50/50 backend/arranque Node22,
+  41/41 herramientas/gcloud (grupos superpuestos), Chromium cuatro perfiles
+  sintéticos y checks correctos. npm ci limpio sin scripts en ambos runtimes.
+  Descarga de emulador bloquea repetición con locks nuevos; Cloud Shell pendiente.
+  Sin operaciones reales, infraestructura, reglas, datos ni Planner público.
+  docs/COMMERCIAL_DEPENDENCY_REVIEW.md detalla riesgos y siguiente autorización.
+
+# Comercial · issue44: ensayo Premium y aceptación puntual, preparación desactivada
+
+- Base ed1a551 (PR43 fusionada). Un artefacto optativo reutiliza Planner v1,
+  sesiones/IDB, recibos y medios. Foto sintética pequeña desde el Planner, lectura
+  con huella en otro perfil, pruebas Free/tras revocar, restore textual exacto,
+  recuperación tras recarga y negativas explícitas de pausa/cierre.
+- Plan offline e inventario dirigido desde la identidad cerrada remotev1-00005-wag.
+  Capacidad real obligatoria antes de aprobar; transición con huella sin borrar
+  datos/uso ni ampliar64MiB. Un grant staging-owner por una hora, solo del propio
+  ensayo; se rechazan derechos ajenos, revocación explícita y no destructiva.
+- Tercer UID preparado fuera de allowlist para una lectura negativa al backend
+  con Auth/App Check real, únicamente después de alta/autorización del propietario.
+  Informes automáticos acotados sin UID/credenciales/contenidos. El descarte de
+  acuse es deliberado **después de verificar commit**, no pérdida accidental real.
+- Codex:14/14 pruebas nuevas en Node24 y14/14 en Node22;59/59 regresiones
+  focalizadas. Chromium156 con cuatro perfiles/IDB nativa/1280 y390px/teclado,
+  todo tráfico interceptado, cero erroresJS. Check/app sincronizado y cliente TS
+  correctos; build habitual13 archivos y sin conexión remota.
+- Nuevos emuladores pendientes: descarga Firestore JAR1.22.0 bloqueada. No se
+  sustituyen por servicios reales. No se repiten auditorías/suites no afectadas.
+- Sin operaciones reales, IAM/reglas/despliegues, cambios al Planner público ni
+  dependencias. Ensayo real pendiente;16 avisos moderados raíz, privacidad,
+  cuotas/retención, suscripciones/soporte, BUG05 y seis TODO conservados.
+  Guía y comandos: docs/COMMERCIAL_PREMIUM_ACCEPTANCE.md.
+
 # Comercial · PR43: ensayo real del Planner concluido y cierre documentado
 
 - Evidencia proporcionada por el propietario sobre el commit funcional

@@ -1,5 +1,99 @@
 # Base de regresión de Fullhouse
 
+## Premium y aceptación puntual del Planner (issue44 / PR45, ensayo real cerrado)
+
+**Ejecución real comunicada por el propietario, commit funcional
+01c91341cfe8d4e5d17a1ccb8095300c93466bc7:** trial
+`505d657c-087d-4335-92ed-292c7be66b30`, inventario `canStart:true` sin incidencias,
+cabezas/uso conservados y deploy/inspect7/7. Fotografía desde Planner real y
+lectura A/A2 con mismas huellas; B confirmó aislamiento/Gratis; revocación y
+texto posterior de A conservaron la foto. B restauró exactamente como revisión
+nueva conservando la posterior. Recuperaciones antes del envío y después de un
+commit real mantuvieron ID/base/hash; en la segunda, `serverCommitVerified:true`,
+`noSecondSave:true` y un despacho. Tercer UID real rechazado; pausa/cierre y
+negativas UI confirmados. Comprobaciones específicas de la entrega satisfechas.
+
+Informes seguros cliente revisados por propietario y ChatGPT, no certificaciones
+independientes ni firmadas. `photo-candidate` sigue parcial; dos despachos
+negativos del mismo ID no significan dos commits. Descarte del acuse deliberado,
+no desconexión accidental. Revocación probada, expiración natural real no probada.
+
+Rollback y observación cerrada: `verified:true`,7/7 cada uno, mismo código corregido
+ad46e174…ffbe15 y **nueva revisión observada vigente00008-mex**, build
+d6d3daaa-88ba-4be1-ac52-609147ea6d6b, digest539e9b88…49d6b y
+fingerprint f904a383…a575. Controles cerrados/uso conservado, Hosting13 restaurado,
+página retirada curl/cmp y autorizaciones retiradas, según el propietario.
+Identidades, hashes y resultados completos en la
+[guía Premium](../docs/COMMERCIAL_PREMIUM_ACCEPTANCE.md).
+
+**Este cierre es solo documental: no se repiten pruebas, auditorías, builds ni
+operaciones de servicios.** Las pruebas previas de Codex y los emuladores del
+propietario siguientes conservan su autoría y alcance; no son ejecuciones nuevas.
+00006 es la base inicial del ensayo y sigue fijada en código. Antes de otro ensayo
+hará falta revisar esa base y las precondiciones de foto persistida, concesión
+revocada y uso acumulado, sin borrar datos ni resetear cuotas.
+
+### Historial de pruebas de preparación, no repetidas
+
+**Handoff posterior a34f113f:** propietario confirmó instalación limpia,
+backend0/raíz13 moderados, emuladores con locks corregidos3/3/salida0,
+closed-patch-base-verified7/7 y patched-closed-release-verified7/7,
+verified/controlsUnchanged:true, premiumTrialStillBlocked:true en el runner
+anterior. Código ad46e174…ffbe15, nueva revisión00006-pex/build9bf53cfa/digest40924e18,
+fingerprint26dcecc6; la ventana aún no estaba iniciada en ese momento. Registro completo en la guía.
+Codex fija proveedor/preflight/rollback corregidos: pruebas nuevas7/7 Node24 y
+7/7 Node22, dos selecciones Premium y dos del procedimiento cerrado anterior.
+Todos locales/sintéticos. No se repiten emuladores, Chromium ni suites generales.
+Los resultados previos siguientes se conservan con su alcance temporal;
+00005/1e930e8a permanecen históricos y no son el rollback Premium.
+
+Actualización de seguridad posterior a9dcd1bf:
+[evidencia y procedimiento](../docs/COMMERCIAL_DEPENDENCY_REVIEW.md).
+Propietario: **3/3 emuladores**, Node24.22.1, demo-fullhouse-remote,
+Auth/Firestore/Storage, cero fallos/salida0, plan offline correcto; ventana sin
+iniciar. Evidencia distinta del bloqueo de descarga de Codex y no extrapolable
+a los locks nuevos en aquel momento; el propietario confirmó después otros3/3
+sobre34f113f, como se indica arriba.
+
+Con locks nuevos: `test:commercial-security`6/6 en Node24 yNode22;94/94
+regresiones Premium/Planner/release/Auth locales;50/50 Node22 de backend/medios/
+arranque y seguridad;41/41 herramientas/contrato anterior/gcloud incluyendo
+seguridad (cuentas superpuestas, no sumar como pruebas únicas). Chromium cuatro
+perfiles interceptados vuelve a pasar. Audit: raíz32→13 (solo moderados dev),
+omit-dev5→0, backend6→0. Los históricos rollback/identidad se prueban ahora
+como retirado/inmutable y candidato distinto; no se borran pruebas fallidas.
+El histórico1e930e8a sigue verificable con once archivos y sin comandos deploy.
+La candidata nueva se ensaya con doble hash, estado cerrado y cero escrituras
+en controles; el handoff posterior fija ahora la nueva base aprobada.
+
+`npm run test:premium-trial`:14/14 Node24.22.1 y los mismos14/14 con
+Node22.23.5, puertos simulados y fake-indexeddb. Incluye inventario/capacidad,
+grant propio/ausente/vencido/ajeno, cambios antes de TX, imágenes privadas,
+restauración exacta y posterior conservada, recuperación antes de envío y descarte
+deliberado tras commit verificado, cierre/pausa, ámbitos e instrumentación aislada.
+Regresiones focalizadas cliente/durable/medios/Planner conectado:59/59.
+`npm run check` y `npm run check:remote-client` correctos; build habitual13 archivos,
+sin módulo Premium ni conexión remota; Planner público sin cambios.
+
+`npm run test:premium-trial:browser`: Chromium156, cuatro perfiles,1280/390px,
+SDK/tráfico interceptados e IDB nativa, Planner real/foto procesada, segundo perfil
+y huella, aislamiento/Free/revoke/tercer UID, restore exacto/recargas/recibos,
+pausa/cierre por RPC, informes sin contenido, teclado y originales locales; cero
+erroresJS. No acredita Firebase real, Firefox/WebKit ni dispositivo físico.
+Requiere Playwright y Chromium disponibles; no se añaden dependencias.
+
+`npm run test:premium-trial:emulator`: tres casos preparados contra Auth/Firestore/
+Storage en demo-fullhouse-remote. **No ejecutados por Codex**: descarga de
+Firestore1.22.0 falló en este entorno. El propietario sí confirmó3/3 sobre9dcd1bf
+y3/3 con locks corregidos sobre34f113f, como consta arriba; no se pide repetirlos.
+No atribuirle los3/3 históricos PR43 ni5/5 PR41 del propietario.
+
+[Guía por acción, resultado esperado e informe seguro](../docs/COMMERCIAL_PREMIUM_ACCEPTANCE.md).
+Los resultados reales específicos se dan por satisfechos según la evidencia del
+propietario registrada arriba. Se conservan BUG05, seis TODO,13 avisos moderados
+de desarrollo y el pin temporal de tar. Cuotas/abuso comerciales, retención/borrado,
+privacidad, suscripciones, pagos, soporte y publicación siguen pendientes.
+
 ## Almacenamiento v1, dos cuentas: preparación optativa (issue40)
 
 `npm run test:storage-trial`: 19 casos enfocados de artefacto/aprobación, controles,
@@ -34,8 +128,11 @@ Hosting13 sin laboratorio, curl/cmp al index habitual. Es evidencia real del
 propietario, separada de emuladores y de Codex; no se repite en esta actualización.
 La identidad de cierre PR41 no sustituye los IDs históricos de PR35. El ensayo
 posterior del Planner PR43 concluyó con evidencia parcial, descrita al final;
-la identidad vigente es ahora `remotev1-00005-wag`. Premium positivo, tercer UID
-real y 16 avisos raíz siguen pendientes.
+la identidad de cierre de aquel ensayo es `remotev1-00005-wag`;
+la base inicial corregida de PR45 fue `remotev1-00006-pex` y su cierre observado
+vigente es `remotev1-00008-mex`. Premium positivo y tercer UID real quedaron
+comprobados posteriormente por el propietario en PR45, sin ampliar la evidencia
+original PR41/43; siguen13 avisos moderados dev y pin temporal tar.
 [Plan de autorización, ejecución y reversión](../docs/COMMERCIAL_STORAGE_TWO_ACCOUNT_TRIAL.md).
 
 ## Negativos Auth/App Check del backend cerrado (issue36)
@@ -1063,8 +1160,12 @@ Codex no ejecutó estas operaciones ni las repite en esta actualización documen
   propietario devolvió «Página de ensayo retirada correctamente». Autorizaciones
   temporales de Cloud Shell retiradas; no se infieren cambios IAM.
 
-Permanecen pendientes las lagunas reales anteriores, Premium positivo, tercer UID
+Al concluir PR43 permanecían pendientes las lagunas reales anteriores, Premium positivo, tercer UID
 real fuera de allowlist (solo sintético), 16 avisos moderados raíz, privacidad,
 cuotas/abuso, retención/borrado, suscripciones y soporte. BUG05 y seis TODO
 históricos no se declaran resueltos. No se han repetido pruebas, compilaciones,
 auditorías, solicitudes a servicios o despliegues; solo se revisa el diff documental.
+El ensayo posterior PR45 satisfizo las comprobaciones puntuales con evidencia
+nueva del propietario, detallada al inicio de este documento. No amplía la
+evidencia original PR43 ni acredita una desconexión accidental. Continúan los
+pendientes comerciales,13 moderados dev/pin tar, BUG05 y seis TODO.

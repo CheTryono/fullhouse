@@ -1,11 +1,12 @@
 // Preparatory adapter only. Not imported by either public Hosting build.
-import {stagingScope,stagingTrialScope,connectedPlannerScope,type StagingConfig} from './environment';
+import {stagingScope,stagingTrialScope,connectedPlannerScope,acceptanceScope,type StagingConfig} from './environment';
 import {RemoteSession,type RemoteApi} from './session';
 import {DurableWorkStore} from './durable-store';
 interface User {uid:string;emailVerified:boolean;getIdTokenResult():Promise<{token:string;claims:{aud?:unknown;iss?:unknown;sub?:unknown}}>}
-export async function stagingWorkspace(config:StagingConfig,origin:string,uid:string,current:()=>User|null,appCheck:()=>Promise<string>,factory?:IDBFactory,request:typeof fetch=fetch,trial?:{id:string;makeId:()=>string},connected=false){
+export async function stagingWorkspace(config:StagingConfig,origin:string,uid:string,current:()=>User|null,appCheck:()=>Promise<string>,factory?:IDBFactory,request:typeof fetch=fetch,trial?:{id:string;makeId:()=>string},connected=false,acceptance?:string){
  if(connected&&trial)throw Error('No se mezclan candidatos de PR41 y del Planner conectado.');
- const scope=connected?connectedPlannerScope(config,origin):trial?stagingTrialScope(config,origin,trial.id):stagingScope(config,origin),owner=current();
+ if(acceptance&&(trial||!connected))throw Error('No mezclar espacios de ensayo.');
+ const scope=acceptance?acceptanceScope(config,origin,acceptance):connected?connectedPlannerScope(config,origin):trial?stagingTrialScope(config,origin,trial.id):stagingScope(config,origin),owner=current();
  if(!owner||owner.uid!==uid||!owner.emailVerified)throw Error('Inicia sesión con la cuenta original y verifica su correo.');
  const active=()=>current()===owner&&owner.emailVerified===true;
  const credentials=async()=>{

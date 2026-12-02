@@ -21,3 +21,7 @@ export function connectedPlannerScope(c:StagingConfig,origin:string):Scope {
  stagingScope(c,origin);
  const scope=Object.freeze({project:STAGING_PROJECT,database:'fullhouse-lab-connected-planner-v1',prefix:'fullhouse-connected-planner:v1:',preferencePrefix:'fullhouse-connected-planner-pref:v1:'});known.add(scope);return scope;
 }
+export function acceptanceScope(c:StagingConfig,origin:string,trialId:string):Scope {
+ stagingScope(c,origin);if(!/^[a-f0-9]{8}-[a-f0-9]{4}-4[a-f0-9]{3}-[89ab][a-f0-9]{3}-[a-f0-9]{12}$/.test(trialId))throw Error('Ensayo inválido.');
+ const scope=Object.freeze({project:STAGING_PROJECT,database:'fullhouse-lab-premium-acceptance-'+trialId,prefix:'fullhouse-premium-acceptance:'+trialId+':',preferencePrefix:'fullhouse-premium-pref:'+trialId+':'});known.add(scope);return scope;
+}
