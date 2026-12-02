@@ -69,6 +69,12 @@ otro ensayo requiere revisarlas sin borrar la foto ni reiniciar uso acumulado.
 
 ## Preparación de beta privada (issue46)
 
+Ajuste comercial PR47: sin cuota comercial de guardados diarios/mensuales;
+se conservan guardas técnicas comunes. Actividades30 días Gratis/365 Premium es
+una política futura, aún sin poda. Ambos planes descargan HTML offline, JSON
+estructurado y respaldo v1 de la revisión confirmada disponible, sin presentar esa
+copia como archivo completo. [Contrato y pendientes](docs/COMMERCIAL_ACTIVITY_RETENTION.md).
+
 Una variante separada prepara el acceso habitual al Planner con guardado remoto,
 recuperación durable, invitaciones de servidor y cuotas Gratis/Premium. El usuario
 no introduce configuración técnica. Está cerrada por defecto; Pages y el Staging

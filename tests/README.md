@@ -2,6 +2,30 @@
 
 ## Planner habitual de beta privada (issue46, desactivado)
 
+**Ajuste comercial posterior a4e09a51:** cuotas de cantidad diaria/mensual de
+guardados retiradas; guardas técnicas iguales en ambos planes y contadores
+conservados. Retención de actividades30/365 propuesta, `enforced:false`; distinta
+de snapshots de recuperación. HTML offline/JSON estructurado y respaldo v1 de
+una revisión confirmada disponibles en ambos planes, sin archivo completo/poda.
+[Contrato](../docs/COMMERCIAL_ACTIVITY_RETENTION.md).
+
+**Evidencia del propietario:** Cloud Shell, commit
+`4e09a515b7efe358bdff82096e6aebab1f34f659`, Node24.22.1,3/3 emuladores aprobados,
+cero fallos/omisiones/TODO; plan offline correcto Node22.23.5. No se comunicó hash
+del plan; se conserva como historia y no autoriza ninguna versión modificada.
+Es evidencia de emuladores sobre el commit anterior, no de Codex ni Firebase real.
+
+**Codex en esta modificación:**19/19 Node24 y19/19 Node22, TypeScript remote-client
+y builds cerrados; Chromium tres perfiles1280/390, tráfico interceptado, descarga
+de HTML/JSON/v1 en ambos planes y apertura offline. Pruebas nuevas verifican
+contadores más allá de los antiguos topes, guardas técnicas, no pérdida de fotos,
+registros anteriores/futuros y escape de HTML/huellas; el plan previo se rechaza.
+No suites generales/Framework/auditorías ni operaciones reales repetidas.
+Los tres emuladores deben comprobar la versión nueva antes del ensayo real;
+no se extrapolan los3/3 anteriores al backend modificado.
+
+### Evidencia anterior, no repetida en el ajuste comercial
+
 Codex: `npm run test:private-beta` **15/15 en Node24.22.1** y los mismos15/15
 Node22.23.5; puertos en memoria, no Security Rules/Firebase real. Incluyen invitación,
 cupo/estado atómicos, fuente de derechos de servidor, Free/Premium/alternativas,
@@ -22,10 +46,11 @@ independientes, selector/restore, foto Premium por selector habitual, informe si
 contenido, teclado/localStorage original intacto. Cero errores JS. No Firefox,
 WebKit o teléfono físico.
 
-`npm run test:private-beta:emulator`: **3 casos preparados, no ejecutados**;
-descarga de Firestore Emulator1.22.0 falló antes del arranque completo. Ejecutar en
-Cloud Shell con Node24; solo demo-fullhouse-remote, sin fallback real. La evidencia
-real de PR45 es del propietario, no prueba esta nueva variante.
+`npm run test:private-beta:emulator`: el intento anterior de Codex quedó bloqueado
+al descargar Firestore1.22.0; el propietario confirmó después3/3 sobre4e09a51,
+como se registra arriba. La política modificada requiere su nueva comprobación
+en Cloud Shell/Node24, solo demo-fullhouse-remote y sin fallback real. No usar los
+resultados PR45 ni los3/3 anteriores como aprobación de la versión nueva.
 [Guía de aceptación, límites propuestos y bloqueos de usuarios externos](../docs/COMMERCIAL_PRIVATE_BETA.md).
 Sin deploy/activación, cambios de infraestructura, datos, reglas o dependencias.
 

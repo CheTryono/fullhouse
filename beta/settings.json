@@ -9,9 +9,9 @@
     "maxMembers": 20,
     "allocationBytes": 134217728,
     "globalReservedBytes": 3221225472,
-    "globalRpcMinute": 120,
-    "globalRpcDay": 6000,
-    "globalDownloadDay": 268435456,
+    "globalRpcMinute": 600,
+    "globalRpcDay": 60000,
+    "globalDownloadDay": 2147483648,
     "free": {
       "goals": 3,
       "totalGoals": 30,
@@ -20,11 +20,7 @@
       "events": 200,
       "textBytes": 262144,
       "retainedBytes": 33554432,
-      "operationsDay": 30,
-      "operationsMonth": 600,
-      "rpcMinute": 30,
-      "rpcDay": 300,
-      "downloadDay": 33554432
+      "activityDays": 30
     },
     "premium": {
       "goals": 50,
@@ -34,11 +30,14 @@
       "events": 1000,
       "textBytes": 1048576,
       "retainedBytes": 134217728,
-      "operationsDay": 60,
-      "operationsMonth": 1500,
-      "rpcMinute": 60,
-      "rpcDay": 1000,
-      "downloadDay": 67108864
+      "activityDays": 365
+    },
+    "guardrails": {
+      "operationsDay": 2000,
+      "globalOperationsDay": 10000,
+      "rpcMinute": 240,
+      "rpcDay": 12000,
+      "downloadDay": 268435456
     }
   }
 }

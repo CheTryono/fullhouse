@@ -1,6 +1,7 @@
 import type {AuthPort} from '../auth/firebase';
 import {authError} from '../auth/errors';
 import {RemoteSession,JOURNAL_LIMIT,digest} from './session';
+import {activityReport} from './activity-report';
 import {plannerPort} from './planner-port';
 import {DurableWorkStore,type DraftRow,type PhotoRow} from './durable-store';
 import {DraftCheckpoints} from './drafts';
@@ -22,7 +23,7 @@ interface Lease {recoveryOpen:boolean;active:()=>boolean;uid:string;frame:HTMLIF
 let port:Port,current:Lease|null=null,epoch=0,uiBusy=false;
 const valid=(lease:Lease)=>current===lease&&port.user?.uid===lease.uid&&port.user.emailVerified===true&&lease.active();
 function button(text:string,run:()=>void,disabled=false){const b=document.createElement('button');b.type='button';b.className='btn secondary';b.textContent=text;b.disabled=disabled;b.onclick=run;return b;}
-function download(name:string,raw:string){const a=document.createElement('a'),url=URL.createObjectURL(new Blob([raw],{type:'application/json'}));a.href=url;a.download=name;document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),2000);}
+function download(name:string,raw:string,mime='application/json'){const a=document.createElement('a'),url=URL.createObjectURL(new Blob([raw],{type:mime}));a.href=url;a.download=name;document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),2000);}
 function downloadPhoto(name:string,blob:Blob){const a=document.createElement('a'),url=URL.createObjectURL(blob);a.href=url;a.download=name;document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),2000);}
 async function copies(lease:Lease){
   const prefix=lease.store.prefix+'pending:',legacy=[];
@@ -58,7 +59,7 @@ function render(){
     await s.useServer(true);refreshPlanner(lease);
   });},disabled));
   const input=document.createElement(options.commercial?'select':'input') as HTMLInputElement|HTMLSelectElement;input.id='revision-id';input.setAttribute('aria-label','Revisión para recuperar');
-  if(options.commercial){const empty=document.createElement('option');empty.value='';empty.textContent='Selecciona una revisión anterior';input.append(empty);for(const row of lease.revisions){const o=document.createElement('option');o.value=row.revisionId;o.textContent='Revisión '+row.sequence+' · '+new Date(row.createdAtMs).toLocaleString();input.append(o);}status.append(button('Ver revisiones anteriores',()=>{void act(async()=>{const result=await options.history!(s,lease.cursor);if(!valid(lease))return;lease.revisions.push(...result.rows.filter(r=>!lease.revisions.some(old=>old.revisionId===r.revisionId)));lease.cursor=result.next;});},disabled||!options.history));}
+  if(options.commercial){const empty=document.createElement('option');empty.value='';empty.textContent='Selecciona una revisión anterior';input.append(empty);for(const row of lease.revisions){const o=document.createElement('option');o.value=row.revisionId;o.textContent='Revisión '+row.sequence+' · '+new Date(row.createdAtMs).toLocaleString();input.append(o);}status.append(button('Ver revisiones de recuperación',()=>{void act(async()=>{const result=await options.history!(s,lease.cursor);if(!valid(lease))return;lease.revisions.push(...result.rows.filter(r=>!lease.revisions.some(old=>old.revisionId===r.revisionId)));lease.cursor=result.next;});},disabled||!options.history));}
   else (input as HTMLInputElement).placeholder='ID de una revisión propia';
   input.value=lease.revisionDraft;input.oninput=()=>{lease.revisionDraft=input.value;};input.onchange=input.oninput;status.append(input,button('Consultar y exportar revisión',()=>{void act(async()=>{const r=await s.preview(input.value.trim());if(!valid(lease))return;download('fullhouse-revision-v1.json',r.backup);});},disabled));
   status.append(button('Restaurar revisión',()=>{const id=input.value.trim();void act(async()=>{
@@ -66,6 +67,16 @@ function render(){
     if(!await confirm(lease,'Restaurar revisión','Crearemos una revisión nueva. Las revisiones anteriores seguirán disponibles.','Restaurar'))return;
     await s.restore(id,true);refreshPlanner(lease);await s.retry();
   });},disabled||s.hasPending));
+  if(options.commercial){
+    const note=document.createElement('p');note.textContent='Descarga el historial de tu revisión confirmada: excluye borradores y candidatos, y no reúne otras revisiones. El HTML se consulta sin conexión.';status.append(note);
+    for(const [label,kind]of [['Descargar historial HTML','html'],['Descargar historial JSON','json'],['Descargar respaldo completo v1','backup']] as const)status.append(button(label,()=>{void act(async()=>{
+      const id=s.confirmed?.revisionId;if(!id)throw Error('Todavía no hay una revisión confirmada que descargar.');
+      const revision=await s.preview(id);if(!valid(lease))return;
+      if(kind==='backup'){download('fullhouse-respaldo-v1.json',revision.backup);return;}
+      const report=await activityReport(revision);if(!valid(lease))return;
+      download('fullhouse-historial.'+kind,report[kind],kind==='html'?'text/html;charset=utf-8':'application/json');
+    });},disabled||!s.confirmed));
+  }
   if(!s.ready){status.append(button('Reintentar carga',()=>{void act(()=>s.open());},uiBusy));for(const op of s.listPending()){status.append(button('Recuperar candidato '+op,()=>{void act(async()=>{await s.open(op);mount(lease);});},uiBusy));status.append(button('Exportar paquete local '+op,()=>{download('fullhouse-paquete-recuperacion.json',s.exportOriginal(op));}));}}
   for(const op of s.listRecoveries())status.append(button('Exportar candidato archivado '+op,()=>{download('fullhouse-recuperacion-candidato-v1.json',s.exportRecovery(op));}));
   const recovery=document.createElement('details'),summary=document.createElement('summary');recovery.open=recoveryOpen;summary.textContent='Recuperación local y borradores';summary.onclick=event=>{event.preventDefault();lease.recoveryOpen=!lease.recoveryOpen;render();};recovery.append(summary);status.append(recovery);

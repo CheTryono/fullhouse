@@ -15,7 +15,7 @@ function settingsCheck(s){
  fields(s,Object.keys(DEFAULTS));if(s.version!==1||['deploymentAuthorized','remoteEnabled','clientEnabled','externalUsersAuthorized','policyApproved'].some(k=>typeof s[k]!=='boolean')||s.externalUsersAuthorized!==false)throw Error('Beta externa no autorizada: falta eliminación efectiva y política aprobada.');
  const p=s.proposal;fields(p,Object.keys(DEFAULTS.proposal));
  for(const k of ['maxMembers','allocationBytes','globalReservedBytes','globalRpcMinute','globalRpcDay','globalDownloadDay'])if(!Number.isSafeInteger(p[k])||p[k]<1||p[k]>DEFAULTS.proposal[k])throw Error('Propuesta de beta fuera del máximo revisado.');
- for(const tier of ['free','premium']){fields(p[tier],Object.keys(DEFAULTS.proposal[tier]));for(const [k,v]of Object.entries(p[tier]))if(!Number.isSafeInteger(v)||v<1||v>DEFAULTS.proposal[tier][k])throw Error('Cuota fuera de contrato.');}
+ for(const tier of ['free','premium','guardrails']){fields(p[tier],Object.keys(DEFAULTS.proposal[tier]));for(const [k,v]of Object.entries(p[tier]))if(!Number.isSafeInteger(v)||v<1||v>DEFAULTS.proposal[tier][k])throw Error('Cuota fuera de contrato.');}
  if(p.maxMembers*p.allocationBytes>p.globalReservedBytes||p.premium.retainedBytes>p.allocationBytes||p.free.retainedBytes>p.allocationBytes)throw Error('No hay capacidad reservada para los invitados.');return s;
 }
 const blank=()=>({minute:0,minuteRpc:0,day:0,dayRpc:0,dayOperations:0,dayReadBytes:0,month:0,monthOperations:0,totalOperations:0,reservedBytes:0});
@@ -52,14 +52,14 @@ function createHandler({db,bucket,now,clock=Date.now,settings=DEFAULTS,env={},fa
   // Admission before parsing/hashing a large backup. Invalid authenticated calls
   // consume RPC allowance too. Unauthenticated/App Check abuse remains platform scope.
   await db.runTransaction(async tx=>{const c=await check(tx);c.q.minuteRpc++;c.q.dayRpc++;c.global.minuteRpc++;c.global.dayRpc++;
-   if(c.q.minuteRpc>c.limit.rpcMinute||c.q.dayRpc>c.limit.rpcDay||c.global.minuteRpc>p.globalRpcMinute||c.global.dayRpc>p.globalRpcDay)fail('resource-exhausted','Demasiadas solicitudes. Espera antes de reintentar; tu candidato se conserva.');
+   if(c.q.minuteRpc>p.guardrails.rpcMinute||c.q.dayRpc>p.guardrails.rpcDay||c.global.minuteRpc>p.globalRpcMinute||c.global.dayRpc>p.globalRpcDay)fail('resource-exhausted','Demasiadas solicitudes. Espera antes de reintentar; tu candidato se conserva.');
    tx.set(userRef,c.q);tx.set(rootRef,{...c.root,usage:c.global});
   });
-  async function downloadCharge(bytes){await db.runTransaction(async tx=>{const c=await check(tx);c.q.dayReadBytes+=bytes;c.global.dayReadBytes+=bytes;if(c.q.dayReadBytes>c.limit.downloadDay||c.global.dayReadBytes>p.globalDownloadDay)fail('resource-exhausted','Límite de transferencia. Tus datos no se borraron; conserva las copias y contacta con soporte.');tx.set(userRef,c.q);tx.set(rootRef,{...c.root,usage:c.global});});}
+  async function downloadCharge(bytes){await db.runTransaction(async tx=>{const c=await check(tx);c.q.dayReadBytes+=bytes;c.global.dayReadBytes+=bytes;if(c.q.dayReadBytes>p.guardrails.downloadDay||c.global.dayReadBytes>p.globalDownloadDay)fail('resource-exhausted','Límite de transferencia. Tus datos no se borraron; conserva las copias y contacta con soporte.');tx.set(userRef,c.q);tx.set(rootRef,{...c.root,usage:c.global});});}
   const guardedBucket={file:name=>{const f=bucket.file(name);return {save:(...a)=>f.save(...a),getMetadata:(...a)=>f.getMetadata(...a),download:async(...a)=>{const [m]=await f.getMetadata();const n=Number(m.size);if(!Number.isSafeInteger(n)||n<0||n>LIMITS.backupBytes)fail('data-loss','Tamaño de objeto no verificable.');await downloadCharge(n);return f.download(...a);}};}};
   const original=createMediaService({db,bucket:guardedBucket,now,clock,trialUids:[uid],fault});
   if(method==='status'){
-   fields(input,[]);return db.runTransaction(async tx=>{const c=await check(tx);return {version:1,tier:c.tier,writesEnabled:c.root.writesEnabled,limits:c.limit,usage:{reservedBytes:c.q.reservedBytes,totalOperations:c.q.totalOperations,dayOperations:c.q.dayOperations,monthOperations:c.q.monthOperations},legacyLimited:c.member.legacyOperationsCap>0,legacyRemaining:c.member.legacyOperationsCap>0?Math.max(0,c.member.legacyOperationsCap-c.q.totalOperations):null,effectiveRetainedBytes:Math.min(c.limit.retainedBytes,c.member.legacyBytesCap||c.limit.retainedBytes)};});
+   fields(input,[]);return db.runTransaction(async tx=>{const c=await check(tx);return {version:1,tier:c.tier,writesEnabled:c.root.writesEnabled,limits:c.limit,retention:{activityDays:c.limit.activityDays,enforced:false},usage:{reservedBytes:c.q.reservedBytes,totalOperations:c.q.totalOperations,dayOperations:c.q.dayOperations,monthOperations:c.q.monthOperations},legacyLimited:c.member.legacyOperationsCap>0,legacyRemaining:c.member.legacyOperationsCap>0?Math.max(0,c.member.legacyOperationsCap-c.q.totalOperations):null,effectiveRetainedBytes:Math.min(c.limit.retainedBytes,c.member.legacyBytesCap||c.limit.retainedBytes)};});
   }
   if(method==='history'){
    fields(input,['before']);if(!(input.before===null||isId(input.before)))fail('invalid-argument','Referencia de recuperación inválida.');
@@ -74,8 +74,8 @@ function createHandler({db,bucket,now,clock=Date.now,settings=DEFAULTS,env={},fa
    const reserve=db.doc(`privateBetaUsage/${uid}/reservations/${reservation.id}`);
    await db.runTransaction(async tx=>{const c=await check(tx,true),s=await tx.get(reserve);
     if(s.exists){if(s.data().fingerprint!==reservation.fingerprint||s.data().bytes!==reservation.bytes)fail('already-exists','El ID ya pertenece a otro comando.');return;}
-    c.q.dayOperations++;c.q.monthOperations++;c.q.totalOperations++;c.q.reservedBytes+=reservation.bytes;c.global.totalOperations++;c.global.reservedBytes+=reservation.bytes;
-    if(c.q.dayOperations>c.limit.operationsDay||c.q.monthOperations>c.limit.operationsMonth||c.q.reservedBytes>c.limit.retainedBytes||c.member.legacyOperationsCap>0&&c.q.totalOperations>c.member.legacyOperationsCap||c.member.legacyBytesCap>0&&c.q.reservedBytes>c.member.legacyBytesCap||c.global.reservedBytes>p.globalReservedBytes)fail('resource-exhausted','Se alcanzó una cuota de escritura. Los datos y pendientes se conservan; lectura y exportación siguen sujetas solo al límite de transferencia.');
+    c.q.dayOperations++;c.q.monthOperations++;c.q.totalOperations++;c.q.reservedBytes+=reservation.bytes;c.global.dayOperations++;c.global.totalOperations++;c.global.reservedBytes+=reservation.bytes;
+    if(c.q.dayOperations>p.guardrails.operationsDay||c.global.dayOperations>p.guardrails.globalOperationsDay||c.q.reservedBytes>c.limit.retainedBytes||c.member.legacyOperationsCap>0&&c.q.totalOperations>c.member.legacyOperationsCap||c.member.legacyBytesCap>0&&c.q.reservedBytes>c.member.legacyBytesCap||c.global.reservedBytes>p.globalReservedBytes)fail('resource-exhausted','Se alcanzó una cuota de escritura. Los datos y pendientes se conservan; lectura y exportación siguen sujetas solo al límite de transferencia.');
     tx.set(userRef,c.q);tx.set(rootRef,{...c.root,usage:c.global});tx.create(reserve,reservation);
    });
    const receipt=await db.doc(`users/${uid}/operations/${input.operationId}`).get();
@@ -85,7 +85,7 @@ function createHandler({db,bucket,now,clock=Date.now,settings=DEFAULTS,env={},fa
    const candidate=product.measure(raw),before=base?product.measure(base.backup):null;
    const protectedDb={doc:key=>db.doc(key),runTransaction:fn=>db.runTransaction(async tx=>{
     const c=await check(tx,true),head=await tx.get(db.doc(`users/${uid}/storage/head`)),op=await tx.get(db.doc(`users/${uid}/operations/${input.operationId}`));
-    if(!op.exists){if(c.q.dayOperations>c.limit.operationsDay||c.q.monthOperations>c.limit.operationsMonth||c.q.reservedBytes>c.limit.retainedBytes)fail('resource-exhausted','La cuota cambió antes de confirmar. Conserva el candidato.');if((head.exists?head.data().revisionId:null)!==input.baseRevision)fail('failed-precondition','La revisión base cambió.');product.evaluate(candidate,before,c.limit);}
+    if(!op.exists){if(c.q.dayOperations>p.guardrails.operationsDay||c.global.dayOperations>p.guardrails.globalOperationsDay||c.q.reservedBytes>c.limit.retainedBytes)fail('resource-exhausted','La cuota cambió antes de confirmar. Conserva el candidato.');if((head.exists?head.data().revisionId:null)!==input.baseRevision)fail('failed-precondition','La revisión base cambió.');product.evaluate(candidate,before,c.limit);}
     return fn(tx);
    })};
    return createMediaService({db:protectedDb,bucket:guardedBucket,now,clock,trialUids:[uid],fault})[method](request.auth,input);

@@ -14,11 +14,9 @@ no introduce hashes, claves ni configuración de operador. Se reutilizan Planner
 `plannerPort`, `RemoteSession`, recibos/CAS, `DurableWorkStore`, borradores,
 procesamiento fotográfico y política de medios/derechos existentes.
 
-La cuota mensual propuesta permite un promedio de20 guardados/día Gratis y50
-Premium, con picos de30/60: no limita Gratis a unas pocas marcas diarias. Sigue
-sujeta a reservas acumuladas y transferencia; no se garantiza ese número de
-guardados si el documento crece. El plan se consulta al servidor: cantidades, reserva acumulada, guardados del mes,
-pausa y derecho a nuevas fotos. No se confía en un selector Premium del navegador.
+No se impone una cuota comercial diaria o mensual de guardados. Las guardas
+técnicas son iguales para ambos planes y no se ofrecen como prestaciones. El plan se consulta al servidor:
+cantidades, reserva acumulada, pausa y derecho a nuevas fotos. No se confía en un selector Premium del navegador.
 Los cambios se anuncian como confirmados después de comprobar el recibo y la
 huella. Un error de cuota o permiso conserva el candidato, con exportación y
 recuperación explícitas. Conflictos no se resuelven automáticamente. Las revisiones
@@ -83,9 +81,17 @@ controles, nunca reseteo o actualización silenciosa.
 | Nuevas imágenes | No | JPEG/PNG/WebP; 600.000 bytes de data URL por imagen, aprox.450 kB decodificados |
 | Inventario acumulado de medios, contrato existente | Solo conservar/leer/exportar | 100 imágenes únicas, 200 referencias, 50 MiB de fuentes |
 | Reserva acumulada de revisiones/objetos/intentos | 32 MiB | 128 MiB |
-| Operaciones nuevas por día / mes UTC | 30 / 600 | 60 / 1.500 |
-| RPC por minuto / día UTC | 30 / 300 | 60 / 1.000 |
-| Transferencia contabilizada por día UTC | 32 MiB | 64 MiB |
+| Guardados diarios / mensuales comerciales | Sin cuota por cantidad | Sin cuota por cantidad |
+| Historial de actividades previsto en nube, aún sin aplicar | 30 días | 365 días |
+| RPC técnicos por minuto / día UTC | 240 / 12.000 | 240 / 12.000 |
+| Transferencia técnica contabilizada por día UTC | 256 MiB | 256 MiB |
+
+Cortacircuitos técnicos (no cuotas de venta):2.000 operaciones/UID/día y10.000
+globales/día; no hay tope mensual. Global600 RPC/minuto,60.000/día y2 GiB/día
+de transferencia. Los contadores anteriores se conservan, con ventanas UTC y
+reservas idempotentes, sin reinicio de totales/uso ni ampliación de ensayos.
+[Contrato de retención y exportación](COMMERCIAL_ACTIVITY_RETENTION.md) distingue
+las actividades30/365 de las revisiones técnicas y explica el margen/coste.
 
 Activo significa status distinto de `achieved`, como `goalStatus` del Planner;
 submetas cuentan. Rutinas v1 no tienen estado de archivo: cuentan todas las
@@ -120,20 +126,20 @@ confirmación tras el commit, se inspecciona el recibo, sin afirmar rollback.
 
 Cupo máximo20, asignación128 MiB por admitido (incluso Gratis para dejar margen de
 nivel sin sobreasignar), hasta2,5 GiB comprometidos, reserva global3 GiB. RPC global
-120/minuto y6.000/día; transferencia global256 MiB/día. La TX global serializa
+600/minuto y60.000/día; transferencia global2 GiB/día. La TX global serializa
 admisiones y cargas; es deliberado para20 personas, no una propuesta de gran escala.
 Se mantienen Node22, us-central1, min0/max1 instancia, concurrencia1,512 MiB,
 CPU0.3333 y timeout60s. No hay peticiones periódicas de sincronización: consultar
-plan/historial y guardar son acciones explícitas. Los límites de producto cuentan
-snapshots, no teclas; recibos y reservas también tienen coste de metadatos.
+plan/historial y guardar son acciones explícitas. Las guardas de servicio cuentan
+comandos nuevos/RPC, no teclas; recibos y reservas también tienen coste de metadatos.
 
 Escenario ilustrativo, no medición:10–20 personas,10 guardados/día de50 KiB de
 texto, unos150–300 MiB de revisiones/mes, más fotos únicas y metadatos. La
 retención sin GC hace que32 MiB equivalgan a unas650 instantáneas de50 KiB, no a
 un número garantizado de meses; restore y reintentos fallidos consumen margen.
 En el tope global3 GiB, con un supuesto orientativo de USD0,02/GiB-mes de Standard
-regional, solo objetos activos rondarían USD0,06/mes.256 MiB/día equivalen a7,5 GiB
-por30 días: con USD0,12/GiB serían USD0,90 si todo fuera salida facturable. Son
+regional, solo objetos activos rondarían USD0,06/mes.2 GiB/día equivalen a60 GiB
+por30 días: con USD0,12/GiB serían USD7,20 si todo fuera salida facturable. Son
 supuestos de cálculo, **no cotización actual verificada ni total de factura**;
 las transferencias internas contabilizadas también reducen esta cuota conservadora.
 
@@ -179,7 +185,16 @@ al mes de admisión; solo contadores temporales cambian de ventana UTC, nunca
 `totalOperations` o `reservedBytes`. Si no queda capacidad, usar otra cuenta
 sintética nueva bajo autorización; no borrar datos ni editar contadores para pasar.
 
-## Retención, exportación y eliminación: contrato mínimo pendiente
+## Retención y exportaciones: contrato provisional, sin eliminaciones
+
+La [política separada](COMMERCIAL_ACTIVITY_RETENTION.md) fija actividades30 días
+Gratis/365 Premium como objetivo futuro, no aplicado (`retention.enforced:false`).
+No son días de revisiones técnicas. Ambos planes pueden descargar HTML offline,
+JSON estructurado y respaldo v1 completo de una revisión confirmada consultada;
+no es el archivo completo de todas las revisiones o fuentes. No filtra datos
+anteriores/futuros ni cambia los backups existentes. La siguiente entrega deberá
+implementar archivo histórico y eliminación segura; no se añaden TTL ni GC aquí.
+
 
 Inventario por UID: cabeza, todas las revisiones/recibos y fuentes inmutables en
 `users/{uid}/`, `mediaUsage`, derechos en `billingEntitlements`, admisión/uso/
@@ -204,7 +219,29 @@ recicla hasta revisar esa eliminación; se detienen admisiones si no cabe otra.
 
 ## Verificación focalizada
 
-Codex, ejecuciones locales de esta entrega (no Firebase real):
+### Actualización comercial posterior a4e09a51
+
+**Propietario:** Cloud Shell sobre `4e09a515b7efe358bdff82096e6aebab1f34f659`,
+Node24.22.1, emuladores3/3 aprobados, sin fallos/omisiones/TODO. Plan offline
+correcto en Node22.23.5. No se comunicó una huella de plan: conservarlo como
+historia privada, sin atribuir esa ejecución a Codex ni inventar su hash.
+
+**Codex, versión modificada:**19/19 locales/sintéticos en Node24 y19/19 Node22,
+TypeScript remote-client y build beta. Se prueban ausencia de cuota comercial,
+cortacircuitos/counters intactos, exportación HTML/JSON/v1 en ambos planes con
+cuota de escritura agotada, escape de contenido, huellas, registros antiguos y
+futuros y rechazo del plan anterior sintético. Chromium tres perfiles1280/390
+interceptados agrega descarga de los tres formatos y apertura HTML offline.
+No se repiten suites generales, auditorías, Framework o servicios reales.
+
+La evidencia de emuladores es válida **para4e09a51**; no se extrapola al cambio de
+política/backend. Para el ensayo real hay que ejecutar los tres casos afectados
+en la nueva versión y generar/aprobar un plan nuevo. La configuración, controles,
+backend y cliente siguen cerrados; ningún contador o dato real se tocó.
+
+### Comprobaciones anteriores, conservadas, no repetidas ahora
+
+Codex, ejecuciones locales anteriores (no Firebase real):
 
 - 15/15 Node24.22.1 y15/15 Node22.23.5: cuotas/árboles/API/restore, downgrade,
   cupo/races, reservas, fallos, preservación de foto/uso previo, gates y builds.
@@ -222,13 +259,23 @@ Codex, ejecuciones locales de esta entrega (no Firebase real):
   contenido y teclado. No es Firebase real ni teléfono físico.
 - Emuladores nuevos: **bloqueados antes de ejecutar3 casos** por descarga fallida
   de Firestore Emulator1.22.0. No se sustituyen por los resultados PR45 ni por
-  puertos simulados. Ejecutar el comando de abajo en Cloud Shell.
+  puertos simulados. El propietario comunicó después3/3 sobre4e09a51, como se
+  distingue arriba. Para la política modificada, ejecutar el comando de abajo.
 
 Firefox/WebKit/teléfonos físicos no probados. Se conservan13 moderados de desarrollo,
 pin temporal tar7.5.21, BUG05 y seis TODO, sin nueva auditoría ni dependencias.
 Los ensayos reales PR35–45 son evidencia histórica del propietario; no se repiten
 ni se atribuyen a estas pruebas. Informes cliente requieren revisión humana, no
 son atestaciones firmadas. El ensayo real de **este flujo beta** sigue pendiente.
+
+## Nuevo plan obligatorio antes de cualquier autorización
+
+El plan generado sobre4e09a51 queda como evidencia histórica y **no autoriza esta
+versión**. Backend/settings, catálogo de controles y cliente cambian: el runner
+rechaza su aprobación/hash aunque las credenciales o el código cerrado de rollback
+sigan siendo los mismos. No sustituir hashes dentro del plan viejo ni resetear
+controles existentes para que coincidan con la nueva política. No hay migración
+automática de un control beta con hash de política distinto.
 
 ## Próximo paso: solo comprobaciones offline/emuladas en Cloud Shell
 
@@ -246,7 +293,13 @@ npm run check:remote-client
 npm run test:private-beta:emulator
 nvm use 22
 # Solo si faltan dependencias backend: npm ci --prefix remote --ignore-scripts --engine-strict
-node --test tests/runtime/private-beta-startup.test.cjs
+# Conservar también el archivo de plan original fuera de Git, sin editarlo.
+# Archivar los artefactos anteriores antes de regenerar:
+node <<'NODE'
+const fs=require('node:fs'),{randomUUID}=require('node:crypto');
+for(const p of ['dist-private-beta-candidate','dist-private-beta-page'])
+  if(fs.existsSync(p))fs.renameSync(p,p+'-evidence-'+randomUUID());
+NODE
 npm run plan:private-beta
 ```
 
@@ -353,7 +406,8 @@ borrado, reemplazo de función ni activación automática.
 | Entrar con invitado; luego con X no invitado | Fullhouse habitual: acceso propio; X sin Planner/datos. No hay campos de plan/clave/hash | `phase`, plan y error de X; informe seguro del invitado |
 | Crear/editar meta, rutina, evento y progreso | Planner y barra: confirmado, contenido propio tras recarga; datos A/B distintos | Informe seguro por cuenta y observación de persistencia |
 | Superar cuota Gratis con una acción nueva | Error de cuota, candidato/exportación disponibles, versión servidor conservada | Tipo de límite y copia durable confirmada, sin contenido |
-| Elegir una revisión anterior y restaurar explícitamente | Selector por fecha/número; nueva revisión confirmada, anteriores consultables | Resultado y verificación de contenido por propietario |
+| Descargar historial HTML/JSON y respaldo v1 en cada plan | Abrir HTML sin conexión; JSON incluye source/data, respaldo conserva version:1. Alcance: una revisión confirmada; sin poda30/365 | Informe seguro y resultado de lectura; no publicar archivos personales |
+| Elegir una revisión técnica anterior y restaurar explícitamente | Selector por fecha/número; nueva revisión confirmada, anteriores consultables | Resultado y verificación de contenido por propietario |
 | Probar foto pequeña con derecho de ensayo de servidor válido y después revocado | Selector fotográfico habitual; Premium acepta, Gratis/revocado rechaza nueva foto, texto/antiguas fotos conservados | Informe y observación de lectura/conservación, nunca imagen |
 | Pausar, consultar/exportar; cerrar y volver a consultar | Lectura permitida en pausa, escritura rechazada; cierre rechaza datos | Informe seguro, errores y estado de controles |
 | Revertir código y retirar UI | `beta-closed-observed`7/7, Hosting normal, autorizaciones temporales retiradas | Revisión/build/digest/fingerprint nuevos y retirada de página |
@@ -368,7 +422,9 @@ independiente; no se realiza aquí. Las pruebas locales usan derechos sintético
 
 ## Decisiones antes de continuar
 
-Aprobar o ajustar20 plazas/128 MiB asignados y límites de tabla, presupuesto y
+Aprobar o ajustar20 plazas/128 MiB asignados, cortacircuitos técnicos y presupuesto
+(con exposición potencial mayor de transferencia, no un coste esperado),30/365
+días y próxima entrega de archivo/eliminación; límites de tabla y
 parada; aprobar el ensayo de cuentas sintéticas y sus operaciones concretas;
 confirmar el canal mínimo de soporte. Para usuarios externos: implementar y probar
 eliminación por UID, aprobar privacidad/retención, definir cuotas comerciales

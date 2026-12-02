@@ -1,3 +1,30 @@
+# Comercial · PR47: guardados sin cuota comercial y contrato de retención
+
+- Propietario confirmó3/3 emuladores en Cloud Shell sobre4e09a515b7efe358bdff82096e6aebab1f34f659,
+  Node24.22.1, sin fallos/omisiones/TODO, y plan offline correcto en Node22.23.5.
+  Se conserva como evidencia del commit anterior, separada de Codex/Firebase real.
+  No se comunicó su hash; el plan previo no autoriza la versión modificada.
+- Se retiran operacionesDay/Month de los niveles comerciales. Guardas técnicas
+  comunes:2.000 operaciones/UID/día y10.000 globales, RPC240/12.000 por UID y
+  600/60.000 globales,256MiB/UID/día y2GiB globales. Uso, identidades, idempotencia,
+  CAS y presupuestos previos se conservan; sin reinicio de contadores reales.
+- Retención provisional de actividades:30 días Gratis/365 Premium, sin poda ni
+  ocultación. Revisiones técnicas/recibos son distintos. Se documentan raíces,
+  archivo/exportación, pines, restauración y liberación verificable de capacidad;
+  archivo completo y eliminación segura se reservan para la siguiente entrega.
+- Ambos planes exportan HTML offline sin scripts/red, JSON estructurado y respaldo
+  version1 de una revisión confirmada consultada, con huella comprobada. No reúne
+  otras revisiones ni inventa hechos/definiciones históricas. El respaldo completo
+  y las fotografías/notas/IDs anteriores se conservan.
+- Codex:19/19 Node24 y19/19 Node22, TypeScript remote-client/builds y Chromium tres
+  perfiles con SDK/tráfico interceptado, descargas y apertura HTML offline.
+  Sin repetir suite general, Framework, emuladores, auditorías ni operaciones reales.
+- La reserva32/128MiB puede agotarse sin limpieza: no se garantiza aún que30/365 días
+  quepan. Exposición técnica de transferencia requiere aprobación de coste. Todo
+  cerrado por defecto; sin infraestructura/IAM/dependencias/deploy/activación/borrado.
+  Continúan13 moderados dev/pin tar, BUG05/seis TODO y bloqueos de beta externa.
+  Contrato: docs/COMMERCIAL_ACTIVITY_RETENTION.md.
+
 # Comercial · issue46: Planner habitual de beta privada, cerrado por defecto
 
 - Nueva variante de acceso normal con Auth/App Check y Planner v1 reutilizados,
