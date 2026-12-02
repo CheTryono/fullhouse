@@ -1,10 +1,15 @@
 # Planner v1 conectado · issue #42
 
-Preparación posterior del ensayo único pendiente (issue44):
-[Premium y aceptación puntual](COMMERCIAL_PREMIUM_ACCEPTANCE.md). Usa la identidad
-cerrada corregida00006 de PR45 y conserva cuotas/datos; no reutiliza el runner PR41.
-La identidad00005 y la evidencia siguientes son el cierre histórico de PR43.
-No convierte las observaciones parciales siguientes en verificaciones completas.
+Ensayo posterior completado (issue44 / PR45):
+[Premium y aceptación puntual](COMMERCIAL_PREMIUM_ACCEPTANCE.md). El propietario
+confirmó foto/huellas, restore exacto, recuperación guiada antes de envío y tras
+commit con acuse descartado deliberadamente, tercer UID real y negativas UI de
+pausa/cierre. Es evidencia nueva con límites propios; no convierte las observaciones
+parciales de PR43 en verificaciones retroactivas completas. Cierre observado
+vigente00008-mex con código corregido ad46e174;00006 fue la base inicial y sigue
+en las precondiciones del código. Otro ensayo requiere revisar la nueva base,
+foto persistida, grant revocado y uso acumulado; sin reset/borrado.
+La identidad00005 y la evidencia siguientes conservan el cierre histórico de PR43.
 
 Base `92a464678dd38bb7f1910d310df5c9809a3d917e`, PR41 fusionada. El propietario
 comunicó la conclusión del ensayo real de issue42 / PR43 sobre el commit funcional
@@ -19,7 +24,7 @@ dependencias, IAM, infraestructura, controles o datos. Pages y el Staging habitu
 siguen locales; la página temporal conectada fue retirada por el propietario.
 No se incorpora el motor histórico experimental v2 ni se autoriza una beta abierta.
 
-## Identidad cerrada vigente tras PR43 — informe del propietario
+## Identidad cerrada al concluir PR43, histórica — informe del propietario
 
 | Dato | Valor |
 | --- | --- |
@@ -176,8 +181,9 @@ No se solicita otra ejecución ni se autoriza activar usuarios generales.
 
 **No reutilizar este procedimiento para reabrir el ensayo.** El runner conserva
 la identidad inicial `remotev1-00003-nul` y la transición desde los controles de
-PR41. Hoy la revisión cerrada es `remotev1-00005-wag` y los controles pertenecen al
-trial de PR43. Las constantes y guardas no se modifican en esta actualización;
+PR41. Al concluir PR43 la revisión cerrada era `remotev1-00005-wag` y los controles
+pertenecían al trial de PR43. El cierre posterior vigente de PR45 está enlazado
+arriba. Las constantes y guardas no se modifican en esta actualización;
 cualquier ensayo futuro requiere revisar esas precondiciones y autorización nueva,
 sin resetear datos, cuotas o controles para hacerlas coincidir.
 
@@ -284,13 +290,19 @@ uso, pero no son un techo monetario ni sustituyen las alertas del presupuesto
 aprobado (~100 MXN/mes). No se estima ahorro o latencia sin medición real de esta
 variante. Retención y huérfanos siguen consumiendo almacenamiento después del cierre.
 
-Pendientes antes de beta: cerrar las lagunas de evidencia real descritas abajo
+Pendientes registrados al concluir PR43: cerrar las lagunas de evidencia real descritas abajo
 (restauración exacta, candidato/acuse y denegaciones UI tras pausa/cierre),
 Premium positivo/carga privada, tercer UID fuera de allowlist real (solo sintético),
 triage de los **16 avisos moderados raíz**, cuotas de producto/abuso, privacidad,
 retención/borrado, suscripciones y soporte. Firefox, WebKit y teléfonos físicos
 no probados. Chromium móvil es viewport de escritorio. No se declara resuelto
 BUG05 ni completadas las seis pruebas TODO históricas.
+
+Actualización posterior PR45: Premium, tercer UID real, restore exacto,
+recuperación guiada y negativas UI se comprobaron con evidencia nueva del
+propietario; el acuse se descartó deliberadamente tras commit verificado.
+La revisión selectiva dejó13 moderados dev y pin temporal tar. Los requisitos
+comerciales generales siguen pendientes, como detalla la guía Premium enlazada.
 
 ## Evidencia local y sintética anterior de Codex
 
@@ -382,9 +394,11 @@ las lagunas del nuevo ensayo del Planner.
   una modificación de roles IAM.
 
 El ensayo concluyó y quedó cerrado; no es una certificación completa de beta.
-Permanecen pendientes las observaciones parciales y las denegaciones UI citadas,
+Al concluir PR43 permanecían pendientes las observaciones parciales y las denegaciones UI citadas,
 **Premium positivo**, **tercer UID real fuera de allowlist** (solo sintético),
 revisión precomercial de **16 avisos moderados raíz**, privacidad, cuotas/abuso,
 retención/borrado, suscripciones y soporte. BUG05 y los **seis TODO históricos**
 no se declaran resueltos. Esta actualización no modifica el plan, los hashes
 funcionales ensayados ni las guardas para volver a operar: solo registra evidencia.
+PR45 aporta después las comprobaciones puntuales descritas al inicio de esta guía;
+no sustituye ni completa retroactivamente las observaciones originales de PR43.

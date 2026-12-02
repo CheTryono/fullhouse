@@ -55,14 +55,17 @@ El primer despliegue cerrado se prepara ahora mediante Cloud Functions v2/gcloud
 con builder dedicado, fuentes y repositorio separados. Continúa bloqueado y el
 cliente sigue local. [Procedimiento vigente, pruebas y límites](docs/COMMERCIAL_GCLOUD_CLOSED_DEPLOY.md).
 
-El propietario concluyó el ensayo real de la variante del **Planner conectado**
-(issue **#42**, PR **#43**): guardados con huella verificada, cuentas independientes
-y recuperación de un borrador. Restauración exacta y candidato tras desconexión
-siguen con evidencia parcial; los rechazos UI tras pausa/cierre no quedaron
-plenamente documentados. El ensayo se cerró, la página temporal fue retirada y la
-revisión cerrada vigente es **`remotev1-00005-wag`**. La compilación habitual
-continúa local, sin importación automática ni activación pública.
-[Resultados del propietario, identidad vigente y limitaciones](docs/COMMERCIAL_CONNECTED_PLANNER.md).
+El propietario concluyó el ensayo real **Premium y de aceptación puntual del
+Planner** (issue **#44**, PR **#45**): foto/huellas A/A2, aislamiento y Gratis,
+revocación con foto conservada al guardar texto, restore exacto, recuperación
+guiada, tercer UID real y rechazos UI de pausa/cierre. La evidencia parcial
+anterior de PR43 se conserva como historia; los nuevos resultados tienen sus
+propios límites y no son certificaciones independientes. El backend quedó
+cerrado en **`remotev1-00008-mex`** y Hosting habitual restaurado sin página
+temporal. La compilación habitual continúa local, sin importación automática ni
+activación pública. Las precondiciones de código conservan00006 como base inicial;
+otro ensayo requiere revisarlas sin borrar la foto ni reiniciar uso acumulado.
+[Evidencia del propietario, identidad vigente y pendientes comerciales](docs/COMMERCIAL_PREMIUM_ACCEPTANCE.md).
 
 ## Cómo empezar
 

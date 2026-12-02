@@ -1,11 +1,121 @@
 # Ensayo Premium y aceptación puntual del Planner · issue44
 
-Preparado desde `ed1a551884d861e0e015d20a0b7ae61255995144` (PR43 fusionada).
-**Ninguna operación real se ejecutó durante esta entrega.** Requiere revisión,
-merge y autorización independiente por fase. El Planner publicado sigue local;
-backend/cliente habituales cerrados. No incorpora historial v2 ni pagos.
+**Ensayo real completado y cerrado, según la evidencia del propietario**, sobre
+el commit funcional `01c91341cfe8d4e5d17a1ccb8095300c93466bc7` de PR45.
+Las comprobaciones funcionales específicas de esta entrega se dan por satisfechas;
+esto no equivale a autorizar la publicación comercial. El Planner habitual sigue
+local, el backend cerrado y la página temporal retirada. Sin historial v2 ni pagos.
 
-**Handoff completado en el repositorio.** El propietario confirmó sobre
+Este cierre es exclusivamente documental: Codex no repite pruebas, auditorías,
+compilaciones, solicitudes a servicios ni despliegues. No cambia código,
+dependencias, precondiciones, controles, IAM, reglas, datos o Hosting.
+
+## Evidencia real del propietario: ensayo y aceptación puntual
+
+Los resultados siguientes fueron comunicados por el propietario y los informes
+seguros fueron revisados por el propietario y ChatGPT. Son observaciones del
+cliente y evidencia operativa comunicada, **no certificaciones independientes ni
+informes firmados**, ni ejecuciones remotas realizadas por Codex.
+
+| Identidad del ensayo ejecutado | Valor |
+| --- | --- |
+| Trial ID | `505d657c-087d-4335-92ed-292c7be66b30` |
+| Plan hash | `2de339fe93419ac1c899a70b5939721eaaa28c57614fa3947ef1700f33ad9b60` |
+| Inventory hash | `5b4bcff36c8782c77263bd1b72114454930480ac5f6f87446c74d40a6e6a5ed0` |
+| Release de ensayo | `a17de36c8034addbe0e151611f57ce119a514646765be079b8485ed0330a93ab` |
+| Revisión | `remotev1-00007-ful` |
+| Build | `69d719a6-34ae-4da8-b4ab-b67405dac2b3` |
+| Digest | `sha256:d5f62e4cc001620a6dc2d8ffab8166bac3a32c77267fd69c22b4dcf176ec6d89` |
+| Fingerprint | `44e63897bc22a3e62486286811999a98e2936f39d564ee89c7c23aab2b440ef5` |
+
+Inventario `canStart:true`, sin incidencias, cabezas y uso anteriores conservados.
+A fue el slot Premium, con **siete operaciones disponibles antes** del ensayo;
+B fue Gratis/restauración, con **diecinueve antes**. No son saldos posteriores ni
+cuotas nuevas. Transición de controles cerrados confirmada; deploy e inspect
+verificados **7/7** en cada operación.
+
+| Comprobación funcional | Resultado comunicado por el propietario |
+| --- | --- |
+| Concesión temporal Premium | Concesión a A confirmada. |
+| Apertura inicial de lectura | A recuperó su revisión anterior; B autenticada pero bloqueada. |
+| Apertura de escrituras | Confirmada para A y B. |
+| Fotografía Premium | Fotografía sintética guardada desde el Planner real. |
+| Lectura independiente A/A2 | `photo-read.verified`, `sameHash:true`, misma revisión, respaldo y huellas. |
+| Aislamiento y Gratis B | `photo-isolation.verified` / `not-found`; `new-photo-denied.verified` / `permission-denied`. |
+| Revocación | `temporary-grant-revoked-or-absent`. No se ensayó expiración natural. |
+| A sin Premium | `new-photo-denied.verified` y `downgraded-text.verified`; foto anterior conservada con idénticas huellas en una revisión nueva. |
+| Restauración B | Restauración exacta como revisión nueva, `sameHash:true`, conservando la revisión posterior. |
+| Recuperación antes del envío | `recovery-before-send.verified`, mismo ID/base/hash y commit confirmado; `noSecondSave:false`, coherente con recuperación que necesita envío. |
+| Recuperación después del commit | `recovery-post-commit.verified`, mismo ID/base/hash, `serverCommitVerified:true`, `noSecondSave:true`, un despacho. |
+| Tercera cuenta X | `outside-allowlist.verified` / `permission-denied`, con Auth/App Check reales según el recorrido. |
+| Pausa y rechazo desde UI | `pause-confirmed`, lectura habilitada y escrituras deshabilitadas; `pause-denied.verified` / `unavailable`, respaldo anterior intacto. |
+| Cierre y rechazo desde UI | `close-confirmed`, ambas cuentas y escrituras deshabilitadas, uso conservado; `closed-denied.verified` / `permission-denied`. |
+
+Referencias y huellas de la evidencia, sin contenido ni credenciales:
+
+| Dato | Valor |
+| --- | --- |
+| Revisión inicial con fotografía | `5d67acd7-07ab-45c0-a407-e410ab4472a4` |
+| Photo hash | `d25420ddb1a4a662b4188f3c3b20381f795e3523dc6381e10c2f3f8b8a059f70` |
+| Decoded hash | `07be7c8152602a9012084f2fa3cc5d7b074a891f3db2ff0ab1cb3dc2a93e30a3` |
+| Revisión de texto tras revocar, con la foto conservada | `1d6c2105-3672-4074-9bdd-a372ce3f7e3f` |
+| Nueva revisión restaurada de B | `d8a3b5c1-31a3-424e-b08d-b96239aa7c7c` |
+| Hash de respaldo original y restaurado de B | `d975cee5a8a99fcfe08e5c708eb74de2041f35b5b69365beacdaea8ac06cac42` |
+| Revisión posterior de B conservada | `8f3c7a46-ac8f-4e59-aa8b-c3ad56fd83c9` |
+| Operación de recuperación antes de enviar | `6c7253ac-c0b3-4e69-9475-33b5b4b1c5ec` |
+| Operación de recuperación después del commit | `10c42f52-9651-448f-b812-01e557c451b6` |
+
+Límites de esta aceptación:
+
+- `photo-candidate` permanece **parcial**; la lectura posterior y comparación de
+  huellas sí están verificadas. No se inventa un hash de respaldo no comunicado.
+- Las negativas Free, revocación y pausa registraron **dos despachos del mismo
+  ID**. No equivalen a dos commits confirmados.
+- El descarte del acuse fue deliberado **después de verificar un commit real**;
+  no demuestra una desconexión accidental. La recuperación previa al envío y
+  la posterior al commit son casos distintos, con los resultados de la tabla.
+- Revocación real no significa expiración natural real comprobada. Tampoco se
+  extrapola esta aceptación a usuarios abiertos, carga comercial o todos los
+  navegadores/dispositivos. BUG05 y los seis TODO históricos siguen abiertos.
+
+## Cierre operativo e identidad cerrada observada vigente
+
+El propietario confirmó `rollback-verified` y `closed-release-observed`, ambos
+`verified:true`, **siete controles aprobados** en cada operación. Mismo código
+cerrado corregido, nueva identidad de ejecución; no se reescribe la historia.
+
+| Cierre observado tras el ensayo | Valor |
+| --- | --- |
+| Release cerrada corregida | `ad46e1745248ec5712b36182b1f84e4e852b4a5ab246ac520960e46336ffbe15` |
+| Revisión cerrada vigente observada | `remotev1-00008-mex` |
+| Build | `d6d3daaa-88ba-4be1-ac52-609147ea6d6b` |
+| Digest | `sha256:539e9b88ab8b1de785c06a3e066724de84a478aa6ecc529762500b402a049d6b` |
+| Fingerprint | `f904a383683290c92bc8c5dda6f757d1e2055eef4bbcb58a5eca4255ab87a575` |
+| Endpoint habitual conservado | `https://us-central1-fullhouse-staging.cloudfunctions.net/remoteV1` |
+
+Ambas cuentas y escrituras quedaron deshabilitadas, con uso conservado; no se
+afirma eliminación ni deshabilitación de usuarios en Authentication. Hosting
+habitual restaurado con **13 archivos**; retirada de la página Premium comprobada
+mediante `curl`/`cmp`. Autorizaciones temporales retiradas, según el propietario.
+
+**No reejecutar la preparación archivada más abajo.** El proveedor de releases y
+`premium-trial-plan.CLOSED` conservan `00006-pex` como base inicial del ensayo
+ejecutado. Esta actualización documental no los retargetea a `00008-mex` ni
+modifica las huellas o autorizaciones aprobadas. La próxima entrega deberá fijar
+la nueva base verificable y revisar las precondiciones considerando la fotografía
+ahora persistida, la concesión revocada y el uso acumulado. Ya no corresponde
+suponer cabezas solo textuales, derechos ausentes o controles del trial de PR43.
+No borrar imágenes, derechos, historia ni reiniciar cuotas para hacer coincidir
+un preflight anterior. Cualquier nueva operación requiere revisión y autorización
+independientes; este cierre no inicia otro ensayo.
+
+## Historial: preparación, base inicial y procedimiento ejecutado
+
+La preparación original partió de `ed1a551884d861e0e015d20a0b7ae61255995144`
+(PR43 fusionada). Las secciones siguientes conservan el contrato y la secuencia
+del ensayo ya concluido, **no instrucciones para volver a ejecutarlo**.
+
+**Handoff previo al ensayo, completado en el repositorio.** El propietario confirmó sobre
 `34f113f8256d63f7662de8048ed2c14f4a4d786f` la instalación limpia, backend0
 avisos/raíz13 moderados, emuladores Premium3/3 y actualización cerrada7/7;
 `verified:true`, `controlsUnchanged:true`, `premiumTrialStillBlocked:true` en
@@ -23,7 +133,7 @@ El runner usa `approvedClosedRelease()` exclusivamente para Premium. Los
 proveedores/identidades históricos de PR35/41/43 y la evidencia00005 permanecen
 intactos, con el lock antiguo solo para comparación, nunca como rollback.
 
-| Base cerrada vigente, confirmada por el propietario | Valor |
+| Base cerrada inicial del ensayo, conservada como historia | Valor |
 | --- | --- |
 | Código cerrado y rollback | `ad46e1745248ec5712b36182b1f84e4e852b4a5ab246ac520960e46336ffbe15` |
 | Revisión inicial exigida | `remotev1-00006-pex` |
@@ -83,6 +193,9 @@ posterior independiente. No borrar historia, aumentar64MiB ni resetear cuotas.
 
 ## Preparación local y autorizaciones
 
+**Procedimiento histórico del ensayo completado: no reejecutar.** Las condiciones
+iniciales descritas a continuación ya no representan el estado posterior al cierre.
+
 El propietario ya aprobó los tres emuladores con los locks corregidos sobre
 34f113f; este handoff no cambia backend, dependencias ni contratos de datos y no
 requiere repetirlos, Chromium o auditorías. Sin operaciones reales en esta entrega.
@@ -116,8 +229,8 @@ la página de ensayo, con Auth/App Check reales y autorización específica.
 A/B siguen siendo las **dos cuentas anteriores, en el mismo orden**.
 
 Si quedan archivos de preparación anteriores **sin haber ejecutado transición**,
-conservarlos fuera del nuevo plan. El propietario confirmó que la ventana no
-empezó y los controles PR43 siguen cerrados. Este comando local opcional archiva
+conservarlos fuera del nuevo plan. Antes del ensayo, el propietario confirmó que
+la ventana no había empezado y los controles PR43 seguían cerrados. El comando archivaba
 solo configuración/inventario/artefactos ignorados; no toca IDB, fuentes v1 ni nube:
 
 ```sh
@@ -319,9 +432,9 @@ No se certifica coste cero ni un total USD: Build/AR pueden dominar, y las alert
 del presupuesto aprobado (~100MXN) no limitan gasto. Revisar gasto existente en
 Console antes de autorizar; este ensayo no amplía ese presupuesto.
 
-## Evidencia de esta entrega y pendientes
+## Pruebas previas de preparación y pendientes generales
 
-Ejecutadas por Codex, **locales/sintéticas**:
+Ejecutadas anteriormente por Codex, **locales/sintéticas, no repetidas en este cierre**:
 
 - Node24.22.1 y Node22.23.5: **14/14** pruebas nuevas en cada versión; puertos
   simulados/fake-indexeddb, grants, límites, deriva/CAS, aislamiento, transacción,
@@ -343,12 +456,16 @@ Ejecutadas por Codex, **locales/sintéticas**:
   selecciones focalizadas del runner/procedimiento previo; no Firebase real,
   emuladores, Chromium o suites generales repetidas.
 
-Firefox/WebKit/dispositivos físicos no probados. La evidencia real histórica
-PR41/43 se conserva en sus guías; **Premium positivo real, tercer UID real, restore
-exacto/acuse y rechazos UI reales de este ensayo siguen pendientes** hasta su
-ejecución autorizada. No se extrapolan pruebas simuladas.
+Firefox/WebKit/dispositivos físicos no probados por Codex. La evidencia histórica
+PR41/43 se conserva con su alcance original. Premium positivo, tercer UID real,
+restore exacto, recuperación guiada/acuse deliberado y rechazos UI de pausa/cierre
+quedaron comprobados posteriormente por el propietario, como se detalla arriba;
+no se extrapolan pruebas simuladas ni se amplía retroactivamente la evidencia PR43.
 
 Antes de beta: seguimiento de **13 entradas moderadas de tooling** tras la
-revisión selectiva (el informe inicial era16), privacidad,
-cuotas/abuso comerciales, retención/borrado, suscripciones y soporte. BUG05 y los
-seis TODO históricos siguen abiertos; no se declara activación comercial ni 4C.
+revisión selectiva (el informe inicial era16), pin temporal de tar, privacidad,
+cuotas comerciales, protección contra abuso, retención/borrado, suscripciones,
+pagos, soporte y publicación comercial. BUG05 y los seis TODO históricos siguen
+abiertos; no se declara activación comercial ni 4C. Se conserva el enfoque de
+instrucciones guiadas por acción/resultado e informes seguros para próximas
+entregas, con revisión humana y sin convertirlos en autorización automática.

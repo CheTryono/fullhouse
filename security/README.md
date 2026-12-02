@@ -13,7 +13,13 @@ La candidata cerrada corregida y su aprobación están documentadas en
 [la revisión comercial](../docs/COMMERCIAL_DEPENDENCY_REVIEW.md).
 
 El propietario confirmó después el código corregido ad46e174…ffbe15 como
-`remotev1-00006-pex`. Premium utiliza `approvedClosedRelease()` y ese lock
-corregido. El proveedor `closedRelease()` anterior permanece solo como evidencia
+`remotev1-00006-pex`, base inicial del ensayo Premium. Al cerrar ese ensayo
+confirmó el mismo código como **`remotev1-00008-mex`**, nueva identidad cerrada
+observada vigente, con rollback/observación7/7. Las identidades completas y sus
+límites están en la [guía Premium](../docs/COMMERCIAL_PREMIUM_ACCEPTANCE.md).
+`approvedClosedRelease()` y las precondiciones conservan00006 y el lock corregido;
+no se cambian aquí. La próxima entrega deberá fijar00008 y revisar foto persistida,
+grant revocado y uso acumulado sin borrar ni resetear datos/cuotas.
+El proveedor `closedRelease()` anterior permanece solo como evidencia
 histórica; sus rutas de rollback retiradas no se reactivan. No cambiar este
 snapshot ni confundirlo con el destino operativo de reversión de Premium.

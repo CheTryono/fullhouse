@@ -1,5 +1,24 @@
 # Dependencias comerciales · revisión selectiva de PR45
 
+## Cierre posterior del ensayo Premium, sin nueva auditoría
+
+El propietario confirmó el ensayo real sobre01c91341cfe8d4e5d17a1ccb8095300c93466bc7,
+trial505d657c-087d-4335-92ed-292c7be66b30, y su cierre: `rollback-verified` y
+`closed-release-observed`, `verified:true`,7/7 en cada operación. Se conserva el
+código corregido ad46e174…ffbe15, con nueva identidad cerrada observada vigente
+**remotev1-00008-mex**, build d6d3daaa-88ba-4be1-ac52-609147ea6d6b,
+digest539e9b88…49d6b y fingerprint f904a383…a575. Hosting habitual13 archivos
+restaurado, página retirada curl/cmp y autorizaciones temporales retiradas.
+[Identidades completas, aceptación funcional y límites de la evidencia del propietario](COMMERCIAL_PREMIUM_ACCEPTANCE.md).
+
+00006 se conserva abajo como base inicial del ensayo y sigue fijada en el
+proveedor/preflight de código. La próxima entrega deberá fijar00008 y considerar
+foto persistida, concesión revocada y uso acumulado; no eliminar ni reiniciar para
+hacer coincidir las precondiciones históricas. No se retargetea código aquí.
+PR35/41/43/00005 se conservan; el lock vulnerable histórico nunca vuelve a ser
+destino de rollback. Continúan **13 avisos moderados de desarrollo y pin temporal
+tar7.5.21**: no se repite npm audit ni se actualizan dependencias en este cierre.
+
 ## Actualización posterior: ejecución real del propietario y handoff
 
 **Evidencia del propietario sobre34f113f8256d63f7662de8048ed2c14f4a4d786f:**
@@ -8,9 +27,10 @@ instalación limpia `--ignore-scripts`, backend0 avisos, raíz13 moderados/0 alt
 plan offline correcto. Inspección `closed-patch-base-verified`7/7, controles
 cerrados; despliegue `patched-closed-release-verified`7/7, `verified:true`,
 `controlsUnchanged:true`, `premiumTrialStillBlocked:true` en el runner previo.
-La ventana Premium no ha comenzado. Codex no repite ni se atribuye esa ejecución.
+En ese momento la ventana Premium no había comenzado. Codex no repite ni se
+atribuye esa ejecución.
 
-| Nueva identidad cerrada vigente | Evidencia del propietario |
+| Base cerrada inicial del ensayo, histórica | Evidencia del propietario |
 | --- | --- |
 | Release | `ad46e1745248ec5712b36182b1f84e4e852b4a5ab246ac520960e46336ffbe15` |
 | Plan usado en Cloud Shell, solo evidencia histórica | `6c37d2e99b6d99e22a50f5bef73370c4fbe073961152d85ba7189252dee0b550` |
@@ -27,7 +47,7 @@ Premium exige00006/build/digest/fingerprint/endpoint exactos y siete controles
 únicos. El rollback apunta al mismo código corregido: exige siete controles,
 cierre y grant propio revocado/ausente, pero acepta la nueva identidad de revisión
 que cree Google al redesplegar. Se retira la falta de base, no las autorizaciones
-por acción/hash ni los límites/controles por defecto. No se ha activado el ensayo.
+por acción/hash ni los límites/controles por defecto. Ese handoff no activó el ensayo.
 
 Pruebas nuevas7/7 en Node24 y7/7 en Node22, más dos selecciones del puerto
 Premium y dos del mecanismo cerrado previo. Se rechazan historia00005,
@@ -38,11 +58,12 @@ Hosting, datos y cuotas sin cambios de Codex. Continúan13 moderados de tooling,
 pin temporal tar7.5.21 y demás riesgos descritos abajo.
 
 **No repetir el despliegue cerrado ya concluido.** El procedimiento antiguo al
-final queda como historial; el siguiente paso es la
-[preparación privada, tercera cuenta e inventario Premium](COMMERCIAL_PREMIUM_ACCEPTANCE.md#preparación-local-y-autorizaciones).
-Config/inventario/plan Premium anteriores se conservan y sustituyen solo por
-preparación nueva explícita, sin resetear el estado remoto. Las identidades
-PR35/PR41/PR43/00005 permanecen en sus documentos y proveedor histórico de lectura.
+final queda como historial, igual que la
+[preparación privada, tercera cuenta e inventario Premium ya ejecutados](COMMERCIAL_PREMIUM_ACCEPTANCE.md#preparación-local-y-autorizaciones).
+No reejecutarlos tras el cierre. Config/inventario/plan anteriores se conservan;
+cualquier preparación nueva requiere revisión explícita, sin resetear el estado
+remoto. Las identidades PR35/PR41/PR43/00005 permanecen en sus documentos y
+proveedor histórico de lectura.
 
 ## Revisión original y procedimiento histórico (no volver a ejecutar)
 

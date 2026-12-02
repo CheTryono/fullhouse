@@ -1,3 +1,31 @@
+# Comercial · PR45: ensayo Premium completado y cierre documental
+
+- Evidencia del propietario sobre01c91341cfe8d4e5d17a1ccb8095300c93466bc7:
+  trial505d657c-087d-4335-92ed-292c7be66b30, inventario canStart:true sin incidencias,
+  uso/cabezas conservados, transición cerrada y deploy/inspect7/7. Plan, inventario,
+  release a17de36c y demás identidades completos en COMMERCIAL_PREMIUM_ACCEPTANCE.
+- A/A2 verificaron fotografía sintética desde Planner, lectura y mismas huellas;
+  B confirmó aislamiento y negativa Gratis. Revocación comprobada; A conservó
+  foto/huellas al guardar texto y rechazó nuevas fotos. Restauración exacta B
+  como revisión nueva conservó la posterior; recuperación antes de enviar y
+  después de commit verificado mantuvo ID/base/hash. Tercer UID real rechazado;
+  pausa/cierre y sus negativas desde UI confirmados. Aceptación específica satisfecha.
+- Informes cliente revisados por propietario y ChatGPT, sin firma ni certificación
+  independiente. photo-candidate sigue parcial; dos despachos negativos del mismo
+  ID no son dos commits. Acuse descartado deliberadamente tras commit real,
+  sin afirmar desconexión accidental ni expiración natural de Premium probada.
+- Rollback/observación cerrada7/7: código corregido ad46e174…ffbe15, nueva revisión
+  remotev1-00008-mex, build d6d3daaa-88ba-4be1-ac52-609147ea6d6b,
+  digest539e9b88…49d6b y fingerprint f904a383…a575. Hosting13 restaurado,
+  página retirada curl/cmp y autorizaciones temporales retiradas, según propietario.
+- Historia PR35/41/43/00005/00006 intacta. Código/precondiciones siguen en00006;
+  próxima entrega deberá fijar00008 y considerar foto persistida, grant revocado
+  y uso acumulado, sin resetear cuotas ni borrar datos para reabrir el ensayo.
+- Solo documentación; Codex no repitió pruebas, auditorías, builds ni operaciones
+  de servicios. Sin código/dependencias/IAM/reglas/datos/Hosting modificados.
+  Pendientes13 moderados dev, pin tar, cuotas/abuso, retención/borrado, privacidad,
+  suscripciones, pagos, soporte y publicación; BUG05 y seis TODO siguen abiertos.
+
 # Comercial · PR45: handoff de la base cerrada corregida
 
 - Propietario confirmó34f113f: instalación limpia sin scripts, backend0 avisos,

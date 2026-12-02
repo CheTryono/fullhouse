@@ -6,9 +6,15 @@ ensayo real completado y cerrado satisfactoriamente, según el propietario**, so
 Codex no realizó esas operaciones ni las repite: esta actualización es solo
 documental. El planificador público sigue desconectado del almacenamiento remoto.
 
-La identidad cerrada vigente después del ensayo posterior PR43 es
+La identidad cerrada al concluir el ensayo posterior PR43 fue
 **`remotev1-00005-wag`**, build `aadeaa64-196a-42e4-82e1-bc3c72a2919d`, mismo
 hash de código cerrado. [Identidad completa y límites de evidencia de PR43](COMMERCIAL_CONNECTED_PLANNER.md).
+Posteriormente, el propietario confirmó el cierre observado vigente de PR45:
+**`remotev1-00008-mex`**, con código corregido ad46e174 y rollback/observación7/7.
+[Identidades completas, aceptación puntual y límites de PR45](COMMERCIAL_PREMIUM_ACCEPTANCE.md).
+00006 se conserva como base inicial del ensayo Premium; las precondiciones de
+código no se actualizan aquí. Otro ensayo deberá contemplar foto persistida,
+concesión revocada y uso acumulado, sin reset/borrado.
 La tabla y los resultados siguientes conservan el cierre propio de PR41; no se
 presentan como observaciones de la revisión vigente ni como pruebas del nuevo Planner.
 
@@ -523,15 +529,19 @@ deploys ni cambia código, dependencias, configuración, IAM, controles o datos.
 
 Las PR35/37/39 siguen como evidencia histórica: no se repitieron sus auditorías o
 ensayos reales. Los seis TODO anteriores y BUG-05 público no se declaran resueltos.
-**16 avisos moderados raíz** siguen pendientes de revisión precomercial separada;
+Al concluir PR41, **16 avisos moderados raíz** seguían pendientes de revisión precomercial separada;
 dependencias y lockfiles intactos, sin npm audit/fix. Firefox, WebKit y teléfonos
 físicos no probados. Chromium con viewport móvil no equivale a Android/iPhone.
 
 El ensayo queda completado y cerrado con el alcance de estas dos cuentas y corpus
 sintético. Al cerrar PR41 quedaba pendiente conectar el Planner; el ensayo posterior
-PR43 ya concluyó, con lagunas explícitas de evidencia en su guía. **Siguen pendientes
+PR43 ya concluyó, con lagunas explícitas de evidencia en su guía. **Al concluir PR43 seguían pendientes
 la fotografía Premium positiva, la prueba real de un tercer UID fuera de la allowlist
 (solo sintética) y la revisión de los 16 avisos moderados raíz.** Los límites de capacidad/abuso,
 privacidad/retención/borrado y paridad/UX siguen sujetos a sus revisiones específicas.
+PR45 comprobó posteriormente Premium positivo y tercer UID real, además de la
+aceptación puntual del Planner. Es evidencia nueva del propietario; los resultados
+originales PR41/43 y sus límites se conservan. La revisión selectiva dejó13 moderados
+de desarrollo y pin temporal tar, sin nueva auditoría en este cierre documental.
 El planificador público continúa local; conectar el almacenamiento validado y
 una beta limitada requiere una nueva entrega y autorización, no reabrir este ensayo.
