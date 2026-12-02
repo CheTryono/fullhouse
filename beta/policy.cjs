@@ -36,7 +36,7 @@ function controls(root,member,s){
 function createHandler({db,bucket,now,clock=Date.now,settings=DEFAULTS,env={},fault}){
  settingsCheck(settings);const p=settings.proposal;
  return async request=>{
-  if(!settings.remoteEnabled||!settings.policyApproved||env.FULLHOUSE_PRIVATE_BETA_ENABLED!=='1')fail('unavailable','La beta privada todavía está cerrada.');
+  if(!settings.remoteEnabled||!settings.policyApproved||env.FULLHOUSE_REMOTE_STAGING_ENABLED!=='1'||env.FULLHOUSE_PRIVATE_BETA_ENABLED!=='1')fail('unavailable','La beta privada todavía está cerrada.');
   const uid=identity(request.auth);if(request.app?.appId!==APP||request.app.alreadyConsumed)fail('permission-denied','No se pudo verificar la aplicación.');
   fields(request.data,['method','input']);const {method,input}=request.data;
   if(!['status','history','save','restore','read','inspect'].includes(method))fail('invalid-argument','Operación no admitida.');
@@ -59,7 +59,7 @@ function createHandler({db,bucket,now,clock=Date.now,settings=DEFAULTS,env={},fa
   const guardedBucket={file:name=>{const f=bucket.file(name);return {save:(...a)=>f.save(...a),getMetadata:(...a)=>f.getMetadata(...a),download:async(...a)=>{const [m]=await f.getMetadata();const n=Number(m.size);if(!Number.isSafeInteger(n)||n<0||n>LIMITS.backupBytes)fail('data-loss','Tamaño de objeto no verificable.');await downloadCharge(n);return f.download(...a);}};}};
   const original=createMediaService({db,bucket:guardedBucket,now,clock,trialUids:[uid],fault});
   if(method==='status'){
-   fields(input,[]);return db.runTransaction(async tx=>{const c=await check(tx);return {version:1,tier:c.tier,writesEnabled:c.root.writesEnabled,limits:c.limit,usage:{reservedBytes:c.q.reservedBytes,totalOperations:c.q.totalOperations,dayOperations:c.q.dayOperations,monthOperations:c.q.monthOperations},legacyLimited:c.member.legacyOperationsCap>0};});
+   fields(input,[]);return db.runTransaction(async tx=>{const c=await check(tx);return {version:1,tier:c.tier,writesEnabled:c.root.writesEnabled,limits:c.limit,usage:{reservedBytes:c.q.reservedBytes,totalOperations:c.q.totalOperations,dayOperations:c.q.dayOperations,monthOperations:c.q.monthOperations},legacyLimited:c.member.legacyOperationsCap>0,legacyRemaining:c.member.legacyOperationsCap>0?Math.max(0,c.member.legacyOperationsCap-c.q.totalOperations):null,effectiveRetainedBytes:Math.min(c.limit.retainedBytes,c.member.legacyBytesCap||c.limit.retainedBytes)};});
   }
   if(method==='history'){
    fields(input,['before']);if(!(input.before===null||isId(input.before)))fail('invalid-argument','Referencia de recuperación inválida.');

@@ -27,7 +27,7 @@ async function change(db,c,s,expected,clock=Date.now){
     if(value.admitted>=s.proposal.maxMembers||value.allocatedBytes+s.proposal.allocationBytes>s.proposal.globalReservedBytes)throw Error('Cupo o capacidad global insuficientes.');
     let q=blank(),legacyOperationsCap=0,legacyBytesCap=0;
     if(head.exists||legacy.exists||media.exists){
-     if(!head.exists||head.data().uid!==c.uid||!isId(head.data().revisionId)||!legacy.exists||legacy.data().enabled!==false||legacy.data().trialId!==PREVIOUS||!t.exists||t.data().trialId!==PREVIOUS||t.data().enabled!==false||t.data().writesEnabled!==false||!media.exists||media.data().complete!==true)throw Error('Cuenta previa no verificable; no migrar ni resetear.');
+     if(!head.exists||head.data().uid!==c.uid||!isId(head.data().revisionId)||!legacy.exists||legacy.data().enabled!==false||legacy.data().trialId!==PREVIOUS||!t.exists||t.data().trialId!==PREVIOUS||t.data().enabled!==false||t.data().writesEnabled!==false||!Array.isArray(t.data().uidHashes)||t.data().uidHashes.length!==2||new Set(t.data().uidHashes).size!==2||!t.data().uidHashes.includes(hash(c.uid))||!media.exists||media.data().complete!==true)throw Error('Cuenta previa no verificable; no migrar ni resetear.');
      require('../remote-staging/media.cjs').evaluate({candidate:{bindings:{},sources:new Map(),textBytes:0},ledger:media.data(),uid:c.uid,ms:clock()});
      const old=legacy.data().usage;fields(old,['minute','minuteRpc','day','dayRpc','dayOperations','totalOperations','reservedBytes','dayReadBytes']);
      for(const n of Object.values(old))if(!Number.isSafeInteger(n)||n<0)throw Error('Uso heredado incompleto.');
@@ -51,5 +51,5 @@ async function change(db,c,s,expected,clock=Date.now){
  });
 }
 // A separate approval opens admission only; never opens data/writes.
-async function admissions(db,s,expected){settingsCheck(s);if(!s.policyApproved)throw Error('Política no aprobada.');await db.runTransaction(async tx=>{const r=db.doc(ROOT),x=await tx.get(r);if(!x.exists||stateHash(x.data())!==expected||x.data().enabled||x.data().writesEnabled||x.data().policyHash!==hash(JSON.stringify(s.proposal)))throw Error('Estado no coincide con controles cerrados aprobados.');tx.set(r,{...x.data(),admissionsEnabled:true});});}
+async function admissions(db,s,expected){settingsCheck(s);if(!s.policyApproved)throw Error('Política no aprobada.');await db.runTransaction(async tx=>{const r=db.doc(ROOT),x=await tx.get(r);if(x.exists)rootCheck(x.data(),s);if(!x.exists||stateHash(x.data())!==expected||x.data().enabled||x.data().writesEnabled||x.data().policyHash!==hash(JSON.stringify(s.proposal)))throw Error('Estado no coincide con controles cerrados aprobados.');tx.set(r,{...x.data(),admissionsEnabled:true});});}
 module.exports={stateHash,PREVIOUS,commandCheck,change,admissions};

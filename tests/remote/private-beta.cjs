@@ -9,7 +9,7 @@ before(async()=>{
  for(const [i,uid]of uids.entries()){const email='private-beta'+i+'@example.test',password='Synthetic-Only-2030!';await getAuth(app).createUser({uid,email,password,emailVerified:true});const response=await fetch('http://127.0.0.1:9098/identitytoolkit.googleapis.com/v1/accounts:signInWithPassword?key=demo-key',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({email,password,returnSecureToken:true})});assert.equal(response.status,200);tokens.push(await getAuth(app).verifyIdToken((await response.json()).idToken));}
  await db.doc(P.ROOT).set({version:1,policyHash:hash(JSON.stringify(s.proposal)),enabled:true,writesEnabled:true,admissionsEnabled:true,admitted:2,allocatedBytes:2*s.proposal.allocationBytes,usage:P.blank(),externalUsersAuthorized:false});
  for(const uid of uids.slice(0,2)){await db.doc('privateBetaMembers/'+uid).set({version:1,admissionId:'emulated_invite_'+uid,enabled:true,synthetic:true,legacyOperationsCap:0,legacyBytesCap:0});await db.doc('privateBetaUsage/'+uid).set(P.blank());}
- const handler=P.createHandler({db,bucket,now:()=>Timestamp.now(),settings:s,env:{FULLHOUSE_PRIVATE_BETA_ENABLED:'1'}});call=(i,method,input)=>handler({auth:{uid:uids[i],token:tokens[i]},app:{appId:P.APP},data:{method,input}});
+ const handler=P.createHandler({db,bucket,now:()=>Timestamp.now(),settings:s,env:{FULLHOUSE_REMOTE_STAGING_ENABLED:'1',FULLHOUSE_PRIVATE_BETA_ENABLED:'1'}});call=(i,method,input)=>handler({auth:{uid:uids[i],token:tokens[i]},app:{appId:P.APP},data:{method,input}});
 });
 after(async()=>{if(app)await deleteApp(app);});
 test('emulated verified accounts, server invitation and product limits; two concurrent bases publish one head',async()=>{

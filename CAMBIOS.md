@@ -1,3 +1,29 @@
+# Comercial · issue46: Planner habitual de beta privada, cerrado por defecto
+
+- Nueva variante de acceso normal con Auth/App Check y Planner v1 reutilizados,
+  sin hashes ni claves que deba introducir el usuario. Plan/cuotas desde servidor,
+  revisiones por selector, recibos, CAS, candidatos y borradores IndexedDB aislados.
+  Informes seguros sin contenido y carga de foto mediante selector habitual.
+- Backend beta separado: invitación revocable/cupo atómico, política Gratis/Premium,
+  conteo completo de subpasos/alternativas, downgrade sin borrar fotos y límites en
+  API/restore/TX. Reservas idempotentes previas al upload, límites RPC/transferencia
+  por cuenta/globales y pausa/cierre. Propuesta20 plazas,3/5/10 Gratis; pendiente
+  de aprobación. Retención sin GC y reservas acumuladas explicadas en la guía.
+- Nueva base operativa00008-mex/ad46e174, sin retocar historia PR35/41/43/45 ni
+  precondiciones00006. Admisión de cuentas previas conserva foto/grant revocado/uso,
+  copia su suelo y mantiene los techos24 operaciones/64MiB, sin reset ni ampliación.
+- Runner offline por defecto, consentimientos separados por acción/hash/estado/
+  comando. Misma identidad builder/runtime/capacidad y rollback corregido verificado;
+  sin eliminación ni reintentos automáticos. Configuración Hosting optativa separada.
+- Codex:15/15 Node24,15/15 Node22,3/3 Framework Node22,63/63 regresiones focalizadas,
+  Chromium tres perfiles1280/390 con tráfico interceptado y cero erroresJS;
+  comprobaciones TypeScript/build correctas. Emuladores nuevos bloqueados al
+  descargar Firestore1.22.0: tres casos preparados, no ejecutados. Sin Firebase real.
+- No cambia app.tsx/app.js, flujos locales/guardas PR19, workflow, reglas ni locks.
+  Usuarios externos bloqueados hasta eliminación efectiva probada y privacidad/
+  retención aprobadas.13 moderados dev/pin tar, BUG05/seis TODO, pagos, soporte y
+  publicación siguen pendientes. Guía: docs/COMMERCIAL_PRIVATE_BETA.md.
+
 # Comercial · PR45: ensayo Premium completado y cierre documental
 
 - Evidencia del propietario sobre01c91341cfe8d4e5d17a1ccb8095300c93466bc7:

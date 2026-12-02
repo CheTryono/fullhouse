@@ -67,6 +67,16 @@ activación pública. Las precondiciones de código conservan00006 como base ini
 otro ensayo requiere revisarlas sin borrar la foto ni reiniciar uso acumulado.
 [Evidencia del propietario, identidad vigente y pendientes comerciales](docs/COMMERCIAL_PREMIUM_ACCEPTANCE.md).
 
+## Preparación de beta privada (issue46)
+
+Una variante separada prepara el acceso habitual al Planner con guardado remoto,
+recuperación durable, invitaciones de servidor y cuotas Gratis/Premium. El usuario
+no introduce configuración técnica. Está cerrada por defecto; Pages y el Staging
+habitual siguen locales. La nueva base operativa es00008, sin cambiar las
+precondiciones históricas00006. Usuarios externos aún bloqueados por eliminación
+por UID y privacidad/retención pendientes; no hay pagos ni activación automática.
+[Límites propuestos, pruebas y único procedimiento de aceptación](docs/COMMERCIAL_PRIVATE_BETA.md).
+
 ## Cómo empezar
 
 ### Abrir en tu equipo

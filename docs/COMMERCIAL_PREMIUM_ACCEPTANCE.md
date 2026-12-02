@@ -1,5 +1,10 @@
 # Ensayo Premium y aceptación puntual del Planner · issue44
 
+> Entrega posterior issue46: la [beta privada](COMMERCIAL_PRIVATE_BETA.md) prepara
+> un proveedor nuevo desde00008 y admisión que conserva foto, grant revocado y uso.
+> Este informe y las precondiciones del ensayo PR45/00006 permanecen históricos;
+> no se reutilizan para abrir la beta ni se reejecuta la secuencia archivada.
+
 **Ensayo real completado y cerrado, según la evidencia del propietario**, sobre
 el commit funcional `01c91341cfe8d4e5d17a1ccb8095300c93466bc7` de PR45.
 Las comprobaciones funcionales específicas de esta entrega se dan por satisfechas;

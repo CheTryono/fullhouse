@@ -23,3 +23,7 @@ grant revocado y uso acumulado sin borrar ni resetear datos/cuotas.
 El proveedor `closedRelease()` anterior permanece solo como evidencia
 histórica; sus rutas de rollback retiradas no se reactivan. No cambiar este
 snapshot ni confundirlo con el destino operativo de reversión de Premium.
+
+Issue46 incorpora `private-beta-release.cjs` como proveedor operativo separado desde
+00008, con los mismos bytes cerrados corregidos y preflight estricto. Los proveedores
+y snapshots históricos no cambian. [Contrato y verificaciones](../docs/COMMERCIAL_PRIVATE_BETA.md).

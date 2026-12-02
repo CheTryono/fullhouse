@@ -10,7 +10,7 @@ function authorize(action,r,env,version){
  if(!['inspect-base','inspect','inspect-closed','pause','close','revoke','rollback'].includes(action)&&env.FULLHOUSE_BETA_SYNTHETIC_POLICY_APPROVED!=='1')throw Error('Valores propuestos pendientes de aprobación; solo ensayo sintético, no usuarios externos.');
 }
 async function act(action,r,{env=process.env,version=process.versions.node,operator=old.operator,portsFor=old.portsFor,inspect=O.inspect,execute=(a,o)=>execFileSync('gcloud',a,o),fresh=()=>prepare(),command=null}={}){
- authorize(action,r,env,version);if(canonical(fresh().plan)!==canonical(r.plan))throw Error('El plan cambió.');
+ authorize(action,r,env,version);if(action==='deploy'&&r.beta.deploymentAuthorized!==true)throw Error('El perfil de despliegue está cerrado.');if(canonical(fresh().plan)!==canonical(r.plan))throw Error('El plan cambió.');
  const {token,opts}=operator(env,execute),ports=portsFor(token);try{
   const db=ports.db,A=require(path.join(r.plan.artifact,'beta-admin.cjs')),root=db.doc('privateBeta/control'),legacy=db.doc('stagingControl/remoteV1'),l=await legacy.get(),prior=await root.get(),stateHash=A.stateHash(prior.exists?prior.data():null);
   if(!l.exists||l.data().trialId!==A.PREVIOUS||l.data().enabled!==false||l.data().writesEnabled!==false)throw Error('El ensayo anterior debe permanecer cerrado, sin reset.');

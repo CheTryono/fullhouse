@@ -1,5 +1,35 @@
 # Base de regresión de Fullhouse
 
+## Planner habitual de beta privada (issue46, desactivado)
+
+Codex: `npm run test:private-beta` **15/15 en Node24.22.1** y los mismos15/15
+Node22.23.5; puertos en memoria, no Security Rules/Firebase real. Incluyen invitación,
+cupo/estado atómicos, fuente de derechos de servidor, Free/Premium/alternativas,
+non-aggravation de excesos, restore/API, TX/rollback/acuse, cuotas RPC/bytes,
+foto/uso previos y base00008 estricta, gates y separación de builds.
+`tests/runtime/private-beta-startup.test.cjs`: **3/3 Node22**, Framework real
+loopback, verificadores sintéticos; arranque sin alias de proyecto, Auth/App Check
+independientes antes de datos, proyecto contradictorio rechazado. Sin salida de red.
+
+**63/63 regresiones focalizadas** de cliente/durabilidad/Planner/medios/handoff;
+TypeScript público/Auth/remote-client y sincronía app.js correctos. No suite general
+ni auditorías históricas repetidas; BUG05 y seis TODO no se declaran resueltos.
+`npm run test:private-beta:browser`: Chromium, tres perfiles1280/390, SDK Web real,
+tráfico totalmente interceptado, IDB nativa. Login/retorno de enlaces de correo y
+contraseña sin inputs de operador, invitado/
+no invitado, Free/candidato, acuse descartado tras commit y recarga/recibo, cuentas
+independientes, selector/restore, foto Premium por selector habitual, informe sin
+contenido, teclado/localStorage original intacto. Cero errores JS. No Firefox,
+WebKit o teléfono físico.
+
+`npm run test:private-beta:emulator`: **3 casos preparados, no ejecutados**;
+descarga de Firestore Emulator1.22.0 falló antes del arranque completo. Ejecutar en
+Cloud Shell con Node24; solo demo-fullhouse-remote, sin fallback real. La evidencia
+real de PR45 es del propietario, no prueba esta nueva variante.
+[Guía de aceptación, límites propuestos y bloqueos de usuarios externos](../docs/COMMERCIAL_PRIVATE_BETA.md).
+Sin deploy/activación, cambios de infraestructura, datos, reglas o dependencias.
+
+
 ## Premium y aceptación puntual del Planner (issue44 / PR45, ensayo real cerrado)
 
 **Ejecución real comunicada por el propietario, commit funcional
