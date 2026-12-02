@@ -78,7 +78,12 @@
     "test:premium-trial:browser": "node tests/browser/premium-trial.cjs",
     "test:premium-trial:emulator": "node scripts/test-storage-trial-emulators.cjs --premium",
     "test:commercial-security": "node --test tests/commercial-dependencies.test.cjs",
-    "prepare:closed-dependencies": "node scripts/closed-dependency-release.cjs"
+    "prepare:closed-dependencies": "node scripts/closed-dependency-release.cjs",
+    "plan:private-beta": "node scripts/private-beta-ops.cjs --plan",
+    "build:private-beta": "node scripts/build-private-beta-page.cjs",
+    "test:private-beta": "node --test tests/private-beta*.test.cjs",
+    "test:private-beta:emulator": "node scripts/test-storage-trial-emulators.cjs --private-beta",
+    "test:private-beta:browser": "node tests/browser/private-beta.cjs"
   },
   "engines": {
     "node": ">=24.15.0 <25"

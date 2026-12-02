@@ -1,0 +1,18 @@
+{
+  "version": 1,
+  "deploymentAuthorized": false,
+  "remoteEnabled": false,
+  "clientEnabled": false,
+  "externalUsersAuthorized": false,
+  "policyApproved": false,
+  "proposal": {
+    "maxMembers": 20,
+    "allocationBytes": 134217728,
+    "globalReservedBytes": 3221225472,
+    "globalRpcMinute": 120,
+    "globalRpcDay": 6000,
+    "globalDownloadDay": 268435456,
+    "free": {"goals": 3, "totalGoals": 30, "routines": 5, "steps": 10, "events": 200, "textBytes": 262144, "retainedBytes": 33554432, "operationsDay": 30, "operationsMonth": 120, "rpcMinute": 30, "rpcDay": 300, "downloadDay": 33554432},
+    "premium": {"goals": 50, "totalGoals": 300, "routines": 50, "steps": 100, "events": 1000, "textBytes": 1048576, "retainedBytes": 134217728, "operationsDay": 60, "operationsMonth": 300, "rpcMinute": 60, "rpcDay": 1000, "downloadDay": 67108864}
+  }
+}

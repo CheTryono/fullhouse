@@ -23,3 +23,7 @@ dist-remote-gcloud-closed*
 staging/firebase-config.local.json
 staging/remote-config.local.json
 .firebaserc
+
+dist-private-beta*/
+staging/private-beta-command.local.json
+staging/private-beta-public.local.json

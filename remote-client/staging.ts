@@ -1,12 +1,13 @@
 // Preparatory adapter only. Not imported by either public Hosting build.
-import {stagingScope,stagingTrialScope,connectedPlannerScope,acceptanceScope,type StagingConfig} from './environment';
+import {stagingScope,stagingTrialScope,connectedPlannerScope,acceptanceScope,privateBetaScope,type StagingConfig} from './environment';
 import {RemoteSession,type RemoteApi} from './session';
 import {DurableWorkStore} from './durable-store';
 interface User {uid:string;emailVerified:boolean;getIdTokenResult():Promise<{token:string;claims:{aud?:unknown;iss?:unknown;sub?:unknown}}>}
-export async function stagingWorkspace(config:StagingConfig,origin:string,uid:string,current:()=>User|null,appCheck:()=>Promise<string>,factory?:IDBFactory,request:typeof fetch=fetch,trial?:{id:string;makeId:()=>string},connected=false,acceptance?:string){
+export async function stagingWorkspace(config:StagingConfig,origin:string,uid:string,current:()=>User|null,appCheck:()=>Promise<string>,factory?:IDBFactory,request:typeof fetch=fetch,trial?:{id:string;makeId:()=>string},connected=false,acceptance?:string,beta=false){
+ if(beta&&(trial||acceptance||!connected))throw Error('No mezclar beta y ensayos.');
  if(connected&&trial)throw Error('No se mezclan candidatos de PR41 y del Planner conectado.');
  if(acceptance&&(trial||!connected))throw Error('No mezclar espacios de ensayo.');
- const scope=acceptance?acceptanceScope(config,origin,acceptance):connected?connectedPlannerScope(config,origin):trial?stagingTrialScope(config,origin,trial.id):stagingScope(config,origin),owner=current();
+ const scope=beta?privateBetaScope(config,origin):acceptance?acceptanceScope(config,origin,acceptance):connected?connectedPlannerScope(config,origin):trial?stagingTrialScope(config,origin,trial.id):stagingScope(config,origin),owner=current();
  if(!owner||owner.uid!==uid||!owner.emailVerified)throw Error('Inicia sesión con la cuenta original y verifica su correo.');
  const active=()=>current()===owner&&owner.emailVerified===true;
  const credentials=async()=>{
@@ -19,9 +20,9 @@ export async function stagingWorkspace(config:StagingConfig,origin:string,uid:st
   if(!active())throw Error('La sesión original está inactiva.');
   const token=await credentials(),appToken=await appCheck();if(!active())throw Error('La sesión cambió antes de enviar.');if(!token||!appToken)throw Error('Falta Auth o App Check.');
   const abort=new AbortController(),timer=setTimeout(()=>abort.abort(),30000);
-  try{const response=await request('https://us-central1-fullhouse-staging.cloudfunctions.net/remoteV1',{method:'POST',redirect:'error',credentials:'omit',cache:'no-store',headers:{'content-type':'application/json',authorization:'Bearer '+token,'X-Firebase-AppCheck':appToken},body:JSON.stringify({data:{method,input}}),signal:abort.signal});const json=await response.json();if(current()!==owner||!active())throw Error('La respuesta pertenece a otra sesión; conserva el candidato original.');if(json.error)throw Object.assign(Error('El servidor no confirmó la operación. Conserva el candidato.'),{code:String(json.error.status||'unknown').toLowerCase().replaceAll('_','-')});if(!response.ok||!Object.hasOwn(json,'result'))throw Error('Confirmación incompleta.');return json.result;}finally{clearTimeout(timer);}
+  try{const response=await request('https://us-central1-fullhouse-staging.cloudfunctions.net/remoteV1',{method:'POST',redirect:'error',credentials:'omit',cache:'no-store',headers:{'content-type':'application/json',authorization:'Bearer '+token,'X-Firebase-AppCheck':appToken},body:JSON.stringify({data:{method,input}}),signal:abort.signal});const json=await response.json();if(current()!==owner||!active())throw Error('La respuesta pertenece a otra sesión; conserva el candidato original.');if(json.error)throw Object.assign(Error(({PERMISSION_DENIED:'Tu cuenta no tiene acceso o esta acción requiere Premium. Conserva el candidato.',RESOURCE_EXHAUSTED:'Se alcanzó una cuota. Conserva el candidato; consulta tu plan y contacta con soporte.',UNAVAILABLE:'Servicio temporalmente cerrado o no disponible. Conserva el candidato.',FAILED_PRECONDITION:'Otra sesión o política cambió. Conserva el candidato y concilia.'} as Record<string,string>)[json.error.status]||'El servidor no confirmó la operación. Conserva el candidato.'),{code:String(json.error.status||'unknown').toLowerCase().replaceAll('_','-')});if(!response.ok||!Object.hasOwn(json,'result'))throw Error('Confirmación incompleta.');return json.result;}finally{clearTimeout(timer);}
  };
  const api:RemoteApi={project:scope.project,read:revisionId=>call('read',{revisionId}),inspect:operationId=>call('inspect',{operationId}),save:input=>call('save',input),restore:input=>call('restore',input)};
  const store=new DurableWorkStore(uid,factory,scope.database,undefined,scope),session=new RemoteSession(uid,store,api,active,trial?.makeId??(()=>crypto.randomUUID()),scope);
- return {session,store,api,project:scope.project,active};
+ return {session,store,api,project:scope.project,active,...(beta?{beta:{status:()=>call('status',{}),history:(before:string|null)=>call('history',{before})}}:{})};
 }

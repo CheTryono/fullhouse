@@ -5,6 +5,9 @@ import {plannerPort} from './planner-port';
 import {DurableWorkStore,type DraftRow,type PhotoRow} from './durable-store';
 import {DraftCheckpoints} from './drafts';
 export interface WorkspaceOptions {
+ commercial?:boolean;
+ summary?:(session:RemoteSession)=>string;
+ history?:(session:RemoteSession,before:string|null)=>Promise<{rows:Array<{revisionId:string;sequence:number;createdAtMs:number}>;next:string|null}>;
  connected?:boolean;
  basePath?:string;
  create:(uid:string,current:()=>any)=>Promise<{session:RemoteSession;store:DurableWorkStore;active:()=>boolean}>;
@@ -15,7 +18,7 @@ export function startPlannerWorkspace(access:Promise<AuthPort>,options:Workspace
 const root=document.getElementById('workspace')!,status=document.getElementById('remote-status')!,login=document.getElementById('login') as HTMLFormElement;
 const message=document.getElementById('message')!,leases=new Map<string,Lease>(),retired=new Set<Lease>();
 type Port=AuthPort;
-interface Lease {recoveryOpen:boolean;active:()=>boolean;uid:string;frame:HTMLIFrameElement;session:RemoteSession;store:DurableWorkStore;drafts:DraftCheckpoints|null;draftRows:DraftRow[];photoRows:PhotoRow[];volatile:Map<string,{file:File;context:PhotoRow['context']}>;legacy:Array<{op:string;raw:string}>;legacyIssue:string;planner:any;tasks:number;resolvers:Array<()=>void>;loaded:boolean;revisionDraft:string;confirming:boolean}
+interface Lease {recoveryOpen:boolean;active:()=>boolean;uid:string;frame:HTMLIFrameElement;session:RemoteSession;store:DurableWorkStore;drafts:DraftCheckpoints|null;draftRows:DraftRow[];photoRows:PhotoRow[];volatile:Map<string,{file:File;context:PhotoRow['context']}>;legacy:Array<{op:string;raw:string}>;legacyIssue:string;planner:any;tasks:number;resolvers:Array<()=>void>;loaded:boolean;revisionDraft:string;confirming:boolean;revisions:Array<{revisionId:string;sequence:number;createdAtMs:number}>;cursor:string|null}
 let port:Port,current:Lease|null=null,epoch=0,uiBusy=false;
 const valid=(lease:Lease)=>current===lease&&port.user?.uid===lease.uid&&port.user.emailVerified===true&&lease.active();
 function button(text:string,run:()=>void,disabled=false){const b=document.createElement('button');b.type='button';b.className='btn secondary';b.textContent=text;b.disabled=disabled;b.onclick=run;return b;}
@@ -42,8 +45,8 @@ function render(){
   const title=document.createElement('strong');title.textContent='Estado remoto: '+({pending:'Pendiente',confirming:'Confirmando',confirmed:'Confirmado',error:'Error',conflict:'Conflicto'}[s.phase]);title.dataset.phase=s.phase;
   const detail=document.createElement('p');detail.textContent=s.message;
   const revision=document.createElement('p');revision.textContent='Última revisión confirmada conocida: '+(s.confirmed?.revisionId||'ninguna');
-  status.append(title,detail,revision);
-  if(s.pending){const op=document.createElement('p');op.textContent='Candidato: '+s.pending.operationId;op.dataset.operation=s.pending.operationId;status.append(op);}
+  status.append(title,detail);if(options.commercial){const p=document.createElement('p');p.textContent=options.summary?.(s)||'Comprobando el plan de la cuenta…';status.append(p);}else status.append(revision);
+  if(s.pending){const op=document.createElement('p');op.textContent='Candidato: '+s.pending.operationId;op.dataset.operation=s.pending.operationId;if(!options.commercial)status.append(op);}
   const local=document.createElement('p');local.dataset.local=s.pending?s.durability:'none';local.textContent='Copia local del candidato: '+(s.pending?{memory:'solo en memoria',writing:'escritura en curso; aún no confirmada',durable:'transacción IndexedDB confirmada; no equivale a guardado remoto',error:'falló: sigue en memoria, exporta antes de cerrar'}[s.durability]:'sin candidato');status.append(local);
   const disabled=uiBusy||s.busy||s.phase==='confirming'||lease.tasks>0;
   status.append(button('Reintentar / inspeccionar recibo',()=>{void act(()=>s.retry());},disabled||!s.pending));
@@ -54,8 +57,10 @@ function render(){
     if(!await confirm(lease,'Cargar versión del servidor','Se conservará el candidato enviado en una copia local de recuperación. Esto no cancela peticiones que ya estén procesándose en el servidor ni sobrescribe sus datos. Exporta también tu candidato antes de continuar.','Cargar versión'))return;
     await s.useServer(true);refreshPlanner(lease);
   });},disabled));
-  const input=document.createElement('input');input.id='revision-id';input.placeholder='ID de una revisión propia';input.setAttribute('aria-label','ID de revisión');input.value=lease.revisionDraft;input.oninput=()=>{lease.revisionDraft=input.value;};
-  status.append(input,button('Consultar y exportar revisión',()=>{void act(async()=>{const r=await s.preview(input.value.trim());if(!valid(lease))return;download('fullhouse-revision-v1.json',r.backup);});},disabled));
+  const input=document.createElement(options.commercial?'select':'input') as HTMLInputElement|HTMLSelectElement;input.id='revision-id';input.setAttribute('aria-label','Revisión para recuperar');
+  if(options.commercial){const empty=document.createElement('option');empty.value='';empty.textContent='Selecciona una revisión anterior';input.append(empty);for(const row of lease.revisions){const o=document.createElement('option');o.value=row.revisionId;o.textContent='Revisión '+row.sequence+' · '+new Date(row.createdAtMs).toLocaleString();input.append(o);}status.append(button('Ver revisiones anteriores',()=>{void act(async()=>{const result=await options.history!(s,lease.cursor);if(!valid(lease))return;lease.revisions.push(...result.rows.filter(r=>!lease.revisions.some(old=>old.revisionId===r.revisionId)));lease.cursor=result.next;});},disabled||!options.history));}
+  else (input as HTMLInputElement).placeholder='ID de una revisión propia';
+  input.value=lease.revisionDraft;input.oninput=()=>{lease.revisionDraft=input.value;};input.onchange=input.oninput;status.append(input,button('Consultar y exportar revisión',()=>{void act(async()=>{const r=await s.preview(input.value.trim());if(!valid(lease))return;download('fullhouse-revision-v1.json',r.backup);});},disabled));
   status.append(button('Restaurar revisión',()=>{const id=input.value.trim();void act(async()=>{
     if(lease.planner?.hasUnsavedChanges())throw Error('Conserva primero los formularios o notas sin enviar.');
     if(!await confirm(lease,'Restaurar revisión','Crearemos una revisión nueva. Las revisiones anteriores seguirán disponibles.','Restaurar'))return;
@@ -85,17 +90,17 @@ function render(){
     if(lease.planner)return;lease.planner=planner;lease.drafts=new DraftCheckpoints(planner,lease.session,lease.store,(window as any).FullhouseLabBuild,lease.frame.contentDocument!);lease.drafts.onChange(()=>{if(valid(lease)){const label=status.querySelector<HTMLElement>('[data-draft]');if(label){label.dataset.draft=lease.drafts!.status;label.textContent=lease.drafts!.message;}}});
     if(options.connected){
       // Default connected trial is Free-only; the opt-in acceptance hook supplies images.
-      if(!options.images?.(lease.session))planner.saveEvidence=async()=>{planner.notice('Las nuevas fotografías en la nube requieren Premium. Este ensayo permite texto; tus fotografías anteriores se conservan.');};
-      planner.importData=(event:any)=>{event.target.value='';planner.notice('La importación está desactivada en este ensayo. No se han asociado datos locales a tu cuenta.');};
+      if(!options.commercial&&!options.images?.(lease.session))planner.saveEvidence=async()=>{planner.notice('Las nuevas fotografías en la nube requieren Premium. Este ensayo permite texto; tus fotografías anteriores se conservan.');};
+      if(!options.commercial)planner.importData=(event:any)=>{event.target.value='';planner.notice('La importación está desactivada en este ensayo. No se han asociado datos locales a tu cuenta.');};
       planner.reset=()=>{planner.notice('No se restablecen datos desde el ensayo conectado. Usa las revisiones y la recuperación explícita.');};
       const evidence=planner.evidenceSection.bind(planner),react=(lease.frame.contentWindow as any).React;
-      if(!options.images?.(lease.session))planner.evidenceSection=(...args:any[])=>{const section=evidence(...args);return react.cloneElement(section,{},react.createElement('p',{className:'caption'},'Gratis: sin nuevas fotos en la nube. Fotografías Premium pendientes de validación.'),section.props.children[1]);};
-      const labels=()=>{const doc=lease.frame.contentDocument!,pill=doc.querySelector('.topbar .pill');if(pill?.textContent?.includes('Datos locales'))pill.textContent='Ensayo remoto · estado en panel superior';};
+      if(!options.commercial&&!options.images?.(lease.session))planner.evidenceSection=(...args:any[])=>{const section=evidence(...args);return react.cloneElement(section,{},react.createElement('p',{className:'caption'},'Gratis: sin nuevas fotos en la nube. Fotografías Premium pendientes de validación.'),section.props.children[1]);};
+      const labels=()=>{const doc=lease.frame.contentDocument!,pill=doc.querySelector('.topbar .pill');if(pill?.textContent?.includes('Datos locales'))pill.textContent=options.commercial?'Cuenta en la nube · estado arriba':'Ensayo remoto · estado en panel superior';};
       new MutationObserver(labels).observe(lease.frame.contentDocument!.body,{childList:true,subtree:true});labels();
     }
     const photo=planner.saveEvidence;planner.saveEvidence=async(e:any,date:string,stepId:string,file:File)=>{
       if(!valid(lease)||lease.session.blocked()||legacyBlocked(lease))return;
-      if(options.connected&&!options.images?.(lease.session)){await photo(e,date,stepId,file);return;}
+      if(options.connected&&!options.images?.(lease.session)){if(options.commercial)planner.notice('Las nuevas fotografías en la nube requieren Premium. Las fotografías guardadas siguen disponibles.');else await photo(e,date,stepId,file);return;}
       const id=crypto.randomUUID(),context={eventId:e.id,date,stepId,baseRevision:lease.session.confirmed?.revisionId||null};lease.volatile.set(id,{file,context});lease.tasks++;render();
       try{await lease.store.savePhoto(id,context,file);lease.volatile.delete(id);await copies(lease);if(!valid(lease))await new Promise<void>(resolve=>lease.resolvers.push(resolve));await photo(e,date,stepId,file);}
       catch{message.textContent='No se completó la foto. Conserva o descarga el original desde recuperación; no afirmamos que esté adjunta.';}
@@ -127,14 +132,14 @@ void access.then(value=>{
   port=value;port.watch(user=>{void openUser(user).catch(()=>{message.textContent='No pudimos comprobar la cuenta o abrir su almacén. No se cargaron ejemplos ni datos locales.';});},()=>{current=null;render();message.textContent='No pudimos comprobar la sesión; los borradores anteriores siguen aislados.';});
   async function openUser(user:Port['user']){
     const token=++epoch;current=null;const account=document.getElementById('account-summary');if(account)account.textContent=user?.emailVerified?'Cuenta conectada: '+user.email:'Sin cuenta verificada conectada.';for(const l of [...leases.values(),...retired]){void l.drafts?.flush();l.frame.hidden=true;l.frame.inert=true;/* Keep leases until page close: timers and IDB operations may still own work. */}login.hidden=!!user?.emailVerified;status.replaceChildren();
-    if(!user?.emailVerified){message.textContent=user?'Verifica tu correo antes de abrir el planificador.':'Accede con una de las dos cuentas de ensayo verificadas.';return;}
+    if(!user?.emailVerified){message.textContent=user?'Verifica tu correo antes de abrir el planificador.':options.commercial?'Accede con tu cuenta invitada a la beta privada.':'Accede con una de las dos cuentas de ensayo verificadas.';return;}
     let lease=leases.get(user.uid);
     if(lease&&lease.active()){current=lease;for(const resolve of lease.resolvers.splice(0))resolve();render();return;}
     if(lease){retired.add(lease);leases.delete(user.uid);}
     const remote=await options.create(user.uid,()=>port.user);
     if(token!==epoch||port.user!==user)return;
-    const frame=document.createElement('iframe');frame.className='planner-frame';frame.title='Planificador remoto de laboratorio';frame.hidden=true;
-    lease={recoveryOpen:false,active:remote.active,uid:user.uid,frame,planner:null,tasks:0,resolvers:[],loaded:false,revisionDraft:'',confirming:false,session:remote.session,store:remote.store,drafts:null,draftRows:[],photoRows:[],volatile:new Map(),legacy:[],legacyIssue:'Comprobando las copias locales anteriores…'};
+    const frame=document.createElement('iframe');frame.className='planner-frame';frame.title=options.commercial?'Fullhouse · tu planificador':'Planificador remoto de laboratorio';frame.hidden=true;
+    lease={recoveryOpen:false,active:remote.active,uid:user.uid,frame,planner:null,tasks:0,resolvers:[],loaded:false,revisionDraft:'',confirming:false,revisions:[],cursor:null,session:remote.session,store:remote.store,drafts:null,draftRows:[],photoRows:[],volatile:new Map(),legacy:[],legacyIssue:'Comprobando las copias locales anteriores…'};
     const owned=lease;
     leases.set(user.uid,lease);current=lease;
     lease.session.onChange(()=>{if(valid(owned))render();});

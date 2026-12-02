@@ -59,7 +59,7 @@ export class RemoteSession {
     const j=JSON.parse(raw) as Journal,p=j.pending;
     // Existing ordinary v1 journals without scope remain compatible. New isolated
     // trials require their exact prefix, including trial identity and account.
-    if(j.scope!==undefined&&j.scope!==this.prefix||['fullhouse-storage-trial:','fullhouse-connected-planner:','fullhouse-premium-acceptance:'].some(prefix=>this.prefix.startsWith(prefix))&&j.scope!==this.prefix)throw Error('El paquete pertenece a otro alcance de recuperación.');
+    if(j.scope!==undefined&&j.scope!==this.prefix||['fullhouse-storage-trial:','fullhouse-connected-planner:','fullhouse-premium-acceptance:','fullhouse-private-beta:'].some(prefix=>this.prefix.startsWith(prefix))&&j.scope!==this.prefix)throw Error('El paquete pertenece a otro alcance de recuperación.');
     if(j.format!==1||j.project!==this.project||j.uid!==this.uid||!p||p.operationId!==op||!id(op)||!['save','restore'].includes(p.kind)||!(p.baseRevision===null||id(p.baseRevision))||p.baseRevision!==(j.confirmed?.revisionId||null)||(p.kind==='restore'&&!id(p.restoreRevision)))throw Error('El candidato local no pertenece a esta cuenta/base.');
     if(canonical(p.backup)!==p.backup)throw Error('El candidato local fue alterado.');
     return j;
@@ -117,7 +117,7 @@ export class RemoteSession {
       // Storage failure here is uncertain locally, not a remote rollback.
       if(this.store.removePersisted){await this.store.removePersisted(this.key(p.operationId),this.journalRaw!);this.requireActive();}else this.store.removeItem(this.key(p.operationId));
       this.confirmed={revisionId:receipt.revisionId,backup:p.backup,backupHash:expected};this.pending=null;this.phase='confirmed';this.message='Guardado confirmado por el servidor y huella verificada.';
-    }catch(e){const code=(e as {code?:string}).code;this.phase=code==='failed-precondition'||code==='already-exists'?'conflict':'error';this.message=this.durability==='error'?'Falló la copia local; no se envió este intento. Conserva o exporta el candidato en memoria.':this.phase==='conflict'?'Otra revisión entró en conflicto. Tu candidato sigue intacto; no se sobrescribió automáticamente.':'Confirmación no disponible. El commit podría existir: el reintento inspeccionará el recibo y conservará el mismo ID.';}
+    }catch(e){const code=(e as {code?:string}).code;this.phase=code==='failed-precondition'||code==='already-exists'?'conflict':'error';this.message=this.durability==='error'?'Falló la copia local; no se envió este intento. Conserva o exporta el candidato en memoria.':this.phase==='conflict'?'Otra revisión entró en conflicto. Tu candidato sigue intacto; no se sobrescribió automáticamente.':code==='resource-exhausted'?'Se alcanzó una cuota. Tu candidato sigue intacto: consulta el plan, conserva una exportación y contacta con soporte. El reintento inspeccionará el recibo.':code==='permission-denied'?'La cuenta o la acción ya no tienen permiso. Conserva tu candidato; tus revisiones no se borraron.': 'Confirmación no disponible. El commit podría existir: el reintento inspeccionará el recibo y conservará el mismo ID.';}
     this.emit();
   }
   async preview(revisionId:string):Promise<Revision>{this.requireActive();if(!id(revisionId))throw Error('Identidad de revisión inválida.');const r=await this.checkRevision(await this.api.read(revisionId));this.requireActive();if(!r||r.revisionId!==revisionId)throw Error('No se encontró esa revisión propia.');return r;}
