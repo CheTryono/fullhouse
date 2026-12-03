@@ -30,6 +30,17 @@ Las identidades históricas de PR35/41/43/45 se conservan. Una nueva revisión c
 requiere observar/aprobar su identidad completa; no se cambia un hash para hacerla
 coincidir ni se reinician controles, reservas o admisiones.
 
+## Evidencia posterior del propietario, commit 3fb1b21
+
+El propietario comprobó `3fb1b2196e022ef21aa0c448b0997aaa677cfeb2` en Cloud Shell:
+Node24.22.1, `test:lifecycle:batches:emulator` **3/3 aprobados**, cero fallos,
+salida0. Node22.23.5, ambos planes offline correctos: lifecycle
+`22131d8d3a4289067823d0590639aa1d7b47f6c1f7930ffa1c02230c266efc4b`, ejecutor
+`56501bca6db97defc60d3939a2d4005f4243211fe970e4be1e0f56438eb5a9b5`.
+Base cerrada00010-nav; ninguna operación real. No es una ejecución de Codex.
+Estos hashes y aprobaciones corresponden a ese código: las modificaciones nuevas
+requieren planes/hashes nuevos y no heredan autorización real.
+
 ## Retención y compatibilidad
 
 Ventana **activa** Gratis30/Premium365 días: zona IANA aprobada, día civil de la
