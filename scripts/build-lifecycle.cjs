@@ -1,0 +1,17 @@
+'use strict';
+const fs=require('node:fs'),path=require('node:path'),{createHash}=require('node:crypto'),{prepare}=require('./build-private-beta.cjs'),baseline=require('./lifecycle-release.cjs'),{canonical}=require('./remote-staging-recovery.cjs');
+const sha=b=>createHash('sha256').update(b).digest('hex');
+function buildLifecycle({out,candidate=false}={}){
+ const original=prepare({out,candidate}),dir=original.plan.artifact,root=path.resolve(__dirname,'..'),settings=structuredClone(require('../lifecycle/settings.json'));
+ if(settings.enabled||settings.deploymentAuthorized||settings.physicalDeletionAuthorized||settings.externalUsersAuthorized)throw Error('Defaults de ciclo de datos deben estar cerrados.');settings.enabled=candidate;
+ const map={'../remote/contract.cjs':'./contract.cjs','../remote/service.cjs':'./service.cjs','../remote-staging/media.cjs':'./media.cjs','../beta/policy.cjs':'./beta-policy.cjs','./settings.json':'./lifecycle-settings.json','./service.cjs':'./lifecycle-service.cjs','./retention.cjs':'./lifecycle-retention.cjs','./archive.cjs':'./lifecycle-archive.cjs','./deletion.cjs':'./lifecycle-deletion.cjs'};
+ for(const file of ['archive','retention','service','deletion','gateway']){const raw=fs.readFileSync(path.join(root,'lifecycle',file+'.cjs'),'utf8'),text=raw.replace(/require\('([^']+)'\)/g,(all,name)=>map[name]?`require('${map[name]}')`:all);fs.writeFileSync(path.join(dir,'lifecycle-'+file+'.cjs'),text,{mode:0o600});}
+ fs.writeFileSync(path.join(dir,'lifecycle-settings.json'),JSON.stringify(settings)+'\n',{mode:0o600});
+ let index=fs.readFileSync(path.join(dir,'index.cjs'),'utf8').replace("const P=require('./beta-policy.cjs');P.settingsCheck(beta);","const P=require('./beta-policy.cjs');P.settingsCheck(beta);const L=require('./lifecycle-gateway.cjs'),lifecycleSettings=require('./lifecycle-settings.json');").replace("handler=P.createHandler({db:","handler=L.createHandler({lifecycleSettings,authAdmin:require('firebase-admin/auth').getAuth(app),db:");fs.writeFileSync(path.join(dir,'index.cjs'),index);
+ const env={...original.env,FULLHOUSE_LIFECYCLE_ENABLED:candidate?'1':'0'};fs.writeFileSync(original.plan.envFile,canonical(env),{mode:0o600});
+ const manifest={format:1,files:Object.fromEntries(fs.readdirSync(dir).filter(n=>!['build.json','.gcloudignore'].includes(n)).sort().map(n=>[n,sha(fs.readFileSync(path.join(dir,n)))])),configuration:{}};
+ fs.writeFileSync(path.join(dir,'build.json'),JSON.stringify(manifest,null,2)+'\n');fs.writeFileSync(path.join(dir,'.gcloudignore'),'*\n!.\n'+fs.readdirSync(dir).sort().map(n=>'!'+n).join('\n')+'\n');
+ const files=Object.fromEntries(fs.readdirSync(dir).sort().map(n=>{const b=fs.readFileSync(path.join(dir,n));return[n,{sha256:sha(b),size:b.length}];})),controls={...original.plan.controls};for(const f of ['scripts/build-lifecycle.cjs','scripts/lifecycle-release.cjs','lifecycle/settings.json'])controls[f]=sha(fs.readFileSync(path.join(root,f)));
+ const releaseHash=sha(canonical({files,env,controls})),plan={...original.plan,profile:'lifecycle-v1',base:baseline.IDENTITY,files,controls,env,releaseHash,realExecutionAvailable:false};delete plan.planHash;plan.planHash=sha(canonical(plan));return {plan,settings};
+}
+module.exports={buildLifecycle};if(require.main===module){if(process.argv.length!==2)throw Error('Solo build cerrado. Sin --run/deploy.');console.log(JSON.stringify(buildLifecycle({out:path.resolve(__dirname,'../dist-lifecycle')}).plan,null,2));}

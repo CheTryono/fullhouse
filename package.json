@@ -83,7 +83,12 @@
     "build:private-beta": "node scripts/build-private-beta-page.cjs",
     "test:private-beta": "node --test tests/private-beta*.test.cjs",
     "test:private-beta:emulator": "node scripts/test-storage-trial-emulators.cjs --private-beta",
-    "test:private-beta:browser": "node tests/browser/private-beta.cjs"
+    "test:private-beta:browser": "node tests/browser/private-beta.cjs",
+    "test:lifecycle": "node --test tests/lifecycle*.test.cjs",
+    "plan:lifecycle": "node scripts/lifecycle-plan.cjs",
+    "build:lifecycle": "node scripts/build-lifecycle.cjs",
+    "test:lifecycle:browser": "node tests/browser/lifecycle.cjs",
+    "test:lifecycle:emulator": "node scripts/test-storage-trial-emulators.cjs --lifecycle"
   },
   "engines": {
     "node": ">=24.15.0 <25"

@@ -30,7 +30,7 @@ async function start(){
  startPlannerWorkspace(Promise.resolve(port),{commercial:true,connected:true,basePath:new URL('./',location.href).pathname,images:s=>views.get(s)?.status?.tier==='premium',summary:s=>{
   const status=views.get(s)?.status;if(!status)return 'No pudimos actualizar el plan. Conserva tus copias locales y contacta con soporte.';
   return planText(status);
- },history:async(s,before)=>views.get(s)!.api.history(before),create:async(uid,current)=>{
+ },archive:c.lifecycle===true?async(s)=>views.get(s)!.api.archiveHistory():undefined,history:async(s,before)=>views.get(s)!.api.history(before),create:async(uid,current)=>{
   const f=config.firebase,workspace=await stagingWorkspace({projectId:f.projectId!,appId:f.appId!,authDomain:f.authDomain!,storageBucket:f.storageBucket!,enabled:true,appCheckSiteKey:c.siteKey},location.origin,uid,current,async()=>{
    appCheck??=initializeAppCheck(getApp(),{provider:new ReCaptchaEnterpriseProvider(c.siteKey),isTokenAutoRefreshEnabled:true});return (await getToken(appCheck,false)).token;
   },factory,fetch,undefined,true,undefined,true);

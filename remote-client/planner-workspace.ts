@@ -2,11 +2,15 @@ import type {AuthPort} from '../auth/firebase';
 import {authError} from '../auth/errors';
 import {RemoteSession,JOURNAL_LIMIT,digest} from './session';
 import {activityReport} from './activity-report';
+import {confirmedView,readOnlyPort} from './confirmed-view';
+import {historyArchive,type HistoryArchive} from './history-archive';
+import type {Revision} from './session';
 import {plannerPort} from './planner-port';
 import {DurableWorkStore,type DraftRow,type PhotoRow} from './durable-store';
 import {DraftCheckpoints} from './drafts';
 export interface WorkspaceOptions {
  commercial?:boolean;
+ archive?:(session:RemoteSession)=>Promise<HistoryArchive>;
  summary?:(session:RemoteSession)=>string;
  history?:(session:RemoteSession,before:string|null)=>Promise<{rows:Array<{revisionId:string;sequence:number;createdAtMs:number}>;next:string|null}>;
  connected?:boolean;
@@ -19,7 +23,7 @@ export function startPlannerWorkspace(access:Promise<AuthPort>,options:Workspace
 const root=document.getElementById('workspace')!,status=document.getElementById('remote-status')!,login=document.getElementById('login') as HTMLFormElement;
 const message=document.getElementById('message')!,leases=new Map<string,Lease>(),retired=new Set<Lease>();
 type Port=AuthPort;
-interface Lease {recoveryOpen:boolean;active:()=>boolean;uid:string;frame:HTMLIFrameElement;session:RemoteSession;store:DurableWorkStore;drafts:DraftCheckpoints|null;draftRows:DraftRow[];photoRows:PhotoRow[];volatile:Map<string,{file:File;context:PhotoRow['context']}>;legacy:Array<{op:string;raw:string}>;legacyIssue:string;planner:any;tasks:number;resolvers:Array<()=>void>;loaded:boolean;revisionDraft:string;confirming:boolean;revisions:Array<{revisionId:string;sequence:number;createdAtMs:number}>;cursor:string|null}
+interface Lease {readerPlanner:any;reader:Revision|null;readerFrame:HTMLIFrameElement|null;recoveryOpen:boolean;active:()=>boolean;uid:string;frame:HTMLIFrameElement;session:RemoteSession;store:DurableWorkStore;drafts:DraftCheckpoints|null;draftRows:DraftRow[];photoRows:PhotoRow[];volatile:Map<string,{file:File;context:PhotoRow['context']}>;legacy:Array<{op:string;raw:string}>;legacyIssue:string;planner:any;tasks:number;resolvers:Array<()=>void>;loaded:boolean;revisionDraft:string;confirming:boolean;revisions:Array<{revisionId:string;sequence:number;createdAtMs:number}>;cursor:string|null}
 let port:Port,current:Lease|null=null,epoch=0,uiBusy=false;
 const valid=(lease:Lease)=>current===lease&&port.user?.uid===lease.uid&&port.user.emailVerified===true&&lease.active();
 function button(text:string,run:()=>void,disabled=false){const b=document.createElement('button');b.type='button';b.className='btn secondary';b.textContent=text;b.disabled=disabled;b.onclick=run;return b;}
@@ -40,13 +44,17 @@ async function confirm(lease:Lease,title:string,text:string,label:string){if(!le
 function render(){
   const recoveryOpen=current?.recoveryOpen||false;
   status.replaceChildren();
-  for(const lease of [...leases.values(),...retired]){lease.frame.hidden=!valid(lease);lease.frame.inert=!valid(lease)||(!lease.confirming&&(lease.session.hasPending||lease.tasks>0||!!legacyBlocked(lease)));}
+  for(const lease of [...leases.values(),...retired]){if(lease.readerFrame)lease.readerFrame.hidden=!valid(lease)||!lease.reader;lease.frame.hidden=!valid(lease)||!!lease.reader;lease.frame.inert=!valid(lease)||(!lease.confirming&&(lease.session.hasPending||lease.tasks>0||!!legacyBlocked(lease)));}
   if(!current)return;
   const lease=current,s=lease.session;mount(lease);
   const title=document.createElement('strong');title.textContent='Estado remoto: '+({pending:'Pendiente',confirming:'Confirmando',confirmed:'Confirmado',error:'Error',conflict:'Conflicto'}[s.phase]);title.dataset.phase=s.phase;
   const detail=document.createElement('p');detail.textContent=s.message;
   const revision=document.createElement('p');revision.textContent='Última revisión confirmada conocida: '+(s.confirmed?.revisionId||'ninguna');
-  status.append(title,detail);if(options.commercial){const p=document.createElement('p');p.textContent=options.summary?.(s)||'Comprobando el plan de la cuenta…';status.append(p);}else status.append(revision);
+  status.append(title,detail);
+  if(s.hasPending&&s.confirmed)status.append(button(lease.reader?'Volver al candidato y recuperación':'Consultar confirmados (solo lectura)',()=>{void act(async()=>{if(lease.reader){lease.reader=null;return;}lease.reader=await confirmedView(s.confirmed,()=>valid(lease));if(lease.readerFrame){lease.readerFrame.remove();lease.readerFrame=null;}if(!lease.readerFrame){lease.readerFrame=document.createElement('iframe');lease.readerFrame.className='planner-frame';lease.readerFrame.title='Revisión confirmada · solo lectura';lease.readerFrame.src=(options.basePath||'/')+'planner.html';root.append(lease.readerFrame);}});},disabledForConsultation()));
+  function disabledForConsultation(){return uiBusy||s.busy||lease.tasks>0;}
+  if(lease.reader){const n=document.createElement('p');n.textContent='SOLO LECTURA · revisión confirmada conocida '+lease.reader.revisionId+'. Puede ser anterior a la cabeza del servidor. El candidato permanece intacto.';n.dataset.confirmedView='true';status.append(n);for(const [page,label]of [['metas','Ver metas'],['rutinas','Ver rutinas'],['calendario','Ver calendario'],['progreso','Ver progreso']])status.append(button(label,()=>{if(valid(lease)&&lease.reader)lease.readerPlanner?.route(page);},!lease.readerPlanner));}
+  if(options.commercial){const p=document.createElement('p');p.textContent=options.summary?.(s)||'Comprobando el plan de la cuenta…';status.append(p);}else status.append(revision);
   if(s.pending){const op=document.createElement('p');op.textContent='Candidato: '+s.pending.operationId;op.dataset.operation=s.pending.operationId;if(!options.commercial)status.append(op);}
   const local=document.createElement('p');local.dataset.local=s.pending?s.durability:'none';local.textContent='Copia local del candidato: '+(s.pending?{memory:'solo en memoria',writing:'escritura en curso; aún no confirmada',durable:'transacción IndexedDB confirmada; no equivale a guardado remoto',error:'falló: sigue en memoria, exporta antes de cerrar'}[s.durability]:'sin candidato');status.append(local);
   const disabled=uiBusy||s.busy||s.phase==='confirming'||lease.tasks>0;
@@ -79,6 +87,10 @@ function render(){
   }
   if(!s.ready){status.append(button('Reintentar carga',()=>{void act(()=>s.open());},uiBusy));for(const op of s.listPending()){status.append(button('Recuperar candidato '+op,()=>{void act(async()=>{await s.open(op);mount(lease);});},uiBusy));status.append(button('Exportar paquete local '+op,()=>{download('fullhouse-paquete-recuperacion.json',s.exportOriginal(op));}));}}
   for(const op of s.listRecoveries())status.append(button('Exportar candidato archivado '+op,()=>{download('fullhouse-recuperacion-candidato-v1.json',s.exportRecovery(op));}));
+  if(options.commercial){
+    if(options.archive)status.append(button('Descargar archivo histórico disponible',()=>{void act(async()=>{const value=await options.archive!(s);if(!valid(lease))return;const report=await historyArchive(value);if(!valid(lease))return;download('fullhouse-archivo-historico.json',report.json);download('fullhouse-archivo-historico.html',report.html,'text/html;charset=utf-8');message.textContent='Fuentes disponibles exportadas por revisión, sin mezclarlas. Verifica y custodia las copias; no se eliminó información.';});},disabled));
+    const offline=document.createElement('label'),archiveFile=document.createElement('input');offline.textContent='Consultar archivo histórico local (sin importar al Planner) ';archiveFile.type='file';archiveFile.accept='.json,application/json';archiveFile.onchange=()=>{const file=archiveFile.files?.[0];if(!file)return;void act(async()=>{if(file.size>48*1024*1024)throw Error('Archivo fuera del presupuesto de consulta.');const raw=await file.text();if(!valid(lease))return;const report=await historyArchive(JSON.parse(raw));if(!valid(lease))return;download('fullhouse-archivo-consulta.html',report.html,'text/html;charset=utf-8');message.textContent='Archivo verificado; HTML solicitado. No se importó información ni se modificó el candidato.';});};offline.append(archiveFile);status.append(offline);
+  }
   const recovery=document.createElement('details'),summary=document.createElement('summary');recovery.open=recoveryOpen;summary.textContent='Recuperación local y borradores';summary.onclick=event=>{event.preventDefault();lease.recoveryOpen=!lease.recoveryOpen;render();};recovery.append(summary);status.append(recovery);
   if(legacyBlocked(lease)){const p=document.createElement('p');p.textContent=legacyBlocked(lease);recovery.append(p);if(lease.legacy.length)recovery.open=true;}
   for(const item of lease.legacy){recovery.append(button('Exportar paquete anterior '+item.op,()=>download('fullhouse-paquete-3B.json',item.raw)));recovery.append(button('Copiar paquete anterior '+item.op,()=>{void act(async()=>{if(!await confirm(lease,'Copiar candidato anterior','Copiamos el paquete de esta cuenta a IndexedDB sin eliminar localStorage. No se enviará hasta que inspecciones el recibo.','Copiar'))return;await s.copyLegacy(item.op,item.raw,true);await copies(lease);refreshPlanner(lease);});},disabled||s.hasPending));}
@@ -96,7 +108,9 @@ function render(){
   recovery.append(button('Consultar espacio del navegador',()=>{void act(async()=>{const estimate=await navigator.storage?.estimate?.();message.textContent=estimate?'Uso aproximado del origen: '+estimate.usage+' / '+estimate.quota+' bytes. No garantiza espacio para la próxima escritura.':'Estimación no disponible.';});}),button('Solicitar conservación del almacenamiento',()=>{void act(async()=>{const granted=await navigator.storage?.persist?.();message.textContent=granted?'El navegador concedió almacenamiento persistente; aún puedes perderlo al borrar el sitio o el perfil.':'El navegador no concedió persistencia. Conserva exportaciones externas.';});}));
 }
 (window as any).fullhouseWorkspaceFor=(child:Window)=>{
-  const lease=current;if(!lease||lease.frame.contentWindow!==child||!valid(lease))return null;
+  const lease=current;if(!lease||!valid(lease))return null;
+  if(lease.readerFrame?.contentWindow===child&&lease.reader)return readOnlyPort(lease.reader,()=>valid(lease)&&!!lease.reader,planner=>{lease.readerPlanner=planner;planner.setState({guideOpen:false});const doc=lease.readerFrame!.contentDocument!;const protect=()=>{for(const input of doc.querySelectorAll('textarea,input[type=text],input[type=number]'))(input as HTMLInputElement).readOnly=true;for(const input of doc.querySelectorAll('input[type=file]'))(input as HTMLInputElement).disabled=true;};new MutationObserver(protect).observe(doc.body,{childList:true,subtree:true});protect();render();});
+  if(lease.frame.contentWindow!==child)return null;
   const workspace=plannerPort(lease.session,localStorage,()=>valid(lease),planner=>{
     if(lease.planner)return;lease.planner=planner;lease.drafts=new DraftCheckpoints(planner,lease.session,lease.store,(window as any).FullhouseLabBuild,lease.frame.contentDocument!);lease.drafts.onChange(()=>{if(valid(lease)){const label=status.querySelector<HTMLElement>('[data-draft]');if(label){label.dataset.draft=lease.drafts!.status;label.textContent=lease.drafts!.message;}}});
     if(options.connected){
@@ -142,7 +156,7 @@ const flush=()=>{for(const l of [...leases.values(),...retired])void l.drafts?.f
 void access.then(value=>{
   port=value;port.watch(user=>{void openUser(user).catch(()=>{message.textContent='No pudimos comprobar la cuenta o abrir su almacén. No se cargaron ejemplos ni datos locales.';});},()=>{current=null;render();message.textContent='No pudimos comprobar la sesión; los borradores anteriores siguen aislados.';});
   async function openUser(user:Port['user']){
-    const token=++epoch;current=null;const account=document.getElementById('account-summary');if(account)account.textContent=user?.emailVerified?'Cuenta conectada: '+user.email:'Sin cuenta verificada conectada.';for(const l of [...leases.values(),...retired]){void l.drafts?.flush();l.frame.hidden=true;l.frame.inert=true;/* Keep leases until page close: timers and IDB operations may still own work. */}login.hidden=!!user?.emailVerified;status.replaceChildren();
+    const token=++epoch;current=null;const account=document.getElementById('account-summary');if(account)account.textContent=user?.emailVerified?'Cuenta conectada: '+user.email:'Sin cuenta verificada conectada.';for(const l of [...leases.values(),...retired]){void l.drafts?.flush();l.frame.hidden=true;l.frame.inert=true;if(l.readerFrame)l.readerFrame.hidden=true;/* Keep leases until page close: timers and IDB operations may still own work. */}login.hidden=!!user?.emailVerified;status.replaceChildren();
     if(!user?.emailVerified){message.textContent=user?'Verifica tu correo antes de abrir el planificador.':options.commercial?'Accede con tu cuenta invitada a la beta privada.':'Accede con una de las dos cuentas de ensayo verificadas.';return;}
     let lease=leases.get(user.uid);
     if(lease&&lease.active()){current=lease;for(const resolve of lease.resolvers.splice(0))resolve();render();return;}
@@ -150,7 +164,7 @@ void access.then(value=>{
     const remote=await options.create(user.uid,()=>port.user);
     if(token!==epoch||port.user!==user)return;
     const frame=document.createElement('iframe');frame.className='planner-frame';frame.title=options.commercial?'Fullhouse · tu planificador':'Planificador remoto de laboratorio';frame.hidden=true;
-    lease={recoveryOpen:false,active:remote.active,uid:user.uid,frame,planner:null,tasks:0,resolvers:[],loaded:false,revisionDraft:'',confirming:false,revisions:[],cursor:null,session:remote.session,store:remote.store,drafts:null,draftRows:[],photoRows:[],volatile:new Map(),legacy:[],legacyIssue:'Comprobando las copias locales anteriores…'};
+    lease={readerPlanner:null,reader:null,readerFrame:null,recoveryOpen:false,active:remote.active,uid:user.uid,frame,planner:null,tasks:0,resolvers:[],loaded:false,revisionDraft:'',confirming:false,revisions:[],cursor:null,session:remote.session,store:remote.store,drafts:null,draftRows:[],photoRows:[],volatile:new Map(),legacy:[],legacyIssue:'Comprobando las copias locales anteriores…'};
     const owned=lease;
     leases.set(user.uid,lease);current=lease;
     lease.session.onChange(()=>{if(valid(owned))render();});

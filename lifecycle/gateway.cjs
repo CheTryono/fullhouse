@@ -1,0 +1,45 @@
+'use strict';
+const base=require('../beta/policy.cjs'),{identity,fields,hash,fail,isId}=require('../remote/contract.cjs'),{randomUUID}=require('node:crypto');
+const {createLifecycle}=require('./service.cjs'),{createDeletion}=require('./deletion.cjs'),defaults=require('./settings.json');
+function createHandler(options){
+ const {db,bucket,clock=Date.now}=options,settings=options.lifecycleSettings||defaults;
+ const lifecycle=createLifecycle({...options,settings}),deletion=createDeletion({...options,lifecycle});
+ // Every ordinary request owns a durable lease. Maintenance never guesses that
+ // a crashed request finished; unresolved leases block physical work.
+ return async request=>{
+  if(settings.enabled!==true||!options.settings.remoteEnabled||!options.settings.policyApproved||options.env.FULLHOUSE_LIFECYCLE_ENABLED!=='1')fail('unavailable','El ciclo de datos está cerrado.');
+  const uid=identity(request.auth);if(request.app?.appId!==base.APP||request.app.alreadyConsumed)fail('permission-denied','Aplicación no verificada.');fields(request.data,['method','input']);
+  const {method,input}=request.data,lease=db.doc(`users/${uid}/lifecycle/leases`),leaseId=randomUUID(),lock=db.doc(`users/${uid}/lifecycle/lock`),tomb=lifecycle.tomb(uid);
+  await db.runTransaction(async tx=>{const [t,l,r,m,old]=await tx.getAll(tomb,lock,db.doc(base.ROOT),db.doc('privateBetaMembers/'+uid),lease);if(t.exists)fail('permission-denied','Cuenta eliminada o en proceso de eliminación.');if(l.exists)fail('unavailable','Mantenimiento en curso. Conserva el candidato sin enviarlo.');base.controls(r.data(),m.data(),options.settings);const active=old.exists?old.data().active:{};if(!active||Object.keys(active).length>=32)fail('resource-exhausted','Operaciones inciertas pendientes de conciliación.');tx.set(lease,{version:1,active:{...active,[leaseId]:clock()}});});
+  try{
+   if(['archive','archiveHistory','requestDeletion'].includes(method))await base.createHandler(options)({...request,data:{method:'status',input:{}}});
+   if(method==='requestDeletion'){fields(input,['operationId','consent','exportOffered','exportDecision']);return deletion.request(request.auth,input);}
+   if(method==='archive'||method==='archiveHistory'){
+    let result;if(method==='archive'){fields(input,['operationId']);if(!isId(input.operationId))fail('invalid-argument','ID inválido.');result=await lifecycle.readArchive(request.auth,input.operationId);}else{fields(input,[]);result=await lifecycle.history(request.auth);}
+    const bytes=Buffer.byteLength(JSON.stringify(result));await db.runTransaction(async tx=>{const root=db.doc(base.ROOT),user=db.doc('privateBetaUsage/'+uid),[r,u]=await tx.getAll(root,user),global=base.usage(r.data().usage,clock()),local=base.usage(u.data(),clock());base.controls(r.data(),(await tx.get(db.doc('privateBetaMembers/'+uid))).data(),options.settings);global.dayReadBytes+=bytes;local.dayReadBytes+=bytes;if(global.dayReadBytes>options.settings.proposal.globalDownloadDay||local.dayReadBytes>options.settings.proposal.guardrails.downloadDay)fail('resource-exhausted','Transferencia excedida. El archivo se conserva.');tx.set(root,{...r.data(),usage:global});tx.set(user,local);});return result;
+   }
+   if(method==='save'||method==='restore'){
+    const policy=await db.doc(`users/${uid}/lifecycle/policy`).get();if(policy.data()?.enforced){
+     const grant=await db.doc('billingEntitlements/'+uid).get(),tier=require('../remote-staging/media.cjs').premium(grant.data(),uid,clock(),[uid])?'premium':'free',raw=method==='save'?input.backup:(await lifecycle.reader.read(request.auth,{revisionId:input.restoreRevision})).backup;
+     const check=require('./retention.cjs').compact(raw,{nowMs:clock(),zone:policy.data().zone,tier,previousTier:policy.data().previousTier??null,downgradedAtMs:policy.data().downgradedAtMs??null});
+     if(check.status==='eligible'&&check.removed.length)fail('failed-precondition','El respaldo contiene actividades fuera de ventana. Conserva el archivo; requiere archivo explícito, no se descarta historia al guardar/restaurar.');
+    }
+   }
+   // Use the original v1 policy including App Check, quotas, media and receipts.
+   // Only the effective byte budget uses separately verified reclaimed credit.
+   const guardedDb={doc:path=>db.doc(path),runTransaction:fn=>db.runTransaction(async tx=>{
+    const [l,t,credit,gc]=await tx.getAll(lock,tomb,db.doc('lifecycleCapacity/uid_'+hash(uid)),db.doc('lifecycleGlobal/capacity'));
+    if(l.exists||t.exists)fail('unavailable','Mantenimiento iniciado; no se confirmó esta escritura. Inspecciona recibo.');
+    // Historical usage is untouched in persistence. A view subtracts only
+    // verified physical credit; writes convert it back to cumulative accounting.
+    const user='privateBetaUsage/'+uid,root=base.ROOT,credits=credit.exists?credit.data().releasedBytes:0,global=gc.exists?gc.data().releasedBytes:0;
+    if(!Number.isSafeInteger(credits)||credits<0||!Number.isSafeInteger(global)||global<credits)fail('data-loss','Crédito de capacidad no verificable.');
+    const view=(ref,s)=>{if(!s.exists||![user,root].includes(ref.path))return s;const data=s.data(),q=ref.path===user?data:data.usage,c=ref.path===user?credits:global;if(!Number.isSafeInteger(q?.reservedBytes)||c>q.reservedBytes)fail('data-loss','Crédito supera reserva conservada.');return {exists:true,data:()=>ref.path===user?{...q,reservedBytes:q.reservedBytes-c}:{...data,usage:{...q,reservedBytes:q.reservedBytes-c}}};};
+    const wrapped={get:async r=>view(r,await tx.get(r)),getAll:async(...refs)=>(await tx.getAll(...refs)).map((s,i)=>view(refs[i],s)),create:(...a)=>tx.create(...a),set:(r,value)=>{if(r.path===user)value={...value,reservedBytes:value.reservedBytes+credits};else if(r.path===root)value={...value,usage:{...value.usage,reservedBytes:value.usage.reservedBytes+global}};tx.set(r,value);}};
+    return fn(wrapped);
+   })};
+   return await base.createHandler({...options,db:guardedDb,bucket:lifecycle.archiveBucket})(request);
+  }finally{await db.runTransaction(async tx=>{const s=await tx.get(lease);if(!s.exists||!Object.hasOwn(s.data().active,leaseId))fail('data-loss','Lease de operación no verificable.');const active={...s.data().active};delete active[leaseId];tx.set(lease,{version:1,active});});}
+ };
+}
+module.exports={createHandler};
