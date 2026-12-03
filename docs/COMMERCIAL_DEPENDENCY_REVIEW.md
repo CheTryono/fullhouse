@@ -1,11 +1,19 @@
 # Dependencias comerciales · revisión selectiva de PR45
 
+Referencia posterior: el propietario cerró PR47 con el mismo código corregido
+ad46e174 y nueva identidad observada vigente **remotev1-00010-nav**, build
+dc2a97e3-16f9-45f5-b9df-e074fbaf58c1; rollback/inspección 7/7 en cada operación.
+[Identidad completa y evidencia](COMMERCIAL_PRIVATE_BETA.md). 00008 conserva el
+cierre histórico de PR45 y la base inicial de PR47; los pines 00008/00006 no cambian
+en este cierre documental. No hay nueva auditoría, instalación ni cambio de locks;
+siguen 13 moderados dev y pin temporal tar. Los resultados siguientes son históricos.
+
 ## Cierre posterior del ensayo Premium, sin nueva auditoría
 
 El propietario confirmó el ensayo real sobre01c91341cfe8d4e5d17a1ccb8095300c93466bc7,
 trial505d657c-087d-4335-92ed-292c7be66b30, y su cierre: `rollback-verified` y
 `closed-release-observed`, `verified:true`,7/7 en cada operación. Se conserva el
-código corregido ad46e174…ffbe15, con nueva identidad cerrada observada vigente
+código corregido ad46e174…ffbe15, con nueva identidad cerrada observada al concluir PR45
 **remotev1-00008-mex**, build d6d3daaa-88ba-4be1-ac52-609147ea6d6b,
 digest539e9b88…49d6b y fingerprint f904a383…a575. Hosting habitual13 archivos
 restaurado, página retirada curl/cmp y autorizaciones temporales retiradas.

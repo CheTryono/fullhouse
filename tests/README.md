@@ -1,5 +1,93 @@
 # Base de regresión de Fullhouse
 
+## Planner habitual de beta privada (issue46, desactivado)
+
+**Ensayo real final comunicado por el propietario**, commit funcional
+`a19ea3acf51841a1c79c284f025cc047d3af525c`: emuladores 3/3 Node 24.22.1 y plan
+Node 22.23.5, planHash `c0f101fb23187650fe7b48df987aaa2dc7061899d6a23ae8ce58b80122a78955`,
+releaseHash `7189251489963f209269520b3543b780db0c879017b98181d12b1f1c4cfc96ce`,
+ensayo 00009-laz. A/B acceso propio y presupuestos conservados, X sin admisión,
+C admitida expresamente: guardado/recarga, límite de metas, candidato/restore,
+HTML/JSON/v1 y HTML con foto offline comprobados. Premium temporal/foto/revocación,
+foto anterior conservada, nuevas fotos restringidas y texto guardado, según propietario.
+
+Pausa: modificación rechazada, candidato durable y existencia de datos confirmados;
+**no igualdad exacta del contenido anterior tras recargar**, por bloqueo de navegación.
+Cierre inicial detenido por estado administrativo distinto; lectura confirmó ausencia
+de recibo, cierre posterior con estado actualizado y mismo ID. Final enabled/
+writesEnabled/admissionsEnabled:false, admitted:3, usagePreserved:true; B rechazó
+acceso remoto. No se infieren de los informes cliente pruebas independientes,
+identidades/huellas no comunicadas o archivo histórico completo.
+
+Rollback e inspección independiente del propietario: beta-closed-observed 7/7
+cada uno, mismo código corregido ad46e174 y nueva identidad observada vigente
+**remotev1-00010-nav**, build dc2a97e3-16f9-45f5-b9df-e074fbaf58c1,
+digest f016289e…be74c y fingerprint d8b85be9…b13f6. Hosting habitual 13 archivos
+restaurado y HTML remoto igual a dist-staging/index.html. Identidades completas
+y límites en la [guía](../docs/COMMERCIAL_PRIVATE_BETA.md).
+
+**Este cierre es únicamente documental:** no se repiten pruebas, auditorías,
+compilaciones ni operaciones de servicios. Se conservan los resultados anteriores
+de Codex con su alcance. Pines de código 00008/00006 intactos; próxima entrega debe
+adoptar 00010 sin reiniciar datos/reservas/cuotas/recibos. Pendientes retención 30/365,
+archivo/capacidad, eliminación UID, lectura con candidato, correo en español,
+aspecto HTML/plan duplicado, privacidad/condiciones/pagos/suscripciones/soporte,
+13 moderados/pin tar y BUG05/seis TODO históricos.
+
+### Historial del ajuste comercial y pruebas previas
+
+**Ajuste comercial posterior a4e09a51:** cuotas de cantidad diaria/mensual de
+guardados retiradas; guardas técnicas iguales en ambos planes y contadores
+conservados. Retención de actividades30/365 propuesta, `enforced:false`; distinta
+de snapshots de recuperación. HTML offline/JSON estructurado y respaldo v1 de
+una revisión confirmada disponibles en ambos planes, sin archivo completo/poda.
+[Contrato](../docs/COMMERCIAL_ACTIVITY_RETENTION.md).
+
+**Evidencia del propietario:** Cloud Shell, commit
+`4e09a515b7efe358bdff82096e6aebab1f34f659`, Node24.22.1,3/3 emuladores aprobados,
+cero fallos/omisiones/TODO; plan offline correcto Node22.23.5. No se comunicó hash
+del plan; se conserva como historia y no autoriza ninguna versión modificada.
+Es evidencia de emuladores sobre el commit anterior, no de Codex ni Firebase real.
+
+**Codex en el ajuste anterior, no repetido ahora:**19/19 Node 24 y19/19 Node 22, TypeScript remote-client
+y builds cerrados; Chromium tres perfiles1280/390, tráfico interceptado, descarga
+de HTML/JSON/v1 en ambos planes y apertura offline. Pruebas nuevas verifican
+contadores más allá de los antiguos topes, guardas técnicas, no pérdida de fotos,
+registros anteriores/futuros y escape de HTML/huellas; el plan previo se rechaza.
+No suites generales/Framework/auditorías ni operaciones reales repetidas.
+Los 3/3 de 4e09a51 no se extrapolaron al backend modificado: el propietario confirmó
+después 3/3 de a19ea3a y el ensayo real, como se registra arriba.
+
+### Evidencia anterior, no repetida en el ajuste comercial
+
+Codex: `npm run test:private-beta` **15/15 en Node24.22.1** y los mismos15/15
+Node22.23.5; puertos en memoria, no Security Rules/Firebase real. Incluyen invitación,
+cupo/estado atómicos, fuente de derechos de servidor, Free/Premium/alternativas,
+non-aggravation de excesos, restore/API, TX/rollback/acuse, cuotas RPC/bytes,
+foto/uso previos y base00008 estricta, gates y separación de builds.
+`tests/runtime/private-beta-startup.test.cjs`: **3/3 Node22**, Framework real
+loopback, verificadores sintéticos; arranque sin alias de proyecto, Auth/App Check
+independientes antes de datos, proyecto contradictorio rechazado. Sin salida de red.
+
+**63/63 regresiones focalizadas** de cliente/durabilidad/Planner/medios/handoff;
+TypeScript público/Auth/remote-client y sincronía app.js correctos. No suite general
+ni auditorías históricas repetidas; BUG05 y seis TODO no se declaran resueltos.
+`npm run test:private-beta:browser`: Chromium, tres perfiles1280/390, SDK Web real,
+tráfico totalmente interceptado, IDB nativa. Login/retorno de enlaces de correo y
+contraseña sin inputs de operador, invitado/
+no invitado, Free/candidato, acuse descartado tras commit y recarga/recibo, cuentas
+independientes, selector/restore, foto Premium por selector habitual, informe sin
+contenido, teclado/localStorage original intacto. Cero errores JS. No Firefox,
+WebKit o teléfono físico.
+
+`npm run test:private-beta:emulator`: el intento anterior de Codex quedó bloqueado
+al descargar Firestore1.22.0; el propietario confirmó después3/3 sobre4e09a51,
+como se registra arriba. El propietario confirmó posteriormente 3/3 de a19ea3a;
+no se solicita repetirlos ni sustituirlos por evidencia PR45 o puertos simulados.
+[Guía de aceptación, límites propuestos y bloqueos de usuarios externos](../docs/COMMERCIAL_PRIVATE_BETA.md).
+Sin deploy/activación, cambios de infraestructura, datos, reglas o dependencias.
+
+
 ## Premium y aceptación puntual del Planner (issue44 / PR45, ensayo real cerrado)
 
 **Ejecución real comunicada por el propietario, commit funcional

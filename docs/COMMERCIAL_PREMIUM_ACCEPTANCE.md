@@ -1,5 +1,11 @@
 # Ensayo Premium y aceptación puntual del Planner · issue44
 
+> Entrega posterior issue46 / PR47: el propietario completó y cerró la
+> [beta privada](COMMERCIAL_PRIVATE_BETA.md) en 00010-nav. El código conserva 00008
+> como base inicial de ese ensayo y 00006 para Premium; no se cambian de destino aquí.
+> Este informe y las precondiciones del ensayo PR45/00006 permanecen históricos;
+> no se reutilizan para abrir la beta ni se reejecuta la secuencia archivada.
+
 **Ensayo real completado y cerrado, según la evidencia del propietario**, sobre
 el commit funcional `01c91341cfe8d4e5d17a1ccb8095300c93466bc7` de PR45.
 Las comprobaciones funcionales específicas de esta entrega se dan por satisfechas;
@@ -78,7 +84,7 @@ Límites de esta aceptación:
   extrapola esta aceptación a usuarios abiertos, carga comercial o todos los
   navegadores/dispositivos. BUG05 y los seis TODO históricos siguen abiertos.
 
-## Cierre operativo e identidad cerrada observada vigente
+## Cierre operativo al concluir PR45, identidad histórica
 
 El propietario confirmó `rollback-verified` y `closed-release-observed`, ambos
 `verified:true`, **siete controles aprobados** en cada operación. Mismo código
@@ -87,7 +93,7 @@ cerrado corregido, nueva identidad de ejecución; no se reescribe la historia.
 | Cierre observado tras el ensayo | Valor |
 | --- | --- |
 | Release cerrada corregida | `ad46e1745248ec5712b36182b1f84e4e852b4a5ab246ac520960e46336ffbe15` |
-| Revisión cerrada vigente observada | `remotev1-00008-mex` |
+| Revisión cerrada observada al concluir PR45 | `remotev1-00008-mex` |
 | Build | `d6d3daaa-88ba-4be1-ac52-609147ea6d6b` |
 | Digest | `sha256:539e9b88ab8b1de785c06a3e066724de84a478aa6ecc529762500b402a049d6b` |
 | Fingerprint | `f904a383683290c92bc8c5dda6f757d1e2055eef4bbcb58a5eca4255ab87a575` |

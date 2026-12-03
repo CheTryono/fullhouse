@@ -1,0 +1,45 @@
+// Normal account UX. Operator configuration is fixed at build time, not form input.
+import {getApp,setLogLevel} from 'firebase/app';
+import {initializeAppCheck,ReCaptchaEnterpriseProvider,getToken} from 'firebase/app-check';
+import {connectFirebase,type RuntimeConfig} from '../auth/firebase';
+import {authError} from '../auth/errors';
+import {stagingWorkspace} from './staging';
+import {startPlannerWorkspace} from './planner-workspace';
+import type {RemoteSession} from './session';
+import core from '../trial/valid-auth-core.cjs';
+const $=(id:string)=>document.getElementById(id)!,c=(window as any).FULLHOUSE_PRIVATE_BETA;
+function planText(status:any){const l=status.limits;return (status.tier==='premium'?'Premium':'Gratis')+': '+l.goals+' metas activas, '+l.routines+' rutinas y '+l.steps+' pasos/rutina, incluidas alternativas. Sin cuota comercial de guardados diarios o mensuales. Historial de actividades previsto: '+l.activityDays+' días; todavía no se recortan datos. Reserva acumulada: '+(status.usage.reservedBytes/1048576).toFixed(2)+' / '+(status.effectiveRetainedBytes/1048576)+' MiB; no es una medida de espacio físico. '+(status.legacyLimited?'Esta cuenta conserva el presupuesto del ensayo anterior: '+status.legacyRemaining+' operaciones restantes. ':'')+(status.writesEnabled?'':'Escrituras pausadas. ')+(status.tier==='free'?'Nuevas fotos requieren Premium. ':'')+'Las fotos existentes se conservan.';}
+const views=new WeakMap<RemoteSession,{status:any;api:any}>();
+function download(raw:string){const u=URL.createObjectURL(new Blob([raw],{type:'application/json'})),a=document.createElement('a');a.href=u;a.download='fullhouse-beta-comprobacion.json';a.click();setTimeout(()=>URL.revokeObjectURL(u),1000);}
+async function start(){
+ if(c?.version!==1||c.enabled!==true){$('message').textContent='La beta privada todavía no está disponible. Tus datos locales no se han modificado.';($('login') as HTMLFormElement).hidden=true;return;}
+ let factory:IDBFactory|undefined;try{factory=globalThis.indexedDB;}catch{/* DurableWorkStore will block unprotected saves. */}
+ core.environment(location.origin,globalThis);const config=core.publicConfig(c.publicConfig) as RuntimeConfig;if(!/^6L[\w-]{20,200}$/.test(c.siteKey||''))throw Error('Configuración pública de App Check pendiente.');
+ setLogLevel('silent');const port=await connectFirebase(config);let appCheck:ReturnType<typeof initializeAppCheck>|undefined;
+ const action=new URLSearchParams(location.search),code=action.get('oobCode'),mode=action.get('mode');
+ if(code){
+  const finish=document.createElement('button');finish.type='button';finish.className='btn';finish.textContent=mode==='verifyEmail'?'Confirmar correo':'Guardar nueva contraseña';
+  let password:HTMLInputElement|undefined;if(mode==='resetPassword'){password=document.createElement('input');password.type='password';password.autocomplete='new-password';password.minLength=8;password.maxLength=128;password.placeholder='Nueva contraseña';password.setAttribute('aria-label','Nueva contraseña');$('account-actions').append(password);}
+  $('login').hidden=true;$('account-actions').append(finish);finish.onclick=()=>{void(async()=>{try{finish.disabled=true;if(mode==='verifyEmail')await port.apply(code);else if(mode==='resetPassword'&&password&&password.value.length>=8){await port.resetEmail(code);await port.confirmReset(code,password.value);await port.logout();}else throw Error('Enlace o contraseña no compatibles.');history.replaceState(null,'',location.pathname);$('message').textContent='Operación completada. Vuelve al acceso de Fullhouse.';if(password)password.value='';password?.remove();finish.textContent='Volver al acceso';finish.onclick=()=>location.replace(location.pathname);}catch(e){$('message').textContent=authError(e);}finally{finish.disabled=false;}})();};return;
+ }
+ const run=async(fn:()=>Promise<unknown>)=>{try{await fn();}catch(e){$('message').textContent=authError(e);}finally{(document.getElementById('password') as HTMLInputElement).value='';}};
+ $('register').onclick=()=>{const email=$('email') as HTMLInputElement,password=$('password') as HTMLInputElement;if(!email.reportValidity())return;if(password.value.length<8){$('message').textContent='La contraseña debe tener al menos ocho caracteres.';return;}void run(async()=>{await port.register(email.value.trim(),password.value);await port.verification();$('message').textContent='Cuenta creada. Verifica el correo; el acceso a datos requiere una invitación del administrador.';});};
+ $('reset-password').onclick=()=>{const email=$('email') as HTMLInputElement;if(email.reportValidity())void run(async()=>{await port.reset(email.value.trim());$('message').textContent='Si existe una cuenta, recibirás el enlace de recuperación.';});};
+ $('verify-email').onclick=()=>{void run(()=>port.verification());};$('refresh-email').onclick=()=>{void run(()=>port.refresh());};
+ port.watch(user=>{for(const id of ['verify-email','refresh-email'])$(id).hidden=!user||user.emailVerified;for(const id of ['register','reset-password'])$(id).hidden=!!user;},()=>{});
+ startPlannerWorkspace(Promise.resolve(port),{commercial:true,connected:true,basePath:new URL('./',location.href).pathname,images:s=>views.get(s)?.status?.tier==='premium',summary:s=>{
+  const status=views.get(s)?.status;if(!status)return 'No pudimos actualizar el plan. Conserva tus copias locales y contacta con soporte.';
+  return planText(status);
+ },history:async(s,before)=>views.get(s)!.api.history(before),create:async(uid,current)=>{
+  const f=config.firebase,workspace=await stagingWorkspace({projectId:f.projectId!,appId:f.appId!,authDomain:f.authDomain!,storageBucket:f.storageBucket!,enabled:true,appCheckSiteKey:c.siteKey},location.origin,uid,current,async()=>{
+   appCheck??=initializeAppCheck(getApp(),{provider:new ReCaptchaEnterpriseProvider(c.siteKey),isTokenAutoRefreshEnabled:true});return (await getToken(appCheck,false)).token;
+  },factory,fetch,undefined,true,undefined,true);
+  try{views.set(workspace.session,{status:await workspace.beta!.status(),api:workspace.beta});}catch(e){views.set(workspace.session,{status:null,api:workspace.beta});$('message').textContent=(e as Error).message;}
+  return workspace;
+ },onPlanner:ctx=>{
+  let before=ctx.session.confirmed?.revisionId;ctx.session.onChange(()=>{if(ctx.active()&&ctx.session.phase==='confirmed'&&before!==ctx.session.confirmed?.revisionId){before=ctx.session.confirmed?.revisionId;const entry=views.get(ctx.session)!;void entry.api.status().then((s:any)=>{if(ctx.active())entry.status=s;}).catch(()=>{entry.status=null;});}});
+  $('refresh-plan').onclick=()=>{const entry=views.get(ctx.session)!;void entry.api.status().then((s:any)=>{if(ctx.active()){entry.status=s;$('message').textContent=planText(s);}}).catch((e:Error)=>{$('message').textContent=e.message;});};
+  $('safe-report').onclick=()=>{if(!ctx.active())return;const entry=views.get(ctx.session)!;download(JSON.stringify({format:'fullhouse-private-beta-report-v1',source:'client-observations-owner-review-required',phase:ctx.session.phase,durable:ctx.session.durability,hasPending:ctx.session.hasPending,hasConfirmed:!!ctx.session.confirmed,plan:entry.status?.tier??'unknown',writesEnabled:entry.status?.writesEnabled??null,publicPlannerUntouched:true}));};
+ }});
+}
+void start().catch(()=>{$('message').textContent='No se pudo iniciar Fullhouse. Contacta con soporte; no se importaron ni sobrescribieron datos.';});

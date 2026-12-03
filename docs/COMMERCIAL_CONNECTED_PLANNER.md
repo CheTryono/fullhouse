@@ -6,10 +6,16 @@ confirmó foto/huellas, restore exacto, recuperación guiada antes de envío y t
 commit con acuse descartado deliberadamente, tercer UID real y negativas UI de
 pausa/cierre. Es evidencia nueva con límites propios; no convierte las observaciones
 parciales de PR43 en verificaciones retroactivas completas. Cierre observado
-vigente00008-mex con código corregido ad46e174;00006 fue la base inicial y sigue
+al concluir PR45 en 00008-mex con código corregido ad46e174;00006 fue la base inicial y sigue
 en las precondiciones del código. Otro ensayo requiere revisar la nueva base,
 foto persistida, grant revocado y uso acumulado; sin reset/borrado.
 La identidad00005 y la evidencia siguientes conservan el cierre histórico de PR43.
+
+Posteriormente, el propietario confirmó el ensayo PR47 cerrado en 00010-nav,
+con rollback/inspección 7/7 y Hosting habitual restaurado. La pausa de ese ensayo
+no demostró igualdad exacta del contenido previo después de recargar, por bloqueo
+de navegación. No modifica la evidencia original PR43/45; [resultados y pendientes](COMMERCIAL_PRIVATE_BETA.md).
+Los pines de código 00008/00006 siguen intactos hasta una adopción revisada futura.
 
 Base `92a464678dd38bb7f1910d310df5c9809a3d917e`, PR41 fusionada. El propietario
 comunicó la conclusión del ensayo real de issue42 / PR43 sobre el commit funcional

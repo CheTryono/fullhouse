@@ -1,3 +1,86 @@
+# Comercial · PR47: ensayo real cerrado, evidencia del propietario
+
+- Propietario confirmó ensayo sobre a19ea3acf51841a1c79c284f025cc047d3af525c:
+  emuladores finales 3/3 Node 24.22.1, plan Node 22.23.5, despliegue verificado 00009-laz.
+  Plan c0f101fb…78955 y release 71892514…96ce completos en la guía. No son pruebas
+  nuevas de Codex ni una autorización reutilizable para otra versión.
+- A/B conservaron acceso propio, reservas y presupuestos; X sin admisión; C creada
+  y admitida expresamente. C comprobó guardado/recarga, límite de metas Gratis,
+  recuperación de candidato, restauración y descargas HTML/JSON/v1. HTML con foto
+  consultable offline; una revisión confirmada, sin archivo histórico completo.
+- Premium temporal de C, foto, revocación/regreso a Gratis, conservación de la foto,
+  bloqueo de nuevas fotos y guardado de texto comprobados por el propietario.
+- Pausa rechazó modificación con candidato durable y datos confirmados existentes;
+  no se comprobó igualdad exacta tras recargar por bloqueo de navegación. Pendiente
+  modo de consulta de confirmados con candidato abierto, sin cambios incompatibles.
+- Primer cierre detenido por estado administrativo distinto; diagnóstico de lectura
+  sin recibo, cierre posterior con estado actualizado y mismo ID confirmado.
+  Final: enabled/writesEnabled/admissionsEnabled:false, admitted:3, usagePreserved:true;
+  acceso remoto rechazado en B. Sin resets ni borrados, según el propietario.
+- Nuevo cierre observado 00010-nav/ad46e174…ffbe15, build
+  dc2a97e3-16f9-45f5-b9df-e074fbaf58c1, digest f016289e…be74c,
+  fingerprint d8b85be9…b13f6; rollback/inspección beta-closed-observed 7/7 cada uno.
+  Hosting habitual restaurado con 13 archivos y HTML remoto exactamente igual al build.
+- Solo documentación; sin pruebas/auditorías/builds/operaciones reales repetidos.
+  Pines de código 00008 y 00006 intactos. Próxima entrega: adoptar 00010 conservando
+  datos/reservas/cuotas/recibos, retención 30/365/archivo/capacidad y eliminación UID;
+  UX de lectura, correo en español, aspecto HTML e información duplicada del plan.
+  Privacidad/condiciones/pagos/suscripciones/soporte, 13 moderados/pin tar y BUG05/seis
+  TODO siguen pendientes. Guía: docs/COMMERCIAL_PRIVATE_BETA.md.
+
+# Comercial · PR47: guardados sin cuota comercial y contrato de retención
+
+- Propietario confirmó3/3 emuladores en Cloud Shell sobre4e09a515b7efe358bdff82096e6aebab1f34f659,
+  Node24.22.1, sin fallos/omisiones/TODO, y plan offline correcto en Node22.23.5.
+  Se conserva como evidencia del commit anterior, separada de Codex/Firebase real.
+  No se comunicó su hash; el plan previo no autoriza la versión modificada.
+- Se retiran operacionesDay/Month de los niveles comerciales. Guardas técnicas
+  comunes:2.000 operaciones/UID/día y10.000 globales, RPC240/12.000 por UID y
+  600/60.000 globales,256MiB/UID/día y2GiB globales. Uso, identidades, idempotencia,
+  CAS y presupuestos previos se conservan; sin reinicio de contadores reales.
+- Retención provisional de actividades:30 días Gratis/365 Premium, sin poda ni
+  ocultación. Revisiones técnicas/recibos son distintos. Se documentan raíces,
+  archivo/exportación, pines, restauración y liberación verificable de capacidad;
+  archivo completo y eliminación segura se reservan para la siguiente entrega.
+- Ambos planes exportan HTML offline sin scripts/red, JSON estructurado y respaldo
+  version1 de una revisión confirmada consultada, con huella comprobada. No reúne
+  otras revisiones ni inventa hechos/definiciones históricas. El respaldo completo
+  y las fotografías/notas/IDs anteriores se conservan.
+- Codex:19/19 Node24 y19/19 Node22, TypeScript remote-client/builds y Chromium tres
+  perfiles con SDK/tráfico interceptado, descargas y apertura HTML offline.
+  Sin repetir suite general, Framework, emuladores, auditorías ni operaciones reales.
+- La reserva32/128MiB puede agotarse sin limpieza: no se garantiza aún que30/365 días
+  quepan. Exposición técnica de transferencia requiere aprobación de coste. Todo
+  cerrado por defecto; sin infraestructura/IAM/dependencias/deploy/activación/borrado.
+  Continúan13 moderados dev/pin tar, BUG05/seis TODO y bloqueos de beta externa.
+  Contrato: docs/COMMERCIAL_ACTIVITY_RETENTION.md.
+
+# Comercial · issue46: Planner habitual de beta privada, cerrado por defecto
+
+- Nueva variante de acceso normal con Auth/App Check y Planner v1 reutilizados,
+  sin hashes ni claves que deba introducir el usuario. Plan/cuotas desde servidor,
+  revisiones por selector, recibos, CAS, candidatos y borradores IndexedDB aislados.
+  Informes seguros sin contenido y carga de foto mediante selector habitual.
+- Backend beta separado: invitación revocable/cupo atómico, política Gratis/Premium,
+  conteo completo de subpasos/alternativas, downgrade sin borrar fotos y límites en
+  API/restore/TX. Reservas idempotentes previas al upload, límites RPC/transferencia
+  por cuenta/globales y pausa/cierre. Propuesta20 plazas,3/5/10 Gratis; pendiente
+  de aprobación. Retención sin GC y reservas acumuladas explicadas en la guía.
+- Nueva base operativa00008-mex/ad46e174, sin retocar historia PR35/41/43/45 ni
+  precondiciones00006. Admisión de cuentas previas conserva foto/grant revocado/uso,
+  copia su suelo y mantiene los techos24 operaciones/64MiB, sin reset ni ampliación.
+- Runner offline por defecto, consentimientos separados por acción/hash/estado/
+  comando. Misma identidad builder/runtime/capacidad y rollback corregido verificado;
+  sin eliminación ni reintentos automáticos. Configuración Hosting optativa separada.
+- Codex:15/15 Node24,15/15 Node22,3/3 Framework Node22,63/63 regresiones focalizadas,
+  Chromium tres perfiles1280/390 con tráfico interceptado y cero erroresJS;
+  comprobaciones TypeScript/build correctas. Emuladores nuevos bloqueados al
+  descargar Firestore1.22.0: tres casos preparados, no ejecutados. Sin Firebase real.
+- No cambia app.tsx/app.js, flujos locales/guardas PR19, workflow, reglas ni locks.
+  Usuarios externos bloqueados hasta eliminación efectiva probada y privacidad/
+  retención aprobadas.13 moderados dev/pin tar, BUG05/seis TODO, pagos, soporte y
+  publicación siguen pendientes. Guía: docs/COMMERCIAL_PRIVATE_BETA.md.
+
 # Comercial · PR45: ensayo Premium completado y cierre documental
 
 - Evidencia del propietario sobre01c91341cfe8d4e5d17a1ccb8095300c93466bc7:

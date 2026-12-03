@@ -25,3 +25,8 @@ export function acceptanceScope(c:StagingConfig,origin:string,trialId:string):Sc
  stagingScope(c,origin);if(!/^[a-f0-9]{8}-[a-f0-9]{4}-4[a-f0-9]{3}-[89ab][a-f0-9]{3}-[a-f0-9]{12}$/.test(trialId))throw Error('Ensayo inválido.');
  const scope=Object.freeze({project:STAGING_PROJECT,database:'fullhouse-lab-premium-acceptance-'+trialId,prefix:'fullhouse-premium-acceptance:'+trialId+':',preferencePrefix:'fullhouse-premium-pref:'+trialId+':'});known.add(scope);return scope;
 }
+// Habitual private-beta workspace; never adopts old trial/account journals.
+export function privateBetaScope(c:StagingConfig,origin:string):Scope {
+ stagingScope(c,origin);
+ const scope=Object.freeze({project:STAGING_PROJECT,database:'fullhouse-private-beta-v1',prefix:'fullhouse-private-beta:v1:',preferencePrefix:'fullhouse-private-beta-pref:v1:'});known.add(scope);return scope;
+}
