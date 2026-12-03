@@ -8,7 +8,7 @@ const {compact}=require('./retention.cjs');
 const {createChunkStore}=require('./chunk-store.cjs');
 const A=require('./archive.cjs'),DEFAULTS=require('./settings.json');
 function createLifecycle({db,bucket,authAdmin,now,clock=Date.now,settings=DEFAULTS,fault=async()=>{}}){
- if(Object.keys(settings).length!==Object.keys(DEFAULTS).length||settings.version!==1||['deploymentAuthorized','enabled','physicalDeletionAuthorized','externalUsersAuthorized'].some(k=>typeof settings[k]!=='boolean')||settings.externalUsersAuthorized)throw Error('Configuración de ciclo de datos incompatible.');
+ if(Object.keys(settings).length!==Object.keys(DEFAULTS).length||settings.version!==1||['deploymentAuthorized','enabled','physicalDeletionAuthorized','externalUsersAuthorized','wireTransferAccounting'].some(k=>typeof settings[k]!=='boolean')||settings.externalUsersAuthorized)throw Error('Configuración de ciclo de datos incompatible.');
  for(const key of ['technicalDays','deliveryGraceDays','maxObjects','maxDocuments','maxArchiveBytes'])if(!Number.isSafeInteger(settings[key])||settings[key]<1||settings[key]>DEFAULTS[key])throw Error('Presupuesto de ciclo de datos inválido.');
  const chunks=createChunkStore({db,bucket});
  const uidCheck=uid=>{if(typeof uid!=='string'||!/^[-\w]{1,128}$/.test(uid))fail('invalid-argument','UID inválido.');return uid;};

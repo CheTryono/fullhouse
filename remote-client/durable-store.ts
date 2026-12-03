@@ -32,6 +32,7 @@ export class DurableWorkStore {
       };
     }).finally(()=>{this.opening=null;});return this.opening;
   }
+  get databaseName(){return this.name;}
   get length(){return this.cache.size;}
   key(n:number){return [...this.cache.keys()][n]??null;}
   getItem(key:string){this.scoped(key);return this.cache.get(key)??null;}

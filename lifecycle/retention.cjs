@@ -26,3 +26,8 @@ function compact(raw,{nowMs,zone,tier,previousTier=null,downgradedAtMs=null}){
  const backup=JSON.stringify(data);return {status:'eligible',day,cutoff,days,zone,backup,backupHash:hash(backup),removed};
 }
 module.exports={civil,previous,today,compact};
+// Maintenance is explicit, so an unchanged expired fact may remain in the head
+// until that job runs. Do not block today's text solely for retaining that fact.
+function expiredFacts(raw,result){const d=parseBackup(raw),out=new Map();for(const r of result.removed){const value=r.kind==='log'?d.logs[r.key]:r.kind==='day-review'?d.dayReviews[r.key]:d.goals.find(g=>g.id===r.key)?.history[r.index];const key=JSON.stringify([r.kind,r.key,hash(JSON.stringify(value))]);out.set(key,(out.get(key)||0)+1);}return out;}
+function preservesExpired(candidate,base,options){const a=compact(candidate,options);if(a.status!=='eligible'||!a.removed.length)return true;const previous=expiredFacts(base,compact(base,options));for(const [key,count]of expiredFacts(candidate,a))if(count>(previous.get(key)||0))return false;return true;}
+module.exports.preservesExpired=preservesExpired;

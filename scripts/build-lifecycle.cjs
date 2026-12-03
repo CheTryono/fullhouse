@@ -1,9 +1,9 @@
 'use strict';
 const fs=require('node:fs'),path=require('node:path'),{createHash}=require('node:crypto'),{prepare}=require('./build-private-beta.cjs'),baseline=require('./lifecycle-release.cjs'),{canonical}=require('./remote-staging-recovery.cjs');
 const sha=b=>createHash('sha256').update(b).digest('hex');
-function buildLifecycle({out,candidate=false}={}){
+function buildLifecycle({out,candidate=false,wireTransferAccounting=false}={}){
  const original=prepare({out,candidate}),dir=original.plan.artifact,root=path.resolve(__dirname,'..'),settings=structuredClone(require('../lifecycle/settings.json'));
- if(settings.enabled||settings.deploymentAuthorized||settings.physicalDeletionAuthorized||settings.externalUsersAuthorized)throw Error('Defaults de ciclo de datos deben estar cerrados.');settings.enabled=candidate;
+ if(settings.enabled||settings.deploymentAuthorized||settings.physicalDeletionAuthorized||settings.externalUsersAuthorized)throw Error('Defaults de ciclo de datos deben estar cerrados.');if(wireTransferAccounting&&!candidate)throw Error('Contabilidad alternativa solo en candidato revisable.');settings.enabled=candidate;settings.wireTransferAccounting=wireTransferAccounting;
  const map={'../remote/contract.cjs':'./contract.cjs','../remote/service.cjs':'./service.cjs','../remote-staging/media.cjs':'./media.cjs','../beta/policy.cjs':'./beta-policy.cjs','./settings.json':'./lifecycle-settings.json','./service.cjs':'./lifecycle-service.cjs','./retention.cjs':'./lifecycle-retention.cjs','./archive.cjs':'./lifecycle-archive.cjs','./deletion.cjs':'./lifecycle-deletion.cjs','./chunks.cjs':'./lifecycle-chunks.cjs','./pages.cjs':'./lifecycle-pages.cjs','./chunk-store.cjs':'./lifecycle-chunk-store.cjs','./batches.cjs':'./lifecycle-batches.cjs','./erase-batches.cjs':'./lifecycle-erase-batches.cjs'};
  for(const file of ['archive','retention','service','deletion','gateway','chunks','pages','chunk-store','batches','erase-batches']){const raw=fs.readFileSync(path.join(root,'lifecycle',file+'.cjs'),'utf8'),text=raw.replace(/require\('([^']+)'\)/g,(all,name)=>map[name]?`require('${map[name]}')`:all);fs.writeFileSync(path.join(dir,'lifecycle-'+file+'.cjs'),text,{mode:0o600});}
  fs.writeFileSync(path.join(dir,'lifecycle-settings.json'),JSON.stringify(settings)+'\n',{mode:0o600});

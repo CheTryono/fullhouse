@@ -5,6 +5,7 @@ interface Snapshot {format:'fullhouse-local-draft-v1';project:string;uid:string;
 const civil=()=>{const d=new Date();return [d.getFullYear(),String(d.getMonth()+1).padStart(2,'0'),String(d.getDate()).padStart(2,'0')].join('-');};
 export class DraftCheckpoints {
   readonly id=crypto.randomUUID();status:'pending'|'writing'|'protected'|'error'='pending';message='Comprobando borradores…';
+  private paused=false;
   private generation=0;private serial=0;private ack=-1;private timer:ReturnType<typeof setTimeout>|null=null;private flight:Promise<void>|null=null;private last='';private dataRaw='';private dataHash='';private listeners=new Set<()=>void>();
   constructor(private planner:any,private session:RemoteSession,private store:DurableWorkStore,private build:string,private doc?:Document,private day= civil,private zone=Intl.DateTimeFormat().resolvedOptions().timeZone){
     const set=planner.setState.bind(planner);planner.setState=(patch:any,callback?:()=>void)=>set(patch,()=>{try{callback?.();}finally{this.queue();}});
@@ -15,7 +16,9 @@ export class DraftCheckpoints {
   onChange(fn:()=>void){this.listeners.add(fn);return()=>this.listeners.delete(fn);}
   private emit(){for(const fn of this.listeners)fn();}
   get unprotected(){return this.ack!==this.serial;}
-  queue(){this.serial++;this.status='pending';this.message='Cambios recientes aún sin copia local confirmada.';if(this.timer)clearTimeout(this.timer);this.timer=setTimeout(()=>{this.timer=null;void this.flush();},200);this.emit();}
+  pause(){this.paused=true;if(this.timer)clearTimeout(this.timer);this.timer=null;}
+  resume(){this.paused=false;this.queue();}
+  queue(){if(this.paused)return;this.serial++;this.status='pending';this.message='Cambios recientes aún sin copia local confirmada.';if(this.timer)clearTimeout(this.timer);this.timer=setTimeout(()=>{this.timer=null;void this.flush();},200);this.emit();}
   private async capture():Promise<Snapshot>{
     const p=this.planner,s=p.state,raw=canonical(JSON.stringify(s.data));
     const edits=Array.from(this.doc?.querySelectorAll<HTMLInputElement>('input[data-committed-value]')||[]).flatMap((input,index)=>input.value!==input.getAttribute('data-committed-value')?[{index,label:input.getAttribute('aria-label')||input.name||'Campo numérico',value:input.value,committed:input.getAttribute('data-committed-value')||''}]:[]);
@@ -26,7 +29,7 @@ export class DraftCheckpoints {
   }
   flush():Promise<void>{
     if(this.timer){clearTimeout(this.timer);this.timer=null;}if(this.flight)return this.flight;
-    this.flight=this.write().finally(()=>{this.flight=null;if(this.ack!==this.serial&&this.status!=='error'&&!(this.session.pending&&this.session.durability!=='durable'))this.queue();});return this.flight;
+    this.flight=this.write().finally(()=>{this.flight=null;if(!this.paused&&this.ack!==this.serial&&this.status!=='error'&&!(this.session.pending&&this.session.durability!=='durable'))this.queue();});return this.flight;
   }
   private async write(){
     const wanted=this.serial;
