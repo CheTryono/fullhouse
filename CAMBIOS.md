@@ -1,3 +1,35 @@
+# Comercial · PR49: recuperación, mantenimiento por lotes y límites medidos
+
+- Recuperado commit6c1a39a y trabajo pendiente sin reset/clean. Backup remoto
+  `backup/pr49-recovery-6c1a39a` y rama PR49 protegidos por
+  28d8d9e51369ad1c528b583f597a88dddd746a26; checkpoint61ebc2e posterior.
+- Evidencia del propietario en5ace02b: Auth/Firestore/Storage emulados3/3,
+  Node24.22.1/salida0; plan offline Node22 f4555d2f…3b03. Se atribuye al
+  propietario y a ese código, no autoriza versiones o planes posteriores.
+- Lotes nuevos sin techo global2.000/500: páginas64, archivo inmutable CDC/gzip,
+ 16 objetos/8MiB por paso, CAS/pines/leases y recibos v1 exactos. Compensa capacidad
+  solo tras reconciliar físico/reservas; débito si el archivo cuesta más. Mantiene
+  reservas inciertas e históricos; fotos nuevas verificadas no se cobran repetidas.
+- Ejecutor Node22 separado, IAM propuesto no aplicado, UID sintético nuevo,
+  manifiesto privado/hash de herramienta, consentimientos por acción y físicos,
+  status de solo lectura y reanudación sin rollback/reintento automático. Borrado
+ 32 objetos/docs por paso, incluye hijos de padres ausentes; Auth al final.
+- Borrado local: vista previa/exportación privada/consentimiento, alcance UID/proyecto,
+  CAS y hashes de fotos; época bloquea instancias antiguas. Otras cuentas, v1 global
+  y alias intactos; no promete borrar perfiles/dispositivos/exportaciones ajenos.
+- Modelo representativo200 guardados/día con notas y PNG semanal Premium:
+ 30d3,91/5,03MB físicos;365d41,90/73,08MB. Gratis365 excede32MiB; pico Premium
+ 164,89MB excede128MiB. Codec medido, no latencia/factura/memoria Firebase. No se
+  elevan cuotas; se proponen cadencia por bytes y custodia/retirada por aprobar.
+- Contabilidad alternativa de transferencia opt-in permanece false; cuotas numéricas
+  e históricos sin resets. Archivo completo combinado sigue limitado500/32MiB.
+- Pruebas focalizadas y tabla final en tests/README y guía. Nuevos emuladores3
+  preparados, intento detenido al descargar Firestore1.22.0; el3/3 anterior del
+  propietario permanece válido para5ace. Sin repetir suite general/auditorías.
+- Todo cerrado, sin Firebase real/IAM/despliegues/borrados reales. Usuarios externos
+  bloqueados por sostenibilidad, última copia/privacidad y aceptación pendiente.
+  Sin nuevas dependencias;13 moderados dev/pin tar, BUG05 y seis TODO conservados.
+
 # Comercial · issue48: ciclo de datos opt-in y consulta de confirmados
 
 - Nueva base operativa 00010-nav, sin alterar proveedores históricos 00006/00008,

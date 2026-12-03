@@ -90,7 +90,10 @@
     "test:lifecycle:browser": "node tests/browser/lifecycle.cjs",
     "test:lifecycle:emulator": "node scripts/test-storage-trial-emulators.cjs --lifecycle",
     "test:lifecycle:runtime": "node --test tests/runtime/lifecycle-startup.test.cjs",
-    "measure:lifecycle": "node tests/diagnostics/lifecycle-capacity.cjs"
+    "measure:lifecycle": "node tests/diagnostics/lifecycle-capacity.cjs",
+    "plan:lifecycle:maintenance": "node scripts/lifecycle-maintenance.cjs --plan",
+    "test:lifecycle:batches:emulator": "node scripts/test-storage-trial-emulators.cjs --lifecycle-batches",
+    "measure:lifecycle:horizons": "node tests/diagnostics/lifecycle-horizons.cjs"
   },
   "engines": {
     "node": ">=24.15.0 <25"

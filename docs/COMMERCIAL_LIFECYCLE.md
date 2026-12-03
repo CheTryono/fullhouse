@@ -1,202 +1,246 @@
-# Actividades, archivos y eliminación · issue #48
+# Actividades, archivos y eliminación · issue #48 / PR #49
 
-Implementación opt-in, desactivada. Base `da78665737b00600502a1fd8dd586ef84bb5cdc6`.
-No es autorización para borrar, desplegar, admitir usuarios o modificar IAM.
+Implementación opt-in, **cerrada por defecto**. Base de la PR: main
+`da78665737b00600502a1fd8dd586ef84bb5cdc6`. No autoriza desplegar, abrir cuentas,
+modificar IAM ni ejecutar mantenimiento real. `app.tsx`, `app.js`, GitHub Pages,
+reglas y dependencias no cambian; no se incorpora historial v2.
 
-## Evidencia posterior del propietario, commit 5ace02b
+## Recuperación y evidencia conservada
 
-El propietario ejecutó en Cloud Shell el commit
-`5ace02bbe490e21d1ab6bcabc78cb908f761d62a`: Node 24.22.1, emuladores
-Auth/Firestore/Storage **3/3 aprobados**, cero fallos/omisiones/TODO, salida 0.
-Compactación/archivo, recibos, concurrencia y eliminación reanudable con aislamiento
-comprobados. No es una ejecución de Codex ni evidencia de Firebase real.
-Node 22.23.5: plan offline correcto,
+Se recuperaron íntegramente `6c1a39a` y los doce archivos pendientes. Tras revisar
+fuentes y ausencia de credenciales, configuraciones privadas y respaldos personales,
+se publicó `28d8d9e51369ad1c528b583f597a88dddd746a26` tanto en esta rama como en
+**`backup/pr49-recovery-6c1a39a`**. Ese respaldo no se mueve ni se fusiona.
+Checkpoint posterior `61ebc2e`: lotes, ejecutor separado y borrado local. Sin reset,
+clean o force push.
+
+**Ejecución del propietario**, Cloud Shell, commit
+`5ace02bbe490e21d1ab6bcabc78cb908f761d62a`: Node24.22.1, Auth/Firestore/Storage
+emulados, **3/3 aprobados**, cero fallos/omisiones/TODO, salida0. Compactación con
+archivo, recibos, concurrencia, eliminación reanudable y aislamiento comprobados.
+Node22.23.5: plan offline correcto,
 `f4555d2fc81b4ca3cddf0be57b213c7e05d9dd05f668f67f9a68ae0633023b03`;
-base 00010-nav y controles desactivados. Se conserva como evidencia histórica:
-**no autoriza el código o los planes posteriores modificados**.
+00010-nav y controles cerrados. **No es ejecución de Codex, Firebase real ni
+aprobación del código/planes posteriores.** No repetir esos tres casos sin cambios.
 
-## Contrato y alcance de esta entrega
+Base cerrada adoptada por el proveedor `lifecycle-release.cjs`:
+`remotev1-00010-nav`, build `dc2a97e3-16f9-45f5-b9df-e074fbaf58c1`, código
+`ad46e1745248ec5712b36182b1f84e4e852b4a5ab246ac520960e46336ffbe15`.
+Las identidades históricas de PR35/41/43/45 se conservan. Una nueva revisión cerrada
+requiere observar/aprobar su identidad completa; no se cambia un hash para hacerla
+coincidir ni se reinician controles, reservas o admisiones.
 
-- Retención **de la ventana activa**: Gratis 30 días, Premium 365. Zona IANA aprobada
-  en servidor, día civil de la actividad, hoy y 29/364 anteriores incluidos.
-  Futuras y claves dudosas se conservan. Metas/progreso actual, rutinas, relaciones
-  y programaciones nunca caducan. No se inventa historia perdida de v1.
-- `lifecycle/retention.cjs` calcula el delta explícito; `service.cjs` exige política,
-  base y manifiesto coincidentes, consentimientos independientes y archivo íntegro
-  antes de publicar la cabeza compactada mediante el servicio v1 existente.
-- Downgrade: gracia de 30 días. Si falta procedencia de la fecha, se bloquea la poda.
-  El derecho se verifica con `premium()` existente, nunca con un plan del navegador.
-- **No hay TTL ni GC programado.** El archivo remoto sigue contando en capacidad y
-  coste. No es una promesa de conservación ilimitada ni de caducidad física a 30/365.
-  La retirada de la última copia permanece bloqueada hasta aprobar custodia externa
-  y recuperación offline; una descarga o un hash no demuestran custodia durable.
+## Retención y compatibilidad
 
-## Archivo y compatibilidad
+Ventana **activa** Gratis30/Premium365 días: zona IANA aprobada, día civil de la
+actividad, hoy y29/364 anteriores. Metas/progreso actual, rutinas, relaciones,
+programaciones, futuras y etiquetas dudosas se conservan. No se inventa historia
+perdida en v1. Gracia de downgrade propuesta30 días; falta de procedencia bloquea
+compactación. El derecho viene del backend, no del navegador.
 
-Un `.gz` inmutable contiene bytes originales, generaciones, SHA-256 y fuentes v1
-por revisión. Lectura posterior y descompresión acotadas verifican el archivo antes
-que cualquier eliminación. No se fusionan variantes de hechos ni se suman progresos.
-Los conflictos quedan visibles en sus fuentes, no se elige por similitud o fecha.
+Guardar texto hoy no borra hechos vencidos que sigan intactos en la cabeza; el
+mantenimiento los archiva explícitamente. Una importación/restauración que altere o
+reintroduzca hechos fuera de ventana se bloquea conservando la fuente. No se poda
+silenciosamente al guardar. Recibos, IDs, reservas y candidatos v1 siguen compatibles.
 
-`history-archive.ts` produce HTML offline sin scripts/red y JSON estructurado con
-manifiesto, huellas y fuentes; acepta rango de fechas en la vista y consulta de un
-JSON local sin importar al Planner. Cada fuente mantiene su respaldo v1 exacto y puede descargarse desde el selector
-de fuentes. El rango filtra el HTML; el JSON conserva sus fuentes completas.
-No existe un único respaldo v1 de fuentes contradictorias: se conservan separados.
-La cobertura son todas las revisiones **todavía disponibles**, con huecos explícitos;
-no candidatos, otros dispositivos ni historia que v1 ya perdió. El usuario puede
-custodiar estas descargas durante años sin depender del servicio.
+**No hay TTL, GC ni retirada de última copia.** La ventana activa no significa que
+los archivos remotos desaparezcan al día30/365: siguen siendo datos custodiados,
+ocupan capacidad y pueden facturarse. La política actual no sostiene indefinidamente
+cualquier frecuencia de guardado; véanse las mediciones y bloqueos más abajo.
 
-`archiveHistory` y `archive` son lecturas autenticadas por UID/App Check, admisión,
-RPC y presupuesto de transferencia; la cuota de escritura no impide exportar.
-La interfaz de archivo remoto solo se incorpora si el build opt-in recibe
-`lifecycle:true`. No forma parte del Hosting normal.
+## Lotes y recuperación de capacidad
 
-## Recibos, pines y capacidad
+- `pages.cjs`: inventario Storage/Firestore ordenado en páginas de64, raíces y
+  generaciones verificadas. No rechaza por superar2.000 objetos o500 revisiones.
+- `chunks.cjs`/`chunk-store.cjs`: fragmentación determinista de bytes originales
+  (1–8KiB), SHA-256 y gzip. Deduplicación por UID; manifiestos inmutables de hasta
+  1MiB expandido, índice directo por objeto y verificación por el lector de recibos.
+  No fusiona hechos ni cambia la serialización original. Un hash no acredita
+  autenticidad frente a código malicioso ni custodia de una copia externa.
+- `batches.cjs`: vista previa con cabeza, controles, política/derecho, inventario,
+  recibos/revisiones, pines y reservas; manifiesto privado <=128MiB. Esta vista
+  previa sigue recorriendo la cuenta y mantiene el manifiesto en memoria; no es
+  complejidad constante ni un inventario infinito. Excederlo bloquea sin plan parcial.
+- Cada paso archiva hasta16 objetos y8MiB de entrada (un objeto individual puede
+  alcanzar su límite v1), publica una cabeza v1 por CAS, retira generaciones
+  verificadas y finalmente reconcilia. Publicación con ID estable derivado del UID,
+  operación y cabeza. Se rechazan colisiones incluso en reservas/objetos huérfanos.
+- Cuenta bloqueada durante mantenimiento; lease incierta no caduca por reloj.
+  Comprobar cabeza, política/derecho y pines antes de retirar. Cabeza activa,
+  checkpoint diario de siete días y pines explícitos conservan originales/fotos.
+  El resto sigue recuperable desde fragmentos; fuentes huérfanas no confirmadas
+  se conservan. Un fallo mantiene bloqueo y job; reanudación expresa del mismo plan.
+- Reconciliación real de objetos vivos, originales protegidos, archivos y reservas
+  no confirmadas. Ledger separado: crédito si el físico es menor que la reserva,
+  **débito** si el archivo cuesta más. No se declara espacio por solo copiar/borrar
+  referencias. Acuse perdido después del ledger no duplica crédito.
+- Uso histórico y contadores no se reinician. Solo nuevas cuentas sin presupuesto
+  legado reservan una foto inmutable una vez, tras verificarla; reintentos conservan
+  bytes/fingerprint de la reserva anterior. A/B mantienen sus techos brutos históricos.
 
-Los documentos v1 de revisiones y recibos no se alteran. Un puerto Storage adicional
-resuelve los bytes originales desde el archivo cuando ya no están en su objeto
-individual: `read`, `inspect` y un reintento antiguo conservan exactamente su huella,
-identidad y resultado. Un ID reutilizado para otro comando sigue rechazado.
-No se devuelve una confirmación puramente de metadatos en sustitución del respaldo.
+Soft-delete, versiones protegidas del proveedor, Firestore (recibos, reservas,
+índices, jobs) y logs se contabilizan aparte de los bytes vivos de GCS. **El crédito
+no demuestra ahorro facturado**. No se midió ni modificó retención del proveedor.
 
-Se protegen la cabeza, un checkpoint por día durante siete días y todos los pines
-explícitos `users/UID/lifecyclePins/ID`. Siete días no es una TTL: otros recibos siguen
-recuperables desde el archivo. Una lease persistida por petición bloquea mantenimiento
-si hay operaciones activas o inciertas; **no se supone rollback por vencimiento**.
-Un dispositivo offline conserva su paquete, puede inspeccionar el recibo o conciliar
-contra la nueva base; no se conoce ni descarta su candidato automáticamente.
+## Archivo descargable y consultas
 
-Solo se eliminan generaciones del manifiesto aprobado, tras comprobar sus bytes
-archivados y excluir referencias activas/pines. Se verifica ausencia después de
-cada eliminación, con progreso persistido y reanudación explícita. La cabeza cambia
-por CAS; cualquier incertidumbre mantiene el bloqueo, sin reintento automático.
+El archivo gzip original de PR49 sigue legible junto al formato por fragmentos.
+`read`/`inspect` recuperan exactamente cada snapshot/foto original; no confirman un
+recibo solo por metadatos. El cliente ofrece HTML offline sin scripts/red, JSON con
+fuentes/huellas y v1 por fuente; selector de rango filtra la vista, no reescribe JSON.
+El visor local no importa al Planner ni fusiona fuentes contradictorias.
 
-El crédito de capacidad es un ledger separado por UID, operación y global. Se
-restan los bytes del archivo y de la cabeza nueva. Las reservas, uso acumulado,
-recibos y contadores históricos **no se ponen a cero ni se reescriben**. La política
-v1 usa la capacidad neta mediante un puerto transaccional; no se añaden cuotas
-comerciales por número de guardados. Soft-delete/copias pueden seguir facturándose:
-bytes vivos liberados no equivalen a ahorro de factura verificado.
+**Límite pendiente:** la descarga combinada `archiveHistory` mantiene500 fuentes /
+32MiB y respuesta8MiB. Una cuenta grande puede consultar una revisión concreta por
+su ID/recibo vía índice, pero no exportar sus73.000 revisiones en una sola respuesta.
+Exceso bloquea, sin presentar historia parcial como completa. Este trabajo elimina
+el bloqueo del inventario de mantenimiento; no elimina ese límite del visor.
 
-## Eliminación de un UID
+«Consultar confirmados (solo lectura)» abre otra instancia del Planner con huella
+verificada. Permite navegar sin reemplazar candidato/ID/base/hash/borradores. Puede
+mostrar una revisión conocida anterior al servidor; no afirma actualidad sin leerlo.
 
-`deletion.cjs`: solicitud propia, correo verificado, autenticación de menos de cinco
-minutos, consentimiento textual y exportación ofrecida (descargar o rechazar).
-Plan de un único UID con inventario/generaciones/hash/base; aprobación física aparte.
-Se fija tombstone, se bloquea la cuenta y se conserva la admisión hasta completar.
-Se eliminan objetos y documentos conocidos de ese UID, con progreso/reintentos,
-verificación y Auth al final. Solo después se libera su plaza/asignación. Otros UID,
-controles compartidos y sus datos permanecen. No hay borrado masivo.
+## Eliminación de cuenta y copias locales
 
-Incluye `users/UID`, reservas/uso de `privateBetaUsage/UID`, admisión, entitlement,
-`stagingAccess/UID`, archivos, imágenes y Auth. Un tombstone con hash del UID y
-prueba mínima de eliminación permanecen para impedir reaparición desde pendientes.
-No se pueden borrar a distancia copias descargadas ni navegadores offline. La
-política de esta prueba mínima y soft-delete requiere aprobación de privacidad.
-No borrar A/B/C ni los datos de los ensayos previos.
+`erase-batches.cjs` requiere solicitud propia confirmada por el backend (Auth reciente
+<5min al solicitar, correo verificado, exportación ofrecida y consentimiento textual).
+El ejecutor exige solicitud de menos de24h, manifiesto y consentimiento físico aparte.
+Solo UID sintético nuevo en esta entrega. Incluye descendientes bajo documentos
+padre inexistentes; no usa una consulta que omita esos descendientes.
 
-## Consulta durante recuperación
+Tombstone/bloqueo antes de retirar; pasos de32 objetos o32 documentos, generación/
+hash exactos. Revalida vacío antes de retirar Auth; verifica Auth y solo entonces
+libera plaza/capacidad reconciliada. Incluye users/UID, reservas/uso, admisión,
+entitlement, stagingAccess, archivos/fotos. Otros UID y contadores globales históricos
+se conservan. La enumeración recursiva de documentos usa `listDocuments()` y puede
+costar muchas lecturas/referencias en cuentas grandes; los pasos de retirada sí son
+acotados. Auth ya retirada y respuesta perdida no impiden consultar/reanudar el job.
 
-«Consultar confirmados (solo lectura)» abre otra instancia del Planner con una
-revisión confirmada conocida, huella verificada y guardado/importación bloqueados.
-Puede ser anterior a la cabeza del servidor; no se presenta como lectura remota
-actual si no se consultó. Navegar por metas/rutinas/calendario/progreso no sustituye
-candidato, operación/base/hash, borradores ni su paquete durable. «Volver al candidato
-y recuperación» recupera la instancia original. No se cambia el Planner público.
+Quedan hash de UID/tombstone y prueba mínima del job, fuera del árbol retirado.
+No se prometen eliminación forense, retirada de soft-delete, logs o copias del
+proveedor. Para compacción, los índices por revisión permanecen mientras deban
+recuperarse recibos. No se retira esa última copia.
 
-## Base operativa y barreras
+`local-erasure.ts` ofrece vista previa, exportación privada <=48MiB, confirmación de
+copia/renuncia y cierre de otras pestañas. Retira solo las filas comerciales de ese
+proyecto/UID y las claves locales de cuenta reconocidas. Conserva otra cuenta,
+`fullhouse-v01`, alias, orígenes ajenos y bases de historial v2. Hash de fotos y CAS
+comprobados dentro de TX; una época mínima bloquea instancias antiguas participantes.
 
-Nuevo proveedor `scripts/lifecycle-release.cjs`: `remotev1-00010-nav`, build
-`dc2a97e3-16f9-45f5-b9df-e074fbaf58c1`, digest
-`sha256:f016289e004cfd7bbb430b6063cbe4a996b1f574bd9916caf47b444a6febe74c`,
-fingerprint `d8b85be94799a0115dbd42a04c5bf414b484e44410faafd3b6809e54b68b13f6`,
-código cerrado `ad46e1745248ec5712b36182b1f84e4e852b4a5ab246ac520960e46336ffbe15`.
-Es evidencia previa del propietario; no una inspección nueva de Codex.
+No existe TX entre varias bases IndexedDB/localStorage: un fallo informa alcance
+parcial y exige inventariar/confirmar otra vez. Sin `indexedDB.databases()` solo se
+certifica la base actual. Cerrar pestañas antiguas no participantes es obligatorio.
+Otros dispositivos, perfiles, exportaciones y copias offline **no se borran a distancia**.
+El paquete exportado no tiene importación automática; conservarlo privadamente.
 
-Proveedores históricos 00006/00008 intactos. El perfil `lifecycle-v1` tiene manifiesto
-nuevo y variables propias; no reutiliza la aprobación ni plan de PR47. No inicializa
-controles existentes: quedan las tres admisiones, datos, presupuestos y recibos.
-`enabled`, `deploymentAuthorized`, `physicalDeletionAuthorized`,
-`externalUsersAuthorized` permanecen `false`. Backend/clientes habituales cerrados.
-`plan:lifecycle` no tiene `--run`, SDK Admin, red, deploy ni borrado real.
+## Ejecutor separado y permisos
 
-## Límites reales y decisiones antes de Firebase
+`scripts/lifecycle-maintenance.cjs` no se despliega como endpoint del Planner. Sin
+argumentos/`--plan`: solo hashes/metadatos locales, sin Admin SDK/red. Acciones:
+`preview`, `preview-delete`, `status`, `start`, `step`; no despliega, crea cuentas,
+modifica IAM ni reintenta automáticamente. `status` solo lee progreso.
 
-- Inventarios hasta 2.000 objetos/documentos, 500 revisiones y 32 MiB de archivo
-  descomprimido. Exceso o paginación incompleta bloquean la operación entera.
-  Falta ejecución por lotes para cuentas mayores; no se aumenta el límite sin prueba.
-- La compactación no promete que 30/365 días de cualquier corpus quepan. Hay que
-  medir el patrón diario representativo, fotos y descarga antes de abrir externos.
-- Archivos conservados y reservas conservadoras pueden agotar capacidad. La
-  eliminación de última copia sigue bloqueada; decidir custodia/gracia y paginación.
-- Aprobación pendiente de política de zona/downgrade, custodia/exportación y
-  prueba mínima de eliminación. No se puede revertir un borrado sin copia verificada.
-- **Sin transporte real de mantenimiento en esta PR.** Las operaciones están
-  implementadas por puertos y emuladores; el runner real continúa plan-only.
-  Antes del ensayo físico: aprobar transporte acotado, manifiesto/consentimientos
-  y permisos del ejecutor, sin añadir borrado al runtime del Planner.
-- La nueva recuperación por consultas requiere `datastore.entities.list`; el rol
-  runtime histórico solo tiene get/create/update y databases.get. Proponer ese
-  permiso de lectura adicional; no se aplica aquí. Las leases no requieren delete.
-- Ejecutor de mantenimiento separado: get/list/create/update/delete de documentos;
-  Storage get/create/list/delete y Auth get/update/delete para prueba sintética.
-  `storage.objects.list` se evalúa a nivel bucket: no prometer que una condición de
-  objeto limite el listado por prefijo. La eliminación debe condicionarse al prefijo
-  del UID descartable, con manifiesto y revisión IAM aparte, sin Owner/Editor.
-- Todos los accesos a datos durante mantenimiento deben pasar por el nuevo gateway;
-  una revisión antigua abierta que ignore el bloqueo no está autorizada. Revertir
-  solo a código cerrado, con tráfico verificado, sin abrir escritores antiguos.
-- Privacidad, condiciones, pagos, suscripciones, soporte, 13 moderados dev, pin tar,
-  BUG05 y seis TODO siguen pendientes. Sin nuevas dependencias ni historia v2.
+Requiere Node22, proyecto/bucket fijos, UID `lifecycle_trial_UUIDsinGuiones` nuevo
+(<7d al iniciar), admisión sintética sin presupuestos legado y controles globales
+cerrados. Manifiesto privado0600 vincula herramienta, UID, operación y release.
+Cada llamada usa token de900s, en RAM, de la identidad dedicada propuesta
+`fullhouse-maintenance@fullhouse-staging.iam.gserviceaccount.com`. Sin claves JSON,
+ADC fallback, emuladores cruzados o depuración insegura. Cambio de release/tráfico
+bloquea. No usar el runtime del Planner para eliminar.
 
-## Verificación y siguiente paso
+[Propuesta IAM no aplicada](../lifecycle/maintenance-iam.proposal.json):
+Firestore get/list/create/update/delete y database get; Auth get/update/delete;
+Storage list en bucket y get/create/delete **solo prefijo del UID sintético aprobado**;
+operador getAccessToken solo sobre esa cuenta. No Owner/Editor. Listado de bucket
+y Firestore/Auth no quedan aislados por UID mediante esos permisos: la herramienta
+los limita, IAM por sí solo no ofrece esa garantía. Identidad/rol temporal requieren
+aprobación explícita; retirar impersonación y concesiones del ensayo después.
 
-Resultados locales de Codex, con datos sintéticos; **ninguna ejecución Firebase real**:
+## Mediciones representativas y decisiones de capacidad
 
-| Comprobación focalizada | Resultado |
-| --- | --- |
-| `test:lifecycle`, Node 24.22.1 | 20/20, cero fallos/omitidas/TODO |
-| Misma suite, Node 22.23.5 | 20/20, cero fallos/omitidas/TODO |
-| Functions Framework nuevo perfil, Node 22 | 3/3: cerrado sin clientes de datos, Auth/App Check sintéticos y proyecto contradictorio |
-| Regresiones de sesión, diario durable e informes | 31/31 |
-| Regresiones de plan/build beta afectadas | 3/3 |
-| `check:remote-client` | Aprobado; se corrigió la iteración de NodeList conforme al tsconfig vigente |
-| Compilación cerrada | Artefacto de 21 archivos y página cerrada correctos; sin argumentos ejecutables de despliegue |
-| Chromium escritorio/viewport móvil | 1280 y 390; navegación de confirmados, edición bloqueada, paquete/ID/base/hash conservados y vuelta al candidato; cero errores JS, red interceptada |
-| `test:lifecycle:emulator` | Bloqueado **antes de sus 3 casos**: falló descarga de Firestore Emulator 1.22.0. No se atribuyen aprobaciones de PR47 a este código |
+[JSON agregado reproducible](../tests/measurements/lifecycle-horizons-node24.json),
+`tests/diagnostics/lifecycle-horizons.cjs`, Node24.22.1. **Modelo de almacenamiento**:
+codec CDC/gzip ejecutado en cada snapshot, formato contrastado con packer v1 cada
+día; no es ensayo de carga Firebase, latencia móvil, factura ni memoria medida.
+200 guardados/día,10 actividades/día,2 progresos, nota/revisión diaria; Premium una
+PNG sintética128×128 (~65KiB dataURL) por semana; Gratis sin fotos nuevas.
+Mantenimiento modelado cada100 publicaciones y siete checkpoints diarios.
 
-El SDK Storage fijado también se ensayó offline interceptando su transporte antes
-de autenticación/red: `File` con `preconditionOpts.ifGenerationMatch` genera la
-petición DELETE condicionada. No es prueba de IAM real. Los fallos iniciales de
-fixtures/compilación se corrigieron; no quedan fallos en las suites locales citadas.
-Firefox, WebKit y teléfonos físicos no probados. No se repitieron suite general,
-auditorías de infraestructura ni ensayos Auth/App Check reales anteriores.
+| Horizonte / plan | Revisiones | Cabeza / checkpoints / medios | Archivo fragmentos / manifiestos | Físico final / pico estimado | Reserva producto |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| 30d Gratis | 6.000 | 77.948 / 493.304 / 0 B | 2.728.505 / 611.919 B | 3.911.676 / 11.611.084 B | 32MiB: encaja en el modelo |
+| 30d Premium | 6.000 | 79.285 / 501.323 / 329.210 B | 3.477.575 / 641.480 B | 5.028.873 / 12.859.398 B | 128MiB: encaja en el modelo |
+| 365d Gratis | 73.000 | 78.018 / 546.126 / 0 B | 32.618.760 / 8.661.181 B | 41.904.085 / 49.626.659 B | **32MiB: no encaja** |
+| 365d Premium | 73.000 | 927.639 / 6.439.485 / 3.489.626 B | 42.004.576 / 20.215.169 B | 73.076.495 / 164.888.228 B | **128MiB: pico no encaja** |
 
-### Medición observada y límite comercial
+Snapshots brutos: 251MB/255MB (30d),5,48GB/34,06GB (365d). Reserva nueva acumulada
+Premium365:34,07GB frente a161,78GB con fotos repetidas; son contadores acumulados,
+no espacio vivo ni autorización de ese volumen. El ledger solo compensa después de
+conciliar objetos reales; el modelo no otorga créditos ni elimina nada real.
+La parte estimada de payload Firestore (solo parte de recibos/revisiones) es
+4,92MB/60MB; **excluye índices, reservas, jobs y costes de lecturas**. Los manifiestos
+se agrupan de16 en el modelo; límite de bytes/reintentos, cabezas adicionales de
+compactación, documentos de índice y jobs pueden aumentar el sobrecoste real.
+Duración local del cálculo:4,31/4,13/77,70/512,15s, respectivamente. No es duración de
+un lote: el cálculo recorre6.000/73.000 revisiones. No hay reducción de RAM demostrada.
 
-`npm run measure:lifecycle`, Node 24, puertos en memoria: ocho revisiones sintéticas
-**muy pequeñas, sin fotos**, checkpoints antiguos. Bytes vivos 1.552 → 1.459;
-objetos retirados 1.552 bytes, archivo conservado 1.342, cabeza nueva 117; crédito
-neto 93 bytes. Preparación 26,38 ms y ejecución 44,13 ms en una observación.
-Heap 6.585.672 → 8.275.144 bytes, sin GC: **no demuestra reducción de memoria**,
-latencia de Firebase, ahorro facturado, carga diaria o rendimiento móvil.
+Máximo respaldo del modelo:78KB Gratis y4,41MB Premium365, bajo8MiB.53 fotos/3,49MB:
+no representa fotos grandes ni diarias.365 fotos únicas rebasan el límite vigente100;
+las fotos embebidas consumen el respaldo8MiB aunque exista cuota de medios mayor.
+No se promete almacenamiento ilimitado ni se aumentan cuotas.
 
-Escenario **estimado, no medido**: 200 publicaciones/día de 50 KiB son unos
-9,77 MiB/día de snapshots antes de archivos/fotos, unas 6.000 revisiones/30 días y
-73.000/365. Supera 500 fuentes por operación y las reservas 32/128 MiB sin una
-estrategia por lotes/compactación suficiente. Las reservas duplicadas de fotos
-siguen siendo conservadoras; el crédito no inventa ahorro de bytes inexistente.
-**Bloqueo de beta externa:** esta medición pequeña no demuestra capacidad razonable
-para 30/365 días. Hacen falta lotes y medición representativa, sin elevar límites
-ni retirar la última copia para aparentar capacidad.
+**Ajustes propuestos, no activados:**
 
-## Procedimiento del propietario
+1. Mantener32/128MiB y techo global3GiB. Antes de elevarlos, ensayar mantenimiento
+   por presión de bytes (p.ej.4MiB nuevos, máximo8 publicaciones de snapshots grandes)
+   en lugar de esperar100. Reduciría el pico, no el archivo que sigue creciendo.
+   Necesita programación operativa y medición nueva; no hay scheduler en esta PR.
+2. Acordar custodia/exportación por tramos y plazo del historial técnico para poder
+   retirar última copia posteriormente con consentimiento y recuperación probada.
+   Gratis30 días de actividades no hace sostenible guardar todos los snapshots
+   técnicos para siempre. Hasta resolverlo, **beta externa sigue bloqueada**.
+3. `wireTransferAccounting:false` conserva contabilidad conservadora existente.
+   Propuesta opt-in de cobrar payload remoto en vez de releer fotos internamente,
+   con los mismos límites256MiB/UID/día y2GiB globales/día. Requiere aprobación y
+   prueba dirigida; no debe activarse por cambiar cuotas. Sin ello, fotos repetidas
+   pueden agotar el cortacircuito aunque el almacenamiento final quepa.
 
-### Ahora: solo Cloud Shell, sin proyectos reales
+Costes sin nueva auditoría de precios: fotos/archivos/soft-delete en GCS, documentos,
+índices y lectura de inventarios/recibos, egreso y ejecuciones.20×200 publicaciones/día
+son4.000/día, hasta120.000/mes antes de recibos/RPC/mantenimiento. Si se intentaran
+2GiB/día de salida serían60GiB/mes: el presupuesto no es un techo de gasto. Aplicar
+precios vigentes/alertas existentes antes de abrir; esta medición no certifica5USD.
 
-Conservar cualquier modificación local. No reset/clean. Las dependencias no cambian;
-si ya están instaladas no es necesario repetir su instalación ni npm audit.
+## Pruebas focalizadas y límites de la evidencia
+
+- Codex antes del corte:20/20 Node24 y20/20 Node22, Framework3/3, regresiones31+3,
+  compilación cerrada21 archivos y Chromium1280/390. Evidencia histórica conservada.
+- Recuperación: tres pruebas nuevas iniciales de lotes aprobadas; después ampliadas
+  a9 (bytes UTF8/hash, reanudación, >2.000 objetos/520 revisiones, borrado UID,
+  reservas/fotos, corrupción/colisión, acuse de crédito, débitos y retención/transferencia).
+- Suite afectada `lifecycle*.test.cjs` + `durable-work.test.cjs`:48/48 Node24.22.1 y
+  48/48 Node22.23.5 en el checkpoint de endurecimiento. Casos añadidos después:
+  13/13 de lotes/ejecutor finales tanto en Node24.22.1 como en Node22.23.5; se solapan con la suite anterior.
+- Borrado local3/3 (fake-indexeddb), ejecutor4/4 con puertos y transporte de tokens
+  sintéticos. No son evidencia IAM efectiva. TypeScript del cliente aprobado.
+- Chromium1280/390: navegación de confirmados y exportación/borrado local por cuenta,
+  otra cuenta y v1 público conservados, cero errores JS y red interceptada. No repetido
+  después de cambios exclusivos del ejecutor/lotes.
+- **Tres casos nuevos `test:lifecycle:batches:emulator` pendientes:** intento local
+  detenido antes de ejecutarlos por fallo descargando Firestore Emulator1.22.0.
+  No se sustituyen por las aprobaciones anteriores del propietario.
+
+No se repitieron suite general, auditorías de infraestructura, ensayos reales,
+emuladores antiguos o Chromium no afectado. No Firefox/WebKit/teléfono físico.
+BUG05, seis TODO,13 moderados dev y pin temporal tar siguen pendientes; sin cambio
+de dependencias ni nueva auditoría npm.
+
+## Procedimiento único de aceptación
+
+### Ahora: demo/offline, ninguna operación real
+
+Conservar cambios locales; no reset/clean. Dependencias sin cambios; no reinstalar
+ni repetir auditorías si ya están listas.
 
 ```sh
 cd ~/fullhouse
@@ -204,36 +248,85 @@ git status --short
 git fetch origin
 git switch --detach origin/feat/commercial-retention-lifecycle-v1
 nvm use 24
-npm run test:lifecycle:emulator
-# Comunicar commit, Node, pass/fail/skip y salida. No usar fallback real.
+npm run test:lifecycle:batches:emulator
 nvm use 22
 npm run plan:lifecycle
+npm run plan:lifecycle:maintenance
 ```
 
-El segundo comando de npm solo imprime un plan genérico sin red, UID ni contenido.
-No es un plan de eliminación de cuenta, ni autoriza `--run` o despliegues. Planes
-por UID contienen datos privados: deben custodiarse fuera de Git, con permiso 0600.
-No compartir respaldos, contraseñas, tokens o el cuerpo de esos planes.
+Comunicar commit/Node, tres resultados nuevos y salida; ambos planes deben indicar
+sin red/defaults cerrados. Los hashes de5ace y otros planes antiguos no autorizan
+esta versión. No usar servicios reales si falla un emulador.
 
-### Después: ensayo real único, todavía bloqueado
+### Después: autorización independiente, solo D/E nuevos y descartables
 
-**No ejecutar esta fase con la entrega actual.** Requiere terminar y revisar el
-transporte acotado y superar los emuladores. Consentimientos independientes para
-cada escritura de control, despliegue, derecho temporal y toda eliminación física.
+**Bloqueado hasta superar esos emuladores y aprobar decisiones de la sección siguiente.**
 
-| Paso | Acción y lugar | Resultado esperado / evidencia segura |
+| Paso | Acción autorizada del propietario | Observar y comunicar |
 | --- | --- | --- |
-| 1 | Aprobar zona, ventana activa, checkpoint diario de siete días, gracia y custodia; revisar permisos mínimos del ejecutor | Política explícita y decisiones registradas; nada aplicado automáticamente |
-| 2 | Verificación dirigida de base 00010 y transición de controles existentes, sin inicializar | A/B/C, tres admisiones, reservas, recibos y uso intactos; estado/hash esperado. No repetir auditorías históricas |
-| 3 | Aprobar nuevo artefacto/hash y desplegar solo candidato cerrado; crear D/E nuevos y sintéticos cuando se autorice | Gateway compatible único, Node 22, límites previos; planificador habitual de Hosting no cambiado por defecto |
-| 4 | Abrir exclusivamente D/E, preparar corpus pequeño antiguo/actual/futuro, notas y foto propia, guardar desde Planner | Recibos/huellas, independencia E; D con candidato pendiente permite navegar y exportar confirmados sin cambiar paquete |
-| 5 | Exportar HTML/JSON y fuente v1; abrir sin Internet; consultar rango e importar archivo solo en visor | Fuentes/huellas exactas y fotografía visible, sin modificar Planner/candidato; descarga no certifica custodia |
-| 6 | Aprobar plan por UID/hash y cada eliminación; archivar, compactar y medir antes/después | Ventana activa correcta, progreso/activos/futuras intactos; recibos antiguos siguen confirmándose; crédito solo con ausencia/generaciones comprobadas; soft-delete separado |
-| 7 | Reautenticar D, solicitar eliminación ofreciendo exportación; revisar manifiesto, autorizar ejecución únicamente de D | Tombstone, progreso reanudable, Auth al final; cero objetos/documentos conocidos de D; E/A/B/C intactos. Plaza liberada solo tras prueba final |
-| 8 | Pausar/cerrar y revertir a código cerrado corregido bajo autorización aparte | Datos restantes/uso conservados. No prometer rollback de bytes eliminados: solo archivo verificado/política; registrar nueva identidad cerrada observada |
+| 1 | Aprobar custodia, zona/gracia, manifiesto/release y diff mínimo IAM del ejecutor; crear solo su identidad/grants temporales | Hashes, nombres y permisos aprobados; nunca tokens/claves. A/B/C intactos |
+| 2 | Desplegar candidato opt-in y página bajo autorización separada; crear/admitir D/E sintéticos con UID `lifecycle_trial_UUIDsinGuiones` | Backend/version nueva y hashes; cuentas históricas/counters sin reset. No usar runners antiguos para otra release |
+| 3 | En D/E, crear unas revisiones con notas, una foto propia y fechas antiguas/actuales/futuras. Comprobar candidato y confirmados | Exportar fuentes/HTML/JSON/v1; comunicar huellas/conteos, no contenido. E independiente |
+| 4 | Cerrar controles; observar nueva identidad cerrada aprobada; preparar plan privado para D | Vista previa/hash, inventario y bytes; no retiradas. Consentimiento físico solo después de revisar |
+| 5 | `start`, luego un `step` cada vez, inspeccionar `status`; simular interrupción y reanudar mismo plan | Archivo legible, recibos/huellas originales, cabeza compactada, bytes/crédito/débito; E intacta. No declarar ahorro facturado |
+| 6 | Reabrir solo lo autorizado para pedir eliminación propia de D con reauth/exportación; cerrar; preparar y aprobar `preview-delete` | Solicitud <24h, manifiesto/UID exactos; cada fase observada, Auth al final. Prueba mínima, plaza/bytes reconciliados |
+| 7 | En navegador D exportar/confirmar borrado local con otras pestañas cerradas | Candidato/borradores/fotos D retirados en ese perfil; E y v1 locales intactos. No afirmar borrado de otros perfiles |
+| 8 | Pausar/cerrar; revertir a código cerrado corregido bajo autorización separada; retirar grants temporales | Nueva identidad observada y flags cerrados. No rollback de datos eliminados; conservar manifiesto/prueba mínima según política |
 
-Reportar estados, conteos, hashes y tamaños; no contenido ni credenciales. La API
-original mantiene compatibilidad de recibos mientras el archivo esté custodiado.
-Los clientes antiguos no conocen el protocolo de mantenimiento: no pueden volver a
-ser escritores activos. Un fallo conserva el bloqueo y obliga a inspeccionar, no
-permite reinicios ni reintentos automáticos.
+El ejecutor no crea datos, admisiones, política de retención ni solicitud propia.
+Prepararlos explícitamente en el ensayo autorizado; no importa datos preexistentes.
+No es un runner de despliegue. Una identidad cerrada posterior00010 debe proceder
+del inspector existente y aprobarse completa como archivo0600, mismo código ad46;
+`--closed-baseline` no permite aprobar código distinto. No repetir auditorías históricas.
+
+Comandos del ejecutor **solo después de autorización** y de esos requisitos:
+
+```sh
+# Node22; usar únicamente UID nuevo y sintético. Planes fuera de Git, nunca compartirlos.
+export MAINT_UID='lifecycle_trial_REEMPLAZARpor32hex'
+export MAINT_UID_HASH=$(node -p 'require("./remote/contract.cjs").hash(process.env.MAINT_UID)')
+export FULLHOUSE_APPROVED_MAINTENANCE_UID="$MAINT_UID_HASH"
+export FULLHOUSE_SYNTHETIC_DATA_APPROVED="$MAINT_UID_HASH"
+export FULLHOUSE_AUTHORIZE_MAINTENANCE='fullhouse-staging:preview'
+node scripts/lifecycle-maintenance.cjs --preview --uid "$MAINT_UID" \
+  --operation-id 'REEMPLAZAR_ID_estable_16a80' --out /tmp/maintenance-D.json
+# Si corresponde: --closed-baseline /tmp/closed-approved.json, con
+# FULLHOUSE_APPROVED_MAINTENANCE_BASE aprobado sobre la identidad completa observada.
+
+# Revisar salida segura y manifiesto privado; copiar exactamente los hashes aprobados.
+export FULLHOUSE_APPROVED_MAINTENANCE_PLAN='HASH_COMPLETO_APROBADO'
+export FULLHOUSE_APPROVED_MAINTENANCE_TOOL='HASH_HERRAMIENTA_APROBADO'
+export FULLHOUSE_AUTHORIZE_PHYSICAL_DELETION="$MAINT_UID_HASH:$FULLHOUSE_APPROVED_MAINTENANCE_PLAN"
+export FULLHOUSE_AUTHORIZE_MAINTENANCE='fullhouse-staging:start'
+node scripts/lifecycle-maintenance.cjs --start --plan-file /tmp/maintenance-D.json
+export FULLHOUSE_AUTHORIZE_MAINTENANCE='fullhouse-staging:step'
+node scripts/lifecycle-maintenance.cjs --step --plan-file /tmp/maintenance-D.json
+# Una sola fase/lote por comando, no un bucle automático.
+export FULLHOUSE_AUTHORIZE_MAINTENANCE='fullhouse-staging:status'
+node scripts/lifecycle-maintenance.cjs --status --plan-file /tmp/maintenance-D.json
+```
+
+Para eliminación: tras solicitud propia reciente y controles cerrados, cambiar
+`preview` a `preview-delete`, ID al de la solicitud y archivo a uno **nuevo**;
+volver a aprobar sus hashes antes de `start/step`. No reutilizar consentimientos de
+compactación. Si STOPPED, no generar otro ID/plan ni suponer rollback: inspeccionar
+`status` con mismo manifiesto. Al final retirar variables `FULLHOUSE_*` de autorización
+y permisos temporales, conservar solo evidencia privada mínima acordada.
+
+## Decisiones pendientes que realmente requieren aprobación
+
+1. Custodia y plazo de archivos originales, aviso/gracia de downgrade30 días,
+   checkpoints7d, recuperación offline y criterio para retirar la última copia:
+   **bloqueada** hasta un contrato y recuperación probados, sin eliminación automática.
+2. Retención mínima de tombstone/job (finalidad de evitar resurrección vs privacidad),
+   soft-delete/backup/logs del proveedor y tratamiento de exportaciones. Propuesta:
+   tombstone hash mientras sean válidos candidatos antiguos; plazo de prueba detallada
+   por fijar. No se decide ni aplica irreversiblemente aquí.
+3. Identidad y permisos de mantenimiento/impersonación temporales; alcance de lectura
+   project/bucket documentado. Solo nuevos UID sintéticos, nunca A/B/C.
+4. Cadencia por presión de bytes y eventual contabilidad de transferencia opt-in;
+   no subir cuotas ni contar snapshots eternamente como una solución sostenible.
+
+Estado para externos: **bloqueado** por sostenibilidad/archivo por tramos y política
+de última copia/privacidad, además de emuladores nuevos y aceptación sintética del
+ejecutor aún pendientes. Pagos/suscripciones/soporte permanecen fuera de esta PR.

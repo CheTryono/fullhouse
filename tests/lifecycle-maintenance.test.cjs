@@ -13,6 +13,7 @@ test('preview readonly; consent, changed stamp, denied access and altered manife
   await assert.rejects(M.run('start',{planFile:file},{...x.deps,env}));
   const allowed={...env,FULLHOUSE_AUTHORIZE_PHYSICAL_DELETION:hash(uid)+':'+preview.planHash};
   x.setStamp('changed');await assert.rejects(M.run('start',{planFile:file},{...x.deps,env:allowed}));x.setStamp('unchanged');
+  const priorObjects=new Map(x.p.objects),observed=await M.run('status',{planFile:file},{...x.deps,env:{...env,FULLHOUSE_AUTHORIZE_MAINTENANCE:M.PROJECT+':status'}});assert.equal(observed.status,'maintenance-not-started');assert.deepEqual(x.p.objects,priorObjects);
   const started=await M.run('start',{planFile:file},{...x.deps,env:allowed});assert.equal(started.phase,'archive');
   const denied={...x.p,db:{doc:()=>({get:async()=>{throw Object.assign(Error('permission'),{code:403});}})}};
   await assert.rejects(M.run('step',{planFile:file},{...x.deps,env:{...allowed,FULLHOUSE_AUTHORIZE_MAINTENANCE:M.PROJECT+':step'},clients:()=>denied}));
@@ -21,3 +22,12 @@ test('preview readonly; consent, changed stamp, denied access and altered manife
  }finally{fs.rmSync(dir,{recursive:true,force:true});}
 });
 test('short-lived token mint pins dedicated identity, lifetime and no credentials file/ADC; denial never grants another role',async()=>{let url,body;const token=await M.mint('operator',async(u,o)=>{url=u;body=JSON.parse(o.body);return{ok:true,json:async()=>({accessToken:'synthetic-only',expireTime:new Date(Date.now()+900000).toISOString()})};});assert(url.includes(M.IDENTITY));assert.equal(body.lifetime,'900s');assert.equal(token.token,'synthetic-only');await assert.rejects(M.mint('operator',async()=>({ok:false,status:403})));});
+test('a recomputed cross-UID manifest is rejected before credentials and a sealed completed erasure remains inspectable after Auth removal',async()=>{
+ const x=await fixture(),dir=fs.mkdtempSync(path.join(os.tmpdir(),'fullhouse-maintenance-resume-')),file=path.join(dir,'plan.json');try{
+  const result=await M.run('preview',{uid,operationId:'operator_resume_0001',out:file},{...x.deps,env:environment('preview')}),plan=M.readPlan(file),base={...environment('step'),FULLHOUSE_APPROVED_MAINTENANCE_TOOL:M.toolHash(),FULLHOUSE_APPROVED_MAINTENANCE_PLAN:result.planHash,FULLHOUSE_AUTHORIZE_PHYSICAL_DELETION:hash(uid)+':'+result.planHash};
+  const changed={...plan,operation:{...plan.operation,uid:'lifecycle_trial_'+'b'.repeat(32)}};delete changed.planHash;changed.planHash=stateHash(changed);let calls=0;await assert.rejects(M.run('step',{planFile:file},{...x.deps,readPlan:()=>changed,env:{...base,FULLHOUSE_APPROVED_MAINTENANCE_PLAN:changed.planHash},operator:()=>{calls++;throw Error('never');}}));assert.equal(calls,0);
+  x.p.docs.set('lifecycleDeletionRequests/operator_erased_0001',{uid,requestedAtMs:x.p.clock()});await M.run('preview-delete',{uid,operationId:'operator_erased_0001',out:path.join(dir,'erase.json')},{...x.deps,env:environment('preview-delete')});const erase=M.readPlan(path.join(dir,'erase.json'));
+  x.p.docs.set('lifecycleEraseJobs/operator_erased_0001',{planHash:erase.operation.planHash,uidHash:hash(uid),complete:true,phase:'complete'});x.p.docs.delete('privateBetaMembers/'+uid);x.p.authAdmin.getUser=async()=>{throw Error('already removed');};
+  const resumed=await M.run('step',{planFile:path.join(dir,'erase.json')},{...x.deps,env:{...base,FULLHOUSE_APPROVED_MAINTENANCE_PLAN:erase.planHash,FULLHOUSE_AUTHORIZE_PHYSICAL_DELETION:hash(uid)+':'+erase.planHash}});assert.equal(resumed.complete,true);
+ }finally{fs.rmSync(dir,{recursive:true,force:true});}
+});

@@ -20,11 +20,27 @@ usa datos sintéticos y deja cerrados backend, cliente y eliminación real.
   para impedir reaparición por pendientes; aprobar finalidad y plazo de esa prueba.
   Soft-delete, copias del proveedor y registros operativos requieren una política
   explícita; su factura o eliminación inmediata no se verificaron aquí.
-- Navegadores offline, candidatos/borradores durables y archivos ya exportados no
-  pueden borrarse remotamente con certeza. Preparar borrado local específico por
-  cuenta, no «borrar datos del sitio» compartidos entre cuentas, antes de externos.
+- Borrado local específico implementado en la variante opt-in: vista previa,
+  exportación privada, confirmación y TX/CAS por base; otra cuenta y claves v1
+  globales intactas. Exige cerrar otras pestañas; sin enumeración de bases solo
+  certifica la actual. Entre varias bases/localStorage puede quedar alcance parcial,
+  que se informa. Retiene una época mínima que bloquea escritores antiguos.
+  Navegadores offline, perfiles/orígenes distintos, exportaciones y copias del
+  sistema no pueden borrarse a distancia con certeza.
 - Datos de staging siguen en us-central1 según evidencia previa del propietario.
   No se hizo nueva auditoría de región, infraestructura, logs ni proveedores.
   Revisar aviso de ubicación, condiciones, soporte y solicitudes de privacidad.
 
 Estado, límites y ensayo futuro: [guía](COMMERCIAL_LIFECYCLE.md).
+
+El ejecutor de mantenimiento es una identidad separada, propuesta y no creada.
+Su permiso de listado y Firestore/Auth tienen alcance mayor que un UID; no se
+presentan como IAM aislado por cuenta. Herramienta y manifiesto solo permiten
+UID sintético nuevo en esta entrega. Aprobar concesiones temporales/retirada,
+plazo del tombstone/job y aviso a usuarios antes de abrir externos. Datos, cuotas
+y recibos de los ensayos anteriores se conservan.
+
+Medición30/365 demuestra que archivos/recibos indefinidos pueden superar cuotas
+actuales: no disimular información aún custodiada como «eliminada tras30 días».
+Retirar última copia, soft-delete, backups y prueba mínima necesitan decisión de
+privacidad independiente; no se han programado TTL ni borrados reales.

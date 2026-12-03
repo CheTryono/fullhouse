@@ -1,22 +1,40 @@
 # Base de regresión de Fullhouse
 
-## Ciclo de datos cerrado · issue48
+## Ciclo de datos cerrado · issue48 / PR49
 
-`npm run test:lifecycle`: **20/20 en Node24.22.1 y20/20 en Node22.23.5**, datos
-sintéticos y puertos controlados; no equivalen a IAM/reglas reales. Civil30/365,
-grace, archivos/fotos/huellas, CAS/IDs, pines, bytes netos, interrupciones, eliminación
-propia por UID y protección de otra cuenta. Prueba SDK de generación sin red.
-Framework nuevo perfil **3/3 Node22**, regresiones de cliente/durabilidad/informes
-**31/31**, plan/build **3/3**. TypeScript y compilaciones cerradas correctos.
-Chromium1280/390: solo lectura/navegación, sin editar, paquete de candidato intacto,
-tráfico interceptado. No teléfono físico, Firefox ni WebKit.
+**Propietario, Cloud Shell5ace02b**: emuladores Auth/Firestore/Storage3/3,
+Node24.22.1, cero fail/skip/TODO, salida0. Plan offline Node22.23.5 correcto,
+f4555d2fc81b4ca3cddf0be57b213c7e05d9dd05f668f67f9a68ae0633023b03.
+No es ejecución de Codex ni Firebase real, y no cubre el protocolo nuevo de lotes.
 
-`npm run test:lifecycle:emulator`: **3 casos pendientes**, intento detenido antes
-por fallo al descargar Firestore1.22.0. No se reutiliza la evidencia anterior del
-propietario para afirmar que pasaron. Ejecutar en Cloud Shell únicamente en
-`demo-fullhouse-remote`; [procedimiento y límites](../docs/COMMERCIAL_LIFECYCLE.md).
-No se repiten las suites generales/ensayos reales históricos. BUG05 y seis TODO
-siguen abiertos;13 moderados dev y pin tar sin nueva auditoría.
+| Codex, pruebas focalizadas | Evidencia |
+| --- | --- |
+| Suite original ciclo de datos |20/20 en Node24.22.1 y22.23.5 antes de interrupción; conservada |
+| Nuevos lotes iniciales |3/3 preservados; ampliados posteriormente |
+| `lifecycle*.test.cjs` + `durable-work.test.cjs`, checkpoint de endurecimiento |48/48 Node24.22.1 y48/48 Node22.23.5; tres casos de prueba se añadieron después |
+| Lotes/ejecutor finales (se solapan con la fila anterior) |13/13 Node24.22.1 y13/13 Node22.23.5;9 lotes y4 ejecutor, no resultados de IAM real |
+| Borrado local específico |3/3 fake-indexeddb; hash de fotos, cuenta B/v1 intactos, época, exportación, CAS y rechazo de sesión/plan ajenos |
+| TypeScript cliente | `check:remote-client` aprobado |
+| Chromium1280/390 | navegación confirmados/candidato intacto y borrado local/exportación; otra cuenta/v1 preservados, red interceptada, cero errores JS |
+| Framework/regresiones anteriores no repetidas si no afectadas |3/3 Framework Node22,31+3 regresiones, builds cerrados originales correctos |
+| Nuevos emuladores paginados | **3 pendientes**, intento detenido antes de tests: descarga Firestore1.22.0 fallida |
+
+`test:lifecycle:batches:emulator` prueba el protocolo nuevo únicamente; no repite los
+3 antiguos aprobados por el propietario. Proyecto fijo demo-fullhouse-remote, sin
+fallback real. Registra commit/Node/resultados antes de aceptar mantenimiento real.
+La suite de lotes incluye >2.000 objetos/520 revisiones, archivo por bytes, recibos,
+acuses perdidos, ledger crédito/débito, reservas inciertas, colisiones y eliminación
+UID con padre ausente. El operador se ensaya con puertos/token sintéticos y sin red.
+
+[Medición30/365 reproducible](measurements/lifecycle-horizons-node24.json): modelo
+con codec real,200 snapshots/día y PNG semanal Premium. No prueba de carga Firebase,
+latencia móvil, factura o reducción RAM. Gratis365 y pico Premium365 exceden las
+reservas actuales: ver [guía con decisiones](../docs/COMMERCIAL_LIFECYCLE.md).
+`npm run measure:lifecycle:horizons` es offline y costoso (~10min observado total);
+no repetirlo por cambios solo documentales. Los resultados son agregados sintéticos.
+
+No suite general/auditorías/ensayos reales repetidos. No Firefox/WebKit/teléfonos
+físicos. BUG05/seis TODO,13 moderados dev y pin tar siguen abiertos; sin audit nuevo.
 
 ## Planner habitual de beta privada (issue46, desactivado)
 
