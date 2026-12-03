@@ -1,0 +1,21 @@
+{
+  "format": "fullhouse-segment-cost-v1",
+  "node": "24.22.1",
+  "sourceHash": "0b2645a1cf4f223d52695588e7c8607ca16a28e3a774c31d7423fca8ef8a9697",
+  "syntheticOnly": true,
+  "network": false,
+  "sources": 5,
+  "uniquePhotos": 53,
+  "expandedV1BackupBytes": 22049100,
+  "wirePayloadBytes": 8527917,
+  "gzipBytes": 2778192,
+  "parts": 11,
+  "base64PayloadBytes": 3704256,
+  "sameSourcesRepeatedPhotosGzipBytes": 13384714,
+  "estimatedWireBytesPer200LateYearWrites": 148170240,
+  "limitsNotMeasured": [
+    "HTTP/envelope/RPC overhead",
+    "Cloud CPU/read costs",
+    "Whole-year export volume and external custody capacity"
+  ]
+}

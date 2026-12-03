@@ -10,6 +10,7 @@ export interface Pending {kind:'save'|'restore';operationId:string;baseRevision:
 interface Journal {format:1;project:string;uid:string;scope?:string;confirmed:Revision|null;pending:Pending}
 export interface RemoteApi {
   readonly project?:string;
+  verifyCandidate?(data:{operationId:string;baseRevision:string|null;backup:string;kind:'save'|'restore';restoreRevision:string|null}):Promise<Receipt>;
   read(id:string|null):Promise<Revision|null>;
   inspect(id:string):Promise<Receipt|null>;
   save(data:{operationId:string;baseRevision:string|null;backup:string}):Promise<Receipt>;
@@ -111,7 +112,7 @@ export class RemoteSession {
       await this.persistCandidate();
       this.requireActive();this.phase='confirming';this.message='Comprobando recibo y confirmando con el servidor…';this.emit();
       const expected=await digest(p.backup);this.requireActive();
-      let receipt=await this.api.inspect(p.operationId);this.requireActive();
+      let receipt:Receipt|null;try{receipt=await this.api.inspect(p.operationId);}catch(e){if((e as {code?:string}).code!=='failed-precondition'||!this.api.verifyCandidate)throw e;receipt=await this.api.verifyCandidate({operationId:p.operationId,baseRevision:p.baseRevision,backup:p.backup,kind:p.kind,restoreRevision:p.restoreRevision||null});}this.requireActive();
       if(receipt===null){receipt=p.kind==='restore'?await this.api.restore({operationId:p.operationId,baseRevision:p.baseRevision,restoreRevision:p.restoreRevision!}):await this.api.save({operationId:p.operationId,baseRevision:p.baseRevision,backup:p.backup});this.requireActive();}
       if(!receipt||receipt.operationId!==p.operationId||receipt.revisionId!==p.operationId||receipt.baseRevision!==p.baseRevision||!Number.isSafeInteger(receipt.sequence)||receipt.sequence<1||receipt.backupHash!==expected)throw Error('El recibo no corresponde al candidato enviado.');
       // Storage failure here is uncertain locally, not a remote rollback.

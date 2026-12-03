@@ -1,11 +1,40 @@
 {
   "applied": false,
   "identity": "fullhouse-maintenance@fullhouse-staging.iam.gserviceaccount.com",
-  "operatorOnThisIdentityOnly": ["iam.serviceAccounts.getAccessToken"],
-  "projectReadWriteDocuments": ["datastore.databases.get", "datastore.entities.get", "datastore.entities.list", "datastore.entities.create", "datastore.entities.update", "datastore.entities.delete"],
-  "projectAuthForSyntheticAccount": ["firebaseauth.users.get", "firebaseauth.users.update", "firebaseauth.users.delete"],
-  "bucketReadInventory": ["storage.objects.list"],
-  "objectsUnderApprovedSyntheticUIDOnly": ["storage.objects.get", "storage.objects.create", "storage.objects.delete"],
+  "operatorOnThisIdentityOnly": [
+    "iam.serviceAccounts.getAccessToken"
+  ],
+  "projectReadWriteDocuments": [
+    "datastore.databases.get",
+    "datastore.entities.get",
+    "datastore.entities.list",
+    "datastore.entities.create",
+    "datastore.entities.update",
+    "datastore.entities.delete"
+  ],
+  "projectAuthForSyntheticAccount": [
+    "firebaseauth.users.get",
+    "firebaseauth.users.update",
+    "firebaseauth.users.delete"
+  ],
+  "bucketReadInventory": [
+    "storage.objects.list"
+  ],
+  "objectsUnderApprovedSyntheticUIDOnly": [
+    "storage.objects.get",
+    "storage.objects.create",
+    "storage.objects.delete"
+  ],
   "conditionTemplate": "resource.name.startsWith(\"projects/_/buckets/fullhouse-staging.firebasestorage.app/objects/users/APPROVED_SYNTHETIC_UID/\")",
-  "notes": ["No Owner/Editor and no JSON service-account key.", "Bucket-level list cannot be constrained by an object-prefix condition; operator can inspect metadata outside the UID, never mutate it through this tool.", "Firestore/Auth project scope cannot reliably be reduced to an individual UID by these roles; fixed tool UID prefix, recent synthetic account, exact manifest and closed controls remain mandatory.", "Read-only release observation uses the existing operator permissions; no new infrastructure audit or IAM mutation.", "No these permissions are added to the Planner runtime. Remove temporary impersonation and test-specific object grants after acceptance."]
+  "notes": [
+    "No Owner/Editor and no JSON service-account key.",
+    "Bucket-level list cannot be constrained by an object-prefix condition; operator can inspect metadata outside the UID, never mutate it through this tool.",
+    "Firestore/Auth project scope cannot reliably be reduced to an individual UID by these roles; fixed tool UID prefix, recent synthetic account, exact manifest and closed controls remain mandatory.",
+    "Read-only release observation uses the existing operator permissions; no new infrastructure audit or IAM mutation.",
+    "No these permissions are added to the Planner runtime. Remove temporary impersonation and test-specific object grants after acceptance.",
+    "Keep the historical four-permission runtime role unchanged; add only a separate list role if absent, under independent approval. No delete/list Storage permission on the Planner runtime."
+  ],
+  "runtimeAdditionalReadOnlyIfMissing": [
+    "datastore.entities.list"
+  ]
 }

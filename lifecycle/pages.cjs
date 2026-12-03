@@ -7,7 +7,7 @@ function scope(uid){if(typeof uid!=='string'||!/^[-\w]{1,128}$/.test(uid))fail('
 async function objectPages(bucket,uid,consume,{size=64}={}){
  const prefix=scope(uid);let pageToken,ordinal=0,root=stateHash(null),last='',seen=new Set();
  do{const [files,next]=await bucket.getFiles({prefix,autoPaginate:false,maxResults:size,...(pageToken?{pageToken}:{})});const rows=[];
-  for(const f of files){const [m]=await f.getMetadata(),bytes=Number(m.size),generation=String(m.generation);if(!f.name.startsWith(prefix)||f.name.includes('..')||compare(f.name,last)<=0||!Number.isSafeInteger(bytes)||bytes<0||!/^\d+$/.test(generation))fail('data-loss','Página de objetos fuera de orden/UID o incompatible.');last=f.name;rows.push({name:f.name,generation,size:bytes});}
+  for(const f of files){const m=f.metadata?.generation&&f.metadata?.size!==undefined?f.metadata:(await f.getMetadata())[0],bytes=Number(m.size),generation=String(m.generation);if(!f.name.startsWith(prefix)||f.name.includes('..')||compare(f.name,last)<=0||!Number.isSafeInteger(bytes)||bytes<0||!/^\d+$/.test(generation))fail('data-loss','Página de objetos fuera de orden/UID o incompatible.');last=f.name;rows.push({name:f.name,generation,size:bytes});}
   if(!files.length&&next?.pageToken)fail('data-loss','Página vacía con continuación.');root=stateHash({root,rows});await consume(rows,{ordinal:ordinal++,root});pageToken=next?.pageToken;
   if(pageToken){if(seen.has(pageToken))fail('data-loss','Cursor repetido.');seen.add(pageToken);}
  }while(pageToken);return {root,pages:ordinal};

@@ -3,7 +3,7 @@ import {stagingScope,stagingTrialScope,connectedPlannerScope,acceptanceScope,pri
 import {RemoteSession,type RemoteApi} from './session';
 import {DurableWorkStore} from './durable-store';
 interface User {uid:string;emailVerified:boolean;getIdTokenResult():Promise<{token:string;claims:{aud?:unknown;iss?:unknown;sub?:unknown}}>}
-export async function stagingWorkspace(config:StagingConfig,origin:string,uid:string,current:()=>User|null,appCheck:()=>Promise<string>,factory?:IDBFactory,request:typeof fetch=fetch,trial?:{id:string;makeId:()=>string},connected=false,acceptance?:string,beta=false){
+export async function stagingWorkspace(config:StagingConfig,origin:string,uid:string,current:()=>User|null,appCheck:()=>Promise<string>,factory?:IDBFactory,request:typeof fetch=fetch,trial?:{id:string;makeId:()=>string},connected=false,acceptance?:string,beta=false,lifecycle=false){
  if(beta&&(trial||acceptance||!connected))throw Error('No mezclar beta y ensayos.');
  if(connected&&trial)throw Error('No se mezclan candidatos de PR41 y del Planner conectado.');
  if(acceptance&&(trial||!connected))throw Error('No mezclar espacios de ensayo.');
@@ -22,7 +22,7 @@ export async function stagingWorkspace(config:StagingConfig,origin:string,uid:st
   const abort=new AbortController(),timer=setTimeout(()=>abort.abort(),30000);
   try{const response=await request('https://us-central1-fullhouse-staging.cloudfunctions.net/remoteV1',{method:'POST',redirect:'error',credentials:'omit',cache:'no-store',headers:{'content-type':'application/json',authorization:'Bearer '+token,'X-Firebase-AppCheck':appToken},body:JSON.stringify({data:{method,input}}),signal:abort.signal});const json=await response.json();if(current()!==owner||!active())throw Error('La respuesta pertenece a otra sesión; conserva el candidato original.');if(json.error)throw Object.assign(Error(({PERMISSION_DENIED:'Tu cuenta no tiene acceso o esta acción requiere Premium. Conserva el candidato.',RESOURCE_EXHAUSTED:'Se alcanzó una cuota. Conserva el candidato; consulta tu plan y contacta con soporte.',UNAVAILABLE:'Servicio temporalmente cerrado o no disponible. Conserva el candidato.',FAILED_PRECONDITION:'Otra sesión o política cambió. Conserva el candidato y concilia.'} as Record<string,string>)[json.error.status]||'El servidor no confirmó la operación. Conserva el candidato.'),{code:String(json.error.status||'unknown').toLowerCase().replaceAll('_','-')});if(!response.ok||!Object.hasOwn(json,'result'))throw Error('Confirmación incompleta.');return json.result;}finally{clearTimeout(timer);}
  };
- const api:RemoteApi={project:scope.project,read:revisionId=>call('read',{revisionId}),inspect:operationId=>call('inspect',{operationId}),save:input=>call('save',input),restore:input=>call('restore',input)};
+ const api:RemoteApi={project:scope.project,read:revisionId=>call('read',{revisionId}),inspect:operationId=>call('inspect',{operationId}),save:input=>call('save',input),restore:input=>call('restore',input),...(lifecycle?{verifyCandidate:(input:any)=>call('verifyCandidate',input)}:{})};
  const store=new DurableWorkStore(uid,factory,scope.database,undefined,scope),session=new RemoteSession(uid,store,api,active,trial?.makeId??(()=>crypto.randomUUID()),scope);
- return {session,store,api,project:scope.project,active,...(beta?{beta:{status:()=>call('status',{}),history:(before:string|null)=>call('history',{before}),archiveHistory:()=>call('archiveHistory',{})}}:{})};
+ return {session,store,api,project:scope.project,active,...(beta?{beta:{status:()=>call('status',{}),history:(before:string|null)=>call('history',{before}),archiveHistory:()=>call('archiveHistory',{}),historySegment:(input:any)=>call('historySegment',input),pressure:()=>call('pressure',{})}}:{})};
 }

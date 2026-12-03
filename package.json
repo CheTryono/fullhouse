@@ -93,7 +93,12 @@
     "measure:lifecycle": "node tests/diagnostics/lifecycle-capacity.cjs",
     "plan:lifecycle:maintenance": "node scripts/lifecycle-maintenance.cjs --plan",
     "test:lifecycle:batches:emulator": "node scripts/test-storage-trial-emulators.cjs --lifecycle-batches",
-    "measure:lifecycle:horizons": "node tests/diagnostics/lifecycle-horizons.cjs"
+    "measure:lifecycle:horizons": "node tests/diagnostics/lifecycle-horizons.cjs",
+    "plan:lifecycle:trial": "node scripts/lifecycle-trial-ops.cjs --plan",
+    "test:lifecycle:custody:emulator": "node scripts/test-storage-trial-emulators.cjs --lifecycle-custody",
+    "plan:lifecycle:iam": "node scripts/lifecycle-iam-diff.cjs --plan",
+    "plan:lifecycle:protected": "node scripts/lifecycle-protected.cjs --plan",
+    "measure:lifecycle:pressure": "node tests/diagnostics/lifecycle-pressure.cjs"
   },
   "engines": {
     "node": ">=24.15.0 <25"
