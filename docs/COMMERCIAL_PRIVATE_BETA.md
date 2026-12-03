@@ -1,5 +1,98 @@
 # Beta privada del Planner v1 · issue #46
 
+**Ensayo real de PR47 completado y cerrado, según el propietario**, sobre el
+commit funcional `a19ea3acf51841a1c79c284f025cc047d3af525c`. Esta actualización
+solo registra su evidencia: Codex no repite pruebas, auditorías, compilaciones,
+solicitudes a servicios ni despliegues, ni cambia código, configuración o datos.
+El cierre del ensayo no autoriza usuarios externos ni resuelve los pendientes
+de retención, eliminación, consulta con candidatos y preparación comercial.
+
+## Evidencia real del propietario sobre la versión final
+
+Los resultados siguientes son el informe del propietario y sus observaciones de
+la interfaz/operación. No son ejecuciones independientes de Codex ni certificaciones
+firmadas. Las pruebas locales y simuladas anteriores conservan su autoría y alcance.
+
+| Preparación y ensayo | Evidencia comunicada |
+| --- | --- |
+| Emuladores finales | 3/3 aprobados, Node 24.22.1, sobre `a19ea3acf51841a1c79c284f025cc047d3af525c` |
+| Plan generado | Node 22.23.5 |
+| planHash del ensayo ejecutado | `c0f101fb23187650fe7b48df987aaa2dc7061899d6a23ae8ce58b80122a78955` |
+| releaseHash de ensayo | `7189251489963f209269520b3543b780db0c879017b98181d12b1f1c4cfc96ce` |
+| Despliegue de ensayo verificado | `remotev1-00009-laz` |
+
+No se comunicaron build/digest/fingerprint de 00009 ni se inventan esos metadatos.
+El plan anterior de 4e09a51 se conserva como historia; el plan de la tabla es el
+que el propietario comunicó para el ensayo final, no una autorización reutilizable.
+
+| Comprobación real | Resultado y alcance |
+| --- | --- |
+| Admisiones y datos propios | A y B conservaron acceso a sus propios datos; X quedó fuera de las admisiones; C fue creada y admitida expresamente por el propietario. |
+| Planner habitual de C | Guardado, persistencia después de recargar, límite de metas Gratis, recuperación de candidato y restauración de revisiones comprobados. No se añaden pruebas de identidad/hash no comunicadas. |
+| Exportaciones | HTML, JSON y respaldo v1 comprobados; HTML con fotografía consultable sin Internet. La cobertura sigue siendo una revisión confirmada, no el archivo histórico completo. |
+| Premium temporal de C | Concesión, foto guardada, revocación y regreso a Gratis comprobados; se conservó la foto anterior, se restringieron nuevas fotos y se permitió guardar texto. |
+| Reservas y presupuestos de A/B | Conservados, sin reinicio. No se deducen nuevos saldos ni se amplía el ensayo anterior. |
+| Pausa de escrituras | Modificación rechazada, candidato pendiente durable y existencia de datos confirmados comprobadas. **No prueba igualdad exacta del contenido anterior después de recargar:** el bloqueo de navegación impidió comprobarla directamente. |
+| Cierre administrativo | Primer cierre detenido por estado administrativo no coincidente; diagnóstico de solo lectura confirmó ausencia de recibo. Cierre posterior confirmado con estado actualizado y el mismo identificador de operación, sin resets ni borrados. No se presenta como reintento automático. |
+| Cierre definitivo | `enabled:false`, `writesEnabled:false`, `admissionsEnabled:false`, `admitted:3`, `usagePreserved:true`. Rechazo de acceso remoto comprobado con B. |
+
+Las tres admisiones permanecen registradas; no se afirma eliminación o
+deshabilitación de cuentas Authentication. La pausa no demuestra una experiencia
+completa de solo lectura desde la UI cuando hay un candidato pendiente. Esa mejora
+queda abierta sin invalidar la evidencia histórica de otros ensayos.
+
+## Nueva identidad operativa cerrada observada
+
+Rollback e inspección independiente comunicados por el propietario:
+`beta-closed-observed`, **7/7 controles verificados en cada operación**.
+
+| Dato | Valor |
+| --- | --- |
+| Release cerrada corregida | `ad46e1745248ec5712b36182b1f84e4e852b4a5ab246ac520960e46336ffbe15` |
+| Revisión cerrada observada vigente | `remotev1-00010-nav` |
+| Build | `dc2a97e3-16f9-45f5-b9df-e074fbaf58c1` |
+| Digest | `sha256:f016289e004cfd7bbb430b6063cbe4a996b1f574bd9916caf47b444a6febe74c` |
+| Fingerprint | `d8b85be94799a0115dbd42a04c5bf414b484e44410faafd3b6809e54b68b13f6` |
+
+Hosting habitual restaurado mediante `firebase.staging.json`: compilación correcta,
+despliegue de **13 archivos** y comparación exacta del HTML remoto con
+`dist-staging/index.html` satisfactoria, según el propietario. El backend quedó
+cerrado y la variante beta dejó de ser el Hosting habitual. No se repiten esas
+operaciones durante este cierre documental.
+
+**No reejecutar los comandos archivados más abajo.** `private-beta-release.cjs`
+continúa fijando 00008 como base inicial del ensayo; el proveedor histórico
+`approvedClosedRelease()` conserva 00006. Esta documentación no cambia el destino de esos
+proveedores, el plan ejecutado ni sus huellas. 00009 es la revisión de ensayo,
+00010 el cierre observado posterior; no son sustitutos de las precondiciones
+iniciales. Se mantienen las identidades PR35/41/43/45 y sus evidencias originales.
+
+La próxima entrega deberá adoptar 00010 como base operativa revisada y conservar
+datos, fotografías, reservas, cuotas, recibos, tres admisiones y uso acumulado.
+No inicializar de nuevo controles existentes, reciclar cupo ni borrar datos para
+hacer coincidir un procedimiento anterior. Cualquier nueva operación necesita
+plan y consentimiento independientes; no se solicita otra inspección ahora.
+
+## Pendientes después del ensayo
+
+1. Aplicar la retención provisional de actividades 30 días Gratis/365 Premium,
+   archivo histórico descargable y recuperación comprobada de capacidad.
+   Todavía no hay eliminación automática ni garantía de espacio liberado.
+2. Implementar y probar eliminación segura/verificable por UID antes de usuarios externos.
+3. Permitir consultar datos confirmados en modo solo lectura con un candidato
+   pendiente, sin aceptar cambios incompatibles ni perder el candidato.
+4. Localizar la verificación de correo al español, mejorar el aspecto del HTML
+   y eliminar información duplicada del plan. La consulta offline del HTML sí fue
+   comprobada; su pulido visual queda pendiente.
+5. Privacidad, condiciones, pagos, suscripciones, soporte y publicación comercial;
+   13 avisos moderados de desarrollo, pin temporal tar, BUG05 y seis TODO históricos.
+
+## Historial de implementación y procedimiento del ensayo ejecutado
+
+Las secciones siguientes conservan decisiones, pruebas anteriores y el recorrido
+ya ejecutado. Sus comandos y estados iniciales **no son instrucciones actuales**
+para reabrir el ensayo ni para volver a desplegar desde 00008.
+
 Base `01887534a6fc3005561df8709ce2ebbf2e1f6725`, PR45 fusionada.
 Implementación aislada, **cerrada por defecto**. Ninguna operación de Firebase
 real, cuenta, permiso, cuota, dato o Hosting se modifica durante el desarrollo.
@@ -27,7 +120,8 @@ metadatos propios por página, sin descargar fotos para enumerarlos.
 modificar sus bytes ni los de la release cerrada. La configuración habitual de
 staging y GitHub Pages siguen locales. `firebase.private-beta.json` es una
 **alternativa optativa solo Hosting**, sitio fijo fullhouse-staging, sin Functions,
-reglas o conexión a workflows. No se ha publicado.
+reglas o conexión a workflows. El propietario la publicó durante el ensayo y
+después restauró Hosting habitual, como se registra arriba.
 
 Los diarios beta usan `fullhouse-private-beta-v1`, separados por proyecto/UID y
 alcance; no adoptan `fullhouse-v01`, alias, diarios locales de cuenta ni pendientes
@@ -234,10 +328,10 @@ futuros y rechazo del plan anterior sintético. Chromium tres perfiles1280/390
 interceptados agrega descarga de los tres formatos y apertura HTML offline.
 No se repiten suites generales, auditorías, Framework o servicios reales.
 
-La evidencia de emuladores es válida **para4e09a51**; no se extrapola al cambio de
-política/backend. Para el ensayo real hay que ejecutar los tres casos afectados
-en la nueva versión y generar/aprobar un plan nuevo. La configuración, controles,
-backend y cliente siguen cerrados; ningún contador o dato real se tocó.
+Al preparar el ajuste, la evidencia de emuladores era válida **para 4e09a51** y no
+se extrapoló al cambio de política/backend. El propietario confirmó después 3/3
+en a19ea3a y el ensayo real cerrado, registrados al inicio. En esta fase previa
+Codex no tocó contadores ni datos reales.
 
 ### Comprobaciones anteriores, conservadas, no repetidas ahora
 
@@ -260,13 +354,14 @@ Codex, ejecuciones locales anteriores (no Firebase real):
 - Emuladores nuevos: **bloqueados antes de ejecutar3 casos** por descarga fallida
   de Firestore Emulator1.22.0. No se sustituyen por los resultados PR45 ni por
   puertos simulados. El propietario comunicó después3/3 sobre4e09a51, como se
-  distingue arriba. Para la política modificada, ejecutar el comando de abajo.
+  distingue arriba, y posteriormente 3/3 sobre a19ea3a. No se solicita repetirlos.
 
 Firefox/WebKit/teléfonos físicos no probados. Se conservan13 moderados de desarrollo,
 pin temporal tar7.5.21, BUG05 y seis TODO, sin nueva auditoría ni dependencias.
 Los ensayos reales PR35–45 son evidencia histórica del propietario; no se repiten
 ni se atribuyen a estas pruebas. Informes cliente requieren revisión humana, no
-son atestaciones firmadas. El ensayo real de **este flujo beta** sigue pendiente.
+son atestaciones firmadas. El ensayo real de este flujo se completó después
+según el propietario, con los límites de evidencia recogidos al inicio.
 
 ## Nuevo plan obligatorio antes de cualquier autorización
 
@@ -278,6 +373,9 @@ controles existentes para que coincidan con la nueva política. No hay migració
 automática de un control beta con hash de política distinto.
 
 ## Próximo paso: solo comprobaciones offline/emuladas en Cloud Shell
+
+**Secuencia histórica completada por el propietario; no volver a ejecutar.**
+No sustituye la futura adopción revisada de00010 ni autoriza nuevas operaciones.
 
 Conservar cambios locales si `git status` no está limpio. No reset/clean.
 
@@ -310,6 +408,9 @@ tras cambios conservando un artefacto distinto, archivar el directorio ignorado
 su contenido para forzar hashes. No hay otra auditoría histórica obligatoria.
 
 ## Un único ensayo real posterior, requiere autorización independiente
+
+**Recorrido original ya ejecutado y cerrado.** Se conserva para trazabilidad;
+los resultados y límites reales están al inicio, no se deducen de esta lista.
 
 1. **Aprobar** cupo/cuotas/escenario de coste para solo cuentas sintéticas. Dar
    consentimiento separado a lectura de estado, deploy, controles, concesión de
@@ -422,12 +523,9 @@ independiente; no se realiza aquí. Las pruebas locales usan derechos sintético
 
 ## Decisiones antes de continuar
 
-Aprobar o ajustar20 plazas/128 MiB asignados, cortacircuitos técnicos y presupuesto
-(con exposición potencial mayor de transferencia, no un coste esperado),30/365
-días y próxima entrega de archivo/eliminación; límites de tabla y
-parada; aprobar el ensayo de cuentas sintéticas y sus operaciones concretas;
-confirmar el canal mínimo de soporte. Para usuarios externos: implementar y probar
-eliminación por UID, aprobar privacidad/retención, definir cuotas comerciales
-finales y operación de soporte. Para cobrar: derechos confirmados por backend de
-pagos, suscripciones/cancelación, precios e información comercial. Nada de ello
-se da por aprobado al fusionar esta preparación cerrada.
+El ensayo sintético está concluido. La siguiente entrega debe adoptar 00010 sin
+reinicios y resolver retención/archivo/capacidad y eliminación por UID, con los
+pendientes de lectura y UX enumerados arriba. Para externos: privacidad,
+condiciones, capacidad/costes y soporte aprobados. Para cobrar: derechos
+confirmados por backend de pagos, suscripciones/cancelación, precios e
+información comercial. Nada de ello se da por aprobado al fusionar este cierre.

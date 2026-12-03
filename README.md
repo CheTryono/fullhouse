@@ -61,13 +61,20 @@ revocación con foto conservada al guardar texto, restore exacto, recuperación
 guiada, tercer UID real y rechazos UI de pausa/cierre. La evidencia parcial
 anterior de PR43 se conserva como historia; los nuevos resultados tienen sus
 propios límites y no son certificaciones independientes. El backend quedó
-cerrado en **`remotev1-00008-mex`** y Hosting habitual restaurado sin página
+cerrado al concluir PR45 en **`remotev1-00008-mex`** y Hosting habitual restaurado sin página
 temporal. La compilación habitual continúa local, sin importación automática ni
 activación pública. Las precondiciones de código conservan00006 como base inicial;
 otro ensayo requiere revisarlas sin borrar la foto ni reiniciar uso acumulado.
-[Evidencia del propietario, identidad vigente y pendientes comerciales](docs/COMMERCIAL_PREMIUM_ACCEPTANCE.md).
+[Evidencia histórica del propietario y límites de PR45](docs/COMMERCIAL_PREMIUM_ACCEPTANCE.md).
 
 ## Preparación de beta privada (issue46)
+
+El propietario completó y cerró el ensayo real PR47 sobre `a19ea3a`: Planner de C,
+persistencia/recuperación/restauración, Premium/revocación y descargas comprobados.
+La pausa rechazó cambios con candidato durable, pero el bloqueo de navegación
+impidió comprobar igualdad exacta del contenido anterior tras recargar. Nuevo cierre
+observado **`remotev1-00010-nav`**, rollback/inspección 7/7, Hosting habitual 13 archivos
+restaurado. [Resultados, identidad completa y pendientes](docs/COMMERCIAL_PRIVATE_BETA.md).
 
 Ajuste comercial PR47: sin cuota comercial de guardados diarios/mensuales;
 se conservan guardas técnicas comunes. Actividades30 días Gratis/365 Premium es
@@ -78,10 +85,11 @@ copia como archivo completo. [Contrato y pendientes](docs/COMMERCIAL_ACTIVITY_RE
 Una variante separada prepara el acceso habitual al Planner con guardado remoto,
 recuperación durable, invitaciones de servidor y cuotas Gratis/Premium. El usuario
 no introduce configuración técnica. Está cerrada por defecto; Pages y el Staging
-habitual siguen locales. La nueva base operativa es00008, sin cambiar las
-precondiciones históricas00006. Usuarios externos aún bloqueados por eliminación
+habitual siguen locales. El código conserva 00008 como base inicial y 00006 como
+precondición histórica; adoptar 00010 requiere la siguiente entrega sin reiniciar
+datos, reservas, cuotas o recibos. Usuarios externos aún bloqueados por eliminación
 por UID y privacidad/retención pendientes; no hay pagos ni activación automática.
-[Límites propuestos, pruebas y único procedimiento de aceptación](docs/COMMERCIAL_PRIVATE_BETA.md).
+[Límites, evidencia y procedimiento archivado del ensayo](docs/COMMERCIAL_PRIVATE_BETA.md).
 
 ## Cómo empezar
 

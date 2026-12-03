@@ -14,12 +14,12 @@ La candidata cerrada corregida y su aprobación están documentadas en
 
 El propietario confirmó después el código corregido ad46e174…ffbe15 como
 `remotev1-00006-pex`, base inicial del ensayo Premium. Al cerrar ese ensayo
-confirmó el mismo código como **`remotev1-00008-mex`**, nueva identidad cerrada
-observada vigente, con rollback/observación7/7. Las identidades completas y sus
+confirmó el mismo código como **`remotev1-00008-mex`**, identidad cerrada
+observada al concluir PR45, con rollback/observación 7/7. Las identidades completas y sus
 límites están en la [guía Premium](../docs/COMMERCIAL_PREMIUM_ACCEPTANCE.md).
 `approvedClosedRelease()` y las precondiciones conservan00006 y el lock corregido;
-no se cambian aquí. La próxima entrega deberá fijar00008 y revisar foto persistida,
-grant revocado y uso acumulado sin borrar ni resetear datos/cuotas.
+no se cambian aquí. La entrega posterior issue46 adoptó 00008, conservando foto
+persistida, grant revocado y uso acumulado sin borrar ni resetear datos/cuotas.
 El proveedor `closedRelease()` anterior permanece solo como evidencia
 histórica; sus rutas de rollback retiradas no se reactivan. No cambiar este
 snapshot ni confundirlo con el destino operativo de reversión de Premium.
@@ -27,3 +27,10 @@ snapshot ni confundirlo con el destino operativo de reversión de Premium.
 Issue46 incorpora `private-beta-release.cjs` como proveedor operativo separado desde
 00008, con los mismos bytes cerrados corregidos y preflight estricto. Los proveedores
 y snapshots históricos no cambian. [Contrato y verificaciones](../docs/COMMERCIAL_PRIVATE_BETA.md).
+
+El propietario confirmó después el cierre observado vigente PR47 como
+**`remotev1-00010-nav`**, mismo código ad46e174, rollback/inspección 7/7.
+La guía beta conserva su identidad completa y límites. El código continúa fijado
+en 00008/00006; la próxima entrega deberá adoptar 00010 sin reiniciar datos,
+reservas, cuotas o recibos. Este registro documental no modifica esos proveedores
+ni los snapshots, y no repite inspecciones o pruebas.

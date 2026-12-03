@@ -4,6 +4,16 @@ Contrato de preparación, sin poda, TTL, archivo completo ni eliminación autom�
 Sustituye la propuesta comercial de contar guardados diarios/mensuales del commit
 `4e09a515b7efe358bdff82096e6aebab1f34f659`. No modifica datos ni contadores existentes.
 
+**Cierre real comunicado por el propietario sobre a19ea3a:** las descargas HTML,
+JSON y respaldo v1 se comprobaron, incluido HTML con fotografía sin Internet.
+La cobertura sigue siendo una revisión confirmada, no archivo histórico completo.
+El ensayo quedó cerrado en 00010-nav; [evidencia e identidad completa](COMMERCIAL_PRIVATE_BETA.md).
+No se aplicaron por ello retención 30/365, archivo completo o eliminación automática;
+la recuperación de capacidad sigue pendiente. La consulta de datos confirmados
+con candidato abierto también queda pendiente: el bloqueo de navegación limitó
+la comprobación de igualdad exacta después de la pausa. Este cierre documental
+no repite pruebas ni modifica el contrato implementado o los datos.
+
 ## Qué se conserva y qué significa cada historial
 
 | Conjunto | Función | Política prevista, todavía sin aplicar |

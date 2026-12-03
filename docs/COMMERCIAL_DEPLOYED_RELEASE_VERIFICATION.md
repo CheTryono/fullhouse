@@ -6,10 +6,12 @@
 > Los negativos Auth/App Check se preparan por separado en
 > [issue36](COMMERCIAL_AUTH_APPCHECK_NEGATIVES.md), sin activar el backend.
 
-> Referencia posterior: el propietario confirmó el cierre de PR45 observado vigente
-> `remotev1-00008-mex`, build `d6d3daaa-88ba-4be1-ac52-609147ea6d6b`, con código
-> corregido ad46e174 y rollback/observación7/7.
-> [Identidad completa y evidencia de PR45](COMMERCIAL_PREMIUM_ACCEPTANCE.md).
+> Referencia posterior: el propietario confirmó el cierre de PR47 observado vigente
+> `remotev1-00010-nav`, build `dc2a97e3-16f9-45f5-b9df-e074fbaf58c1`, con código
+> corregido ad46e174 y rollback/inspección 7/7 en cada operación.
+> [Identidad completa y evidencia de PR47](COMMERCIAL_PRIVATE_BETA.md).
+> `remotev1-00008-mex` conserva el [cierre histórico de PR45](COMMERCIAL_PREMIUM_ACCEPTANCE.md)
+> y la base inicial fijada en el código del ensayo PR47.
 > `remotev1-00005-wag` conserva el [cierre histórico de PR43](COMMERCIAL_CONNECTED_PLANNER.md);
 > 00006 fue la base inicial del ensayo Premium y permanece fijada en código.
 > Los IDs, 34 controles y comandos de PR35 se conservan como historia;

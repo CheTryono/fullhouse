@@ -1,3 +1,33 @@
+# Comercial · PR47: ensayo real cerrado, evidencia del propietario
+
+- Propietario confirmó ensayo sobre a19ea3acf51841a1c79c284f025cc047d3af525c:
+  emuladores finales 3/3 Node 24.22.1, plan Node 22.23.5, despliegue verificado 00009-laz.
+  Plan c0f101fb…78955 y release 71892514…96ce completos en la guía. No son pruebas
+  nuevas de Codex ni una autorización reutilizable para otra versión.
+- A/B conservaron acceso propio, reservas y presupuestos; X sin admisión; C creada
+  y admitida expresamente. C comprobó guardado/recarga, límite de metas Gratis,
+  recuperación de candidato, restauración y descargas HTML/JSON/v1. HTML con foto
+  consultable offline; una revisión confirmada, sin archivo histórico completo.
+- Premium temporal de C, foto, revocación/regreso a Gratis, conservación de la foto,
+  bloqueo de nuevas fotos y guardado de texto comprobados por el propietario.
+- Pausa rechazó modificación con candidato durable y datos confirmados existentes;
+  no se comprobó igualdad exacta tras recargar por bloqueo de navegación. Pendiente
+  modo de consulta de confirmados con candidato abierto, sin cambios incompatibles.
+- Primer cierre detenido por estado administrativo distinto; diagnóstico de lectura
+  sin recibo, cierre posterior con estado actualizado y mismo ID confirmado.
+  Final: enabled/writesEnabled/admissionsEnabled:false, admitted:3, usagePreserved:true;
+  acceso remoto rechazado en B. Sin resets ni borrados, según el propietario.
+- Nuevo cierre observado 00010-nav/ad46e174…ffbe15, build
+  dc2a97e3-16f9-45f5-b9df-e074fbaf58c1, digest f016289e…be74c,
+  fingerprint d8b85be9…b13f6; rollback/inspección beta-closed-observed 7/7 cada uno.
+  Hosting habitual restaurado con 13 archivos y HTML remoto exactamente igual al build.
+- Solo documentación; sin pruebas/auditorías/builds/operaciones reales repetidos.
+  Pines de código 00008 y 00006 intactos. Próxima entrega: adoptar 00010 conservando
+  datos/reservas/cuotas/recibos, retención 30/365/archivo/capacidad y eliminación UID;
+  UX de lectura, correo en español, aspecto HTML e información duplicada del plan.
+  Privacidad/condiciones/pagos/suscripciones/soporte, 13 moderados/pin tar y BUG05/seis
+  TODO siguen pendientes. Guía: docs/COMMERCIAL_PRIVATE_BETA.md.
+
 # Comercial · PR47: guardados sin cuota comercial y contrato de retención
 
 - Propietario confirmó3/3 emuladores en Cloud Shell sobre4e09a515b7efe358bdff82096e6aebab1f34f659,

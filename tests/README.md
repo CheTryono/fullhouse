@@ -2,6 +2,40 @@
 
 ## Planner habitual de beta privada (issue46, desactivado)
 
+**Ensayo real final comunicado por el propietario**, commit funcional
+`a19ea3acf51841a1c79c284f025cc047d3af525c`: emuladores 3/3 Node 24.22.1 y plan
+Node 22.23.5, planHash `c0f101fb23187650fe7b48df987aaa2dc7061899d6a23ae8ce58b80122a78955`,
+releaseHash `7189251489963f209269520b3543b780db0c879017b98181d12b1f1c4cfc96ce`,
+ensayo 00009-laz. A/B acceso propio y presupuestos conservados, X sin admisión,
+C admitida expresamente: guardado/recarga, límite de metas, candidato/restore,
+HTML/JSON/v1 y HTML con foto offline comprobados. Premium temporal/foto/revocación,
+foto anterior conservada, nuevas fotos restringidas y texto guardado, según propietario.
+
+Pausa: modificación rechazada, candidato durable y existencia de datos confirmados;
+**no igualdad exacta del contenido anterior tras recargar**, por bloqueo de navegación.
+Cierre inicial detenido por estado administrativo distinto; lectura confirmó ausencia
+de recibo, cierre posterior con estado actualizado y mismo ID. Final enabled/
+writesEnabled/admissionsEnabled:false, admitted:3, usagePreserved:true; B rechazó
+acceso remoto. No se infieren de los informes cliente pruebas independientes,
+identidades/huellas no comunicadas o archivo histórico completo.
+
+Rollback e inspección independiente del propietario: beta-closed-observed 7/7
+cada uno, mismo código corregido ad46e174 y nueva identidad observada vigente
+**remotev1-00010-nav**, build dc2a97e3-16f9-45f5-b9df-e074fbaf58c1,
+digest f016289e…be74c y fingerprint d8b85be9…b13f6. Hosting habitual 13 archivos
+restaurado y HTML remoto igual a dist-staging/index.html. Identidades completas
+y límites en la [guía](../docs/COMMERCIAL_PRIVATE_BETA.md).
+
+**Este cierre es únicamente documental:** no se repiten pruebas, auditorías,
+compilaciones ni operaciones de servicios. Se conservan los resultados anteriores
+de Codex con su alcance. Pines de código 00008/00006 intactos; próxima entrega debe
+adoptar 00010 sin reiniciar datos/reservas/cuotas/recibos. Pendientes retención 30/365,
+archivo/capacidad, eliminación UID, lectura con candidato, correo en español,
+aspecto HTML/plan duplicado, privacidad/condiciones/pagos/suscripciones/soporte,
+13 moderados/pin tar y BUG05/seis TODO históricos.
+
+### Historial del ajuste comercial y pruebas previas
+
 **Ajuste comercial posterior a4e09a51:** cuotas de cantidad diaria/mensual de
 guardados retiradas; guardas técnicas iguales en ambos planes y contadores
 conservados. Retención de actividades30/365 propuesta, `enforced:false`; distinta
@@ -15,14 +49,14 @@ cero fallos/omisiones/TODO; plan offline correcto Node22.23.5. No se comunicó h
 del plan; se conserva como historia y no autoriza ninguna versión modificada.
 Es evidencia de emuladores sobre el commit anterior, no de Codex ni Firebase real.
 
-**Codex en esta modificación:**19/19 Node24 y19/19 Node22, TypeScript remote-client
+**Codex en el ajuste anterior, no repetido ahora:**19/19 Node 24 y19/19 Node 22, TypeScript remote-client
 y builds cerrados; Chromium tres perfiles1280/390, tráfico interceptado, descarga
 de HTML/JSON/v1 en ambos planes y apertura offline. Pruebas nuevas verifican
 contadores más allá de los antiguos topes, guardas técnicas, no pérdida de fotos,
 registros anteriores/futuros y escape de HTML/huellas; el plan previo se rechaza.
 No suites generales/Framework/auditorías ni operaciones reales repetidas.
-Los tres emuladores deben comprobar la versión nueva antes del ensayo real;
-no se extrapolan los3/3 anteriores al backend modificado.
+Los 3/3 de 4e09a51 no se extrapolaron al backend modificado: el propietario confirmó
+después 3/3 de a19ea3a y el ensayo real, como se registra arriba.
 
 ### Evidencia anterior, no repetida en el ajuste comercial
 
@@ -48,9 +82,8 @@ WebKit o teléfono físico.
 
 `npm run test:private-beta:emulator`: el intento anterior de Codex quedó bloqueado
 al descargar Firestore1.22.0; el propietario confirmó después3/3 sobre4e09a51,
-como se registra arriba. La política modificada requiere su nueva comprobación
-en Cloud Shell/Node24, solo demo-fullhouse-remote y sin fallback real. No usar los
-resultados PR45 ni los3/3 anteriores como aprobación de la versión nueva.
+como se registra arriba. El propietario confirmó posteriormente 3/3 de a19ea3a;
+no se solicita repetirlos ni sustituirlos por evidencia PR45 o puertos simulados.
 [Guía de aceptación, límites propuestos y bloqueos de usuarios externos](../docs/COMMERCIAL_PRIVATE_BETA.md).
 Sin deploy/activación, cambios de infraestructura, datos, reglas o dependencias.
 
