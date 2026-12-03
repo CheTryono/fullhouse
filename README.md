@@ -91,6 +91,15 @@ datos, reservas, cuotas o recibos. Usuarios externos aún bloqueados por elimina
 por UID y privacidad/retención pendientes; no hay pagos ni activación automática.
 [Límites, evidencia y procedimiento archivado del ensayo](docs/COMMERCIAL_PRIVATE_BETA.md).
 
+## Ciclo de datos opt-in (issue48)
+
+Nueva variante cerrada desde `remotev1-00010-nav`: ventana activa 30/365, archivo
+portable, compactación conservando recibos y eliminación por UID en puertos
+controlados. Consulta de confirmados durante recuperación sin sustituir el candidato.
+Sin operaciones reales ni limpieza automática. Emuladores, custodia, ejecutor/IAM
+y capacidad diaria por lotes siguen bloqueando usuarios externos.
+[Implementación, pruebas y próximo paso](docs/COMMERCIAL_LIFECYCLE.md).
+
 ## Cómo empezar
 
 ### Abrir en tu equipo

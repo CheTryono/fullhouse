@@ -88,7 +88,9 @@
     "plan:lifecycle": "node scripts/lifecycle-plan.cjs",
     "build:lifecycle": "node scripts/build-lifecycle.cjs",
     "test:lifecycle:browser": "node tests/browser/lifecycle.cjs",
-    "test:lifecycle:emulator": "node scripts/test-storage-trial-emulators.cjs --lifecycle"
+    "test:lifecycle:emulator": "node scripts/test-storage-trial-emulators.cjs --lifecycle",
+    "test:lifecycle:runtime": "node --test tests/runtime/lifecycle-startup.test.cjs",
+    "measure:lifecycle": "node tests/diagnostics/lifecycle-capacity.cjs"
   },
   "engines": {
     "node": ">=24.15.0 <25"

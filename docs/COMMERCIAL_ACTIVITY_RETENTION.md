@@ -1,6 +1,11 @@
 # Actividades, revisiones y retención provisional · PR47
 
-Contrato de preparación, sin poda, TTL, archivo completo ni eliminación automática.
+Contrato original PR47, conservado como historia. La entrega opt-in de issue48
+implementa ventana activa, archivo verificable, compactación por referencias y
+eliminación por UID en puertos controlados; [alcance y bloqueos](COMMERCIAL_LIFECYCLE.md).
+No se ha ejecutado sobre Firebase real. No hay TTL, limpieza automática ni retirada
+aprobada de última copia. Las secciones siguientes describen el punto de partida
+PR47; sus tareas se detallan con estado actualizado en la guía de issue48.
 Sustituye la propuesta comercial de contar guardados diarios/mensuales del commit
 `4e09a515b7efe358bdff82096e6aebab1f34f659`. No modifica datos ni contadores existentes.
 

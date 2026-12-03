@@ -28,7 +28,8 @@ Los conflictos quedan visibles en sus fuentes, no se elige por similitud o fecha
 
 `history-archive.ts` produce HTML offline sin scripts/red y JSON estructurado con
 manifiesto, huellas y fuentes; acepta rango de fechas en la vista y consulta de un
-JSON local sin importar al Planner. Cada fuente mantiene su respaldo v1 exacto.
+JSON local sin importar al Planner. Cada fuente mantiene su respaldo v1 exacto y puede descargarse desde el selector
+de fuentes. El rango filtra el HTML; el JSON conserva sus fuentes completas.
 No existe un único respaldo v1 de fuentes contradictorias: se conservan separados.
 La cobertura son todas las revisiones **todavía disponibles**, con huecos explícitos;
 no candidatos, otros dispositivos ni historia que v1 ya perdió. El usuario puede
@@ -139,4 +140,88 @@ controles existentes: quedan las tres admisiones, datos, presupuestos y recibos.
 
 ## Verificación y siguiente paso
 
-Resultados de Codex y procedimiento final se completan al cerrar esta PR.
+Resultados locales de Codex, con datos sintéticos; **ninguna ejecución Firebase real**:
+
+| Comprobación focalizada | Resultado |
+| --- | --- |
+| `test:lifecycle`, Node 24.22.1 | 20/20, cero fallos/omitidas/TODO |
+| Misma suite, Node 22.23.5 | 20/20, cero fallos/omitidas/TODO |
+| Functions Framework nuevo perfil, Node 22 | 3/3: cerrado sin clientes de datos, Auth/App Check sintéticos y proyecto contradictorio |
+| Regresiones de sesión, diario durable e informes | 31/31 |
+| Regresiones de plan/build beta afectadas | 3/3 |
+| `check:remote-client` | Aprobado; se corrigió la iteración de NodeList conforme al tsconfig vigente |
+| Compilación cerrada | Artefacto de 21 archivos y página cerrada correctos; sin argumentos ejecutables de despliegue |
+| Chromium escritorio/viewport móvil | 1280 y 390; navegación de confirmados, edición bloqueada, paquete/ID/base/hash conservados y vuelta al candidato; cero errores JS, red interceptada |
+| `test:lifecycle:emulator` | Bloqueado **antes de sus 3 casos**: falló descarga de Firestore Emulator 1.22.0. No se atribuyen aprobaciones de PR47 a este código |
+
+El SDK Storage fijado también se ensayó offline interceptando su transporte antes
+de autenticación/red: `File` con `preconditionOpts.ifGenerationMatch` genera la
+petición DELETE condicionada. No es prueba de IAM real. Los fallos iniciales de
+fixtures/compilación se corrigieron; no quedan fallos en las suites locales citadas.
+Firefox, WebKit y teléfonos físicos no probados. No se repitieron suite general,
+auditorías de infraestructura ni ensayos Auth/App Check reales anteriores.
+
+### Medición observada y límite comercial
+
+`npm run measure:lifecycle`, Node 24, puertos en memoria: ocho revisiones sintéticas
+**muy pequeñas, sin fotos**, checkpoints antiguos. Bytes vivos 1.552 → 1.459;
+objetos retirados 1.552 bytes, archivo conservado 1.342, cabeza nueva 117; crédito
+neto 93 bytes. Preparación 26,38 ms y ejecución 44,13 ms en una observación.
+Heap 6.585.672 → 8.275.144 bytes, sin GC: **no demuestra reducción de memoria**,
+latencia de Firebase, ahorro facturado, carga diaria o rendimiento móvil.
+
+Escenario **estimado, no medido**: 200 publicaciones/día de 50 KiB son unos
+9,77 MiB/día de snapshots antes de archivos/fotos, unas 6.000 revisiones/30 días y
+73.000/365. Supera 500 fuentes por operación y las reservas 32/128 MiB sin una
+estrategia por lotes/compactación suficiente. Las reservas duplicadas de fotos
+siguen siendo conservadoras; el crédito no inventa ahorro de bytes inexistente.
+**Bloqueo de beta externa:** esta medición pequeña no demuestra capacidad razonable
+para 30/365 días. Hacen falta lotes y medición representativa, sin elevar límites
+ni retirar la última copia para aparentar capacidad.
+
+## Procedimiento del propietario
+
+### Ahora: solo Cloud Shell, sin proyectos reales
+
+Conservar cualquier modificación local. No reset/clean. Las dependencias no cambian;
+si ya están instaladas no es necesario repetir su instalación ni npm audit.
+
+```sh
+cd ~/fullhouse
+git status --short
+git fetch origin
+git switch --detach origin/feat/commercial-retention-lifecycle-v1
+nvm use 24
+npm run test:lifecycle:emulator
+# Comunicar commit, Node, pass/fail/skip y salida. No usar fallback real.
+nvm use 22
+npm run plan:lifecycle
+```
+
+El segundo comando de npm solo imprime un plan genérico sin red, UID ni contenido.
+No es un plan de eliminación de cuenta, ni autoriza `--run` o despliegues. Planes
+por UID contienen datos privados: deben custodiarse fuera de Git, con permiso 0600.
+No compartir respaldos, contraseñas, tokens o el cuerpo de esos planes.
+
+### Después: ensayo real único, todavía bloqueado
+
+**No ejecutar esta fase con la entrega actual.** Requiere terminar y revisar el
+transporte acotado y superar los emuladores. Consentimientos independientes para
+cada escritura de control, despliegue, derecho temporal y toda eliminación física.
+
+| Paso | Acción y lugar | Resultado esperado / evidencia segura |
+| --- | --- | --- |
+| 1 | Aprobar zona, ventana activa, checkpoint diario de siete días, gracia y custodia; revisar permisos mínimos del ejecutor | Política explícita y decisiones registradas; nada aplicado automáticamente |
+| 2 | Verificación dirigida de base 00010 y transición de controles existentes, sin inicializar | A/B/C, tres admisiones, reservas, recibos y uso intactos; estado/hash esperado. No repetir auditorías históricas |
+| 3 | Aprobar nuevo artefacto/hash y desplegar solo candidato cerrado; crear D/E nuevos y sintéticos cuando se autorice | Gateway compatible único, Node 22, límites previos; planificador habitual de Hosting no cambiado por defecto |
+| 4 | Abrir exclusivamente D/E, preparar corpus pequeño antiguo/actual/futuro, notas y foto propia, guardar desde Planner | Recibos/huellas, independencia E; D con candidato pendiente permite navegar y exportar confirmados sin cambiar paquete |
+| 5 | Exportar HTML/JSON y fuente v1; abrir sin Internet; consultar rango e importar archivo solo en visor | Fuentes/huellas exactas y fotografía visible, sin modificar Planner/candidato; descarga no certifica custodia |
+| 6 | Aprobar plan por UID/hash y cada eliminación; archivar, compactar y medir antes/después | Ventana activa correcta, progreso/activos/futuras intactos; recibos antiguos siguen confirmándose; crédito solo con ausencia/generaciones comprobadas; soft-delete separado |
+| 7 | Reautenticar D, solicitar eliminación ofreciendo exportación; revisar manifiesto, autorizar ejecución únicamente de D | Tombstone, progreso reanudable, Auth al final; cero objetos/documentos conocidos de D; E/A/B/C intactos. Plaza liberada solo tras prueba final |
+| 8 | Pausar/cerrar y revertir a código cerrado corregido bajo autorización aparte | Datos restantes/uso conservados. No prometer rollback de bytes eliminados: solo archivo verificado/política; registrar nueva identidad cerrada observada |
+
+Reportar estados, conteos, hashes y tamaños; no contenido ni credenciales. La API
+original mantiene compatibilidad de recibos mientras el archivo esté custodiado.
+Los clientes antiguos no conocen el protocolo de mantenimiento: no pueden volver a
+ser escritores activos. Un fallo conserva el bloqueo y obliga a inspeccionar, no
+permite reinicios ni reintentos automáticos.

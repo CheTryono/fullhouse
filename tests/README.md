@@ -1,5 +1,23 @@
 # Base de regresión de Fullhouse
 
+## Ciclo de datos cerrado · issue48
+
+`npm run test:lifecycle`: **20/20 en Node24.22.1 y20/20 en Node22.23.5**, datos
+sintéticos y puertos controlados; no equivalen a IAM/reglas reales. Civil30/365,
+grace, archivos/fotos/huellas, CAS/IDs, pines, bytes netos, interrupciones, eliminación
+propia por UID y protección de otra cuenta. Prueba SDK de generación sin red.
+Framework nuevo perfil **3/3 Node22**, regresiones de cliente/durabilidad/informes
+**31/31**, plan/build **3/3**. TypeScript y compilaciones cerradas correctos.
+Chromium1280/390: solo lectura/navegación, sin editar, paquete de candidato intacto,
+tráfico interceptado. No teléfono físico, Firefox ni WebKit.
+
+`npm run test:lifecycle:emulator`: **3 casos pendientes**, intento detenido antes
+por fallo al descargar Firestore1.22.0. No se reutiliza la evidencia anterior del
+propietario para afirmar que pasaron. Ejecutar en Cloud Shell únicamente en
+`demo-fullhouse-remote`; [procedimiento y límites](../docs/COMMERCIAL_LIFECYCLE.md).
+No se repiten las suites generales/ensayos reales históricos. BUG05 y seis TODO
+siguen abiertos;13 moderados dev y pin tar sin nueva auditoría.
+
 ## Planner habitual de beta privada (issue46, desactivado)
 
 **Ensayo real final comunicado por el propietario**, commit funcional

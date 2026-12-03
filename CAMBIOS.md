@@ -1,3 +1,27 @@
+# Comercial · issue48: ciclo de datos opt-in y consulta de confirmados
+
+- Nueva base operativa 00010-nav, sin alterar proveedores históricos 00006/00008,
+  datos, recibos, reservas, tres admisiones ni uso de los ensayos reales.
+- Ventana activa de actividades 30/365 por día civil/zona aprobada; futuras y datos
+  activos conservados. Downgrade sin fecha verificable bloquea poda. Sin TTL.
+- Archivo inmutable con huellas y fuentes v1 separadas, HTML/JSON offline, rango y
+  respaldo por fuente; visor local sin importar al Planner. Recibos antiguos leen
+  sus bytes archivados. Compactación CAS/generaciones, pines, checkpoints y crédito
+  físico separado, sin reiniciar contadores. Última copia no se retira.
+- Eliminación propia por UID en puertos: autenticación reciente/consentimiento,
+  inventario, bloqueo, progreso reanudable, verificación y Auth al final; tombstone
+  mínimo impide volver a publicar con candidatos antiguos. No hay ejecutor real.
+- Consulta de confirmados en otro Planner de solo lectura durante recuperación;
+  candidato/borradores/ID/base/hash/paquete conservados. App pública intacta.
+- Codex: 20/20 Node24 y 20/20 Node22, Framework3/3 Node22, regresiones31/31 y planes3/3,
+  TypeScript/build cerrado correctos; Chromium1280/390 interceptado sin errores JS.
+  Tres casos de emuladores preparados, bloqueados antes de correr por descarga de
+  Firestore1.22.0. Sin prueba ni operación Firebase real.
+- Bloqueos: emuladores, ejecutor/permisos mínimos, custodia y procesamiento por lotes;
+  no se demuestra capacidad diaria 30/365. Sin habilitar usuarios externos, despliegue,
+  pagos o borrados reales.13 moderados/pin tar y BUG05/seis TODO siguen pendientes.
+  Guía: docs/COMMERCIAL_LIFECYCLE.md.
+
 # Comercial · PR47: ensayo real cerrado, evidencia del propietario
 
 - Propietario confirmó ensayo sobre a19ea3acf51841a1c79c284f025cc047d3af525c:
