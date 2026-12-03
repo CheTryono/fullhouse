@@ -5,6 +5,7 @@ export interface PhotoRow {key:string;owner:string;id:string;context:{eventId:st
 type Fault=(kind:string,tx:IDBTransaction)=>void;
 // Only new commercial laboratory storage. Never opens the historical v2 DBs.
 export class DurableWorkStore {
+  private epoch=0;private retired=false;
   private db:IDBDatabase|null=null;private opening:Promise<void>|null=null;private cache=new Map<string,string>();
   readonly prefix:string;readonly owner:string;readonly project:string;
   constructor(readonly uid:string,private factory?:IDBFactory,private name='fullhouse-lab-work-v1',private fault?:Fault,environment:string|Scope=PROJECT){
@@ -27,7 +28,7 @@ export class DurableWorkStore {
         db.onclose=()=>{if(this.db===db)this.db=null;};
         let tx:IDBTransaction,get:IDBRequest;try{for(const name of ['journals','drafts','photos'])if(!db.objectStoreNames.contains(name))throw Error('Esquema local incompleto.');tx=db.transaction('journals','readonly');get=tx.objectStore('journals').index('owner').getAll(this.owner);}catch(e){db.close();reject(e);return;}let entries:Array<{key:string;raw:string}>=[];
         get.onsuccess=()=>{entries=get.result;};tx.onabort=()=>{db.close();reject(tx.error||Error('No pudimos leer las copias locales.'));};
-        tx.oncomplete=()=>{try{const cache=new Map<string,string>();for(const row of entries){this.scoped(row.key);if(typeof row.raw!=='string')throw Error('Hay un registro local incompatible. Conservamos la base.');cache.set(row.key,row.raw);}this.cache=cache;this.db=db;resolve();}catch(e){db.close();reject(e);}};
+        tx.oncomplete=()=>{try{const cache=new Map<string,string>();for(const row of entries){this.scoped(row.key);if(typeof row.raw!=='string')throw Error('Hay un registro local incompatible. Conservamos la base.');cache.set(row.key,row.raw);}this.epoch=Number(cache.get(this.prefix+'work-epoch')||'0');if(!Number.isSafeInteger(this.epoch)||this.epoch<0)throw Error('Generación local incompatible.');this.cache=cache;this.db=db;resolve();}catch(e){db.close();reject(e);}};
       };
     }).finally(()=>{this.opening=null;});return this.opening;
   }
@@ -37,13 +38,13 @@ export class DurableWorkStore {
   setItem():never{throw Error('IndexedDB requiere confirmación asíncrona.');}
   removeItem():never{throw Error('IndexedDB requiere confirmación asíncrona.');}
   private async write(stores:string[],kind:string,apply:(tx:IDBTransaction,fail:(e:unknown)=>void)=>void):Promise<void>{
-    await this.ready();const db=this.db!;
+    await this.ready();if(this.retired)throw Error('Esta instancia fue retirada por eliminación local.');const db=this.db!;
     return new Promise((resolve,reject)=>{
       let tx:IDBTransaction;
-      try{tx=db.transaction(stores,'readwrite',{durability:'strict'});}catch(e){if(!(e instanceof TypeError)){reject(e);return;}tx=db.transaction(stores,'readwrite');}
+      try{tx=db.transaction([...new Set([...stores,'journals'])],'readwrite',{durability:'strict'});}catch(e){if(!(e instanceof TypeError)){reject(e);return;}tx=db.transaction([...new Set([...stores,'journals'])],'readwrite');}
       let failure:unknown=null;const fail=(e:unknown)=>{failure=e;try{tx.abort();}catch{/* Already aborted. */}};
       tx.oncomplete=()=>resolve();tx.onabort=()=>reject(failure||tx.error||Error('La transacción local se interrumpió.'));
-      try{apply(tx,fail);this.fault?.(kind,tx);}catch(e){fail(e);}
+      try{const epoch=tx.objectStore('journals').get(this.prefix+'work-epoch');epoch.onsuccess=()=>{if(Number(epoch.result?.raw||'0')!==this.epoch){this.retired=true;fail(Error('Las copias de esta cuenta se eliminaron en otra sesión; no se recrean.'));return;}try{apply(tx,fail);this.fault?.(kind,tx);}catch(e){fail(e);}};}catch(e){fail(e);}
     });
   }
   async persist(key:string,raw:string):Promise<void>{

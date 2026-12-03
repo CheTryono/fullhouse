@@ -32,10 +32,10 @@ function createHandler(options){
     if(l.exists||t.exists)fail('unavailable','Mantenimiento iniciado; no se confirmó esta escritura. Inspecciona recibo.');
     // Historical usage is untouched in persistence. A view subtracts only
     // verified physical credit; writes convert it back to cumulative accounting.
-    const user='privateBetaUsage/'+uid,root=base.ROOT,credits=credit.exists?credit.data().releasedBytes:0,global=gc.exists?gc.data().releasedBytes:0;
-    if(!Number.isSafeInteger(credits)||credits<0||!Number.isSafeInteger(global)||global<credits)fail('data-loss','Crédito de capacidad no verificable.');
-    const view=(ref,s)=>{if(!s.exists||![user,root].includes(ref.path))return s;const data=s.data(),q=ref.path===user?data:data.usage,c=ref.path===user?credits:global;if(!Number.isSafeInteger(q?.reservedBytes)||c>q.reservedBytes)fail('data-loss','Crédito supera reserva conservada.');return {exists:true,data:()=>ref.path===user?{...q,reservedBytes:q.reservedBytes-c}:{...data,usage:{...q,reservedBytes:q.reservedBytes-c}}};};
-    const wrapped={get:async r=>view(r,await tx.get(r)),getAll:async(...refs)=>(await tx.getAll(...refs)).map((s,i)=>view(refs[i],s)),create:(...a)=>tx.create(...a),set:(r,value)=>{if(r.path===user)value={...value,reservedBytes:value.reservedBytes+credits};else if(r.path===root)value={...value,usage:{...value.usage,reservedBytes:value.usage.reservedBytes+global}};tx.set(r,value);}};
+    const user='privateBetaUsage/'+uid,root=base.ROOT,credits=credit.exists?credit.data().releasedBytes:0,global=gc.exists?gc.data().releasedBytes:0,debit=credit.exists?credit.data().debitBytes||0:0,globalDebit=gc.exists?gc.data().debitBytes||0:0;
+    if(!Number.isSafeInteger(credits)||credits<0||!Number.isSafeInteger(global)||global<credits||!Number.isSafeInteger(debit)||debit<0||!Number.isSafeInteger(globalDebit)||globalDebit<debit)fail('data-loss','Crédito de capacidad no verificable.');
+    const view=(ref,s)=>{if(!s.exists||![user,root].includes(ref.path))return s;const data=s.data(),q=ref.path===user?data:data.usage,c=ref.path===user?credits:global,d=ref.path===user?debit:globalDebit;if(!Number.isSafeInteger(q?.reservedBytes)||c>q.reservedBytes)fail('data-loss','Crédito supera reserva conservada.');return {exists:true,data:()=>ref.path===user?{...q,reservedBytes:q.reservedBytes-c+d}:{...data,usage:{...q,reservedBytes:q.reservedBytes-c+d}}};};
+    const wrapped={get:async r=>view(r,await tx.get(r)),getAll:async(...refs)=>(await tx.getAll(...refs)).map((s,i)=>view(refs[i],s)),create:(...a)=>tx.create(...a),set:(r,value)=>{if(r.path===user)value={...value,reservedBytes:value.reservedBytes+credits-debit};else if(r.path===root)value={...value,usage:{...value.usage,reservedBytes:value.usage.reservedBytes+global-globalDebit}};tx.set(r,value);}};
     return fn(wrapped);
    })};
    return await base.createHandler({...options,db:guardedDb,bucket:lifecycle.archiveBucket})(request);
