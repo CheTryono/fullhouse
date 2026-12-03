@@ -3,6 +3,18 @@
 Implementación opt-in, desactivada. Base `da78665737b00600502a1fd8dd586ef84bb5cdc6`.
 No es autorización para borrar, desplegar, admitir usuarios o modificar IAM.
 
+## Evidencia posterior del propietario, commit 5ace02b
+
+El propietario ejecutó en Cloud Shell el commit
+`5ace02bbe490e21d1ab6bcabc78cb908f761d62a`: Node 24.22.1, emuladores
+Auth/Firestore/Storage **3/3 aprobados**, cero fallos/omisiones/TODO, salida 0.
+Compactación/archivo, recibos, concurrencia y eliminación reanudable con aislamiento
+comprobados. No es una ejecución de Codex ni evidencia de Firebase real.
+Node 22.23.5: plan offline correcto,
+`f4555d2fc81b4ca3cddf0be57b213c7e05d9dd05f668f67f9a68ae0633023b03`;
+base 00010-nav y controles desactivados. Se conserva como evidencia histórica:
+**no autoriza el código o los planes posteriores modificados**.
+
 ## Contrato y alcance de esta entrega
 
 - Retención **de la ventana activa**: Gratis 30 días, Premium 365. Zona IANA aprobada
