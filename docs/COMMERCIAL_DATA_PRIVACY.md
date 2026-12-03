@@ -44,3 +44,23 @@ Medición30/365 demuestra que archivos/recibos indefinidos pueden superar cuotas
 actuales: no disimular información aún custodiada como «eliminada tras30 días».
 Retirar última copia, soft-delete, backups y prueba mínima necesitan decisión de
 privacidad independiente; no se han programado TTL ni borrados reales.
+
+## Continuación PR49: propuesta de custodia por aprobar
+
+Checkpoints técnicos7d, aviso efectivo/gracia30d antes de retirar fuentes o reducir
+tras downgrade. El servidor no deduce permanencia de una descarga: exige bytes
+releídos y aceptación independiente del riesgo. Copia privada fuera de Git y de
+/tmp, con localización/plazo/responsable aprobados y preferiblemente dos medios.
+No obliga ni promete conservar indefinidamente cada snapshot técnico en nube.
+
+La retirada nueva conserva IDs/recibos y prueba mínima; verifica un recibo antiguo
+solo con el candidato completo y sus fotos, no por un hash de metadatos aislado.
+Pendientes desconocidos de otros dispositivos no se conocen por magia. Los
+paquetes existentes no se eliminan ni convierten automáticamente. Después de la
+retirada, restauración de una versión antigua puede requerir su copia privada.
+
+Los avisos y jobs nuevos fuera del árbol UID guardan hash de UID y metadatos de
+prueba; siguen siendo seudónimos personales. Finalidad/plazo legal, borrado de logs,
+soft-delete/copias del proveedor y respuesta de soporte requieren aprobación antes
+de externos. No se certifica destrucción forense. Solo D/E sintéticos en el ensayo;
+no hay consentimiento para retirar últimas copias reales. [Guía](COMMERCIAL_LIFECYCLE_ACCEPTANCE.md).

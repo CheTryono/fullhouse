@@ -5,6 +5,20 @@ Implementación opt-in, **cerrada por defecto**. Base de la PR: main
 modificar IAM ni ejecutar mantenimiento real. `app.tsx`, `app.js`, GitHub Pages,
 reglas y dependencias no cambian; no se incorpora historial v2.
 
+## Continuación de producto y ensayo D/E
+
+La entrega actual incorpora exportación por tramos, señal de presión4MiB/8
+publicaciones (sin cuota de guardados), custodia/aviso30d y retirada técnica
+explícita con checkpoints7d, recibos comprobados usando candidatos completos,
+solicitud propia durable y aislamiento de D/E en el candidato. **No se ha ejecutado
+ninguna operación real.** Los detalles de este checkpoint y los límites originales
+se conservan abajo como historia de3fb1b21; el contrato y procedimiento vigentes
+están en [aceptación D/E](COMMERCIAL_LIFECYCLE_ACCEPTANCE.md).
+
+El propietario aprobó los tres emuladores paginados en3fb1b21 (evidencia más abajo).
+Tres casos adicionales de custodia siguen pendientes por fallo de descarga local.
+Planes/hashes nuevos requieren aprobación nueva; no reutilizar22131d8d/56501bca.
+
 ## Recuperación y evidencia conservada
 
 Se recuperaron íntegramente `6c1a39a` y los doce archivos pendientes. Tras revisar

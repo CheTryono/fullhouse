@@ -1,5 +1,39 @@
 # Base de regresión de Fullhouse
 
+## Continuación PR49 · custodia, tramos y D/E
+
+Propietario en3fb1b2196e022ef21aa0c448b0997aaa677cfeb2: **3/3 emuladores
+paginados**, Node24.22.1, cero fallos/salida0. Planes Node22.23.5 correctos:
+lifecycle22131d8d3a4289067823d0590639aa1d7b47f6c1f7930ffa1c02230c266efc4b,
+ejecutor56501bca6db97defc60d3939a2d4005f4243211fe970e4be1e0f56438eb5a9b5.
+Sin Firebase real. No es ejecución de Codex ni autorización del código nuevo.
+
+Codex: pruebas de la continuación en puertos sintéticos; no equivalen a IAM real:
+
+| Comprobación | Resultado |
+| --- | --- |
+| Custodia/tramos/solicitud/quota-gracia/allowlist/transporte nuevos |16/16 en Node24 y16/16 en Node22 tras los últimos ajustes de retirada; incluidos en el conjunto previo47/47 |
+| Lotes9 + ejecutor4 + regresiones ciclo anterior18 + nuevos16 |47/47 Node24.22.1 y47/47 Node22.23.5, cero fail/skip/TODO |
+| Cliente/sesión/durabilidad/informes y regresiones beta afectadas |49/49 Node24; después del hook opt-in de texto activo,35/35 custodia+beta (solapadas) |
+| Functions Framework Node22, artefacto/UIDs opt-in actualizados |3/3: arranque cerrado y negativos de Auth/App Check/proyecto, sintéticos |
+| TypeScript del cliente |Aprobado |
+| Chromium1280/390, tráfico interceptado |JSON/HTML por tramos con foto, solicitud de borrado sin eliminación, confirmados/candidato y borrado local; cero errores JS |
+| Nuevos emuladores de custodia |3 pendientes; fallo descargando Firestore1.22.0 antes de tests |
+
+Compilación web beta cerrada aprobada (11 archivos, enabled:false, deployed:false);
+planes genéricos/ejecutor/IAM/guardia/ensayo offline correctos. El candidato concreto
+necesita configuración privada D/E y una autorización nueva; no es el plan histórico.
+No se repiten suite general/auditorías/ensayos reales ni los3 emuladores ya
+aprobados por el propietario. Los conteos se solapan; no sumar como pruebas únicas.
+[Procedimiento D/E y límites](../docs/COMMERCIAL_LIFECYCLE_ACCEPTANCE.md).
+
+Medición local365d con presión+gracia: [JSON](measurements/lifecycle-pressure-grace-node24.json).
+Solo se repitieron los dos escenarios antes excedidos; nuevas hipótesis de custodia
+explícitas. Picos6,07/26,02MB, no garantía de precio/latencia/RAM. Archivo/medios/
+checkpoints/soft-delete separados; [tramo con fotos deduplicadas](measurements/lifecycle-segment-cost-node24.json).
+No Firefox/WebKit/teléfonos físicos. BUG05 y seis TODO,13 moderados dev y tar siguen
+pendientes, sin audit o actualización de dependencias.
+
 ## Ciclo de datos cerrado · issue48 / PR49
 
 **Propietario, Cloud Shell5ace02b**: emuladores Auth/Firestore/Storage3/3,

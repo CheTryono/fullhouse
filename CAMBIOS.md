@@ -1,3 +1,38 @@
+# Comercial · PR49: tramos offline, custodia y aceptación D/E
+
+- Evidencia del propietario,3fb1b2196e022ef21aa0c448b0997aaa677cfeb2:
+  Node24.22.1, tres emuladores paginados3/3/salida0; planes Node22.23.5
+  lifecycle22131d8d…efc4b/ejecutor56501bca…5a9b5. Base00010, sin operaciones
+  reales. Se conserva atribuida al propietario y no autoriza código/planes nuevos.
+- Checkpointa9607ad documental y917a9e3 funcional publicados; respaldo original
+  28d8d9e en backup/pr49-recovery-6c1a39a intacto.
+- Exportación paginada/multipartes con fotos deduplicadas por tramo, HTML offline,
+  JSON verificable y respaldo v1 por fuente, sin fusionar hechos ni cambiar fotos/IDs.
+- Aviso visible30d, checkpoints7d, custodia releída y consentimiento específico para
+  retirada técnica; sin TTL ni retiros reales. Pines/leases y reservas sin recibo
+  bloquean. Reconciliación física/ledger; fuentes compartidas quedan protegidas.
+- Recibo retirado exige candidato completo y compara sus hashes/bytes con prueba
+  y recibo original. Paquetes v1 antiguos preservados; sin confirmación de solo
+  metadatos. Lectura/restauración remota de fuentes retiradas deja de estar disponible.
+- Solicitud propia de eliminación desde UI aislada, exportación ofrecida, Auth
+  reciente, ID durable/idempotente. No elimina nada por pulsar solicitar. Borrado
+  físico sigue separado del runtime, con permisos/plan/consentimiento propios.
+- Candidato real de ensayo restringido a D/E exactas; A/B/C no se revocan/reinician.
+  Transporte y verificación anteriores reutilizados con base00010, hashes y
+  consentimiento independiente. Generador IAM/guardia de metadata, sin aplicar IAM.
+- Presión4MiB/8 publicaciones solo señal técnica, no cuota comercial. Texto activo
+  durante downgrade se mide sin cargarle historia conservada en gracia; validación
+  transaccional de tier/política y cuotas actuales sin cortar datos guardados.
+- Modelo365d repetido solo para casos antes excedidos: pico vivo6.066.209 B Gratis,
+  26.020.279 B Premium+gracia; archivo/gracia separados. Condicionado a mantenimiento
+  y custodia puntuales, no prueba de Firebase/factura/RAM; soft-delete estimado hasta
+  1,93GB Premium. Nuevas cuotas no aumentadas; no promete20 usuarios de carga extrema.
+- Pruebas focalizadas/documentación en tests/README. Nuevos emuladores de custodia3
+  pendientes por descarga fallida; no se atribuyen a los3 anteriores del propietario.
+  Código público/workflow, reglas, IAM real y locks intactos. Sin operaciones reales,
+  activaciones, merge o despliegues.13 moderados dev/pin tar, BUG05 y6TODO conservados.
+  Guía: docs/COMMERCIAL_LIFECYCLE_ACCEPTANCE.md.
+
 # Comercial · PR49: recuperación, mantenimiento por lotes y límites medidos
 
 - Recuperado commit6c1a39a y trabajo pendiente sin reset/clean. Backup remoto

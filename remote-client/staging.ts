@@ -24,5 +24,5 @@ export async function stagingWorkspace(config:StagingConfig,origin:string,uid:st
  };
  const api:RemoteApi={project:scope.project,read:revisionId=>call('read',{revisionId}),inspect:operationId=>call('inspect',{operationId}),save:input=>call('save',input),restore:input=>call('restore',input),...(lifecycle?{verifyCandidate:(input:any)=>call('verifyCandidate',input)}:{})};
  const store=new DurableWorkStore(uid,factory,scope.database,undefined,scope),session=new RemoteSession(uid,store,api,active,trial?.makeId??(()=>crypto.randomUUID()),scope);
- return {session,store,api,project:scope.project,active,...(beta?{beta:{status:()=>call('status',{}),history:(before:string|null)=>call('history',{before}),archiveHistory:()=>call('archiveHistory',{}),historySegment:(input:any)=>call('historySegment',input),pressure:()=>call('pressure',{})}}:{})};
+ return {session,store,api,project:scope.project,active,...(beta?{beta:{status:()=>call('status',{}),history:(before:string|null)=>call('history',{before}),archiveHistory:()=>call('archiveHistory',{}),historySegment:(input:any)=>call('historySegment',input),pressure:()=>call('pressure',{}),requestDeletion:(input:any)=>call('requestDeletion',input)}}:{})};
 }

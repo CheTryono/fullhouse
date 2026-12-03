@@ -33,7 +33,7 @@ function controls(root,member,s){
  if(!root.enabled)fail('unavailable','Fullhouse está cerrado temporalmente. Conserva tus copias locales.');
  if(!member||member.version!==1||member.enabled!==true||member.synthetic!==true||!isId(member.admissionId)||!Number.isSafeInteger(member.legacyOperationsCap)||member.legacyOperationsCap<0||!Number.isSafeInteger(member.legacyBytesCap)||member.legacyBytesCap<0)fail('permission-denied','Tu cuenta no tiene una invitación activa a la beta. Contacta con soporte.');
 }
-function createHandler({db,bucket,now,clock=Date.now,settings=DEFAULTS,env={},fault,reservationFootprint,chargeObjectDownloads=true}){
+function createHandler({db,bucket,now,clock=Date.now,settings=DEFAULTS,env={},fault,reservationFootprint,productMeasure,chargeObjectDownloads=true}){
  settingsCheck(settings);const p=settings.proposal;
  return async request=>{
   if(!settings.remoteEnabled||!settings.policyApproved||env.FULLHOUSE_REMOTE_STAGING_ENABLED!=='1'||env.FULLHOUSE_PRIVATE_BETA_ENABLED!=='1')fail('unavailable','La beta privada todavía está cerrada.');
@@ -85,7 +85,7 @@ function createHandler({db,bucket,now,clock=Date.now,settings=DEFAULTS,env={},fa
    const candidate=product.measure(raw),before=base?product.measure(base.backup):null;
    const protectedDb={doc:key=>db.doc(key),runTransaction:fn=>db.runTransaction(async tx=>{
     const c=await check(tx,true),head=await tx.get(db.doc(`users/${uid}/storage/head`)),op=await tx.get(db.doc(`users/${uid}/operations/${input.operationId}`));
-    if(!op.exists){if(c.q.dayOperations>p.guardrails.operationsDay||c.global.dayOperations>p.guardrails.globalOperationsDay||c.q.reservedBytes>c.limit.retainedBytes)fail('resource-exhausted','La cuota cambió antes de confirmar. Conserva el candidato.');if((head.exists?head.data().revisionId:null)!==input.baseRevision)fail('failed-precondition','La revisión base cambió.');product.evaluate(candidate,before,c.limit);}
+    if(!op.exists){if(c.q.dayOperations>p.guardrails.operationsDay||c.global.dayOperations>p.guardrails.globalOperationsDay||c.q.reservedBytes>c.limit.retainedBytes)fail('resource-exhausted','La cuota cambió antes de confirmar. Conserva el candidato.');if((head.exists?head.data().revisionId:null)!==input.baseRevision)fail('failed-precondition','La revisión base cambió.');const context={tier:c.tier,tx,nowMs:clock()};product.evaluate(productMeasure?await productMeasure(raw,context):candidate,productMeasure&&base?await productMeasure(base.backup,context):before,c.limit);}
     return fn(tx);
    })};
    const result=await createMediaService({db:protectedDb,bucket:guardedBucket,now,clock,trialUids:[uid],fault})[method](request.auth,input);if(!chargeObjectDownloads)await downloadCharge(Buffer.byteLength(JSON.stringify(result)));return result;
