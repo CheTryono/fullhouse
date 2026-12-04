@@ -1,3 +1,77 @@
+# Comercial · PR52: aceptación visual final y cierre documental
+
+- Evidencia del propietario sobre `eadebcb73d1e4bceb091885a62a18952c4cfc091`:
+  **7/7** aprobadas: lenguaje natural, espacio en PC, navegación lateral, cinco
+  temas, impresión blanca, impresión con colores del tema y controles offline.
+  Se conserva la aceptación anterior **10/10** sobre6a5cfbd, separada de las
+  pruebas previas de Codex. El propietario está satisfecho con los cambios.
+- Márgenes negros en impresión a color: comportamiento aceptado; mejora estética
+  aplazada. No se modifica código ni se presupone una causa.
+- Solo documentación y descripción de la PR, lista para revisión y fusión por el
+  propietario; se conserva en borrador, sin merge. No se repiten pruebas,
+  compilaciones, auditorías o despliegues. Backend observado00014-vog,
+  precondiciones históricas, defaults y demás restricciones conservados.
+
+# Comercial · PR52: lectura sencilla, pantallas amplias y apariencia offline
+
+- Evidencia del propietario sobre6a5cfbd36bfe1010897821228791792e80b30532:
+  10/10 comprobaciones aprobadas, incluidos ambos HTML por apertura directa,
+  navegación, metas/avances, rutinas/pasos/alternativas, cronología, ausencia de
+  códigos molestos, nota del paseo del5 sin duplicar, fotos offline, impresión
+  y adaptación de ventana. No son pruebas nuevas de Codex.
+- Textos generados en español sencillo; advertencias de datos incompletos o
+  diferentes conservadas. Detalles técnicos en el desplegable. Las notas y nombres
+  del usuario no se reescriben; estadísticas, datos originales y formatos intactos.
+- Barra lateral en escritorio, cuadrículas adaptables, tarjetas amplias para
+  rutinas extensas y fotografías, párrafos acotados. Fechas en el mismo orden;
+  cronología lineal al imprimir. Vistas revisadas en1280/1440/1920/390.
+- Selector nativo de cinco paletas de Fullhouse y modo automático. Impresión
+  independiente blanca por defecto o con el tema elegido; controles ocultos.
+  Aviso sobre Gráficos de fondo; sin JavaScript, almacenamiento ni recursos externos.
+  Navegadores sin :has() conservan tema automático e impresión blanca con aviso.
+- Ambos ejemplos y capturas regenerados. Dos frases explicativas de datos
+  sintéticos simplificadas; hashes de ejemplos nuevos, sin alterar fuentes reales.
+  Regresión exacta de los JSON/manifiestos/estadísticas del commit aceptado.
+- Codex:25/25 en Node24.22.1 y22.23.5; TypeScript y ejemplos aprobados. Chromium:
+  ocho vistas, cinco temas, automático y dos modos de impresión, navegación,
+  teclado, offline, integridad y HTML hostil; sin solicitudes externas. No se
+  repiten suites generales, emuladores o pruebas remotas no afectadas.
+- Al preparar estos ajustes, PR52 quedó en borrador a la espera de aceptación;
+  el propietario la confirmó posteriormente7/7, según el cierre anterior.
+  No impresión física, Firefox/WebKit o teléfonos probados. Backend observado
+  00014-vog/defaults cerrados intactos; sin despliegue, IAM, datos o dependencias.
+  Guía y evidencia separada: docs/COMMERCIAL_HISTORY_REPORT.md.
+
+# Comercial · informes personales de historial v1
+
+- Los HTML de revisión confirmada, archivo disponible y tramos usan una presentación
+  común: período, navegación, estadísticas conservadoras, constancia, metas/hitos,
+  rutinas/pasos/alternativas y cronología con notas y fotografías incorporadas.
+  Tema medianoche, claro por preferencia CSS, móvil e impresión, sin scripts/red.
+- Se reúnen apariciones/notas/fotos repetidas entre fuentes sin mezclar identidades
+  diferentes ni elegir una versión por orden de snapshots. Estados y valores
+  distintos permanecen explícitos. Las configuraciones de rutinas no se convierten
+  en ejecuciones ni se recalculan marcas históricas desde la plantilla actual.
+- Nombres legibles cuando constan en las fuentes; relaciones ausentes o ambiguas
+  se señalan. Códigos solo en detalle técnico opcional, excluido de impresión.
+  Porcentajes sobre registros con estado único; tiempo planificado, nunca real.
+- Filtro solo de HTML: JSON/respaldos/manifiestos conservan fuentes y huellas exactas.
+  Consulta local de informes JSON antiguos sin importar ni modificar el Planner o
+  candidatos. No se aceptan borradores/pendientes como fuentes confirmadas.
+- Escapado y CSP, raster incrustado con encabezado concordante, sin SVG o solicitudes
+  externas. Ejemplos sintéticos mensual y de varios años con capturas descargables
+  en examples/history. Guía: docs/COMMERCIAL_HISTORY_REPORT.md.
+- Codex: 22/22 en Node24 y22 (17 nuevas +5 regresiones), tramo dirigido1/1;
+  TypeScript aprobado; Chromium1280/390 claro/oscuro/impresión y consulta inmutable.
+  La política local impide file://; bytes HTML probados offline en memoria, sin
+  eludirla. Evidencia inicial; apertura directa posteriormente confirmada por el
+  propietario sobre6a5cfbd, según la actualización anterior.
+- Sin datos personales ni fuentes reales, dependencias, infraestructura, IAM,
+  backend, retención o historial v2. Observación cerrada00014-vog y precondiciones
+  históricas intactas, defaults cerrados; sin despliegue/activación/merge.
+  Privacidad/custodia/costes, pagos/soporte, 13 moderados/pin tar, BUG05/seis TODO
+  y mejoras amplias del Planner continúan pendientes.
+
 # Comercial · PR51: cierre documental del guardado continuo en D
 
 - Evidencia del propietario sobre57f4259c44641fa1dffe7dbbe1708607fbca3970:
