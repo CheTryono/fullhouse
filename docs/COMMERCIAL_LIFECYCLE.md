@@ -1,5 +1,13 @@
 # Actividades, archivos y eliminación · issue #48 / PR #49
 
+**Cierre posterior PR50:** el propietario confirmó sobre15eec4e la eliminación local
+y remota del inventario vivo conocido de E y Auth, protección de las otras cuentas,
+Hosting habitual y retirada de cinco grants;00012-baf conservado.
+[Evidencia y límites](COMMERCIAL_ACCOUNT_ERASURE.md). Las menciones a E pendiente
+en este documento describen el estado histórico de PR49, no el cierre actual.
+No se acredita eliminación de copias del proveedor ni se autorizan externos.
+
+
 Implementación opt-in, **cerrada por defecto**. Base de la PR: main
 `da78665737b00600502a1fd8dd586ef84bb5cdc6`. No autoriza desplegar, abrir cuentas,
 modificar IAM ni ejecutar mantenimiento real. `app.tsx`, `app.js`, GitHub Pages,

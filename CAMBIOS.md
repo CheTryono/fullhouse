@@ -1,3 +1,70 @@
+# Comercial · PR50: cierre documental de aceptación real E
+
+- Propietario: emuladores2/2 sobre81371c3, Node24.22.1; cliente15eec4e con informe
+  autenticado en error/sin Planner, cancelación y aceptación positiva comprobadas.
+- Local: local-account-erasure-confirmed, remainingWorkRecords:0, verifiedEpochs:1,
+  enumerationComplete:true en fullhouse-private-beta-v1; plan
+  f6fb89eeab360aaec6f79f7e1d7856ddcc07803667a939ef839f4329d35a35c4.
+- Remoto: manifiesto v3 9d62a1cd554ec6f8b5a3975fae726faaec18d843d602c8da575a04be138b1b60,
+  4 objetos/2741 bytes/17 documentos/0 globales adicionales; toolHash original,
+  solicitud vigente/precondiciones y consentimiento independiente en cada fase.
+  synthetic-E-erasure-verified:0 objetos/0 documentos/Auth ausente/protegidos intactos.
+  Solo prueba mínima/tombstone conservados, sin acreditar borrado de copias proveedor.
+- Hosting habitual13 restaurado/comparado. erasure-temporary-iam-revocation-verified:
+  cinco asignaciones retiradas, roles/identidad conservados y runtime sin modificar.
+  Backend cerrado00012-baf intacto. Sin inferir ahorro de factura o custodia permanente.
+- Evidencia atribuida al propietario, separada de pruebas previas de Codex. Solo
+  documentación: no se repiten pruebas/operaciones ni cambian código/datos/servicios.
+  PR lista para revisión/fusión del propietario, no merge ni externos autorizados.
+  Privacidad/plazos, UX/informes, pagos/soporte/dependencias/costes, BUG05/seis TODO
+  pendientes. Guía: docs/COMMERCIAL_ACCOUNT_ERASURE.md.
+
+# Comercial · PR50: confirmación e informe sin Planner montado
+
+- Incidencia del propietario sobre81371c3: manifiesto E y cliente temporal preparados,
+  backend00012 cerrado,9 copias/una base/0 bytes, exportación correcta; confirmación
+  e informe seguro no funcionaban. No hubo borrado local demostrado.
+- Confirmación local accesible en página principal, sin depender del iframe ni de
+  session.ready: Cancelar/Escape, cuenta/proyecto, validación de identidad/ámbito,
+  cancelación por cambio de sesión y mensajes explícitos. Sin consentimiento no borra.
+- Informe seguro conectado a la sesión en vez de onPlanner; funciona en error remoto,
+  declara remoteReady/plannerMounted y rechaza descargas de la cuenta anterior.
+- Chromium1280/390 sin Planner con beta.ts real y servicios sintéticos: cancelación,
+  positivo, comprobación/reportes/logout, sesión/ámbito y D/v1/alias preservados;
+  regresión con Planner también aprobada. TypeScript/build cerrado correctos.
+- Solo cliente/pruebas/documentación. toolHash idéntico
+  5b203405788bd1c67a465e4b4e2528c8a1379f2f2597f0801307273c4ad82276;
+  manifiesto/solicitud/base00012 conservados. No se renueva vigencia/autorización
+  por mantener ese hash. Sin Firebase real, IAM, deploy, eliminación o merge.
+  Guía: docs/COMMERCIAL_ACCOUNT_ERASURE.md.
+
+# Comercial · preparación de aceptación de eliminación sintética E
+
+- Base main918051b/PR49, rama feat/commercial-account-erasure-acceptance. Proveedor
+  operativo revisado00012-baf/ad46 con00010 conservado como HISTORICAL_00010;
+  proveedores históricos intactos, planes/consentimientos nuevos obligatorios.
+- Runner Node22 E-only, config privada/E+A/B/C/D, guardias antes/después,
+  solicitud vigente24h al iniciar, manifiesto técnico v3 reanudable por32 filas.
+  Incluye archivos/fotos/revisiones/recibos y metadatos globales propios; Auth al final.
+  Conserva solo tombstone/prueba acotada y agregados, sin reiniciar contadores.
+- Reconﬁrmación explícita con Auth<5min, solicitud anterior inmutable/copia local,
+  nuevo ID durable antes de enviar y reintento por el mismo ID. Sin cambiar fechas.
+  Si hace falta ventana de solicitud, candidato E-only/lectura, sin abrir escrituras;
+  otro cierre observado requiere su hash aprobado y manifiesto nuevo.
+- Eliminación local relee la ausencia de registros de trabajo (solo epoch), informe
+  seguro descargable de alcance/huellas; nueve copias anteriores son evidencia,
+  no un plan reutilizable ni garantía de respaldo del contenido remoto.
+- IAM no aplicado: identidad existente, cuatro roles reutilizados, cinco bindings;
+  nuevo rol get/delete de objetos solo si falta evita reotorgar create. Sin grants
+  runtime/Owner/Editor/claves, con comandos de retirada exactos.
+- Codex:75/75 focalizados Node24/22; tras ajustes finales40/40 motor/runner (incluye
+  11 nuevos), se solapan. Chromium1280/390,0 errores/red interceptada, TypeScript
+  y build web cerrado11 archivos. Dos emuladores nuevos pendientes por descarga
+  Firestore1.22.0 fallida; no se repiten ensayos históricos ni suites generales.
+- Sin Firebase real, despliegues, IAM, renovación Premium, eliminación real o merge.
+  User externos, privacidad/prueba mínima, UX/informes, pagos/soporte/dependencias y
+  costes siguen pendientes. Guía: docs/COMMERCIAL_ACCOUNT_ERASURE.md.
+
 # Comercial · PR49: aceptación local verificada y cierre documental
 
 - Evidencia del propietario sobre7c4e67a999b8309e49a100bee2d1b9ac2545245c:

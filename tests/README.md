@@ -1,5 +1,86 @@
 # Base de regresión de Fullhouse
 
+## PR50 · cierre real de aceptación del propietario
+
+**Evidencia del propietario, no pruebas nuevas de Codex:** emuladores2/2 sobre81371c3,
+Node24.22.1. Cliente15eec4e: informe autenticado en error sin Planner, cancelación y
+positivo satisfactorios. Eliminación local local-account-erasure-confirmed,
+remainingWorkRecords:0/verifiedEpochs:1/enumerationComplete:true en
+fullhouse-private-beta-v1; plan
+`f6fb89eeab360aaec6f79f7e1d7856ddcc07803667a939ef839f4329d35a35c4`.
+Manifiesto v3 `9d62a1cd554ec6f8b5a3975fae726faaec18d843d602c8da575a04be138b1b60`:
+4 objetos/2741 bytes/17 documentos/0 globales adicionales. toolHash original,
+solicitud vigente y precondiciones conservados; fases objects/documents/verify/complete
+con consentimientos independientes. Verificación synthetic-E-erasure-verified:
+objetos0/documentos0/authAbsent:true/protectedUnchanged:true; prueba mínima/tombstone.
+Hosting habitual13 comparado; cinco grants retirados y verificados, roles/identidad
+conservados/runtime sin cambios; backend cerrado00012-baf.
+
+[Resultados completos y límites](../docs/COMMERCIAL_ACCOUNT_ERASURE.md).
+Solo inventario vivo conocido+Auth: no acredita eliminación de copias del proveedor,
+otros perfiles/dispositivos/exportaciones, custodia permanente ni ahorro de factura.
+No se repite ninguna prueba/compilación/auditoría/operación real en este cierre.
+Las verificaciones de Codex siguientes son históricas y conservan su atribución.
+Usuarios externos no autorizados; BUG05/seis TODO y pendientes comerciales permanecen.
+
+
+## PR50 · corrección de cliente con backend cerrado
+
+Incidencia real comunicada por el propietario sobre81371c3: no había Planner ni
+confirmación local/informe seguro; manifiesto remoto conservado. **Codex no repite
+ninguna operación real**. Nueva reproducción Chromium falló antes del parche por
+ausencia de diálogo, y pasó después en1280/390 con beta.ts/workspace reales,
+Auth/backend sintéticos, IndexedDB nativo y red interceptada:
+consentimiento ausente, cancelar/Escape sin borrado, error sin Planner, informe,
+sesión/ámbito, positivo/verificación local/informe/logout y D/v1/alias conservados.
+0 errores JS. Regresión con Planner montado también aprobada en1280/390.
+TypeScript y compilación beta cerrada aprobados. No suites generales, emuladores
+backend o auditorías repetidas; no Firefox/WebKit/teléfonos físicos.
+
+```sh
+npm run check:remote-client
+node tests/browser/erasure-closed-client.cjs
+node tests/browser/lifecycle.cjs
+```
+
+toolHash confirmado idéntico antes/después:
+`5b203405788bd1c67a465e4b4e2528c8a1379f2f2597f0801307273c4ad82276`.
+[Alcance, precondiciones y aceptación cliente](../docs/COMMERCIAL_ACCOUNT_ERASURE.md).
+La existencia de un manifiesto no acredita ejecución ni autoriza el borrado real.
+
+
+## Aceptación E · preparación posterior a PR49
+
+[Contrato/comandos/consentimientos](../docs/COMMERCIAL_ACCOUNT_ERASURE.md).
+No hay operaciones Firebase reales de Codex. Se reutiliza la evidencia del
+propietario PR49 (incluida preparación/exportación9 copias) sin volver a ejecutarla.
+
+- Node24.22.1 y22.23.5:75/75 focalizados en el primer conjunto. Después de los
+  ajustes de manifest/allowlist:40/40 en el subconjunto motor/runner/transport,
+  incluidos11 casos nuevos; los conteos se solapan.
+- Cubiertos: base00012/historia00010, UID/plan/consentimiento, caducidad sin cambiar
+  fecha, reconfirmación/ID anterior, scopes globales, interrupción/generación,
+  Auth al final, counters/ABCD, IAM, candidato E-only y cierre posterior aprobado.
+- Chromium1280/390: nueva reconfirmación con copia anterior, borrado local sintético
+  y reporte de ausencia posterior, otra cuenta/v1 intactos;0 errores JS/red interceptada.
+- TypeScript cliente y compilación web cerrada11 archivos aprobados.
+- **Emuladores:** el intento histórico de Codex falló descargando Firestore1.22.0
+  antes de tests; posteriormente el propietario confirmó2/2 sobre81371c3,
+  Node24.22.1. Es evidencia diferente de los3/3 PR49 y no se repite aquí.
+
+```sh
+npm run test:account-erasure
+npm run test:account-erasure:emulator
+npm run plan:account-erasure
+npm run plan:account-erasure:iam
+```
+
+En esa preparación de Codex, runtime/backend/proveedor/planes se verificaron
+solo de forma sintética/offline; el cierre real del propietario consta arriba.
+No suites generales/auditorías repetidas ni Firefox/WebKit/teléfonos físicos.
+BUG05/seis TODO,13 moderados dev/pin tar se conservan. No nuevas dependencias.
+
+
 ## PR49 · cierre real y corrección de IndexedDB
 
 Propietario sobrec417aaeee65a4c9f9d319e4c82c5cf39a8e3c173: custodia3/3 emuladores,

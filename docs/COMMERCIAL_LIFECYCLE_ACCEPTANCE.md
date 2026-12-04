@@ -1,5 +1,13 @@
 # PR49 · aceptación de retención y custodia D/E
 
+**Cierre posterior PR50:** el propietario confirmó sobre15eec4e la eliminación local
+y remota del inventario vivo conocido de E y Auth, protección de las otras cuentas,
+Hosting habitual y retirada de cinco grants;00012-baf conservado.
+[Evidencia y límites](COMMERCIAL_ACCOUNT_ERASURE.md). Las menciones a E pendiente
+en este documento describen el estado histórico de PR49, no el cierre actual.
+No se acredita eliminación de copias del proveedor ni se autorizan externos.
+
+
 **Todo cerrado por defecto. Ninguna operación real realizada por Codex.** Este
 procedimiento requiere autorización independiente para IAM, crear D/E, desplegar,
 publicar Hosting, admitir/activar, conceder Premium, avisar y eliminar físicamente.
