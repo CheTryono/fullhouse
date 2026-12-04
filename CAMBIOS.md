@@ -1,3 +1,22 @@
+# Comercial · PR50: confirmación e informe sin Planner montado
+
+- Incidencia del propietario sobre81371c3: manifiesto E y cliente temporal preparados,
+  backend00012 cerrado,9 copias/una base/0 bytes, exportación correcta; confirmación
+  e informe seguro no funcionaban. No hubo borrado local demostrado.
+- Confirmación local accesible en página principal, sin depender del iframe ni de
+  session.ready: Cancelar/Escape, cuenta/proyecto, validación de identidad/ámbito,
+  cancelación por cambio de sesión y mensajes explícitos. Sin consentimiento no borra.
+- Informe seguro conectado a la sesión en vez de onPlanner; funciona en error remoto,
+  declara remoteReady/plannerMounted y rechaza descargas de la cuenta anterior.
+- Chromium1280/390 sin Planner con beta.ts real y servicios sintéticos: cancelación,
+  positivo, comprobación/reportes/logout, sesión/ámbito y D/v1/alias preservados;
+  regresión con Planner también aprobada. TypeScript/build cerrado correctos.
+- Solo cliente/pruebas/documentación. toolHash idéntico
+  5b203405788bd1c67a465e4b4e2528c8a1379f2f2597f0801307273c4ad82276;
+  manifiesto/solicitud/base00012 conservados. No se renueva vigencia/autorización
+  por mantener ese hash. Sin Firebase real, IAM, deploy, eliminación o merge.
+  Guía: docs/COMMERCIAL_ACCOUNT_ERASURE.md.
+
 # Comercial · preparación de aceptación de eliminación sintética E
 
 - Base main918051b/PR49, rama feat/commercial-account-erasure-acceptance. Proveedor

@@ -22,6 +22,7 @@ export interface WorkspaceOptions {
  basePath?:string;
  create:(uid:string,current:()=>any)=>Promise<{session:RemoteSession;store:DurableWorkStore;active:()=>boolean}>;
  images?:(session:RemoteSession)=>boolean;
+ onSession?:(context:{session:RemoteSession;store:DurableWorkStore;active:()=>boolean;hasPlanner:()=>boolean})=>void;
  onPlanner?:(context:{planner:any;session:RemoteSession;store:DurableWorkStore;frame:HTMLIFrameElement;active:()=>boolean;busy:()=>boolean;confirm:(title:string,text:string,label:string)=>Promise<boolean>;reload:()=>void})=>void;
 }
 export function startPlannerWorkspace(access:Promise<AuthPort>,options:WorkspaceOptions){
@@ -30,6 +31,7 @@ const message=document.getElementById('message')!,leases=new Map<string,Lease>()
 type Port=AuthPort;
 interface Lease {deletionDecision:''|ExportDecision;segmentCursor:SegmentCursor;segmentComplete:boolean;erasePlan:LocalErasurePlan|null;eraseReport:ReturnType<typeof localErasureDiagnostic>|null;eraseTabs:boolean;eraseExport:boolean;archiveSources:Revision[];archiveFrom:string;archiveTo:string;readerPlanner:any;reader:Revision|null;readerFrame:HTMLIFrameElement|null;recoveryOpen:boolean;active:()=>boolean;uid:string;frame:HTMLIFrameElement;session:RemoteSession;store:DurableWorkStore;drafts:DraftCheckpoints|null;draftRows:DraftRow[];photoRows:PhotoRow[];volatile:Map<string,{file:File;context:PhotoRow['context']}>;legacy:Array<{op:string;raw:string}>;legacyIssue:string;planner:any;tasks:number;resolvers:Array<()=>void>;loaded:boolean;revisionDraft:string;confirming:boolean;revisions:Array<{revisionId:string;sequence:number;createdAtMs:number}>;cursor:string|null}
 let port:Port,current:Lease|null=null,epoch=0,uiBusy=false;
+let pendingConfirmation:{lease:Lease;cancel:()=>void}|null=null;
 const valid=(lease:Lease)=>current===lease&&port.user?.uid===lease.uid&&port.user.emailVerified===true&&lease.active();
 function button(text:string,run:()=>void,disabled=false){const b=document.createElement('button');b.type='button';b.className='btn secondary';b.textContent=text;b.disabled=disabled;b.onclick=run;return b;}
 function download(name:string,raw:string,mime='application/json'){const a=document.createElement('a'),url=URL.createObjectURL(new Blob([raw],{type:mime}));a.href=url;a.download=name;document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),2000);}
@@ -45,7 +47,29 @@ const legacyBlocked=(l:Lease)=>l.legacyIssue||(l.legacy.length?'Hay candidatos 3
 async function act(run:()=>Promise<void>,working=''){if(uiBusy)return;uiBusy=true;message.textContent=working;render();try{await run();}catch(e){message.textContent=(e as Error).message;}finally{uiBusy=false;render();}}
 function mount(lease:Lease){if(!lease.loaded&&lease.session.ready){lease.loaded=true;lease.frame.src=(options.basePath||'/')+'planner.html';root.append(lease.frame);}}
 function refreshPlanner(lease:Lease){if(lease.planner&&!lease.planner.hasUnsavedChanges()){lease.planner.close(true);lease.planner.retryLocalLoad();}}
-async function confirm(lease:Lease,title:string,text:string,label:string){if(!lease.planner)return false;if(lease.reader){lease.reader=null;render();}lease.confirming=true;const answer=lease.planner.askConfirm(title,text,label);lease.frame.inert=false;lease.frame.scrollIntoView({block:'center'});try{return valid(lease)&&await answer&&valid(lease);}finally{lease.confirming=false;render();}}
+const sameScope=(lease:Lease)=>valid(lease)&&lease.session.uid===lease.uid&&lease.store.uid===lease.uid&&lease.session.project===lease.store.project;
+function sessionHooks(lease:Lease){options.onSession?.({session:lease.session,store:lease.store,active:()=>sameScope(lease),hasPlanner:()=>!!lease.planner});}
+function parentConfirmation(lease:Lease,title:string,text:string,label:string):Promise<boolean>{
+ if(pendingConfirmation)throw Error('Termina o cancela la confirmación anterior.');
+ const dialog=document.createElement('dialog'),heading=document.createElement('h2'),body=document.createElement('p'),scope=document.createElement('p'),cancel=button('Cancelar',()=>finish(false)),accept=button(label,()=>finish(true)),prior=document.activeElement;
+ heading.id='fullhouse-account-confirm-title';heading.textContent=title;body.id='fullhouse-account-confirm-text';body.textContent=text;scope.id='fullhouse-account-confirm-scope';scope.textContent='Cuenta: '+(port.user?.email||'cuenta autenticada')+' · Ámbito: '+lease.session.project;
+ dialog.setAttribute('aria-labelledby',heading.id);dialog.setAttribute('aria-describedby',body.id+' '+scope.id);dialog.setAttribute('aria-modal','true');dialog.dataset.accountConfirmation='true';Object.assign(dialog.style,{maxWidth:'min(36rem, calc(100vw - 2rem))',padding:'1.25rem',borderRadius:'12px',overflowWrap:'anywhere'});dialog.append(heading,body,scope,cancel,accept);cancel.autofocus=true;
+ let settle:(value:boolean)=>void,done=false;const answer=new Promise<boolean>(resolve=>{settle=resolve;});
+ function finish(value:boolean){if(done)return;done=true;pendingConfirmation=null;dialog.oncancel=null;dialog.onclose=null;try{if(dialog.open)dialog.close();}catch{}dialog.remove();if(sameScope(lease)&&prior instanceof HTMLElement&&prior.isConnected)prior.focus();settle(value);}
+ pendingConfirmation={lease,cancel:()=>finish(false)};dialog.oncancel=event=>{event.preventDefault();finish(false);};dialog.onclose=()=>finish(false);document.body.append(dialog);
+ try{dialog.showModal();cancel.focus();}catch{finish(false);throw Error('No se pudo abrir la confirmación. No se autorizó ninguna eliminación.');}return answer;
+}
+async function confirm(lease:Lease,title:string,text:string,label:string,independent=false){
+ if(!sameScope(lease))throw Error('La sesión o el ámbito cambió. No se autorizó la acción; vuelve a comprobar tu cuenta.');
+ lease.confirming=true;let accepted=false;
+ try{
+  if(independent||!lease.planner)accepted=await parentConfirmation(lease,title,text,label);
+  else{if(lease.reader){lease.reader=null;render();}const answer=lease.planner.askConfirm(title,text,label);lease.frame.inert=false;lease.frame.scrollIntoView({block:'center'});accepted=await answer;}
+  if(!sameScope(lease))throw Error('La sesión o el ámbito cambió. No se autorizó la acción para la cuenta anterior.');
+  if(!accepted)message.textContent='Acción cancelada. No se eliminaron copias ni se autorizó la modificación.';return accepted;
+ }finally{lease.confirming=false;render();}
+}
+
 function render(){
   status.setAttribute('aria-busy',String(uiBusy));
   const recoveryOpen=current?.recoveryOpen||false;
@@ -117,7 +141,7 @@ function render(){
     if(lease.erasePlan){const plan=lease.erasePlan,p=document.createElement('p');p.textContent='Eliminación local: '+plan.records+' copias en '+plan.databases.length+' bases; '+plan.photoBytes+' bytes de originales. No elimina nube, otras cuentas ni fullhouse-v01. '+(plan.enumerationComplete?'':'Solo se pudo inspeccionar la base actual; otras bases no verificadas.');status.append(p);
      status.append(button('Descargar copias locales antes de eliminar',()=>{void act(async()=>{download('fullhouse-recuperacion-local-privada.json',await exportLocalErasure(plan));message.textContent='Descarga de recuperación solicitada. Comprueba el archivo antes de aceptar su custodia; no se eliminaron datos.';},'Preparando la exportación local… No cierres la página.');},disabled));
      for(const [field,text]of [['eraseTabs','He cerrado las otras pestañas de esta cuenta'],['eraseExport','He conservado mis copias o renuncio expresamente a conservarlas']] as const){const label=document.createElement('label'),checkbox=document.createElement('input');checkbox.type='checkbox';checkbox.checked=lease[field];checkbox.onchange=()=>{lease[field]=checkbox.checked;};label.append(checkbox,text);status.append(label);}
-     status.append(button('Eliminar copias locales revisadas',()=>{void act(async()=>{if(!lease.eraseTabs||!lease.eraseExport)throw Error('Confirma cierre de pestañas y conservación o renuncia antes de eliminar.');if(!await confirm(lease,'Eliminar copias locales de esta cuenta','Eliminará candidatos, borradores y originales de los ámbitos revisados de esta cuenta en este navegador. No elimina nube, otras cuentas ni el Planner local anterior.','Eliminar copias locales'))return;lease.drafts?.pause();try{const result=await executeLocalErasure(plan,{consent:true,otherTabsClosed:true,active:()=>valid(lease),storage:localStorage});download('fullhouse-eliminacion-local-comprobacion.json',JSON.stringify({format:'fullhouse-local-erasure-report-v1',version:1,source:'client-observation',uidHash:await digest(lease.uid),planHash:plan.planHash,...result}));for(const l of [...leases.values(),...retired])if(l.uid===lease.uid){l.drafts?.pause();l.store.close();l.frame.remove();l.readerFrame?.remove();leases.delete(l.uid);retired.delete(l);}current=null;await port.logout();message.textContent=(result.enumerationComplete?'Copias locales revisadas eliminadas. ':'Ámbito actual eliminado; otras bases no verificadas. ')+'Sesión cerrada. Otros dispositivos y exportaciones no se borraron.';}catch(e){lease.drafts?.resume();lease.erasePlan=null;throw e;}});},disabled));
+     status.append(button('Eliminar copias locales revisadas',()=>{void act(async()=>{if(!lease.eraseTabs||!lease.eraseExport)throw Error('Confirma cierre de pestañas y conservación o renuncia antes de eliminar.');if(!await confirm(lease,'Eliminar copias locales de esta cuenta','Eliminará candidatos, borradores y originales de los ámbitos revisados de esta cuenta en este navegador. No elimina nube, otras cuentas ni el Planner local anterior.','Eliminar copias locales',true))return;lease.drafts?.pause();try{const result=await executeLocalErasure(plan,{consent:true,otherTabsClosed:true,active:()=>valid(lease),storage:localStorage});download('fullhouse-eliminacion-local-comprobacion.json',JSON.stringify({format:'fullhouse-local-erasure-report-v1',version:1,source:'client-observation',uidHash:await digest(lease.uid),planHash:plan.planHash,...result}));for(const l of [...leases.values(),...retired])if(l.uid===lease.uid){l.drafts?.pause();l.store.close();l.frame.remove();l.readerFrame?.remove();leases.delete(l.uid);retired.delete(l);}current=null;await port.logout();message.textContent=(result.enumerationComplete?'Copias locales revisadas eliminadas. ':'Ámbito actual eliminado; otras bases no verificadas. ')+'Sesión cerrada. Otros dispositivos y exportaciones no se borraron.';}catch(e){lease.drafts?.resume();lease.erasePlan=null;throw e;}});},disabled));
     }
   }
   const recovery=document.createElement('details'),summary=document.createElement('summary');recovery.open=recoveryOpen;summary.textContent='Recuperación local y borradores';summary.onclick=event=>{event.preventDefault();lease.recoveryOpen=!lease.recoveryOpen;render();};recovery.append(summary);status.append(recovery);
@@ -183,19 +207,20 @@ document.getElementById('logout')!.onclick=()=>{void act(async()=>{
 window.addEventListener('beforeunload',e=>{if([...leases.values(),...retired].some(l=>l.session.hasPending||l.tasks||l.volatile.size||l.drafts?.unprotected||l.planner?.hasUnsavedChanges())){e.preventDefault();e.returnValue='';}});
 const flush=()=>{for(const l of [...leases.values(),...retired])void l.drafts?.flush();};window.addEventListener('pagehide',flush);document.addEventListener('visibilitychange',()=>{if(document.hidden)flush();});
 void access.then(value=>{
-  port=value;port.watch(user=>{void openUser(user).catch(()=>{message.textContent='No pudimos comprobar la cuenta o abrir su almacén. No se cargaron ejemplos ni datos locales.';});},()=>{current=null;render();message.textContent='No pudimos comprobar la sesión; los borradores anteriores siguen aislados.';});
+  port=value;port.watch(user=>{void openUser(user).catch(()=>{message.textContent='No pudimos comprobar la cuenta o abrir su almacén. No se cargaron ejemplos ni datos locales.';});},()=>{pendingConfirmation?.cancel();current=null;render();message.textContent='No pudimos comprobar la sesión; los borradores anteriores siguen aislados.';});
   async function openUser(user:Port['user']){
+    pendingConfirmation?.cancel();
     const token=++epoch;current=null;const account=document.getElementById('account-summary');if(account)account.textContent=user?.emailVerified?'Cuenta conectada: '+user.email:'Sin cuenta verificada conectada.';for(const l of [...leases.values(),...retired]){void l.drafts?.flush();if(l.erasePlan){cancelLocalErasure(l.erasePlan);l.erasePlan=null;}l.frame.hidden=true;l.frame.inert=true;if(l.readerFrame)l.readerFrame.hidden=true;/* Keep leases until page close: timers and IDB operations may still own work. */}login.hidden=!!user?.emailVerified;status.replaceChildren();
     if(!user?.emailVerified){message.textContent=user?'Verifica tu correo antes de abrir el planificador.':options.commercial?'Accede con tu cuenta invitada a la beta privada.':'Accede con una de las dos cuentas de ensayo verificadas.';return;}
     let lease=leases.get(user.uid);
-    if(lease&&lease.active()){current=lease;for(const resolve of lease.resolvers.splice(0))resolve();render();return;}
+    if(lease&&lease.active()){current=lease;sessionHooks(lease);for(const resolve of lease.resolvers.splice(0))resolve();render();return;}
     if(lease){retired.add(lease);leases.delete(user.uid);}
     const remote=await options.create(user.uid,()=>port.user);
     if(token!==epoch||port.user!==user)return;
     const frame=document.createElement('iframe');frame.className='planner-frame';frame.title=options.commercial?'Fullhouse · tu planificador':'Planificador remoto de laboratorio';frame.hidden=true;
     lease={deletionDecision:'',segmentCursor:{after:null,throughSequence:null},segmentComplete:false,erasePlan:null,eraseReport:null,eraseTabs:false,eraseExport:false,archiveSources:[],archiveFrom:'',archiveTo:'',readerPlanner:null,reader:null,readerFrame:null,recoveryOpen:false,active:remote.active,uid:user.uid,frame,planner:null,tasks:0,resolvers:[],loaded:false,revisionDraft:'',confirming:false,revisions:[],cursor:null,session:remote.session,store:remote.store,drafts:null,draftRows:[],photoRows:[],volatile:new Map(),legacy:[],legacyIssue:'Comprobando las copias locales anteriores…'};
     const owned=lease;
-    leases.set(user.uid,lease);current=lease;
+    leases.set(user.uid,lease);current=lease;sessionHooks(lease);
     lease.session.onChange(()=>{if(valid(owned))render();});
     void lease.session.open().then(async()=>{await copies(owned);if(token===epoch&&valid(owned)){mount(owned);render();}}).catch(()=>{if(valid(owned)){message.textContent='No se pudo abrir IndexedDB; no se habilitan escrituras. Conservamos las fuentes.';render();}});
   }

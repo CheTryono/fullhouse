@@ -1,5 +1,30 @@
 # Base de regresión de Fullhouse
 
+## PR50 · corrección de cliente con backend cerrado
+
+Incidencia real comunicada por el propietario sobre81371c3: no había Planner ni
+confirmación local/informe seguro; manifiesto remoto conservado. **Codex no repite
+ninguna operación real**. Nueva reproducción Chromium falló antes del parche por
+ausencia de diálogo, y pasó después en1280/390 con beta.ts/workspace reales,
+Auth/backend sintéticos, IndexedDB nativo y red interceptada:
+consentimiento ausente, cancelar/Escape sin borrado, error sin Planner, informe,
+sesión/ámbito, positivo/verificación local/informe/logout y D/v1/alias conservados.
+0 errores JS. Regresión con Planner montado también aprobada en1280/390.
+TypeScript y compilación beta cerrada aprobados. No suites generales, emuladores
+backend o auditorías repetidas; no Firefox/WebKit/teléfonos físicos.
+
+```sh
+npm run check:remote-client
+node tests/browser/erasure-closed-client.cjs
+node tests/browser/lifecycle.cjs
+```
+
+toolHash confirmado idéntico antes/después:
+`5b203405788bd1c67a465e4b4e2528c8a1379f2f2597f0801307273c4ad82276`.
+[Alcance, precondiciones y aceptación cliente](../docs/COMMERCIAL_ACCOUNT_ERASURE.md).
+La existencia de un manifiesto no acredita ejecución ni autoriza el borrado real.
+
+
 ## Aceptación E · preparación posterior a PR49
 
 [Contrato/comandos/consentimientos](../docs/COMMERCIAL_ACCOUNT_ERASURE.md).

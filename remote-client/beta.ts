@@ -22,6 +22,7 @@ async function start(){
   let password:HTMLInputElement|undefined;if(mode==='resetPassword'){password=document.createElement('input');password.type='password';password.autocomplete='new-password';password.minLength=8;password.maxLength=128;password.placeholder='Nueva contraseña';password.setAttribute('aria-label','Nueva contraseña');$('account-actions').append(password);}
   $('login').hidden=true;$('account-actions').append(finish);finish.onclick=()=>{void(async()=>{try{finish.disabled=true;if(mode==='verifyEmail')await port.apply(code);else if(mode==='resetPassword'&&password&&password.value.length>=8){await port.resetEmail(code);await port.confirmReset(code,password.value);await port.logout();}else throw Error('Enlace o contraseña no compatibles.');history.replaceState(null,'',location.pathname);$('message').textContent='Operación completada. Vuelve al acceso de Fullhouse.';if(password)password.value='';password?.remove();finish.textContent='Volver al acceso';finish.onclick=()=>location.replace(location.pathname);}catch(e){$('message').textContent=authError(e);}finally{finish.disabled=false;}})();};return;
  }
+ $('safe-report').onclick=()=>{$('message').textContent='Inicia sesión con una cuenta verificada para descargar su comprobación.';};
  const run=async(fn:()=>Promise<unknown>)=>{try{await fn();}catch(e){$('message').textContent=authError(e);}finally{(document.getElementById('password') as HTMLInputElement).value='';}};
  $('register').onclick=()=>{const email=$('email') as HTMLInputElement,password=$('password') as HTMLInputElement;if(!email.reportValidity())return;if(password.value.length<8){$('message').textContent='La contraseña debe tener al menos ocho caracteres.';return;}void run(async()=>{await port.register(email.value.trim(),password.value);await port.verification();$('message').textContent='Cuenta creada. Verifica el correo; el acceso a datos requiere una invitación del administrador.';});};
  $('reset-password').onclick=()=>{const email=$('email') as HTMLInputElement;if(email.reportValidity())void run(async()=>{await port.reset(email.value.trim());$('message').textContent='Si existe una cuenta, recibirás el enlace de recuperación.';});};
@@ -36,10 +37,14 @@ async function start(){
   },factory,fetch,undefined,true,undefined,true,c.lifecycle===true);
   try{views.set(workspace.session,{status:await workspace.beta!.status(),api:workspace.beta});}catch(e){views.set(workspace.session,{status:null,api:workspace.beta});$('message').textContent=(e as Error).message;}
   return workspace;
+ },onSession:ctx=>{
+  $('safe-report').onclick=()=>{if(!ctx.active()){$('message').textContent='La sesión cambió o terminó. No se descargó información de la cuenta anterior.';return;}
+   const entry=views.get(ctx.session);try{download(JSON.stringify({format:'fullhouse-private-beta-report-v1',source:'client-observations-owner-review-required',authenticatedSession:true,phase:ctx.session.phase,durable:ctx.session.durability,hasPending:ctx.session.hasPending,hasConfirmed:!!ctx.session.confirmed,remoteReady:ctx.session.ready,plannerMounted:ctx.hasPlanner(),plan:entry?.status?.tier??'unknown',writesEnabled:entry?.status?.writesEnabled??null,publicPlannerUntouched:true}));$('message').textContent='Descarga de comprobación solicitada. Es una observación del cliente, no una confirmación remota ni de eliminación.';}catch{$('message').textContent='No se pudo preparar la descarga; conserva las copias y vuelve a intentarlo.';}
+  };
  },onPlanner:ctx=>{
   let before=ctx.session.confirmed?.revisionId;ctx.session.onChange(()=>{if(ctx.active()&&ctx.session.phase==='confirmed'&&before!==ctx.session.confirmed?.revisionId){before=ctx.session.confirmed?.revisionId;const entry=views.get(ctx.session)!;void entry.api.status().then((s:any)=>{if(ctx.active())entry.status=s;}).catch(()=>{entry.status=null;});}});
   $('refresh-plan').onclick=()=>{const entry=views.get(ctx.session)!;void entry.api.status().then((s:any)=>{if(ctx.active()){entry.status=s;$('message').textContent=planText(s);}}).catch((e:Error)=>{$('message').textContent=e.message;});};
-  $('safe-report').onclick=()=>{if(!ctx.active())return;const entry=views.get(ctx.session)!;download(JSON.stringify({format:'fullhouse-private-beta-report-v1',source:'client-observations-owner-review-required',phase:ctx.session.phase,durable:ctx.session.durability,hasPending:ctx.session.hasPending,hasConfirmed:!!ctx.session.confirmed,plan:entry.status?.tier??'unknown',writesEnabled:entry.status?.writesEnabled??null,publicPlannerUntouched:true}));};
+
  }});
 }
 void start().catch(()=>{$('message').textContent='No se pudo iniciar Fullhouse. Contacta con soporte; no se importaron ni sobrescribieron datos.';});

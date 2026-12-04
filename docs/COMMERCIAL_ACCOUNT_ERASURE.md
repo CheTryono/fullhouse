@@ -4,6 +4,84 @@ Preparación sobre main `918051b` (PR49 fusionada). **Defaults cerrados.** Codex
 ha efectuado operaciones Firebase reales, IAM, despliegues, renovaciones ni borrados
 reales. Cada acción del procedimiento necesita autorización independiente.
 
+## Corrección del cliente durante la aceptación sobre81371c3
+
+**Evidencia del propietario:** el manifiesto remoto exclusivo de E se preparó y
+el cliente temporal se publicó con backend cerrado en00012-baf. Inventario local:
+9 copias/una base/0 bytes de originales; exportación correcta. La eliminación no
+se ejecutó: no apareció confirmación, y «Descargar comprobación segura» no respondía.
+No se añaden hashes de manifiesto ni resultados de borrado que no fueron comunicados.
+
+Causas de integración: `confirm()` dependía de `lease.planner`, pero `session.ready`
+podía seguir false tras el rechazo remoto; `safe-report` se registraba en onPlanner.
+El parche cliente usa para eliminación local un `<dialog>` nativo en la página
+principal, con título/descripción/cuenta/proyecto, foco inicial en Cancelar y Escape.
+No monta el Planner para autorizar la acción. Revalida UID/proyecto/almacén antes y
+después de confirmar; cambio de sesión cancela y exige revisar la cuenta. Falta de
+consentimiento y cancelación tienen mensajes visibles. Si no puede abrir el diálogo,
+se detiene en vez de asumir aceptación.
+
+La comprobación segura se vincula a la sesión activa mediante onSession, también
+en estado remoto error. Añade authenticatedSession/remoteReady/plannerMounted,
+sin contenidos/UID/tokens. No descarga información de una sesión anterior al salir.
+Es una observación del cliente, no una prueba independiente de autorización remota.
+
+**toolHash antes y después, idéntico:**
+`5b203405788bd1c67a465e4b4e2528c8a1379f2f2597f0801307273c4ad82276`.
+No se modifican scripts del ejecutor, backend, configuración, IAM, dependencias,
+solicitud, identidad cerrada o datos reales. El manifiesto no se invalida por este
+parche cliente; no se vuelve a preparar por rutina. Sigue sujeto a sus hashes,
+consentimientos, edad de solicitud, generación/estado y demás precondiciones: **hash
+idéntico no renueva una autorización ni hace vigente una solicitud caducada**.
+La compilación cliente y los planes que la incluyan sí pueden tener huellas nuevas;
+no sustituir con ellas la release backend cerrada ni el hash del ejecutor.
+
+Pruebas de Codex, sin Firebase real: reproducción previa sin diálogo en Chromium;
+corregido en1280/390 con beta.ts y workspace reales, puertos de Auth/backend
+sintéticos y toda la red interceptada. Se comprueban consentimientos, cancelación,
+error sin Planner, informe seguro, cambio de sesión/ámbito, positivo, ausencia local,
+informe final/logout y D/v1/alias preservados;0 errores JS. La regresión con Planner
+montado también pasa en ambos tamaños. TypeScript y compilación beta cerrada
+aprobados. No se repiten emuladores, suites generales o auditorías históricas.
+
+### Reanudar únicamente la aceptación cliente
+
+1. Revisar este commit. Solo tras autorización de Hosting, reconstruir/publicar el
+   cliente corregido usando una **salida nueva** y la configuración pública privada
+   existente (procedimiento de publicación de PR49). Recargar los recursos del cliente
+   en el mismo perfil, **sin borrar datos del sitio**. No desplegar Functions, renovar
+   Premium, cambiar IAM, abrir escrituras ni ejecutar otro preview remoto.
+2. En el mismo perfil/origen y cuenta E, el error remoto con backend cerrado es
+   esperado. «Descargar comprobación segura» debe descargar el JSON con phase:error,
+   remoteReady:false/plannerMounted:false si no montó el Planner. Sin datos privados.
+3. Preparar otra vista previa **local** y exportar. Verificar el alcance actual;
+   las nueve copias previas no autorizan un inventario distinto automáticamente.
+   Marcar los dos consentimientos, abrir la confirmación en la página principal y
+   cancelar/Escape primero. Esperado: mensaje de cancelación y copias conservadas.
+4. Solo bajo autorización local independiente, repetir y confirmar positivamente.
+   Esperado: comprobación posterior/remainingWorkRecords:0 en el alcance revisado,
+   descarga `fullhouse-eliminacion-local-comprobacion.json` y cierre de sesión.
+   Otro UID, v1 y alias conservados. Comunicar informes seguros/huellas/conteos,
+   nunca el paquete de recuperación privado. Ante fallo, no declarar rollback total.
+5. Conservar el manifiesto remoto original y la solicitud. Esta corrección **no
+   ejecuta ni autoriza** su fase física. Retirar/restaurar Hosting bajo autorización
+   separada; reanudar remoto solo con las precondiciones/consentimientos originales
+   todavía válidos o el procedimiento de renovación ya descrito, sin editar fechas.
+
+Verificación reproducible del parche (solo si se necesita repetirla):
+
+```sh
+npm run check:remote-client
+node tests/browser/erasure-closed-client.cjs
+node tests/browser/lifecycle.cjs
+node -p 'require("./scripts/lifecycle-maintenance.cjs").toolHash()'
+```
+
+El último comando es offline y debe coincidir con el hash anterior. Chromium y
+Playwright deben estar disponibles para los dos casos de navegador. Firefox/WebKit
+y teléfonos físicos no se declaran probados. La corrección real aún requiere la
+aceptación del propietario; las pruebas sintéticas no se atribuyen a Staging real.
+
 ## Evidencia reutilizada y contrato
 
 [PR49: evidencia del propietario](COMMERCIAL_LIFECYCLE_TRIAL_RESULTS.md): parche
