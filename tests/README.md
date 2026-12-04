@@ -1,3 +1,16 @@
+## Guardado continuo de beta privada
+
+`npm run test:async-save`: secuencia con candidato inmutable y snapshot posterior,
+CAS local, recibos, recarga, desconexión, acuse perdido, fallos IDB, permisos/cuotas,
+conflictos, cambio de cuenta y compatibilidad con paquetes anteriores.
+
+`npm run test:async-save:browser`: Planner real, IndexedDB y Web Locks nativos,
+servicio simulado y todas las URLs interceptadas. Chromium escritorio1280 y
+viewport móvil390: acciones rápidas, recarga en vuelo, última edición, exportación,
+conflicto, dos pestañas, fallo local, operaciones especiales y cuenta/local legado.
+No acredita Firebase real ni teléfonos físicos. Guía y aceptación pendiente:
+[COMMERCIAL_ASYNC_SAVE.md](../docs/COMMERCIAL_ASYNC_SAVE.md).
+
 # Base de regresión de Fullhouse
 
 ## PR50 · cierre real de aceptación del propietario

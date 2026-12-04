@@ -1,5 +1,10 @@
 # Comercial 3B.2 · persistencia durable y recuperación de trabajo
 
+Ampliación optativa posterior: [guardado continuo de beta privada](COMMERCIAL_ASYNC_SAVE.md).
+Permite nuevas acciones durante la red con secuencia durable; el protocolo original
+que se documenta abajo y sus evidencias históricas se conservan. Defaults cerrados;
+aceptación real del guardado continuo todavía pendiente.
+
 Base: PR #22 / `5955fb9`. Implementación exclusivamente en el laboratorio comercial v1. No se importa el motor histórico experimental, no se activa almacenamiento remoto en usuarios ni se cambia Pages o Staging.
 
 ## Implementación

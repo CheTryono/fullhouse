@@ -59,6 +59,18 @@ export class DurableWorkStore {
     await this.write(['journals'],'journal',(tx,fail)=>{const store=tx.objectStore('journals'),get=store.get(key);get.onsuccess=()=>{if(get.result&&(get.result.owner!==this.owner||get.result.raw!==raw)){fail(Error('La identidad local ya tiene otro contenido o propietario.'));return;}if(!get.result)store.add({key,owner:this.owner,raw});};});
     this.cache.set(key,raw);
   }
+  // Mutable queue only: compare against the actual transaction row, never the
+  // per-tab cache. Immutable pending/recovery journals retain persist() semantics.
+  async compareSequence(key:string,expected:string|null,raw:string):Promise<void>{
+    this.scoped(key);if(key!==this.prefix+'async-work')throw Error('Clave de secuencia incompatible.');
+    await this.write(['journals'],'sequence',(tx,fail)=>{const s=tx.objectStore('journals'),get=s.get(key);get.onsuccess=()=>{
+      if((get.result?.raw??null)!==expected||get.result&&get.result.owner!==this.owner){fail(Object.assign(Error('Otra pestaña cambió la secuencia local. Conserva y exporta esta copia antes de recargar.'),{code:'local-conflict'}));return;}
+      s.put({key,owner:this.owner,raw});
+    };});this.cache.set(key,raw);
+  }
+  async checkSequence(key:string,expected:string):Promise<void>{
+    this.scoped(key);await this.write(['journals'],'sequence-check',(tx,fail)=>{const get=tx.objectStore('journals').get(key);get.onsuccess=()=>{if(get.result?.owner!==this.owner||get.result?.raw!==expected)fail(Object.assign(Error('La secuencia local cambió en otra pestaña.'),{code:'local-conflict'}));};});
+  }
   async removePersisted(key:string,raw:string):Promise<void>{
     this.scoped(key);
     await this.write(['journals'],'remove',(tx,fail)=>{const store=tx.objectStore('journals'),get=store.get(key);get.onsuccess=()=>{if(get.result&&(get.result.owner!==this.owner||get.result.raw!==raw)){fail(Error('El candidato cambió; no se eliminará.'));return;}store.delete(key);};});this.cache.delete(key);

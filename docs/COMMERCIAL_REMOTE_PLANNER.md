@@ -1,5 +1,10 @@
 # Comercial 3B · integración asíncrona v1, solo laboratorio
 
+Ampliación optativa posterior: [guardado continuo de beta privada](COMMERCIAL_ASYNC_SAVE.md).
+Permite nuevas acciones durante la red con secuencia durable; el protocolo original
+que se documenta abajo y sus evidencias históricas se conservan. Defaults cerrados;
+aceptación real del guardado continuo todavía pendiente.
+
 **Continuación 3B.2:** el laboratorio utiliza ahora el [almacén durable comercial](COMMERCIAL_DURABLE_WORK.md)
 para candidatos, borradores y originales fotográficos. Las descripciones de
 localStorage/RAM y cifras siguientes documentan la entrega 3B fusionada; sus

@@ -1,3 +1,20 @@
+# Comercial · guardado continuo del Planner v1 en beta privada
+
+- Las acciones ordinarias pueden encadenarse mientras se confirma la red. Un
+  candidato enviado conserva ID/base/contenido/huella; el snapshot posterior se
+  agrupa y protege en IndexedDB, con promoción tras verificar el recibo anterior.
+- Una publicación en vuelo por cuenta/origen mediante Web Locks, comparación
+  transaccional local y CAS remoto. Sin mezcla destructiva: conflictos y fallos
+  conservan trabajo, exportación completa y recuperación explícita.
+- Estados de protección local/sincronización/confirmación/atención separados;
+  el Planner usa la última edición y no se recarga con respuestas antiguas.
+  Restauración, eliminación, importación y cambio de cuenta conservan barreras.
+- Pruebas focalizadas y guía en docs/COMMERCIAL_ASYNC_SAVE.md. Sin operaciones
+  reales, despliegue, activación, borrado o merge; base cerrada00012-baf intacta.
+  app.tsx/app.js, backend, reglas, IAM, dependencias, cuotas y datos preexistentes
+  no modificados. Pendientes aceptación real y límites de serialización/durabilidad
+  del navegador; BUG05/seis TODO y revisión comercial siguen abiertos.
+
 # Comercial · PR50: cierre documental de aceptación real E
 
 - Propietario: emuladores2/2 sobre81371c3, Node24.22.1; cliente15eec4e con informe

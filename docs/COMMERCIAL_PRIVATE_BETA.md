@@ -1,5 +1,10 @@
 # Beta privada del Planner v1 · issue #46
 
+Ampliación optativa posterior: [guardado continuo de beta privada](COMMERCIAL_ASYNC_SAVE.md).
+Permite nuevas acciones durante la red con secuencia durable; el protocolo original
+que se documenta abajo y sus evidencias históricas se conservan. Defaults cerrados;
+aceptación real del guardado continuo todavía pendiente.
+
 Cierre posterior de PR49 comunicado por el propietario: **remotev1-00012-baf**,
 código cerrado ad46; [identidad completa, evidencia y límites](COMMERCIAL_LIFECYCLE_TRIAL_RESULTS.md).
 La tabla00010 y los resultados PR47 siguientes son históricos; no se cambian los

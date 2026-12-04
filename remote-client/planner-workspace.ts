@@ -1,6 +1,6 @@
 import type {AuthPort} from '../auth/firebase';
 import {authError} from '../auth/errors';
-import {RemoteSession,JOURNAL_LIMIT,digest} from './session';
+import {RemoteSession,JOURNAL_LIMIT,SEQUENCE_LIMIT,digest} from './session';
 import {previewLocalErasure,executeLocalErasure,exportLocalErasure,cancelLocalErasure,localErasureDiagnostic,LocalInspectionError,type LocalErasurePlan} from './local-erasure';
 import {activityReport} from './activity-report';
 import {confirmedView,readOnlyPort} from './confirmed-view';
@@ -61,6 +61,7 @@ function parentConfirmation(lease:Lease,title:string,text:string,label:string):P
 }
 async function confirm(lease:Lease,title:string,text:string,label:string,independent=false){
  if(!sameScope(lease))throw Error('La sesión o el ámbito cambió. No se autorizó la acción; vuelve a comprobar tu cuenta.');
+ if(lease.session.asyncSaves)lease.session.pauseScheduledSync();
  lease.confirming=true;let accepted=false;
  try{
   if(independent||!lease.planner)accepted=await parentConfirmation(lease,title,text,label);
@@ -74,10 +75,11 @@ function render(){
   status.setAttribute('aria-busy',String(uiBusy));
   const recoveryOpen=current?.recoveryOpen||false;
   status.replaceChildren();
-  for(const lease of [...leases.values(),...retired]){if(lease.readerFrame)lease.readerFrame.hidden=!valid(lease)||!lease.reader;lease.frame.hidden=!valid(lease)||!!lease.reader;lease.frame.inert=!valid(lease)||(!lease.confirming&&(lease.session.hasPending||lease.tasks>0||!!legacyBlocked(lease)));}
+  for(const lease of [...leases.values(),...retired]){if(lease.readerFrame)lease.readerFrame.hidden=!valid(lease)||!lease.reader;lease.frame.hidden=!valid(lease)||!!lease.reader;lease.frame.inert=!valid(lease)||(!lease.confirming&&((lease.session.asyncSaves?!!lease.session.blocked():lease.session.hasPending)||lease.tasks>0||!!legacyBlocked(lease)));}
   if(!current)return;
   const lease=current,s=lease.session;mount(lease);
   const title=document.createElement('strong');title.textContent='Estado remoto: '+({pending:'Pendiente',confirming:'Confirmando',confirmed:'Confirmado',error:'Error',conflict:'Conflicto'}[s.phase]);title.dataset.phase=s.phase;
+  if(s.asyncSaves){title.dataset.syncState=s.syncState;title.textContent=({protecting:'Protegiendo cambios',device:'Guardado en este dispositivo',syncing:'Sincronizando',saved:'Todo guardado',attention:'Requiere atención'}[s.syncState]);}
   const detail=document.createElement('p');detail.textContent=s.message;
   const revision=document.createElement('p');revision.textContent='Última revisión confirmada conocida: '+(s.confirmed?.revisionId||'ninguna');
   status.append(title,detail);
@@ -88,9 +90,9 @@ function render(){
   if(s.pending){const op=document.createElement('p');op.textContent='Candidato: '+s.pending.operationId;op.dataset.operation=s.pending.operationId;if(!options.commercial)status.append(op);}
   const local=document.createElement('p');local.dataset.local=s.pending?s.durability:'none';local.textContent='Copia local del candidato: '+(s.pending?{memory:'solo en memoria',writing:'escritura en curso; aún no confirmada',durable:'transacción IndexedDB confirmada; no equivale a guardado remoto',error:'falló: sigue en memoria, exporta antes de cerrar'}[s.durability]:'sin candidato');status.append(local);
   const disabled=uiBusy||s.busy||s.phase==='confirming'||lease.tasks>0;
-  status.append(button('Reintentar / inspeccionar recibo',()=>{void act(()=>s.retry());},disabled||!s.pending));
-  status.append(button('Exportar candidato v1',()=>{try{download('fullhouse-candidato-v1.json',s.exportCandidate());}catch(e){message.textContent=(e as Error).message;}},!s.pending));
-  status.append(button('Exportar paquete pendiente',()=>{try{download('fullhouse-paquete-pendiente.json',s.exportPending());}catch(e){message.textContent=(e as Error).message;}},!s.pending));
+  status.append(button('Reintentar / inspeccionar recibo',()=>{void act(()=>s.retry());},disabled||!s.hasPending));
+  status.append(button('Exportar candidato v1',()=>{try{download('fullhouse-candidato-v1.json',s.exportCandidate());}catch(e){message.textContent=(e as Error).message;}},!s.hasPending));
+  status.append(button('Exportar paquete pendiente',()=>{try{download('fullhouse-paquete-pendiente.json',s.exportPending());}catch(e){message.textContent=(e as Error).message;}},!s.hasPending));
   status.append(button('Usar versión del servidor',()=>{void act(async()=>{
     if(lease.planner?.hasUnsavedChanges())throw Error('Conserva primero los formularios y notas sin enviar; no los sustituiremos.');
     if(!await confirm(lease,'Cargar versión del servidor','Se conservará el candidato enviado en una copia local de recuperación. Esto no cancela peticiones que ya estén procesándose en el servidor ni sobrescribe sus datos. Exporta también tu candidato antes de continuar.','Cargar versión'))return;
@@ -116,7 +118,7 @@ function render(){
     });},disabled||!s.confirmed));
   }
   if(!s.ready){status.append(button('Reintentar carga',()=>{void act(()=>s.open());},uiBusy));for(const op of s.listPending()){status.append(button('Recuperar candidato '+op,()=>{void act(async()=>{await s.open(op);mount(lease);});},uiBusy));status.append(button('Exportar paquete local '+op,()=>{download('fullhouse-paquete-recuperacion.json',s.exportOriginal(op));}));}}
-  for(const op of s.listRecoveries())status.append(button('Exportar candidato archivado '+op,()=>{download('fullhouse-recuperacion-candidato-v1.json',s.exportRecovery(op));}));
+  for(const op of s.listRecoveries()){status.append(button('Exportar candidato archivado '+op,()=>{download('fullhouse-recuperacion-candidato-v1.json',s.exportRecovery(op));}));if(s.asyncSaves)status.append(button('Exportar secuencia archivada '+op,()=>{download('fullhouse-secuencia-recuperacion.json',s.exportRecoveryPacket(op));}));}
   if(options.commercial){
     const range=()=>lease.archiveFrom||lease.archiveTo?{from:lease.archiveFrom,to:lease.archiveTo}:undefined;
     for(const [field,label]of [['archiveFrom','Desde'],['archiveTo','Hasta']] as const){const wrap=document.createElement('label'),input=document.createElement('input');wrap.textContent=label+' (vista del archivo) ';input.type='date';input.value=lease[field];input.oninput=()=>{lease[field]=input.value;};wrap.append(input);status.append(wrap);}
@@ -133,7 +135,7 @@ function render(){
   });},disabled||s.hasPending));
   if(options.commercial){
     status.append(button('Preparar eliminación local de esta cuenta',()=>{void act(async()=>{
-      if(s.busy||lease.tasks)throw Error('Espera a las operaciones en curso.');if(lease.erasePlan)cancelLocalErasure(lease.erasePlan);lease.erasePlan=null;lease.eraseTabs=false;lease.eraseExport=false;let factory:IDBFactory|undefined;
+      if(s.busy||s.asyncSaves&&s.hasPending||lease.tasks)throw Error('Resuelve la sincronización o recuperación antes de preparar la eliminación local.');if(lease.erasePlan)cancelLocalErasure(lease.erasePlan);lease.erasePlan=null;lease.eraseTabs=false;lease.eraseExport=false;let factory:IDBFactory|undefined;
       try{factory=lease.store.localDatabaseFactory();await lease.drafts?.flush();let storage:Storage;try{storage=localStorage;}catch{throw new LocalInspectionError('localstorage-inaccessible');}lease.erasePlan=await previewLocalErasure(factory,s.project,lease.uid,lease.store.databaseName,()=>valid(lease),storage);lease.eraseReport=localErasureDiagnostic(null,factory);if(valid(lease))message.textContent='Revisión local preparada. Todavía no se eliminaron copias; descarga y revisa el alcance antes de confirmar.';}
       catch(e){lease.eraseReport=localErasureDiagnostic(e,factory);throw e;}
     },'Comprobando las copias locales de esta cuenta… No cierres la página; todavía no se elimina nada.');},disabled));
@@ -141,7 +143,7 @@ function render(){
     if(lease.erasePlan){const plan=lease.erasePlan,p=document.createElement('p');p.textContent='Eliminación local: '+plan.records+' copias en '+plan.databases.length+' bases; '+plan.photoBytes+' bytes de originales. No elimina nube, otras cuentas ni fullhouse-v01. '+(plan.enumerationComplete?'':'Solo se pudo inspeccionar la base actual; otras bases no verificadas.');status.append(p);
      status.append(button('Descargar copias locales antes de eliminar',()=>{void act(async()=>{download('fullhouse-recuperacion-local-privada.json',await exportLocalErasure(plan));message.textContent='Descarga de recuperación solicitada. Comprueba el archivo antes de aceptar su custodia; no se eliminaron datos.';},'Preparando la exportación local… No cierres la página.');},disabled));
      for(const [field,text]of [['eraseTabs','He cerrado las otras pestañas de esta cuenta'],['eraseExport','He conservado mis copias o renuncio expresamente a conservarlas']] as const){const label=document.createElement('label'),checkbox=document.createElement('input');checkbox.type='checkbox';checkbox.checked=lease[field];checkbox.onchange=()=>{lease[field]=checkbox.checked;};label.append(checkbox,text);status.append(label);}
-     status.append(button('Eliminar copias locales revisadas',()=>{void act(async()=>{if(!lease.eraseTabs||!lease.eraseExport)throw Error('Confirma cierre de pestañas y conservación o renuncia antes de eliminar.');if(!await confirm(lease,'Eliminar copias locales de esta cuenta','Eliminará candidatos, borradores y originales de los ámbitos revisados de esta cuenta en este navegador. No elimina nube, otras cuentas ni el Planner local anterior.','Eliminar copias locales',true))return;lease.drafts?.pause();try{const result=await executeLocalErasure(plan,{consent:true,otherTabsClosed:true,active:()=>valid(lease),storage:localStorage});download('fullhouse-eliminacion-local-comprobacion.json',JSON.stringify({format:'fullhouse-local-erasure-report-v1',version:1,source:'client-observation',uidHash:await digest(lease.uid),planHash:plan.planHash,...result}));for(const l of [...leases.values(),...retired])if(l.uid===lease.uid){l.drafts?.pause();l.store.close();l.frame.remove();l.readerFrame?.remove();leases.delete(l.uid);retired.delete(l);}current=null;await port.logout();message.textContent=(result.enumerationComplete?'Copias locales revisadas eliminadas. ':'Ámbito actual eliminado; otras bases no verificadas. ')+'Sesión cerrada. Otros dispositivos y exportaciones no se borraron.';}catch(e){lease.drafts?.resume();lease.erasePlan=null;throw e;}});},disabled));
+     status.append(button('Eliminar copias locales revisadas',()=>{void act(async()=>{if(s.asyncSaves&&s.hasPending)throw Error('Resuelve la secuencia antes de eliminar copias locales.');if(!lease.eraseTabs||!lease.eraseExport)throw Error('Confirma cierre de pestañas y conservación o renuncia antes de eliminar.');if(!await confirm(lease,'Eliminar copias locales de esta cuenta','Eliminará candidatos, borradores y originales de los ámbitos revisados de esta cuenta en este navegador. No elimina nube, otras cuentas ni el Planner local anterior.','Eliminar copias locales',true))return;lease.drafts?.pause();try{const result=await executeLocalErasure(plan,{consent:true,otherTabsClosed:true,active:()=>valid(lease),storage:localStorage});download('fullhouse-eliminacion-local-comprobacion.json',JSON.stringify({format:'fullhouse-local-erasure-report-v1',version:1,source:'client-observation',uidHash:await digest(lease.uid),planHash:plan.planHash,...result}));for(const l of [...leases.values(),...retired])if(l.uid===lease.uid){l.drafts?.pause();l.store.close();l.frame.remove();l.readerFrame?.remove();leases.delete(l.uid);retired.delete(l);}current=null;await port.logout();message.textContent=(result.enumerationComplete?'Copias locales revisadas eliminadas. ':'Ámbito actual eliminado; otras bases no verificadas. ')+'Sesión cerrada. Otros dispositivos y exportaciones no se borraron.';}catch(e){lease.drafts?.resume();lease.erasePlan=null;throw e;}});},disabled));
     }
   }
   const recovery=document.createElement('details'),summary=document.createElement('summary');recovery.open=recoveryOpen;summary.textContent='Recuperación local y borradores';summary.onclick=event=>{event.preventDefault();lease.recoveryOpen=!lease.recoveryOpen;render();};recovery.append(summary);status.append(recovery);
@@ -151,7 +153,7 @@ function render(){
     recovery.append(button('Proteger borrador ahora',()=>{void act(()=>lease.drafts!.flush());}),button('Exportar borrador actual',()=>{void act(async()=>{const raw=await lease.drafts!.exportCurrent();if(valid(lease))download('fullhouse-borrador-recuperacion.json',raw);});}));
   }
   recovery.append(button('Consultar copias locales',()=>{void act(()=>copies(lease));}));
-  const label=document.createElement('label'),file=document.createElement('input');label.textContent='Recuperar paquete pendiente de esta cuenta ';file.type='file';file.accept='.json,application/json';file.disabled=disabled||s.hasPending;file.onchange=()=>{const selected=file.files?.[0];if(!selected)return;void act(async()=>{if(selected.size>JOURNAL_LIMIT)throw Error('El paquete supera el límite de recuperación.');if(lease.planner?.hasUnsavedChanges())throw Error('Conserva primero los borradores abiertos.');const raw=await selected.text();if(!valid(lease))throw Error('La sesión cambió. Conserva el archivo.');if(!await confirm(lease,'Recuperar paquete pendiente','Solo admite el mismo proyecto y UID. Conserva su operación y base, sin enviarlo automáticamente ni sobrescribir el servidor. No es una importación de datos locales.','Recuperar paquete'))return;await s.recoverPacket(raw,true);refreshPlanner(lease);});};label.append(file);recovery.append(label);
+  const label=document.createElement('label'),file=document.createElement('input');label.textContent='Recuperar paquete pendiente de esta cuenta ';file.type='file';file.accept='.json,application/json';file.disabled=disabled||s.hasPending;file.onchange=()=>{const selected=file.files?.[0];if(!selected)return;void act(async()=>{if(selected.size>(s.asyncSaves?SEQUENCE_LIMIT:JOURNAL_LIMIT))throw Error('El paquete supera el límite de recuperación.');if(lease.planner?.hasUnsavedChanges())throw Error('Conserva primero los borradores abiertos.');const raw=await selected.text();if(!valid(lease))throw Error('La sesión cambió. Conserva el archivo.');if(!await confirm(lease,'Recuperar paquete pendiente','Solo admite el mismo proyecto y UID. Conserva su operación y base, sin enviarlo automáticamente ni sobrescribir el servidor. No es una importación de datos locales.','Recuperar paquete'))return;await s.recoverPacket(raw,true);refreshPlanner(lease);});};label.append(file);recovery.append(label);
   for(const row of lease.draftRows){
     const label=row.id+' / '+row.generation,p=document.createElement('p');p.textContent='Borrador '+label;recovery.append(p);
     recovery.append(button('Exportar borrador '+label,()=>download('fullhouse-borrador-recuperacion.json',row.raw)),button('Recuperar borrador '+label,()=>{void act(async()=>{if(!await confirm(lease,'Recuperar borrador','No lo enviaremos. Solo se recupera automáticamente si coinciden cuenta, base, datos, versión de interfaz y zona. Los campos numéricos sin confirmar y revisiones de otro día se mostrarán como texto para copia manual.','Recuperar'))return;const result=await lease.drafts!.restore(row,true);if(!valid(lease))return;message.textContent=result.manual.length?'Texto para recuperar manualmente: '+result.manual.join('\n'):'Borrador recuperado; todavía sin enviar.';});},disabled||!lease.drafts||s.hasPending),button('Eliminar copia de borrador '+label,()=>{void act(async()=>{if(row.id===lease.drafts?.id)throw Error('La copia activa se actualiza automáticamente; no se elimina desde aquí.');if(await confirm(lease,'Eliminar copia local','Eliminará únicamente esta copia del borrador, no registros confirmados. Exporta primero si quieres conservarla.','Eliminar copia')){await lease.store.deleteDraft(row);await copies(lease);}});}));
@@ -176,6 +178,12 @@ function render(){
       const labels=()=>{const doc=lease.frame.contentDocument!,pill=doc.querySelector('.topbar .pill');if(pill?.textContent?.includes('Datos locales'))pill.textContent=options.commercial?'Cuenta en la nube · estado arriba':'Ensayo remoto · estado en panel superior';};
       new MutationObserver(labels).observe(lease.frame.contentDocument!.body,{childList:true,subtree:true});labels();
     }
+    if(lease.session.asyncSaves){
+      // Destructive/replacement actions remain explicit, separate from ordinary edits.
+      for(const name of ['importData','deleteGoal','deleteRoutine','deleteEvent','deleteEvidence']){
+        const original=planner[name]?.bind(planner);if(original)planner[name]=(...args:any[])=>{if(lease.session.hasPending||lease.session.busy){planner.notice('Espera a la confirmación remota o resuelve la recuperación antes de restaurar o eliminar. Tus cambios se conservan.');return;}return original(...args);};
+      }
+    }
     const photo=planner.saveEvidence;planner.saveEvidence=async(e:any,date:string,stepId:string,file:File)=>{
       if(!valid(lease)||lease.session.blocked()||legacyBlocked(lease))return;
       if(options.connected&&!options.images?.(lease.session)){if(options.commercial)planner.notice('Las nuevas fotografías en la nube requieren Premium. Las fotografías guardadas siguen disponibles.');else await photo(e,date,stepId,file);return;}
@@ -193,10 +201,12 @@ login.onsubmit=event=>{event.preventDefault();const email=(document.getElementBy
 document.getElementById('logout')!.onclick=()=>{void act(async()=>{
  if(current){const lease=current;
   if(options.connected){
+   if(lease.session.asyncSaves)lease.session.pauseScheduledSync();
    if(lease.tasks||lease.volatile.size||lease.session.busy)throw Error('Espera a que termine la operación antes de cerrar.');
    await lease.drafts?.flush();
    if(lease.drafts?.unprotected||lease.session.pending&&lease.session.durability!=='durable')throw Error('No se confirmó la copia local; exporta antes de cerrar.');
    if((lease.session.hasPending||lease.planner?.hasUnsavedChanges())&&!await confirm(lease,'Cerrar conservando trabajo','Los candidatos y borradores confirmados en IndexedDB seguirán separados por esta cuenta. No se enviarán al volver; revisa el recibo o recupera el borrador explícitamente. No borres los datos del sitio.','Cerrar conservando'))return;
+   if(lease.tasks||lease.session.busy)throw Error('La operación cambió durante la confirmación. Espera y vuelve a confirmar el cierre.');
   }else{
    if(lease.session.hasPending||lease.tasks||lease.volatile.size||lease.planner?.hasUnsavedChanges())throw Error('Conserva y resuelve los candidatos, fotos y borradores antes de salir.');
    await lease.drafts?.flush();if(lease.drafts?.unprotected)throw Error('No se confirmó la copia local; expórtala antes de salir.');
