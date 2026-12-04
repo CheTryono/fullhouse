@@ -30,3 +30,5 @@ staging/private-beta-public.local.json
 
 dist-lifecycle*/
 staging/lifecycle-*.local.json
+
+dist-onboarding*/

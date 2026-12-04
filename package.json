@@ -108,7 +108,11 @@
     "test:lifecycle:custody:emulator": "node scripts/test-storage-trial-emulators.cjs --lifecycle-custody",
     "plan:lifecycle:iam": "node scripts/lifecycle-iam-diff.cjs --plan",
     "plan:lifecycle:protected": "node scripts/lifecycle-protected.cjs --plan",
-    "measure:lifecycle:pressure": "node tests/diagnostics/lifecycle-pressure.cjs"
+    "measure:lifecycle:pressure": "node tests/diagnostics/lifecycle-pressure.cjs",
+    "build:onboarding": "node scripts/build-commercial-onboarding.cjs",
+    "dev:onboarding": "node scripts/serve-commercial-onboarding.cjs",
+    "test:onboarding": "node --test tests/commercial-onboarding.test.cjs",
+    "test:onboarding:browser": "node tests/browser/commercial-onboarding.cjs"
   },
   "engines": {
     "node": ">=24.15.0 <25"

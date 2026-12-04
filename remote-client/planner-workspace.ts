@@ -12,6 +12,7 @@ import {plannerPort} from './planner-port';
 import {DurableWorkStore,type DraftRow,type PhotoRow} from './durable-store';
 import {DraftCheckpoints} from './drafts';
 export interface WorkspaceOptions {
+ authManaged?:boolean; // Optional account presentation owns login; logout guard stays here.
  commercial?:boolean;
  requestDeletion?:(session:RemoteSession,input:any)=>Promise<any>;
  segment?:(session:RemoteSession,input:any)=>Promise<any>;
@@ -197,7 +198,7 @@ function render(){
   },()=>valid(lease)?Promise.resolve():new Promise<void>(resolve=>lease.resolvers.push(resolve)));
   return {...workspace,storage:{...workspace.storage,setItem:(name:string,value:string)=>{if(name==='fullhouse-v01'&&legacyBlocked(lease))throw Error(legacyBlocked(lease));workspace.storage.setItem(name,value);}},persistence:{...workspace.persistence,blocked:()=>legacyBlocked(lease)||workspace.persistence.blocked()}};
 };
-login.onsubmit=event=>{event.preventDefault();const email=(document.getElementById('email') as HTMLInputElement).value,password=(document.getElementById('password') as HTMLInputElement).value;void act(async()=>{try{const auth=await access;await auth.login(email,password);}catch(e){throw Error(authError(e));}finally{(document.getElementById('password') as HTMLInputElement).value='';}});};
+if(!options.authManaged)login.onsubmit=event=>{event.preventDefault();const email=(document.getElementById('email') as HTMLInputElement).value,password=(document.getElementById('password') as HTMLInputElement).value;void act(async()=>{try{const auth=await access;await auth.login(email,password);}catch(e){throw Error(authError(e));}finally{(document.getElementById('password') as HTMLInputElement).value='';}});};
 document.getElementById('logout')!.onclick=()=>{void act(async()=>{
  if(current){const lease=current;
   if(options.connected){
@@ -220,7 +221,7 @@ void access.then(value=>{
   port=value;port.watch(user=>{void openUser(user).catch(()=>{message.textContent='No pudimos comprobar la cuenta o abrir su almacén. No se cargaron ejemplos ni datos locales.';});},()=>{pendingConfirmation?.cancel();current=null;render();message.textContent='No pudimos comprobar la sesión; los borradores anteriores siguen aislados.';});
   async function openUser(user:Port['user']){
     pendingConfirmation?.cancel();
-    const token=++epoch;current=null;const account=document.getElementById('account-summary');if(account)account.textContent=user?.emailVerified?'Cuenta conectada: '+user.email:'Sin cuenta verificada conectada.';for(const l of [...leases.values(),...retired]){void l.drafts?.flush();if(l.erasePlan){cancelLocalErasure(l.erasePlan);l.erasePlan=null;}l.frame.hidden=true;l.frame.inert=true;if(l.readerFrame)l.readerFrame.hidden=true;/* Keep leases until page close: timers and IDB operations may still own work. */}login.hidden=!!user?.emailVerified;status.replaceChildren();
+    const token=++epoch;current=null;const account=document.getElementById('account-summary');if(account)account.textContent=user?.emailVerified?'Cuenta conectada: '+user.email:'Sin cuenta verificada conectada.';for(const l of [...leases.values(),...retired]){void l.drafts?.flush();if(l.erasePlan){cancelLocalErasure(l.erasePlan);l.erasePlan=null;}l.frame.hidden=true;l.frame.inert=true;if(l.readerFrame)l.readerFrame.hidden=true;/* Keep leases until page close: timers and IDB operations may still own work. */}if(!options.authManaged)login.hidden=!!user?.emailVerified;status.replaceChildren();
     if(!user?.emailVerified){message.textContent=user?'Verifica tu correo antes de abrir el planificador.':options.commercial?'Accede con tu cuenta invitada a la beta privada.':'Accede con una de las dos cuentas de ensayo verificadas.';return;}
     let lease=leases.get(user.uid);
     if(lease&&lease.active()){current=lease;sessionHooks(lease);for(const resolve of lease.resolvers.splice(0))resolve();render();return;}

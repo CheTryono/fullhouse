@@ -5,7 +5,8 @@ async function buildStaging({emulator=false,configFile=path.join(root,'staging/f
  fs.rmSync(out,{recursive:true,force:true});fs.mkdirSync(out,{recursive:true});
  // Only public files; no laboratory, history modules, source maps or credentials.
  for(const file of ['app.js','styles.css','logo.svg'])fs.copyFileSync(path.join(root,file),path.join(out,file));fs.cpSync(path.join(root,'vendor'),path.join(out,'vendor'),{recursive:true});
- for(const [source,target]of [['index.html','index.html'],['auth.css','auth.css']])fs.copyFileSync(path.join(root,'staging',source),path.join(out,target));
+ fs.writeFileSync(path.join(out,'index.html'),require('../commercial/page.cjs').page('staging').replace('./commercial.css','./auth.css'));
+ fs.copyFileSync(path.join(root,'commercial/commercial.css'),path.join(out,'auth.css'));
  let config=null;if(emulator)config={firebase:{apiKey:'demo-key',authDomain:'demo-fullhouse-auth.firebaseapp.com',projectId:'demo-fullhouse-auth',appId:'demo-fullhouse-auth-web'},emulatorUrl:'http://127.0.0.1:9099'};
  else if(fs.existsSync(configFile)){config=JSON.parse(fs.readFileSync(configFile,'utf8'));const allowed=['apiKey','authDomain','projectId','appId','storageBucket','messagingSenderId','measurementId'];if(Object.keys(config).some(k=>k!=='firebase')||!config.firebase||Object.keys(config.firebase).some(k=>!allowed.includes(k))||Object.values(config.firebase).some(v=>typeof v!=='string'||/-----BEGIN|private_key|service_account|YOUR_|REPLACE|CHANGEME/.test(v))||['apiKey','authDomain','projectId','appId'].some(k=>!config.firebase[k]))throw Error('Solo configuración Web pública; nunca credenciales privadas ni emulador en build real');}
  fs.writeFileSync(path.join(out,'runtime-config.js'),'window.FULLHOUSE_AUTH_CONFIG='+JSON.stringify(config)+';\n');
