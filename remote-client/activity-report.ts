@@ -1,30 +1,207 @@
-// Portable views of one confirmed v1 revision. No pruning, archive or writes.
+// Read-only, portable presentation of verified v1 sources. Never imports into Planner.
 import {canonical,digest,type Revision} from './session';
-const escape=(v:unknown)=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]!));
-const text=(v:unknown)=>'<p>'+escape(v)+'</p>';
-export async function activityReport(revision:Revision):Promise<{html:string;json:string;backup:string}>{
+export interface ReportRange {from:string;to:string}
+interface Options {kind:'revision'|'archive'|'segment';range?:ReportRange;gaps?:number;manifestHash?:string}
+interface Source {revision:Revision;data:any;events:Map<string,any>;routines:Map<string,any>;goals:Map<string,any>}
+interface Context {source:Source;event:any;routine:any}
+interface Occurrence {key:string;date:string;contexts:Context[];logs:Map<string,any>}
+interface Definition {id:string;variants:Map<string,any>;progress:Map<string,{fact:any;count:number;counts:Set<number>}>}
+export const escapeReport=(v:unknown)=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]!));
+const esc=escapeReport;
+const stable=(v:any):string=>JSON.stringify(v&&typeof v==='object'?(Array.isArray(v)?v.map(x=>JSON.parse(stable(x))):Object.fromEntries(Object.keys(v).sort().map(k=>[k,JSON.parse(stable(v[k]))]))):v);
+export const reportCivil=(v:string)=>typeof v==='string'&&/^\d{4}-\d{2}-\d{2}$/.test(v)&&v>='0100-01-01'&&v<='9999-12-31'&&Number.isFinite(Date.parse(v+'T12:00:00Z'))&&new Date(v+'T12:00:00Z').toISOString().slice(0,10)===v;
+export function validateReportRange(range?:ReportRange){if(range&&(!reportCivil(range.from)||!reportCivil(range.to)||range.from>range.to))throw Error('Elige un período con dos fechas civiles válidas, desde y hasta.');}
+const dateLabel=(v:string)=>new Intl.DateTimeFormat('es-MX',{day:'numeric',month:'long',year:'numeric',timeZone:'UTC'}).format(new Date(v+'T12:00:00Z'));
+const monthLabel=(v:string)=>new Intl.DateTimeFormat('es-MX',{month:'long',year:'numeric',timeZone:'UTC'}).format(new Date(v+'-01T12:00:00Z'));
+const text=(v:unknown,cls='')=>String(v??'').trim()?'<p'+(cls?' class="'+cls+'"':'')+'>'+esc(v)+'</p>':'';
+const unique=(items:string[])=>[...new Set(items.filter(x=>typeof x==='string'&&!!x.trim()))];
+const names=(items:any[],fallback:string)=>unique(items.map(x=>x?.title)).join(' / ')||fallback;
+const status=(value:string)=>({pending:'Por comenzar',working:'En marcha',improving:'Mejorando',consolidated:'Consolidada',achieved:'Lograda'}[value]||'Estado no disponible');
+const minutesLabel=(n:number)=>{const h=Math.floor(n/60),m=n%60;return h?(h+' h'+(m?' '+m+' min':'')):n+' min';};
+const dayId=(date:string)=>'dia-'+date;
+const inRange=(date:string,range?:ReportRange)=>!reportCivil(date)||!range||date>=range.from&&date<=range.to;
+function stepIndex(routine:any):Map<string,any>{
+ const result=new Map<string,any>(),todo=[...(routine?.steps||[])];let n=0;
+ while(todo.length){const s=todo.pop();if(++n>20000)throw Error('La configuración supera el presupuesto de presentación. Conserva el JSON original.');result.set(s.id,s);todo.push(...(s.children||[]));for(const v of s.variants||[])todo.push(...(v.children||[]));}return result;
+}
+// Conservative static duration only. No calendar engine, current-template execution
+// reconstruction or substitution of planned time for actual elapsed time.
+function simpleRoutineMinutes(r:any):number|null{
+ if(r.durationMode==='fixed')return Number.isFinite(r.durationMin)&&r.durationMin>0?r.durationMin:null;
+ const todo=[...r.steps];let total=0;
+ while(todo.length){const s=todo.pop();if(s.mode==='selected'||s.mode==='alternatives'||s.variants?.length||s.flexible||s.days?.length)return null;if(s.children?.length)todo.push(...s.children);else total+=s.min;}
+ return total>0?total:null;
+}
+function availableFrame(c:Context,date:string):{start:string;end:string;duration:number}|null{
+ const e=c.event;if(!e||e.allDay||e.anchor==='between'||!reportCivil(date)||e.date>date||e.endDate&&e.endDate<date||e.repeat==='none'&&e.date!==date||e.overrides[date]?.skip)return null;
+ // occurs(daily) is a lexical bound/skip check in Planner; no timezone or
+ // recurrence expansion is needed. Other rules are left out of this statistic.
+ if(e.repeat!=='none'&&e.repeat!=='daily')return null;
+ const length=e.routineId?(c.routine?simpleRoutineMinutes(c.routine):null):e.minutes;
+ if(length===null||!Number.isInteger(length)||length<1||length>1440)return null;
+ const clock=(v:string)=>/^\d\d:\d\d$/.test(v)?Number(v.slice(0,2))*60+Number(v.slice(3)):NaN;
+ const start=e.overrides[date]?.time?clock(e.overrides[date].time):e.anchor==='end'?clock(e.endTime||'')-length:clock(e.time);
+ if(!Number.isInteger(start)||start<0||start+length>1440)return null;
+ const clockLabel=(n:number)=>String(Math.floor(n/60)).padStart(2,'0')+':'+String(n%60).padStart(2,'0');
+ return {start:clockLabel(start),end:clockLabel(start+length),duration:length};
+}
+// Raster-only, embedded data. Invalid legacy bytes stay in the unchanged JSON;
+// they become a clear placeholder in HTML, never a remote URL or an SVG document.
+function raster(src:string):boolean{
+ if(typeof src!=='string'||src.length>12*1024*1024)return false;
+ const m=/^data:image\/(png|jpeg|gif|webp);base64,([A-Za-z0-9+/]+={0,2})$/.exec(src);if(!m)return false;
+ try{const bytes=atob(m[2]),head=bytes.slice(0,12);return m[1]==='png'?head.startsWith('\x89PNG\r\n\x1a\n'):m[1]==='jpeg'?head.startsWith('\xff\xd8\xff'):m[1]==='gif'?head.startsWith('GIF87a')||head.startsWith('GIF89a'):head.startsWith('RIFF')&&head.slice(8)==='WEBP';}catch{return false;}
+}
+function routineSteps(items:any[],goalNames:Map<string,string>):string{
+ type Task={html:string}|{items:any[];depth:number}|{step:any;depth:number;variant?:boolean};
+ const stack:Task[]=[{items,depth:0}];let result='',nodes=0;
+ while(stack.length){const task=stack.pop()!;if('html' in task){result+=task.html;continue;}
+  if('items' in task){result+='<ol class="steps">';stack.push({html:'</ol>'});for(const step of [...task.items].reverse())stack.push({step,depth:task.depth});continue;}
+  const s=task.step;if(++nodes>20000||task.depth>80)throw Error('Árbol demasiado grande para el HTML. Conserva la fuente JSON completa.');
+  result+=(task.variant?'<div class="variant">':'<li>')+'<div class="step-title">'+esc(s.title||(task.variant?'Alternativa sin nombre':'Paso sin nombre en la fuente'))+' <span class="muted">'+esc(minutesLabel(s.min))+(s.flexible?' · flexible':'')+'</span></div>'+text(s.desc);
+  if(s.goalId)result+=text('Meta vinculada en esta configuración: '+(goalNames.get(s.goalId)||'definición no disponible'),'muted');
+  if(s.requestEvidence)result+=text('Evidencia solicitada por esta configuración.','muted');
+  if(s.mode==='selected'||s.days?.length)result+=text('Días de aplicación: '+(s.days?.length?s.days.map((x:number)=>['domingo','lunes','martes','miércoles','jueves','viernes','sábado'][x]).join(', '):'sin selección guardada'),'muted');
+  stack.push({html:task.variant?'</div>':'</li>'});
+  if(s.variants?.length){stack.push({html:'</div>'});for(const step of [...s.variants].reverse())stack.push({step,depth:task.depth+1,variant:true});stack.push({html:'<div class="alternatives"><strong>Alternativas de configuración</strong>'+text(s.chooseWhen==='execute'?'Elección al ejecutar; aquí no se afirma qué opción se realizó.':'Selección por día; aquí no se reconstruye una elección histórica.','muted')});}
+  if(s.children?.length)stack.push({items:s.children,depth:task.depth+1});
+ }return result;
+}
+
+/** Internal presentation port: callers verify every source/hash before entry. */
+export function renderVerifiedHistory(revisions:Revision[],options:Options){
+ validateReportRange(options.range);
+ const sources:Source[]=revisions.map(revision=>{const data=JSON.parse(revision.backup);return{revision,data,events:new Map(data.events.map((x:any)=>[x.id,x])),routines:new Map(data.routines.map((x:any)=>[x.id,x])),goals:new Map(data.goals.map((x:any)=>[x.id,x]))};});
+ const occurrences=new Map<string,Occurrence>(),goals=new Map<string,Definition>(),routines=new Map<string,Definition>(),reviews=new Map<string,Map<string,any>>(),dates=new Set<string>(),unresolved=new Set<string>();let scanned=0;
+ const include=(date:string)=>inRange(date,options.range);
+ for(const source of sources){
+  for(const [key,log]of Object.entries(source.data.logs) as Array<[string,any]>){
+   if(++scanned>250000)throw Error('Demasiados registros para una sola vista HTML. Consulta un tramo más pequeño; las fuentes no se modificaron.');
+   const at=key.lastIndexOf('@'),date=at<0?'':key.slice(at+1),eventId=at<0?key:key.slice(0,at);if(!include(date))continue;
+   let o=occurrences.get(key);if(!o){o={key,date,contexts:[],logs:new Map()};occurrences.set(key,o);}o.logs.set(stable(log),log);
+   const event=source.events.get(eventId),routine=event&&source.routines.get(event.routineId);o.contexts.push({source,event,routine});if(!event)unresolved.add(key);
+   if(reportCivil(date))dates.add(date);
+  }
+  for(const [kind,collection]of [['goals',goals],['routines',routines]] as const){for(const item of source.data[kind]){
+   let d=collection.get(item.id);if(!d){d={id:item.id,variants:new Map(),progress:new Map()};collection.set(item.id,d);}
+   const {history,...definition}=item;d.variants.set(stable(definition),definition);
+   // v1 progress has no entry IDs. Keep maximum observed multiplicity instead
+   // of collapsing identical, legitimate entries within an individual source.
+   const counts=new Map<string,{fact:any;count:number}>();for(const h of history||[]){if(!include(h.date))continue;dates.add(h.date);const sig=stable(h),old=counts.get(sig);counts.set(sig,{fact:h,count:(old?.count||0)+1});}
+   for(const [sig,v]of counts){const old=d.progress.get(sig);if(old){old.count=Math.max(old.count,v.count);old.counts.add(v.count);}else d.progress.set(sig,{...v,counts:new Set([v.count])});}
+  }}
+  for(const [date,review]of Object.entries(source.data.dayReviews||{}) as Array<[string,any]>){if(!include(date))continue;dates.add(date);let group=reviews.get(date);if(!group){group=new Map();reviews.set(date,group);}group.set(stable(review),review);}
+ }
+ const goalNames=new Map([...goals].map(([id,d])=>[id,names([...d.variants.values()],'Meta sin definición disponible')])),routineNames=new Map([...routines].map(([id,d])=>[id,names([...d.variants.values()],'Rutina sin definición disponible')]));
+ const goalAnchors=new Map([...goals.keys()].map((id,n)=>[id,'meta-'+(n+1)]));
+ const statSteps=new WeakMap<object,Map<string,any>>();
+ const valid=[...occurrences.values()].filter(o=>reportCivil(o.date)),unknown=[...occurrences.values()].filter(o=>!reportCivil(o.date));
+ let completed=0,consistent=0,ambiguous=0,planned=0,timed=0;const worked=new Set<string>(),calendar=new Map<string,{done:number;records:number}>();
+ for(const date of dates)calendar.set(date,{done:0,records:0});
+ for(const o of valid){const statuses=new Set([...o.logs.values()].map(l=>l.completed)),cell=calendar.get(o.date)!;cell.records++;
+  if(statuses.size===1){consistent++;if(statuses.has(true)){completed++;cell.done++;const frames=o.contexts.map(c=>availableFrame(c,o.date));if(frames.every(Boolean)&&new Set(frames.map(f=>stable(f))).size===1){planned+=frames[0]!.duration;timed++;}}}else ambiguous++;
+  const ids=new Set(o.contexts.map(c=>c.event?.goalId||''));if(ids.size===1){const id=[...ids][0];if(id&&o.contexts.every(c=>c.source.goals.has(id))&&[...o.logs.values()].some(l=>l.completed||l.checkedSteps.length||l.note||l.evidences?.length))worked.add(id);}
+  for(const stepId of unique([...o.logs.values()].flatMap(l=>l.checkedSteps))){const links=o.contexts.map(c=>{if(!c.routine)return '';let map=statSteps.get(c.routine);if(!map){map=stepIndex(c.routine);statSteps.set(c.routine,map);}return map.get(stepId)?.goalId||'';});const id=links[0];if(id&&links.every(x=>x===id)&&o.contexts.every(c=>c.source.goals.has(id)))worked.add(id);}
+
+ }
+ for(const [id,d]of goals)if(d.progress.size)worked.add(id);
+ const undatedProgress=[...goals].flatMap(([id,d])=>[...d.progress.values()].filter(h=>!reportCivil(h.fact.date)).map(entry=>({id,entry}))),undatedReviews=[...reviews].filter(([date])=>!reportCivil(date));
+ const undatedTotal=unknown.length+undatedProgress.reduce((n,h)=>n+h.entry.count,0)+undatedReviews.length;
+ const summary={recorded:valid.length,completed,consistent,ambiguous,undated:undatedTotal,completionPercent:consistent?Math.round(100*completed/consistent):null,workedGoals:worked.size,plannedMinutes:timed?planned:null,timedActivities:timed};
+ const sortedDates=[...dates].filter(reportCivil).sort(),period=options.range?dateLabel(options.range.from)+' — '+dateLabel(options.range.to):sortedDates.length?dateLabel(sortedDates[0])+' — '+dateLabel(sortedDates.at(-1)!):'Sin fechas de registros disponibles';
+ const kind=options.kind==='revision'?'Revisión confirmada individual':options.kind==='segment'?'Tramo parcial del archivo histórico':'Archivo histórico disponible';
+ const metrics=[['Actividades registradas',String(summary.recorded),'Apariciones distintas en las fuentes incluidas.'],['Marcadas completadas',String(completed),summary.completionPercent===null?'Sin base para calcular un porcentaje.':summary.completionPercent+'% de '+consistent+' registros con estado único.'],['Metas trabajadas',String(worked.size),'Con avances o vínculos explícitos disponibles; no se infieren relaciones ausentes.'],['Tiempo planificado documentado',summary.plannedMinutes===null?'No disponible':minutesLabel(summary.plannedMinutes),timed+' actividades completadas con horario simple y duración consistente. No es tiempo real.']];
+ let html='<header class="hero" id="inicio"><p class="brand">FULLHOUSE <span>ARCHIVO PERSONAL</span></p><p class="eyebrow">'+esc(kind)+'</p><h1>Tu historia,<br><em>con perspectiva.</em></h1><p class="period">'+esc(period)+'</p><p>Actividades, avances y recuerdos conservados en tus fuentes disponibles.</p></header>';
+ html+='<nav aria-label="Índice del informe"><a href="#resumen">Resumen</a><a href="#constancia">Constancia</a><a href="#metas">Metas</a><a href="#rutinas">Rutinas</a><a href="#cronologia">Cronología</a><a href="#alcance">Alcance y fuentes</a></nav><main>';
+ html+='<section id="resumen"><div class="section-heading"><p class="eyebrow">UNA MIRADA AL PERÍODO</p><h2>Lo que muestran tus registros</h2></div><div class="metrics">'+metrics.map(([title,value,note],n)=>'<article class="metric" data-metric="'+n+'"><p>'+esc(title)+'</p><strong>'+esc(value)+'</strong><small>'+esc(note)+'</small></article>').join('')+'</div>';
+ html+='<p class="muted">El porcentaje se refiere a registros disponibles, no a todas las actividades que debías realizar. Los días sin registro no se cuentan como incumplimientos.</p>';
+ if(ambiguous||undatedTotal||completed>timed)html+='<aside class="notice">'+ambiguous+' apariciones con estados distintos; '+undatedTotal+' registros sin fecha interpretable; '+(completed-timed)+' completadas sin duración planificada calculable. No se inventan valores para completar las estadísticas.</aside>';
+ html+='</section><section id="constancia"><div class="section-heading"><p class="eyebrow">HUELLAS DE CONSTANCIA</p><h2>Días que dejaron un registro</h2></div><p class="muted">Actividades, avances o revisiones diarias disponibles. El color más intenso indica actividades marcadas completadas; una celda vacía significa ausencia de registro, no una falta.</p><div class="calendars">';
+ for(const month of unique(sortedDates.map(d=>d.slice(0,7)))){const first=new Date(month+'-01T12:00:00Z'),offset=(first.getUTCDay()+6)%7,last=new Date(Date.UTC(first.getUTCFullYear(),first.getUTCMonth()+1,0)).getUTCDate();html+='<article class="month-card"><h3><a href="#mes-'+month+'">'+esc(monthLabel(month))+'</a></h3><div class="calendar">'+['L','M','M','J','V','S','D'].map(d=>'<span class="weekday" aria-hidden="true">'+d+'</span>').join('')+'<span class="calendar-spacer" style="grid-column:span '+Math.max(1,offset)+'"'+(!offset?' hidden':'')+'></span>';
+  for(let n=1;n<=last;n++){const date=month+'-'+String(n).padStart(2,'0'),cell=calendar.get(date),outside=options.range&&(date<options.range.from||date>options.range.to),label=dateLabel(date)+(cell?' · '+cell.records+' actividades, '+cell.done+' marcadas completadas':' · sin registro disponible');html+=cell?'<a class="day '+(cell.done?'done':'recorded')+'" href="#'+dayId(date)+'" title="'+esc(label)+'" aria-label="'+esc(label)+'">'+n+'</a>':'<span class="day '+(outside?'outside':'')+'" title="'+esc(label)+'">'+n+'</span>';}
+  html+='</div></article>';
+ }if(!sortedDates.length)html+='<p>No hay fechas registradas para representar.</p>';html+='</div></section>';
+ html+='<section id="metas"><div class="section-heading"><p class="eyebrow">DIRECCIÓN Y AVANCES</p><h2>Metas</h2></div><p class="muted">Configuraciones presentes en las fuentes, no una reconstrucción del estado exacto de cada fecha. Las anotaciones históricas se leen una sola vez en la cronología.</p><div class="cards">';
+ for(const [id,d]of goals){const variants=[...new Map([...d.variants.values()].map(g=>{const {id,title,color,...fields}=g;return [stable(fields),g];})).values()],descriptions=new Set<string>();html+='<article class="card" id="'+goalAnchors.get(id)+'"><h3>'+esc(goalNames.get(id))+'</h3>';
+  if(variants.length>1)html+='<p class="version-note">'+variants.length+' configuraciones disponibles. El orden de las fuentes no acredita una secuencia temporal.</p>';
+  for(const [n,g]of variants.entries()){const mode=g.mode||(g.target>0?'numeric':'qualitative');html+='<div class="definition">'+(variants.length>1?'<h4>Configuración disponible '+(n+1)+'</h4>':'')+(descriptions.has(g.desc)?'':text(g.desc))+text(mode==='numeric'?'Progreso en esta fuente: '+g.current+' / '+g.target+' '+g.unit:mode==='milestones'?'Seguimiento por hitos':'Seguimiento cualitativo')+text('Estado en esta fuente: '+(g.status?status(g.status):'no guardado'));
+   descriptions.add(g.desc);if(g.milestones?.length)html+='<ul class="milestones">'+g.milestones.map((m:any)=>'<li>'+esc(m.done?'✓ Completado · ':'○ Pendiente · ')+esc(m.title)+'</li>').join('')+'</ul>';
+   if(g.parentId)html+=text('Meta superior en esta fuente: '+(goalNames.get(g.parentId)||'definición no disponible'),'muted');html+='</div>';
+  }
+  const progress=[...d.progress.values()];if(progress.length)html+='<a class="inline-link" href="#'+(progress.some(h=>reportCivil(h.fact.date))?dayId(progress.map(h=>h.fact.date).filter(reportCivil).sort()[0]):'registros-sin-fecha')+'">Ver '+progress.reduce((sum,h)=>sum+h.count,0)+' anotaciones de avance en la cronología →</a>';html+='</article>';
+ }if(!goals.size)html+='<p>No hay definiciones de metas en estas fuentes.</p>';html+='</div></section>';
+ html+='<section id="rutinas"><div class="section-heading"><p class="eyebrow">TUS FORMAS DE HACER</p><h2>Rutinas</h2></div><aside class="notice">Esta sección describe plantillas disponibles. Un paso o alternativa configurado no acredita que se haya ejecutado. En la cronología solo se muestran las marcas, notas y elecciones realmente almacenadas.</aside><div class="cards">';
+ for(const [id,d]of routines){html+='<article class="card"><h3>'+esc(routineNames.get(id))+'</h3>';const variants=[...new Map([...d.variants.values()].map(r=>{const {id,title,color,icon,...fields}=r;return [stable(fields),r];})).values()];if(variants.length>1)html+='<p class="version-note">'+variants.length+' configuraciones disponibles, sin orden temporal acreditado.</p>';
+  for(const [n,r]of variants.entries()){const duration=simpleRoutineMinutes(r);html+='<div class="definition">'+(variants.length>1?'<h4>Configuración disponible '+(n+1)+'</h4>':'')+text(r.desc)+text(duration!==null?(r.durationMode==='fixed'?'Duración fija configurada: ':'Duración de los pasos de esta configuración: ')+minutesLabel(duration):'Duración calculada según día, flexibilidad y alternativas; sin una duración histórica acreditada.')+routineSteps(r.steps,goalNames)+'</div>';}
+  html+='</article>';
+ }if(!routines.size)html+='<p>No hay definiciones de rutinas disponibles; los registros huérfanos se conservan en la cronología.</p>';html+='</div></section>';
+ const indexes=statSteps;
+ const stepsFor=(o:Occurrence,id:string)=>o.contexts.flatMap(c=>{if(!c.routine)return[];let map=indexes.get(c.routine);if(!map){map=stepIndex(c.routine);indexes.set(c.routine,map);}const s=map.get(id);return s?[s]:[];});
+ const stepName=(o:Occurrence,id:string)=>{const definitions=stepsFor(o,id);if(!definitions.length)unresolved.add(id);return names(definitions,'Paso sin definición disponible');};
+ function renderOccurrence(o:Occurrence):string{
+  const logs=[...o.logs.values()],events=o.contexts.map(c=>c.event).filter(Boolean),states=new Set(logs.map(l=>l.completed)),title=names(events,'Actividad sin definición disponible');
+  let row='<article class="activity"><div class="activity-heading"><h4>'+esc(title)+'</h4><span class="badge '+(states.size>1?'uncertain':states.has(true)?'positive':'')+'">'+(states.size>1?'Estados distintos en las fuentes':states.has(true)?'Marcada completada':'Sin completar en el registro')+'</span></div>';
+  const availableTimes=unique(o.contexts.map(c=>{const f=availableFrame(c,o.date);return f?f.start+'–'+f.end+' · '+minutesLabel(f.duration):c.event?.allDay?'Día completo':c.event?.anchor==='between'?'Horario entre rutinas; no reconstruido':c.event?.overrides[o.date]?.time||c.event?.time||'';}));
+  if(availableTimes.length)row+=text('Horario de las programaciones disponibles: '+availableTimes.join(' / '),'muted');
+  const labels=unique(o.contexts.map(c=>c.routine?.title));if(labels.length)row+=text('Rutina vinculada en las fuentes: '+labels.join(' / '),'muted');
+  if(o.contexts.some(c=>!c.event)||unique(events.map(e=>e.title)).length>1)row+='<p class="version-note">Definición ausente o nombres distintos en alguna fuente. No se atribuye un nombre histórico perdido ni se reasigna el registro.</p>';
+  if(logs.length>1)row+='<p class="version-note">Se conservan '+logs.length+' versiones distintas del registro. No puede deducirse cuál fue la última por el orden del archivo.</p>';
+  const notes=unique(logs.map(l=>l.note));for(const [n,note]of notes.entries())row+='<div class="journal-note">'+(notes.length>1?'<span class="eyebrow">NOTA DISPONIBLE '+(n+1)+'</span>':'')+text(note)+'</div>';
+  const marked=unique(logs.flatMap(l=>l.checkedSteps));if(marked.length){row+='<div class="recorded-steps"><h5>Pasos con marca almacenada</h5>';if(new Set(logs.map(l=>stable(l.checkedSteps))).size>1)row+='<p class="version-note">Las marcas varían entre fuentes; esta lista reúne las presentes, sin declarar todas vigentes a la vez.</p>';row+='<ul>'+marked.map(id=>'<li>'+esc(stepName(o,id))+'</li>').join('')+'</ul></div>';}
+  const noteSteps=unique(logs.flatMap(l=>Object.keys(l.stepNotes||{})));for(const id of noteSteps){row+='<div class="step-note"><h5>'+esc(stepName(o,id))+' · notas registradas</h5>';for(const note of unique(logs.map(l=>l.stepNotes?.[id])))row+=text(note);row+='</div>';}
+  const choiceSteps=unique(logs.flatMap(l=>Object.keys(l.choices||{})));for(const id of choiceSteps){row+='<div class="step-note"><h5>'+esc(stepName(o,id))+' · elecciones almacenadas</h5>';for(const choice of unique(logs.map(l=>l.choices?.[id]))){unresolved.add(choice);const definitions=stepsFor(o,id),matches=definitions.flatMap(s=>(s.variants||[]).filter((v:any)=>v.id===choice));let label:string;
+    if(choice==='__base')label=matches.length?'Elección ambigua en v1: opción original o variante con identidad coincidente.':'Opción original indicada por v1; definición no congelada.';
+    else label=names(matches,'Alternativa sin definición disponible');row+=text(label);
+   }row+='</div>';}
+  const photos=new Map<string,{src:string;stepId?:string;captions:Set<string>;dates:Set<string>}>();for(const log of logs)for(const p of log.evidences||[]){const key=stable([p.id,p.stepId||'',p.src]),old=photos.get(key);if(old){old.captions.add(p.caption);old.dates.add(p.createdAt);}else photos.set(key,{src:p.src,stepId:p.stepId,captions:new Set([p.caption]),dates:new Set([p.createdAt])});}
+  if(photos.size){row+='<div class="photos">';for(const p of photos.values()){row+='<figure>'+(raster(p.src)?'<img loading="eager" alt="Imagen incorporada al registro" src="'+esc(p.src)+'">':'<p class="notice">Imagen no representable con seguridad. Sus bytes originales permanecen en el JSON o respaldo.</p>')+'<figcaption>'+[...p.captions].filter(Boolean).map(c=>text(c)).join('')+(p.stepId?text('Asociada al paso: '+stepName(o,p.stepId),'muted'):'')+(p.dates.size>1?text('Hay distintas fechas de incorporación en las fuentes; se conservan en el JSON.','version-note'):'')+'</figcaption></figure>';}row+='</div>';}
+  return row+'</article>';
+ }
+ html+='<section id="cronologia"><div class="section-heading"><p class="eyebrow">UN DÍA A LA VEZ</p><h2>Cronología de tus registros</h2></div><p class="muted">Fechas civiles tal como se guardaron, sin conversión de zona horaria. Las plantillas v1 no son definiciones históricas congeladas; horarios y nombres disponibles no prueban lo ocurrido. No se generan apariciones sin registro. Dentro de un día, el orden visual no acredita la secuencia de avances sin hora o identidad propia.</p>';
+ html+='<div class="date-index" aria-label="Navegar por mes">'+unique(sortedDates.map(d=>d.slice(0,7))).map(m=>'<a href="#mes-'+m+'">'+esc(monthLabel(m))+'</a>').join('')+'</div>';
+ let lastYear='',lastMonth='';
+ const byDay=new Map<string,Occurrence[]>();for(const o of valid){const list=byDay.get(o.date)||[];list.push(o);byDay.set(o.date,list);}
+ const progressByDay=new Map<string,Array<{id:string;entry:Definition['progress'] extends Map<string,infer T>?T:never}>>();for(const [id,d]of goals)for(const entry of d.progress.values()){const list=progressByDay.get(entry.fact.date)||[];list.push({id,entry});progressByDay.set(entry.fact.date,list);}
+ for(const date of sortedDates){const year=date.slice(0,4),month=date.slice(0,7);if(year!==lastYear){html+='<h3 class="year">'+year+'</h3>';lastYear=year;}if(month!==lastMonth){html+='<h3 class="month-heading" id="mes-'+month+'">'+esc(monthLabel(month))+'</h3>';lastMonth=month;}
+  html+='<section class="timeline-day" id="'+dayId(date)+'"><h3 class="day-heading"><time datetime="'+date+'">'+esc(dateLabel(date))+'</time></h3>';
+  const daily=[...(byDay.get(date)||[])].sort((a,b)=>{const at=a.contexts.map(c=>availableFrame(c,date)?.start||'99:99').sort()[0],bt=b.contexts.map(c=>availableFrame(c,date)?.start||'99:99').sort()[0];return at.localeCompare(bt)||a.key.localeCompare(b.key);});for(const o of daily)html+=renderOccurrence(o);
+  for(const {id,entry}of progressByDay.get(date)||[]){const h=entry.fact,definitions=[...goals.get(id)!.variants.values()],units=unique(definitions.map(g=>g.unit));html+='<article class="progress-entry"><span class="eyebrow">AVANCE REGISTRADO</span><h4><a href="#'+goalAnchors.get(id)+'">'+esc(goalNames.get(id))+'</a></h4>'+text(h.status?status(h.status):'Valor registrado: '+h.value+(units.length===1?' '+units[0]:units.length?' · unidades distintas en las configuraciones disponibles':''))+text(h.note);
+   if(entry.count>1||entry.counts.size>1)html+=text('Esta anotación aparece hasta '+entry.count+' veces dentro de una fuente. Se conserva esa multiplicidad; v1 no permite identificar entradas idénticas o fechar sus cambios de forma inequívoca.','version-note');html+='</article>';
+  }
+  const dailyReviews=reviews.get(date);if(dailyReviews){const notes=new Map<string,Set<string>>();for(const r of dailyReviews.values()){const times=notes.get(r.note)||new Set<string>();times.add(r.closedAt);notes.set(r.note,times);}for(const [note,times]of notes)html+='<article class="day-review"><span class="eyebrow">REVISIÓN DEL DÍA</span>'+text(note||'Revisión registrada sin nota.')+(times.size>1?text('Hay '+times.size+' marcas de cierre distintas para esta misma nota; el JSON las conserva.','version-note'):'')+'</article>';}
+  html+='</section>';
+ }
+ if(!sortedDates.length)html+='<p>No hay registros fechados en esta selección.</p>';
+ if(undatedTotal){html+='<section class="undated" id="registros-sin-fecha"><h3>Registros sin fecha interpretable</h3><p>Se conservan aparte, sin adscribirlos al período ni a las estadísticas temporales.</p>';for(const o of unknown)html+=renderOccurrence(o);
+  for(const {id,entry}of undatedProgress){const h=entry.fact;html+='<article class="progress-entry"><h4>'+esc(goalNames.get(id))+'</h4>'+text('Etiqueta de fecha original: '+h.date)+text(h.status?status(h.status):'Valor registrado: '+h.value)+text(h.note)+(entry.count>1?text('Multiplicidad máxima observada: '+entry.count):'')+'</article>';}
+  for(const [date,records]of undatedReviews){html+='<article class="day-review"><h4>Revisión con fecha no interpretable</h4>'+text('Etiqueta de fecha original: '+date);for(const note of unique([...records.values()].map(r=>r.note)))html+=text(note);html+='</article>';}html+='</section>';
+ }
+ html+='</section><section id="alcance"><div class="section-heading"><p class="eyebrow">UNA COPIA QUE PUEDES ENTENDER</p><h2>Alcance y límites de este archivo</h2></div><ul><li>'+esc(kind)+': '+sources.length+' fuentes verificadas incluidas; '+(options.gaps||0)+' huecos declarados. No acredita la totalidad de una cuenta ni ausencia de huecos no declarados.</li><li>Estos exportadores no leen candidatos ni borradores como fuentes confirmadas. Las huellas comprueban integridad; un archivo local sin firma no vuelve a demostrar autenticidad ni confirmación remota. Las fuentes conservan sus huellas originales.</li><li>Las apariciones idénticas se reúnen por su clave original; los valores distintos se conservan explícitamente. No se enlazan actividades por nombres ni se fusionan identidades diferentes.</li><li>Los cambios de avance de un mismo día pueden ser legítimos; no se tratan automáticamente como errores. Las entradas v1 sin identidad no permiten una deduplicación perfecta.</li><li>Las configuraciones de metas y rutinas proceden de las fuentes, no acreditan su vigencia en una ejecución pasada ni pasos realizados que no se registraron.</li><li>El tiempo presentado es planificado y conservador. Se excluyen recurrencias distintas de la diaria, día completo, intervalos dependientes y duraciones que requieren resolver opciones o carecen de contexto. No se registra tiempo real en v1.</li><li>'+esc(options.range?'El HTML está filtrado al período elegido. JSON y respaldos conservan las fuentes completas, no solo este período.':'Este HTML reúne los registros disponibles en las fuentes incluidas. JSON y respaldos conservan sus fuentes completas.')+'</li><li>Consultar esta copia no importa ni modifica el Planner. Guarda también el JSON y el respaldo v1; descargar no demuestra custodia permanente ni autoriza retirar una última copia.</li></ul>';
+ html+='<details class="technical"><summary>Detalles técnicos de verificación (opcional)</summary><p>Referencias originales para contrastar con el JSON; no son nombres históricos.</p><pre>'+esc(JSON.stringify({sources:revisions.map(r=>({revisionId:r.revisionId,backupHash:r.backupHash})),...(options.manifestHash?{manifestHash:options.manifestHash}:{}),references:[...unresolved].sort()},null,2))+'</pre></details></section></main><footer>FULLHOUSE · Una copia personal para consultar sin conexión.<a href="#inicio">Volver al inicio ↑</a></footer>';
+ if(html.length>72*1024*1024)throw Error('El HTML supera el presupuesto de presentación; consulta un tramo menor. Las fuentes no se modificaron.');
+ return {summary,html:'<!doctype html><html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="referrer" content="no-referrer"><meta http-equiv="Content-Security-Policy" content="default-src \'none\'; img-src data:; style-src \'unsafe-inline\'; script-src \'none\'; connect-src \'none\'; object-src \'none\'; base-uri \'none\'; form-action \'none\'"><meta name="color-scheme" content="dark light"><title>Fullhouse · mi archivo personal</title><style>'+REPORT_CSS+'</style></head><body>'+html+'</body></html>'};
+}
+
+export async function activityReport(revision:Revision,range?:ReportRange){
  if(!revision||!/^[A-Za-z0-9_-]{16,80}$/.test(revision.revisionId)||!/^[a-f0-9]{64}$/.test(revision.backupHash))throw Error('La revisión de origen no está verificada.');
- const backup=canonical(revision.backup);
- if(backup!==revision.backup||await digest(backup)!==revision.backupHash)throw Error('La huella del historial no coincide. Conserva tu copia original.');
+ const backup=canonical(revision.backup);if(backup!==revision.backup||await digest(backup)!==revision.backupHash)throw Error('La huella del historial no coincide. Conserva tu copia original.');
  const data=JSON.parse(backup),source={revisionId:revision.revisionId,backupHash:revision.backupHash};
  const json=JSON.stringify({format:'fullhouse-activity-report',schemaVersion:1,coverage:'confirmed-current-revision-only',includesOtherRevisions:false,source,data},null,2);
- const rows:string[]=[];
- for(const [key,log]of Object.entries(data.logs) as Array<[string,any]>){
-  rows.push('<article><h3>'+escape(key)+'</h3>',text('Completada: '+(log.completed?'sí':'no')),text(log.note));
-  if(log.checkedSteps.length)rows.push(text('IDs de pasos marcados: '+log.checkedSteps.join(', ')));
-  for(const [step,note]of Object.entries(log.stepNotes||{}))rows.push(text('Nota del paso '+step+': '+note));
-  for(const [step,choice]of Object.entries(log.choices||{}))rows.push(text('Elección almacenada '+step+': '+choice));
-  for(const photo of log.evidences||[])rows.push('<figure><img alt="'+escape(photo.caption||'Evidencia del registro')+'" src="'+escape(photo.src)+'"><figcaption>'+escape(photo.caption)+' · ID '+escape(photo.id)+' · '+escape(photo.createdAt)+(photo.stepId?' · paso '+escape(photo.stepId):'')+'</figcaption></figure>');
-  rows.push('</article>');
- }
- const goals=data.goals.map((g:any)=>'<article><h3>'+escape(g.title)+'</h3>'+text('Meta actual: '+g.id+' · progreso '+g.current+' / '+g.target+' '+g.unit)+g.history.map((h:any)=>text(h.date+' · '+h.value+(h.status?' · '+h.status:'')+' · '+h.note)).join('')+'</article>').join('');
- const reviews=Object.entries(data.dayReviews||{}).map(([date,v])=>'<article><h3>'+escape(date)+'</h3>'+text((v as any).note)+text((v as any).closedAt)+'</article>').join('');
- const html='<!doctype html><html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">'+
-  '<meta http-equiv="Content-Security-Policy" content="default-src \'none\'; img-src data:; style-src \'unsafe-inline\'; base-uri \'none\'; form-action \'none\'"><meta name="referrer" content="no-referrer"><title>Fullhouse · historial exportado</title>'+
-  '<style>body{font:16px system-ui,sans-serif;max-width:900px;margin:auto;padding:24px;color:#16372c}p,figcaption{white-space:pre-wrap;overflow-wrap:anywhere}article{border:1px solid #ccc;padding:16px;margin:16px 0}img{max-width:100%;height:auto}figure{margin:16px 0}@media print{article{break-inside:avoid}}</style></head><body><h1>Fullhouse · historial exportado</h1>'+
-  text('Copia de una revisión confirmada disponible. No incluye otras revisiones, borradores, candidatos ni un archivo histórico todavía no implementado.')+
-  text('Las definiciones y títulos son los presentes en esta copia v1; no reconstruimos definiciones históricas perdidas ni asociamos IDs por nombres. Este informe no es una certificación firmada.')+
-  text('Revisión: '+source.revisionId)+text('SHA-256 del respaldo: '+source.backupHash)+
-  '<h2>Actividades registradas</h2>'+(rows.join('')||text('Sin registros en esta copia.'))+'<h2>Metas y revisiones de progreso</h2>'+goals+'<h2>Revisiones diarias</h2>'+reviews+'</body></html>';
- return {html,json,backup};
+ return {...renderVerifiedHistory([revision],{kind:'revision',range}),json,backup};
 }
+
+export async function readActivityReport(value:any,range?:ReportRange){
+ if(value?.format!=='fullhouse-activity-report'||value.schemaVersion!==1||value.coverage!=='confirmed-current-revision-only'||value.includesOtherRevisions!==false||!value.source)throw Error('No es un informe de revisión confirmada compatible. No se importó información.');
+ const source={revisionId:value.source.revisionId,backup:canonical(JSON.stringify(value.data)),backupHash:value.source.backupHash};
+ return {...await activityReport(source,range),sources:[source]};
+}
+
+const REPORT_CSS=`
+:root{color-scheme:dark light;--bg:#15132a;--card:#211e36;--soft:#2c2745;--ink:#f6f1fc;--muted:#c3b7d7;--line:#49405e;--accent:#b399f5;--rose:#f0a2cc;--green:#6cd7bc;--shadow:0 18px 52px #08071933}
+*{box-sizing:border-box}html{scroll-behavior:smooth;scroll-padding-top:5rem}body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.65 system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif}a{color:var(--accent);text-underline-offset:.24em}a:focus-visible,summary:focus-visible{outline:3px solid var(--rose);outline-offset:5px}h1,h2,h3,h4,h5,p,figure{margin:0}h1,h2,h3,h4,h5{line-height:1.25;overflow-wrap:anywhere}p,li,figcaption,small{overflow-wrap:anywhere}p+p{margin-top:.5rem}p,li{white-space:pre-wrap}h1{font-size:clamp(2.8rem,6.8vw,5.5rem);letter-spacing:-.055em;margin:1rem 0 1.5rem;max-width:780px}h1 em{font-style:normal;color:var(--accent)}h2{font-size:clamp(1.8rem,4vw,2.6rem);letter-spacing:-.03em}h3{font-size:1.35rem}h4{font-size:1.12rem}h5{font-size:.95rem}small,.muted{color:var(--muted);font-size:.9rem}.hero,main,footer,nav{max-width:1200px;margin:auto;padding-left:clamp(1.2rem,5vw,4.5rem);padding-right:clamp(1.2rem,5vw,4.5rem)}.hero{padding-top:3.5rem;padding-bottom:3rem}.brand{font-weight:750;letter-spacing:.14em;display:flex;flex-wrap:wrap;align-items:center;gap:1rem;font-size:1.1rem}.brand span{font-size:.65rem;font-weight:500;border-left:1px solid var(--line);padding-left:1rem;color:var(--muted)}.eyebrow{font-size:.7rem;letter-spacing:.17em;font-weight:700;color:var(--rose)}.hero .eyebrow{margin-top:3rem}.period{font-size:1.05rem;color:var(--ink);font-weight:600}.hero>p:last-child{color:var(--muted);margin-top:.7rem}nav{position:sticky;top:0;background:var(--bg);z-index:2;border-block:1px solid var(--line);display:flex;gap:.6rem 1.2rem;flex-wrap:wrap;padding-block:1rem;font-size:.85rem}nav a{text-decoration:none;color:var(--muted)}main>section{padding-top:3.5rem;padding-bottom:1rem}.section-heading{margin-bottom:1.5rem}.section-heading .eyebrow{margin-bottom:.6rem}.metrics{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:1rem}.metric,.card,.month-card{background:var(--card);border:1px solid var(--line);border-radius:18px;box-shadow:var(--shadow)}.metric{padding:1.4rem;display:flex;flex-direction:column;gap:.6rem}.metric>p{font-size:.82rem;color:var(--muted)}.metric strong{font-size:clamp(1.5rem,3vw,2.3rem);line-height:1.2;letter-spacing:-.035em}.metric small{line-height:1.5}.metrics+p{margin-top:1.2rem}.notice{margin:1.3rem 0;padding:1rem 1.2rem;border-left:3px solid var(--accent);background:var(--soft);border-radius:0 12px 12px 0;font-size:.9rem;color:var(--muted)}.calendars{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:1rem;margin-top:1.4rem}.month-card{padding:1.2rem}.month-card h3{font-size:1rem;margin-bottom:1rem;text-transform:capitalize}.month-card a{text-decoration:none}.calendar{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:5px}.weekday{text-align:center;font-size:.65rem;color:var(--muted);padding:.3rem 0}.day{aspect-ratio:1;display:flex;align-items:center;justify-content:center;border-radius:7px;color:var(--muted);background:var(--soft);font-size:.7rem}.day.recorded{outline:1px solid var(--accent);color:var(--ink)}.day.done{background:var(--accent);color:#17112a;font-weight:750}.day.outside{opacity:.3}.calendar-spacer[hidden]{display:none}.cards{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:1.2rem;margin-top:1.4rem}.card{padding:1.5rem}.card>h3{color:var(--accent);margin-bottom:1rem}.definition+.definition{border-top:1px solid var(--line);padding-top:1.2rem;margin-top:1.2rem}.definition h4{margin-bottom:.8rem}.definition p{font-size:.92rem}.milestones,.steps{padding-left:1.2rem}.milestones li{padding:.3rem 0}.steps li{padding:.6rem 0}.steps .steps{padding-top:.2rem}.step-title{font-weight:650}.step-title .muted{display:block;font-weight:400}.alternatives{margin:.6rem 0;padding:.8rem;background:var(--soft);border-radius:10px}.alternatives strong{font-size:.8rem}.variant{font-size:.88rem;margin-top:.7rem;padding-top:.7rem;border-top:1px solid var(--line)}.inline-link{display:block;margin-top:1.2rem;font-size:.85rem}.version-note{font-size:.84rem;color:var(--rose);margin:.7rem 0}.date-index{display:flex;gap:.5rem;flex-wrap:wrap;margin-top:1.4rem}.date-index a{font-size:.78rem;padding:.25rem .7rem;border:1px solid var(--line);border-radius:20px;text-decoration:none}.year{font-size:2.4rem;letter-spacing:-.04em;margin-top:3rem;color:var(--accent)}.month-heading{margin:1.5rem 0;text-transform:capitalize}.timeline-day{padding:0 0 1rem 1.1rem;margin-left:.3rem;border-left:1px solid var(--line)}.day-heading{font-size:.9rem;color:var(--muted);padding:.6rem 0 1.1rem}.activity,.progress-entry,.day-review{padding:1.3rem;margin-bottom:1rem;border:1px solid var(--line);border-radius:14px;background:var(--card);break-inside:avoid}.activity-heading{display:flex;align-items:flex-start;justify-content:space-between;gap:.8rem;flex-wrap:wrap;margin-bottom:.5rem}.badge{font-size:.65rem;line-height:1.4;display:inline-block;border:1px solid var(--line);padding:.3rem .6rem;border-radius:20px;color:var(--muted)}.badge.positive{color:var(--green);border-color:var(--green)}.badge.uncertain{color:var(--rose);border-color:var(--rose)}.journal-note{margin-top:1rem;padding-left:1rem;border-left:2px solid var(--accent)}.recorded-steps,.step-note{margin-top:1rem}.recorded-steps ul{font-size:.9rem;padding-left:1.2rem}.step-note p{font-size:.9rem}.photos{display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:1rem;margin-top:1.2rem}figure{min-width:0}figure img{display:block;width:100%;height:auto;max-height:440px;object-fit:contain;border-radius:12px;background:var(--soft)}figcaption{padding-top:.5rem;font-size:.8rem;color:var(--muted)}figcaption .muted{font-size:.75rem}.progress-entry{border-left:3px solid var(--accent)}.progress-entry h4{margin:.5rem 0}.progress-entry h4 a{text-decoration:none}.day-review{background:var(--soft);border-style:dashed}.day-review>.eyebrow{margin-bottom:.6rem}.undated{margin-top:2rem}.technical{margin-top:1.5rem;border:1px solid var(--line);padding:1rem;border-radius:12px}.technical summary{cursor:pointer;color:var(--muted);font-size:.85rem}.technical pre{white-space:pre-wrap;overflow-wrap:anywhere;font-size:.7rem}.technical p{margin-top:1rem}footer{padding-top:3rem;padding-bottom:3rem;margin-top:3rem;border-top:1px solid var(--line);font-size:.75rem;color:var(--muted);display:flex;justify-content:space-between;gap:1rem;flex-wrap:wrap}
+@media(prefers-color-scheme:light){:root{--bg:#f6f4fa;--card:#fff;--soft:#eee9f6;--ink:#282039;--muted:#5e526f;--line:#d9d0e4;--accent:#6d48b0;--rose:#8e406f;--green:#166c57;--shadow:0 12px 36px #4032580a}.day.done{color:#fff}}
+@media(max-width:760px){.metrics,.cards{grid-template-columns:repeat(2,minmax(0,1fr))}.hero{padding-top:2rem}.card{padding:1.1rem}nav{position:static}.calendars{grid-template-columns:repeat(auto-fit,minmax(230px,1fr))}}
+@media(max-width:480px){.cards{grid-template-columns:1fr}.metric{padding:1rem}.metric strong{font-size:1.55rem}.metric small{font-size:.75rem}.activity,.progress-entry,.day-review{padding:1rem}.timeline-day{padding-left:.7rem}.brand span{font-size:.6rem}.hero .eyebrow{margin-top:2rem}.photos{grid-template-columns:1fr}}
+@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}}
+@media print{:root{color-scheme:light;--bg:#fff;--card:#fff;--soft:#f4f1f8;--ink:#17121f;--muted:#51475f;--line:#ccc;--accent:#513576;--rose:#73365a;--green:#165c49;--shadow:none}body{font-size:10pt}nav,.date-index,footer>a,.technical{display:none}.hero,main,footer{max-width:none;padding-inline:0}.hero{padding-top:0;padding-bottom:1rem}h1{font-size:34pt}h2{font-size:21pt}h3{break-after:avoid}main>section{padding-top:1.5rem}.metrics{grid-template-columns:repeat(4,1fr)}.metric,.card,.month-card{box-shadow:none;border-radius:6px}.metric{padding:.7rem}.metric strong{font-size:16pt}.calendars,.cards{grid-template-columns:repeat(2,minmax(0,1fr))}.card,.month-card,figure{break-inside:avoid}.activity,.progress-entry,.day-review{break-inside:auto}.photos{grid-template-columns:repeat(2,1fr)}figure img{max-height:230px}.hero .eyebrow{margin-top:1rem}.technical[open]{display:none}a{color:inherit;text-decoration:none}@page{margin:16mm}}
+`;
