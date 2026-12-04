@@ -183,7 +183,9 @@ declara verificada allí la apertura por doble clic. Firefox/WebKit/teléfonos f
 no probados. La suite usa Playwright y Chromium ya disponibles, como las pruebas
 de navegador anteriores; no se añaden dependencias al producto. Resultados abajo.
 
-Aceptación visual final de esta revisión, **sin desplegar ni activar servicios**:
+Procedimiento de aceptación conservado como referencia. El propietario ya completó
+la aceptación inicial y la visual final que se registran abajo; este cierre no
+solicita repetirlas. **Sin desplegar ni activar servicios**:
 
 1. Descargar monthly.html y years.html y abrirlos en su navegador. Desconectar la
    red: deben mantenerse fotografías, estilo, índice y enlaces de fechas.
@@ -225,8 +227,33 @@ de noviembre sin duplicación, fotografías/diseño sin Internet, vista de impre
 adecuada y adaptación al reducir la ventana.
 
 Esta evidencia es del propietario, no una ejecución nueva de Codex. Acredita el
-diseño anterior; la revisión de textos, distribución y selectores aquí descrita
-permanece pendiente de su **aceptación visual final**. PR52 continúa en borrador.
+diseño anterior y se conserva por separado de la aceptación final siguiente.
+
+## Evidencia del propietario — aceptación visual final
+
+Sobre `eadebcb73d1e4bceb091885a62a18952c4cfc091`, el propietario confirmó
+**7/7 comprobaciones adicionales aprobadas**:
+
+1. Lenguaje natural y comprensible.
+2. Mejor aprovechamiento del espacio en PC.
+3. Navegación lateral cómoda.
+4. Funcionamiento de los cinco temas.
+5. Impresión blanca correcta.
+6. Impresión con colores del tema correcta.
+7. Nuevos controles funcionando sin Internet.
+
+El propietario está satisfecho con los cambios. Observó que los márgenes de
+impresión a color permanecen negros, aceptó el comportamiento actual y aplazó
+su mejora estética. No se cambia el CSS ni se atribuye una causa no comprobada.
+Esta observación no bloquea su aceptación.
+
+Las **10/10 iniciales** y las **7/7 finales** corresponden a los commits indicados,
+no son ejecuciones de Codex ni amplían la evidencia de seguridad o de servicios
+remotos. Las pruebas previas de Codex se conservan abajo sin repetirse.
+Este cierre modifica únicamente documentación y la descripción de PR52, que queda
+preparada para revisión y fusión por el propietario; se conserva en borrador sin
+hacer merge. El backend observado `remotev1-00014-vog`, las precondiciones
+históricas y los defaults cerrados permanecen intactos.
 
 ## Resultados iniciales de Codex — conservados como evidencia histórica
 

@@ -35,9 +35,13 @@ conexiones externas; el navegador necesita soporte de CSS `:has()` para los
 selectores. Si no lo tiene se avisa y se mantienen tema automático e impresión
 blanca. No se promete conservar la elección al cerrar el archivo.
 
-El propietario aprobó10/10 comprobaciones sobre6a5cfbd (diseño anterior), incluida
-apertura directa/offline/impresión. Estos ajustes de lenguaje, distribución y
-apariencia están pendientes de su aceptación visual final; la PR sigue en borrador.
+El propietario aprobó **10/10** comprobaciones sobre6a5cfbd (diseño anterior),
+incluida apertura directa/offline/impresión, y **7/7** adicionales sobre
+`eadebcb73d1e4bceb091885a62a18952c4cfc091`: lenguaje, espacio en PC, barra lateral,
+cinco temas, impresión blanca, impresión con tema y controles offline.
+Aceptó que los márgenes de impresión a color permanecen negros y aplazó esa
+mejora estética. Ambas evidencias son del propietario, separadas de las pruebas
+previas de Codex. PR52 queda preparada para su revisión y fusión, sin hacer merge.
 
 Para regenerar, desde la raíz con Node24 y las dependencias ya instaladas:
 
@@ -51,7 +55,7 @@ La prueba Chromium lee los bytes exactos del archivo en memoria con la red
 bloqueada: la política del navegador administrado de Codex impide navegar a
 `file://`. No se modifica esa política ni se declara probado allí el doble clic
 sobre un archivo en ese entorno. El propietario ya confirmó la apertura del
-diseño anterior; debe revisar visualmente los ejemplos regenerados en su equipo.
+diseño anterior y la aceptación visual final de los ejemplos regenerados.
 
 Los datos están en `tests/fixtures/history-report.cjs`; no contienen UID, respaldos
 personales ni configuración privada. Dos frases explicativas de la muestra se

@@ -29,8 +29,16 @@ emuladores ni suites generales en esta revisión de presentación.
 `6a5cfbd36bfe1010897821228791792e80b30532`: apertura directa de ambos HTML,
 índice, metas/avances, rutinas/pasos/alternativas, cronología, sin códigos molestos,
 nota del paseo del5 sin duplicar, fotografías/diseño offline, impresión y ventana
-estrecha. Los ajustes posteriores de lenguaje, distribución y selectores todavía
-requieren aceptación visual final. PR52 continúa en borrador.
+estrecha.
+
+**Aceptación visual final del propietario:**7/7 adicionales sobre
+`eadebcb73d1e4bceb091885a62a18952c4cfc091`: lenguaje natural, espacio en PC,
+navegación lateral, cinco temas, impresión blanca, impresión con colores del
+tema y nuevos controles offline. Márgenes negros en impresión a color aceptados;
+mejora estética aplazada. No son pruebas nuevas de Codex ni evidencia remota.
+Este cierre es únicamente documental: no se repiten pruebas, compilaciones,
+auditorías o despliegues. PR52 preparada para revisión y fusión del propietario,
+conservada en borrador sin merge. Backend cerrado00014-vog y restricciones intactos.
 
 [Guía y aceptación](../docs/COMMERCIAL_HISTORY_REPORT.md) ·
 [HTML y capturas sintéticos](../examples/history/README.md).

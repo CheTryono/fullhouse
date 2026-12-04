@@ -1,3 +1,17 @@
+# Comercial · PR52: aceptación visual final y cierre documental
+
+- Evidencia del propietario sobre `eadebcb73d1e4bceb091885a62a18952c4cfc091`:
+  **7/7** aprobadas: lenguaje natural, espacio en PC, navegación lateral, cinco
+  temas, impresión blanca, impresión con colores del tema y controles offline.
+  Se conserva la aceptación anterior **10/10** sobre6a5cfbd, separada de las
+  pruebas previas de Codex. El propietario está satisfecho con los cambios.
+- Márgenes negros en impresión a color: comportamiento aceptado; mejora estética
+  aplazada. No se modifica código ni se presupone una causa.
+- Solo documentación y descripción de la PR, lista para revisión y fusión por el
+  propietario; se conserva en borrador, sin merge. No se repiten pruebas,
+  compilaciones, auditorías o despliegues. Backend observado00014-vog,
+  precondiciones históricas, defaults y demás restricciones conservados.
+
 # Comercial · PR52: lectura sencilla, pantallas amplias y apariencia offline
 
 - Evidencia del propietario sobre6a5cfbd36bfe1010897821228791792e80b30532:
@@ -22,7 +36,8 @@
   ocho vistas, cinco temas, automático y dos modos de impresión, navegación,
   teclado, offline, integridad y HTML hostil; sin solicitudes externas. No se
   repiten suites generales, emuladores o pruebas remotas no afectadas.
-- PR52 permanece en borrador hasta aceptación visual final de estos ajustes.
+- Al preparar estos ajustes, PR52 quedó en borrador a la espera de aceptación;
+  el propietario la confirmó posteriormente7/7, según el cierre anterior.
   No impresión física, Firefox/WebKit o teléfonos probados. Backend observado
   00014-vog/defaults cerrados intactos; sin despliegue, IAM, datos o dependencias.
   Guía y evidencia separada: docs/COMMERCIAL_HISTORY_REPORT.md.
