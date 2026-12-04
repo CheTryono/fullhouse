@@ -1,3 +1,32 @@
+# Comercial · informes personales de historial v1
+
+- Los HTML de revisión confirmada, archivo disponible y tramos usan una presentación
+  común: período, navegación, estadísticas conservadoras, constancia, metas/hitos,
+  rutinas/pasos/alternativas y cronología con notas y fotografías incorporadas.
+  Tema medianoche, claro por preferencia CSS, móvil e impresión, sin scripts/red.
+- Se reúnen apariciones/notas/fotos repetidas entre fuentes sin mezclar identidades
+  diferentes ni elegir una versión por orden de snapshots. Estados y valores
+  distintos permanecen explícitos. Las configuraciones de rutinas no se convierten
+  en ejecuciones ni se recalculan marcas históricas desde la plantilla actual.
+- Nombres legibles cuando constan en las fuentes; relaciones ausentes o ambiguas
+  se señalan. Códigos solo en detalle técnico opcional, excluido de impresión.
+  Porcentajes sobre registros con estado único; tiempo planificado, nunca real.
+- Filtro solo de HTML: JSON/respaldos/manifiestos conservan fuentes y huellas exactas.
+  Consulta local de informes JSON antiguos sin importar ni modificar el Planner o
+  candidatos. No se aceptan borradores/pendientes como fuentes confirmadas.
+- Escapado y CSP, raster incrustado con encabezado concordante, sin SVG o solicitudes
+  externas. Ejemplos sintéticos mensual y de varios años con capturas descargables
+  en examples/history. Guía: docs/COMMERCIAL_HISTORY_REPORT.md.
+- Codex: 22/22 en Node24 y22 (17 nuevas +5 regresiones), tramo dirigido1/1;
+  TypeScript aprobado; Chromium1280/390 claro/oscuro/impresión y consulta inmutable.
+  La política local impide file://; bytes HTML probados offline en memoria, sin
+  eludirla. Apertura directa/diseño final pendientes de revisión del propietario.
+- Sin datos personales ni fuentes reales, dependencias, infraestructura, IAM,
+  backend, retención o historial v2. Observación cerrada00014-vog y precondiciones
+  históricas intactas, defaults cerrados; sin despliegue/activación/merge.
+  Privacidad/custodia/costes, pagos/soporte, 13 moderados/pin tar, BUG05/seis TODO
+  y mejoras amplias del Planner continúan pendientes.
+
 # Comercial · PR51: cierre documental del guardado continuo en D
 
 - Evidencia del propietario sobre57f4259c44641fa1dffe7dbbe1708607fbca3970:

@@ -109,6 +109,9 @@ permanente, recuperación futura o autorización para retirar la última copia.
 
 [Mensual](../examples/history/monthly.html) · [Varios años](../examples/history/years.html)
 · [Instrucciones](../examples/history/README.md).
+[Vista escritorio](../examples/history/preview-desktop.png) ·
+[Vista móvil](../examples/history/preview-mobile.png) ·
+[Sección de rutinas](../examples/history/preview-routines.png).
 
 Datos e ilustraciones completamente sintéticos. Los HTML están listos para
 descargar/abrir; no necesitan compilación ni servicios. Las imágenes son geometría
@@ -136,7 +139,8 @@ sin alterar datos del Planner, candidato, ID, base, hash, IndexedDB o fuente loc
 El navegador administrado bloquea `file://` por política: se carga el contenido
 sin conexión mediante automatización, sin modificar ni eludir esa política. No se
 declara verificada allí la apertura por doble clic. Firefox/WebKit/teléfonos físicos
-no probados. Resultados de esta rama se registran abajo al terminar la validación.
+no probados. La suite usa Playwright y Chromium ya disponibles, como las pruebas
+de navegador anteriores; no se añaden dependencias al producto. Resultados abajo.
 
 Aceptación por el propietario, **sin desplegar ni activar servicios**:
 
@@ -166,3 +170,24 @@ No es una nueva release del backend ni un cambio de destino del rollback cerrado
 
 BUG05, seis TODO,13 avisos moderados de desarrollo y pin tar, privacidad/legal,
 custodia/soft-delete/costes, pagos/suscripciones y soporte siguen pendientes.
+
+## Resultados de Codex en esta entrega
+
+- Node24.22.1 y Node22.23.5: **22/22** por versión, sin fallos/omisiones/TODO:
+  17 nuevas y cinco regresiones de informes y archivo/consulta confirmada.
+- Node24: prueba dirigida de compatibilidad de tramos, **1/1**: fuentes exactas,
+  fotografías, aislamiento y partes, incluyendo inventario de más de500 revisiones.
+  No se reejecutan las pruebas de mantenimiento/retención no afectadas de esa suite.
+- `npm run check:remote-client` aprobado. Constructor de ejemplos aprobado;
+  construcción cerrada del cliente reutilizada dentro de la prueba de workspace.
+- Chromium: cuatro vistas (dos informes × escritorio1280/viewport390), claro/oscuro,
+  navegación, fotografías decodificadas offline e impresión, sin desbordamiento
+  horizontal, código ejecutado o solicitudes externas. Originales HTML sin cambios.
+- Prueba de HTML hostil y consulta en workspace real con puertos sintéticos:
+  archivo y JSON de revisión descargan HTML sin alterar candidato/ID/base/huella,
+  revisión confirmada, datos del Planner, copia IndexedDB o `fullhouse-v01`.
+- La apertura directa `file://` fue bloqueada por la política del Chromium
+  administrado. No se modificó ni eludió. Los bytes exactos se probaron offline
+  en memoria; doble clic en el equipo del propietario permanece pendiente.
+- Sin servicios reales, emuladores, auditorías de infraestructura o suites generales
+  en esta entrega. No se reutiliza evidencia real anterior como ejecución nueva.

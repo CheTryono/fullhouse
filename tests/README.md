@@ -1,3 +1,29 @@
+## Informes personales v1 · pruebas focalizadas
+
+- `npm run test:history-reports`: 17 nuevas pruebas, deduplicación por aparición,
+  versiones distintas, multiplicidad de avances, fuentes inmutables, fechas/zonas,
+  estadísticas, referencias ausentes, pasos/alternativas, fotos raster, HTML hostil
+  y compatibilidad con informes individuales antiguos. Codex:17/17 Node24 y22.
+- Regresiones afectadas: `tests/private-beta-activity-report.test.cjs` y
+  `tests/lifecycle-client.test.cjs`:5/5 por versión; total22/22 con las nuevas.
+- `node --test --test-name-pattern='^segments continue' tests/lifecycle-custody.test.cjs`:
+  1/1 dirigido, fuentes/fotos/partes exactas y más de500 revisiones. Sin repetir
+  mantenimiento ni auditorías no afectados; no se ejecutan emuladores o servicios reales.
+- `npm run test:history-reports:browser`: dos informes ×1280/390, claro/oscuro,
+  imágenes offline, navegación e impresión; fuentes HTML intactas, sin solicitudes
+  externas. HTML hostil sin ejecución y workspace con puertos sintéticos conserva
+  Planner/candidato/ID/base/huella/IndexedDB/fuente local al consultar archivos.
+- `file://` está bloqueado por la política del navegador administrado. Se comprueban
+  los bytes HTML exactos sin red mediante automatización, sin modificar/eludir
+  esa política; doble clic en el equipo del propietario queda pendiente. No prueba
+  Firefox, WebKit ni teléfonos físicos. Capturas son Chromium de escritorio.
+
+[Contrato y aceptación](../docs/COMMERCIAL_HISTORY_REPORT.md) ·
+[HTML sintéticos descargables](../examples/history/README.md).
+Estas son pruebas de Codex de esta rama, separadas de ensayos reales del propietario.
+No se cambian fuentes/hashes, esquemas, backend/reglas/dependencias ni defaults.
+BUG05/seis TODO y pendientes comerciales se conservan.
+
 ## Guardado continuo de beta privada
 
 `npm run test:async-save`: secuencia con candidato inmutable y snapshot posterior,

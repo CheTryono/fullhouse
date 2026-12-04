@@ -10,7 +10,8 @@ Las imágenes son ilustraciones raster sintéticas, no fotografías personales.
   una diferencia de estado entre revisiones y un registro sin plantilla disponible.
 - **years.html:** marzo de 2024 a noviembre de 2026, 19 apariciones en cinco fuentes,
   cambios de nombres/marcas, una fuente ausente declarada y recuerdos de varios años.
-- Las capturas de pantalla son referencias visuales de Chromium de escritorio,
+- Capturas: [escritorio](preview-desktop.png), [móvil](preview-mobile.png) y
+  [rutinas](preview-routines.png). Son referencias visuales de Chromium de escritorio,
   incluido viewport móvil; no acreditan un teléfono físico.
 
 Las estadísticas son de registros disponibles, no de un calendario completo.
