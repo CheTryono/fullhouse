@@ -13,13 +13,19 @@ export class DurableWorkStore {
     if(!/^[A-Za-z0-9_-]{1,128}$/.test(uid)||(this.project===PROJECT?!name.startsWith('fullhouse-lab-'):name!==scope.database))throw Error('Almacén limitado al laboratorio demo por UID.');
     this.prefix=scope.prefix+this.project+':'+uid+':';this.owner=this.project+':'+uid;
   }
+  // App Check intentionally hides the global after capturing this capability.
+  // Keep using this store's original factory; never restore the global for SDKs.
+  localDatabaseFactory():IDBFactory {
+    try{const factory=this.factory??globalThis.indexedDB;if(factory&&typeof factory.open==='function')return factory;}catch{/* A blocked getter is not evidence of an empty database. */}
+    throw Error('IndexedDB no está disponible o su acceso está bloqueado. No se pudieron comprobar las copias locales; no se eliminaron datos. Conserva las exportaciones y vuelve a intentar en este perfil.');
+  }
   private scoped(key:string){if(!key.startsWith(this.prefix))throw new DOMException('El registro pertenece a otra cuenta','SecurityError');}
   ready():Promise<void>{
     if(this.db)return Promise.resolve();if(this.opening)return this.opening;
     this.opening=new Promise<void>((resolve,reject)=>{
-      let request:IDBOpenDBRequest;try{request=(this.factory??globalThis.indexedDB).open(this.name,1);}catch(e){reject(e);return;}
+      let request:IDBOpenDBRequest;try{request=this.localDatabaseFactory().open(this.name,1);}catch(e){reject(e);return;}
       let abandoned=false;
-      request.onupgradeneeded=()=>{for(const name of ['journals','drafts','photos']){const store=request.result.createObjectStore(name,{keyPath:'key'});store.createIndex('owner','owner');}};
+      request.onupgradeneeded=()=>{if(abandoned){request.transaction?.abort();return;}for(const name of ['journals','drafts','photos']){const store=request.result.createObjectStore(name,{keyPath:'key'});store.createIndex('owner','owner');}};
       request.onblocked=()=>{abandoned=true;reject(Error('IndexedDB está bloqueado por otra conexión. No se borró la base.'));};
       request.onerror=()=>reject(request.error||Error('IndexedDB no está disponible.'));
       request.onsuccess=()=>{

@@ -10,16 +10,49 @@ function prefixFor(name:string,project:string,uid:string){
  let prefix=fixed[name];const match=/^fullhouse-lab-(storage-trial|premium-acceptance)-([a-f0-9-]{36})$/.exec(name);if(!prefix&&match)prefix=(match[1]==='storage-trial'?'fullhouse-storage-trial:':'fullhouse-premium-acceptance:')+match[2]+':';return prefix?prefix+project+':'+uid+':':null;
 }
 export function ownsLocalKey(key:string,project:string,uid:string){if(key.startsWith('fullhouse-account-local-v1:'+encodeURIComponent(project)+':'+encodeURIComponent(uid)+':'))return true;return new RegExp('^fullhouse-(?:remote-(?:lab|staging)-(?:v1|pref)|connected-planner(?:-pref)?:v1|private-beta(?:-pref)?:v1|premium-(?:acceptance|pref):[a-f0-9-]{36}|storage-trial(?:-pref)?:[a-f0-9-]{36}):'+escaped(project)+':'+escaped(uid)+':').test(key);}
-function open(factory:IDBFactory,name:string):Promise<IDBDatabase>{return new Promise((resolve,reject)=>{const q=factory.open(name);q.onupgradeneeded=()=>{q.transaction!.abort();reject(Error('Base desapareció; no se crea otra.'));};q.onerror=()=>reject(q.error);q.onblocked=()=>reject(Error('Base bloqueada; cerrar otras pestañas sin borrar sus datos.'));q.onsuccess=()=>resolve(q.result);});}
-function read(db:IDBDatabase,owner:string):Promise<Record<string,Row[]>>{return new Promise((resolve,reject)=>{const stores=['journals','drafts','photos'];if(stores.some(s=>!db.objectStoreNames.contains(s)))return reject(Error('Esquema desconocido: no se elimina esa base.'));const tx=db.transaction(stores),out:Record<string,Row[]>={};for(const name of stores){const q=tx.objectStore(name).index('owner').getAll(owner);q.onsuccess=()=>{out[name]=q.result;};}tx.oncomplete=()=>resolve(out);tx.onabort=()=>reject(tx.error);});}
+const INSPECTION_MS=8000;
+type InspectionCode='idb-unavailable'|'inventory-inaccessible'|'inspection-timeout'|'database-blocked'|'database-unreadable'|'localstorage-inaccessible';
+export class LocalInspectionError extends Error {constructor(readonly code:InspectionCode){super(({ 'idb-unavailable':'IndexedDB no está disponible para comprobar las copias locales.', 'inventory-inaccessible':'No pudimos consultar el inventario de IndexedDB; no significa que las bases estén vacías.', 'inspection-timeout':'La comprobación local no terminó a tiempo.', 'database-blocked':'Una base local está bloqueada. Cierra las otras pestañas de esta cuenta.', 'database-unreadable':'No pudimos leer una base local o su esquema no es compatible.', 'localstorage-inaccessible':'No pudimos comprobar las copias de localStorage.' }[code])+' No se eliminaron datos. Conserva las copias y vuelve a preparar la revisión; no borres los datos del sitio para resolver este aviso.');this.name='LocalInspectionError';}}
+function bounded<T>(task:Promise<T>,ms:number,code:InspectionCode='inspection-timeout'):Promise<T>{return new Promise((resolve,reject)=>{const timer=setTimeout(()=>reject(new LocalInspectionError(code)),ms);task.then(resolve,reject).finally(()=>clearTimeout(timer));});}
+function open(factory:IDBFactory,name:string,ms:number):Promise<IDBDatabase>{return new Promise((resolve,reject)=>{
+ let q:IDBOpenDBRequest,abandoned=false;const timer=setTimeout(()=>stop('inspection-timeout'),ms);
+ function stop(code:InspectionCode){abandoned=true;clearTimeout(timer);reject(new LocalInspectionError(code));}
+ try{q=factory.open(name);}catch{stop('database-unreadable');return;}
+ q.onupgradeneeded=()=>{q.transaction?.abort();stop('database-unreadable');};
+ q.onerror=()=>stop('database-unreadable');q.onblocked=()=>stop('database-blocked');
+ q.onsuccess=()=>{clearTimeout(timer);if(abandoned){q.result.close();return;}resolve(q.result);};
+ });}
+function read(db:IDBDatabase,owner:string,ms:number):Promise<Record<string,Row[]>>{return new Promise((resolve,reject)=>{
+ let tx:IDBTransaction;const out:Record<string,Row[]>={},timer=setTimeout(()=>{try{tx?.abort();}catch{}reject(new LocalInspectionError('inspection-timeout'));},ms);
+ try{const stores=['journals','drafts','photos'];if(stores.some(s=>!db.objectStoreNames.contains(s)))throw Error('Unknown schema');tx=db.transaction(stores);for(const name of stores){const q=tx.objectStore(name).index('owner').getAll(owner);q.onsuccess=()=>{out[name]=q.result;};}tx.oncomplete=()=>{clearTimeout(timer);resolve(out);};tx.onabort=()=>{clearTimeout(timer);reject(new LocalInspectionError('database-unreadable'));};}catch{clearTimeout(timer);reject(new LocalInspectionError('database-unreadable'));}
+ });}
+export function localErasureDiagnostic(error:unknown,factory?:IDBFactory){
+ let globalIndexedDB='inaccessible';try{globalIndexedDB=typeof globalThis.indexedDB;}catch{}
+ return {format:'fullhouse-local-storage-report-v1',version:1,scope:'current-origin-account-preview',secureContext:globalThis.isSecureContext===true,topLevel:typeof window!=='undefined'?window===window.top:null,globalIndexedDB,capturedFactoryAvailable:!!factory,inspection:error?'incomplete':'reviewed',reason:error instanceof LocalInspectionError?error.code:error?'storage-inaccessible':null,deletionPerformed:false};
+}
 const blobHash=async(b:Blob)=>Array.from(new Uint8Array(await crypto.subtle.digest('SHA-256',await b.arrayBuffer())),x=>x.toString(16).padStart(2,'0')).join('');
 const signature=(r:Row)=>JSON.stringify({...r,blob:r.blob?{size:r.blob.size,type:r.blob.type}:undefined});
-export async function previewLocalErasure(factory:IDBFactory,project:string,uid:string,currentDatabase:string,active:()=>boolean,storage?:Storage):Promise<LocalErasurePlan>{
+export async function previewLocalErasure(factory:IDBFactory|undefined,project:string,uid:string,currentDatabase:string,active:()=>boolean,storage?:Storage,{timeoutMs=INSPECTION_MS}:{timeoutMs?:number}={}):Promise<LocalErasurePlan>{
  if(!['fullhouse-staging','demo-fullhouse-remote'].includes(project)||!/^[-\w]{1,128}$/.test(uid)||!active())throw Error('Cuenta inactiva o proyecto incompatible.');
- const enumerated=typeof factory.databases==='function',names=enumerated?(await factory.databases()).map(x=>x.name!).filter(Boolean):[currentDatabase],scopes=[];let records=0,photoBytes=0;const hashes=[];
- for(const name of [...new Set(names)].sort()){const prefix=prefixFor(name,project,uid);if(!prefix)continue;const db=await open(factory,name),rows=await read(db,project+':'+uid),photoHashes=new Map<string,string>();for(const list of Object.values(rows))for(const r of list){if(r.owner!==project+':'+uid||!r.key.startsWith(prefix)){db.close();throw Error('Fila fuera de alcance.');}records++;const photo=r.blob?await blobHash(r.blob):null;if(photo)photoHashes.set(r.key,photo);hashes.push([name,r.key,await digest(signature(r)),photo]);if(r.blob)photoBytes+=r.blob.size;}scopes.push({db,rows,prefixes:[prefix],photoHashes});}
- const local:Array<[string,string|null]>=[];if(storage)for(let i=0;i<storage.length;i++){const k=storage.key(i)!;if(ownsLocalKey(k,project,uid)){const raw=storage.getItem(k);local.push([k,raw]);hashes.push(['localStorage',k,await digest(raw||'')]);records++;}}local.sort((a,b)=>a[0]<b[0]?-1:1);
- if(!active()){for(const s of scopes)s.db.close();throw Error('La sesión cambió.');}const plan={project,uid,planHash:await digest(JSON.stringify(hashes)),databases:scopes.map(s=>s.db.name),records,photoBytes,enumerationComplete:enumerated};sealed.set(plan,scopes);storagePlans.set(plan,local);return Object.freeze(plan);
+ if(!Number.isSafeInteger(timeoutMs)||timeoutMs<10||timeoutMs>30000)throw Error('Plazo de inspección incompatible.');
+ try{if(!factory||typeof factory.open!=='function')throw Error('Missing factory');}catch{throw new LocalInspectionError('idb-unavailable');}
+ const scopes:Array<{db:IDBDatabase;rows:Record<string,Row[]>;prefixes:string[];photoHashes:Map<string,string>}>=[];let records=0,photoBytes=0;
+ try{
+  let enumerated=false,names:string[];
+  try{enumerated=typeof factory.databases==='function';const list=enumerated?await bounded(factory.databases(),timeoutMs):[{name:currentDatabase}];if(!Array.isArray(list)||list.some(x=>typeof x?.name!=='string'))throw Error('Invalid inventory');names=list.map(x=>x.name!);if(!names.includes(currentDatabase))throw Error('Current database was not observed');}
+  catch(e){throw e instanceof LocalInspectionError?e:new LocalInspectionError('inventory-inaccessible');}
+  const hashes=[];
+  for(const name of [...new Set(names)].sort()){
+   if(!active())throw Error('La sesión cambió; no se eliminaron datos.');const prefix=prefixFor(name,project,uid);if(!prefix)continue;
+   const db=await open(factory,name,timeoutMs),scope={db,rows:{} as Record<string,Row[]>,prefixes:[prefix],photoHashes:new Map<string,string>()};scopes.push(scope);
+   const rows=await read(db,project+':'+uid,timeoutMs);scope.rows=rows;
+   for(const list of Object.values(rows))for(const r of list){if(r.owner!==project+':'+uid||!r.key.startsWith(prefix))throw Error('Fila fuera de alcance. No se eliminaron datos.');records++;const photo=r.blob?await bounded(blobHash(r.blob),timeoutMs):null;if(photo)scope.photoHashes.set(r.key,photo);hashes.push([name,r.key,await digest(signature(r)),photo]);if(r.blob)photoBytes+=r.blob.size;}
+  }
+  const local:Array<[string,string|null]>=[];
+  try{if(!storage)throw Error('Unavailable storage');for(let i=0;i<storage.length;i++){const k=storage.key(i)!;if(ownsLocalKey(k,project,uid)){const raw=storage.getItem(k);local.push([k,raw]);hashes.push(['localStorage',k,await digest(raw||'')]);records++;}}}catch{throw new LocalInspectionError('localstorage-inaccessible');}
+  local.sort((a,b)=>a[0]<b[0]?-1:1);
+  if(!active())throw Error('La sesión cambió; no se eliminaron datos.');const plan={project,uid,planHash:await digest(JSON.stringify(hashes)),databases:scopes.map(s=>s.db.name),records,photoBytes,enumerationComplete:enumerated};sealed.set(plan,scopes);storagePlans.set(plan,local);return Object.freeze(plan);
+ }catch(e){for(const s of scopes)s.db.close();throw e;}
 }
 export async function executeLocalErasure(plan:LocalErasurePlan,{consent,otherTabsClosed,active,storage}:{consent:boolean;otherTabsClosed:boolean;active:()=>boolean;storage:Storage}){
  const scopes=sealed.get(plan);if(!scopes||!consent||!otherTabsClosed||!active())throw Error('Falta plan propio, consentimiento o cierre de otras pestañas.');const owner=plan.project+':'+plan.uid,completed=[];

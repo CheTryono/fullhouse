@@ -1,7 +1,9 @@
 # Privacidad técnica pendiente de aprobación · issue48
 
 No es una política legal aprobada ni autoriza usuarios externos. Esta entrega solo
-usa datos sintéticos y deja cerrados backend, cliente y eliminación real.
+usa datos sintéticos y mantiene los defaults cerrados. El propietario completó
+posteriormente el ensayo real D/E; [evidencia y alcance](COMMERCIAL_LIFECYCLE_TRIAL_RESULTS.md).
+E no fue eliminada; no hay retirada definitiva de última copia ni custodia aprobadas.
 
 - Propietario: UID autenticado, correo en Auth y datos v1 privados. Fotografías,
   notas, revisiones y archivos permanecen bajo el prefijo/colecciones de ese UID;

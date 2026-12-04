@@ -1,5 +1,11 @@
 # Beta privada del Planner v1 · issue #46
 
+Cierre posterior de PR49 comunicado por el propietario: **remotev1-00012-baf**,
+código cerrado ad46; [identidad completa, evidencia y límites](COMMERCIAL_LIFECYCLE_TRIAL_RESULTS.md).
+La tabla00010 y los resultados PR47 siguientes son históricos; no se cambian los
+pines del código ni se declara completada la eliminación local/remota de E.
+
+
 **Ensayo real de PR47 completado y cerrado, según el propietario**, sobre el
 commit funcional `a19ea3acf51841a1c79c284f025cc047d3af525c`. Esta actualización
 solo registra su evidencia: Codex no repite pruebas, auditorías, compilaciones,
@@ -49,7 +55,7 @@ Rollback e inspección independiente comunicados por el propietario:
 | Dato | Valor |
 | --- | --- |
 | Release cerrada corregida | `ad46e1745248ec5712b36182b1f84e4e852b4a5ab246ac520960e46336ffbe15` |
-| Revisión cerrada observada vigente | `remotev1-00010-nav` |
+| Revisión cerrada observada al concluir PR47 (histórica) | `remotev1-00010-nav` |
 | Build | `dc2a97e3-16f9-45f5-b9df-e074fbaf58c1` |
 | Digest | `sha256:f016289e004cfd7bbb430b6063cbe4a996b1f574bd9916caf47b444a6febe74c` |
 | Fingerprint | `d8b85be94799a0115dbd42a04c5bf414b484e44410faafd3b6809e54b68b13f6` |

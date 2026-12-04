@@ -6,6 +6,15 @@ publicar Hosting, admitir/activar, conceder Premium, avisar y eliminar físicame
 No habilita externos, pagos, historial v2 ni cambios del Planner público.
 Sustituye los bloqueos de implementación del checkpoint3fb1b21 en la [guía histórica](COMMERCIAL_LIFECYCLE.md).
 
+## Cierre posterior del ensayo
+
+**Propietario: c417aaee,3/3 emuladores y ensayo D/E realizados.**
+[Cierre real,00012-baf, incidente local y próxima aceptación sin borrar E](COMMERCIAL_LIFECYCLE_TRIAL_RESULTS.md).
+Los pasos de activación y planes que siguen conservan el procedimiento histórico;
+**no hay que repetirlo** para aceptar esta corrección local. Los tres emuladores de
+custodia ya no están pendientes. Retirada definitiva/custodia de última copia y
+eliminación E siguen sin completarse; no se autorizan por este cierre.
+
 ## Evidencia y alcance
 
 Propietario en `3fb1b2196e022ef21aa0c448b0997aaa677cfeb2`: Node24.22.1,
@@ -149,8 +158,9 @@ npm run plan:lifecycle:trial
 ```
 
 Solo el primer comando npm usa emuladores `demo-fullhouse-remote`. El intento de
-Codex falló descargando Firestore1.22.0 antes de los tres casos nuevos; están
-pendientes. No repetir los tres paginados aprobados por el propietario ni usar
+Codex falló descargando Firestore1.22.0 antes de los tres casos nuevos. El propietario
+ya confirmó3/3 en c417aaee; este comando queda solo como referencia, sin repetición
+necesaria por la corrección local. No repetir los tres paginados aprobados por el propietario ni usar
 Firebase real como fallback. Los otros comandos son offline. No repetir la
 medición costosa por cambios documentales.
 
@@ -481,13 +491,16 @@ Node22/arranque3/3; TypeScript y compilación web cerrada11 archivos aprobados.
 Chromium1280/390: tramos con foto offline, solicitud propia durable sin eliminación,
 confirmados/candidato y borrado local; cero errores JavaScript, tráfico interceptado.
 
-Tres emuladores nuevos de custodia preparados, **pendientes**: el intento local
+Tres emuladores de custodia: intento de Codex histórico fallido y **3/3 posteriores
+confirmados por el propietario enc417aaee**. El intento local
 falló descargando Firestore1.22.0 antes de ejecutarlos. El3/3 del propietario en
 3fb1b21 corresponde al perfil paginado anterior. No se sustituyen ambas evidencias,
 no se declaran IAM/SDK reales aprobados por pruebas en memoria y no se repiten
-los ensayos reales anteriores. Nueva aceptación D/E aún no realizada.
+los ensayos reales anteriores. La aceptación D/E del propietario y sus límites se registran al inicio; no se
+atribuye a Codex ni acredita eliminación E o retirada de últimas copias.
 
-Planes genéricos finales, offline sin UID ni autorización de operaciones:
+Planes genéricos históricos del cierre c417aaee, offline sin UID ni autorización
+de operaciones (no autorizan la versión cliente modificada):
 `674fdbc335b34a17f7eac8345748f9dd837236958b55d3a08ee4e78682685ee6`;
 hash de herramienta `a83f420ac08a57f8bb94027d00d8cb217c2fafe3770417f5a6649a3ca785dced`.
 El plan/release concreto del ensayo se genera **después** de elegir D/E y la

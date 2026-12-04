@@ -3,7 +3,9 @@
 Contrato original PR47, conservado como historia. La entrega opt-in de issue48
 implementa ventana activa, archivo verificable, compactación por referencias y
 eliminación por UID en puertos controlados; [alcance y bloqueos](COMMERCIAL_LIFECYCLE.md).
-No se ha ejecutado sobre Firebase real. No hay TTL, limpieza automática ni retirada
+El propietario confirmó posteriormente el ensayo sintético real de PR49 en
+c417aaee: [evidencia y límites](COMMERCIAL_LIFECYCLE_TRIAL_RESULTS.md). Codex no
+ejecutó mantenimiento en Firebase real. No hay TTL, limpieza automática ni retirada
 aprobada de última copia. Las secciones siguientes describen el punto de partida
 PR47; sus tareas se detallan con estado actualizado en la guía de issue48.
 Sustituye la propuesta comercial de contar guardados diarios/mensuales del commit

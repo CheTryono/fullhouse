@@ -1,3 +1,29 @@
+# Comercial · PR49: cierre real D/E y corrección de acceso local
+
+- Propietario enc417aaee: custodia3/3, admisión/aislamiento/guardado/recuperación,
+  actividades pasadas, foto Premium y exportaciones JSON/HTML/v1 offline comprobados.
+  Compactación D365d/México/corte2025-12-04;23/23 objetos reconstruidos antes de
+  retirada,22/22 revisiones/recibos y una foto después. Capacidad66.158→63.395 B,
+  crédito2.763 B, originales35.709 B, reservas0 y bloqueo liberado; no ahorro de factura.
+  A/B/C manifiesto idéntico, Hosting restaurado y seis grants temporales retirados.
+- Cierre observado00012-baf/ad46, identidad completa en guía;00010 y demás cierres
+  históricos y pines del código intactos. Sin operaciones reales nuevas de Codex.
+- E: solicitud confirmada, eliminación local y remota pendientes. Causa reproducida
+  en aplicación: App Check oculta el global IndexedDB, botón ignoraba la fábrica
+  capturada. Se reutiliza esa capacidad, sin restaurar global/persistir tokens.
+- Inspección local segura ante ausencia/denegación/bloqueo/timeout, cierre de handles,
+  mensajes/procesamiento/reintento y diagnóstico sin contenido. No inventa inventario
+  vacío ni declara completitud cuando solo puede revisar la base actual.
+- Codex:38/38 Node24 y38/38 Node22, TypeScript/build cerrado y Chromium1280/390
+  con core real y errores simulados; cero errores JS y red interceptada. Nuevas
+  regresiones preservan notas/fotos/candidatos/otra cuenta/v1. Sin pruebas reales repetidas.
+- Warning SDK reproducido loopback Node22:40 avisos/20 streams terminados y recolectados,
+  traza teeny-request;2/2 regresiones. No evidencia de acumulación en esa muestra,
+  sin supresión/límites mayores/actualizaciones. No prueba universal de ausencia de fugas.
+- Última copia/custodia y E pendientes; mejoras amplias de guardado/consulta/HTML,
+  español de correo, privacidad/pagos/soporte/dependencias/costes, BUG05/seis TODO
+  quedan abiertas. Guía: docs/COMMERCIAL_LIFECYCLE_TRIAL_RESULTS.md.
+
 # Comercial · PR49: tramos offline, custodia y aceptación D/E
 
 - Evidencia del propietario,3fb1b2196e022ef21aa0c448b0997aaa677cfeb2:

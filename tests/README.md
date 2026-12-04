@@ -1,6 +1,29 @@
 # Base de regresión de Fullhouse
 
-## Continuación PR49 · custodia, tramos y D/E
+## PR49 · cierre real y corrección de IndexedDB
+
+Propietario sobrec417aaeee65a4c9f9d319e4c82c5cf39a8e3c173: custodia3/3 emuladores,
+ensayo D/E, compactación D,23/23 originales reconstruidos antes de retirada,
+22/22 revisiones/recibos y foto después, crédito reconciliado2.763 B y A/B/C intactas.
+Cierre observado00012-baf; no eliminación E ni custodia de última copia.
+[Evidencia completa y límites](../docs/COMMERCIAL_LIFECYCLE_TRIAL_RESULTS.md).
+
+**Codex, parche local posterior:**38/38 Node24.22.1 y38/38 Node22.23.5
+(eliminación10 + cliente/durabilidad28), TypeScript y build beta cerrado11 archivos.
+Chromium1280/390 en dos perfiles de prueba: core real oculta el global, capacidad
+capturada, errores/timeout/reintento/procesamiento/informe seguro, originales de
+ambas cuentas conservados. La integración existente ahora también incluye el core;
+0 errores JS, red interceptada. Eliminación sintética local comprobada allí, nunca E real.
+Listeners: diagnóstico loopback Node22 +2/2 regresiones, sin aumentar límites.
+No se repiten emuladores aprobados, suites generales ni auditorías históricas.
+
+```sh
+npm run check:remote-client
+node --test tests/lifecycle-local-erasure.test.cjs tests/durable-work.test.cjs tests/remote-client.test.cjs
+npm run test:lifecycle:local-storage:browser
+```
+
+## Continuación PR49 · custodia, tramos y D/E (evidencia anterior)
 
 Propietario en3fb1b2196e022ef21aa0c448b0997aaa677cfeb2: **3/3 emuladores
 paginados**, Node24.22.1, cero fallos/salida0. Planes Node22.23.5 correctos:
@@ -18,7 +41,7 @@ Codex: pruebas de la continuación en puertos sintéticos; no equivalen a IAM re
 | Functions Framework Node22, artefacto/UIDs opt-in actualizados |3/3: arranque cerrado y negativos de Auth/App Check/proyecto, sintéticos |
 | TypeScript del cliente |Aprobado |
 | Chromium1280/390, tráfico interceptado |JSON/HTML por tramos con foto, solicitud de borrado sin eliminación, confirmados/candidato y borrado local; cero errores JS |
-| Nuevos emuladores de custodia |3 pendientes; fallo descargando Firestore1.22.0 antes de tests |
+| Emuladores de custodia |Intento de Codex bloqueado por descarga; posteriormente3/3 confirmados por propietario enc417aaee |
 
 Compilación web beta cerrada aprobada (11 archivos, enabled:false, deployed:false);
 planes genéricos/ejecutor/IAM/guardia/ensayo offline correctos. El candidato concreto

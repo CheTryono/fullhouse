@@ -5,18 +5,30 @@ Implementación opt-in, **cerrada por defecto**. Base de la PR: main
 modificar IAM ni ejecutar mantenimiento real. `app.tsx`, `app.js`, GitHub Pages,
 reglas y dependencias no cambian; no se incorpora historial v2.
 
+## Cierre real comunicado por el propietario
+
+El ensayo sobre `c417aaeee65a4c9f9d319e4c82c5cf39a8e3c173` ya concluyó:
+3/3 emuladores de custodia, compactación D y reconstrucción/recibos/foto,
+A/B/C intactas y cierre observado **remotev1-00012-baf/ad46**.
+E conserva cuenta y copias: solicitud confirmada, eliminación local/remota pendiente.
+[Resultados completos, causa de IndexedDB, corrección y aceptación local mínima](COMMERCIAL_LIFECYCLE_TRIAL_RESULTS.md).
+La retirada de originales redundantes no acredita retirada de últimas copias.
+Esta actualización no ejecuta operaciones reales ni cambia los pines históricos00010.
+
 ## Continuación de producto y ensayo D/E
 
 La entrega actual incorpora exportación por tramos, señal de presión4MiB/8
 publicaciones (sin cuota de guardados), custodia/aviso30d y retirada técnica
 explícita con checkpoints7d, recibos comprobados usando candidatos completos,
 solicitud propia durable y aislamiento de D/E en el candidato. **No se ha ejecutado
-ninguna operación real.** Los detalles de este checkpoint y los límites originales
+ninguna operación real por Codex.** La evidencia posterior del propietario está
+arriba. Los detalles de este checkpoint y los límites originales
 se conservan abajo como historia de3fb1b21; el contrato y procedimiento vigentes
 están en [aceptación D/E](COMMERCIAL_LIFECYCLE_ACCEPTANCE.md).
 
 El propietario aprobó los tres emuladores paginados en3fb1b21 (evidencia más abajo).
-Tres casos adicionales de custodia siguen pendientes por fallo de descarga local.
+Los tres casos adicionales de custodia fallaron al descargarse localmente;
+el propietario confirmó posteriormente3/3 sobrec417aaee. No se repiten aquí.
 Planes/hashes nuevos requieren aprobación nueva; no reutilizar22131d8d/56501bca.
 
 ## Recuperación y evidencia conservada
