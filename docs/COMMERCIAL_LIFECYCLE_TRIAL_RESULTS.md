@@ -1,5 +1,10 @@
 # PR49 · cierre del ensayo D/E y fiabilidad local
 
+Nota posterior a la fusión de PR49: [preparación de aceptación E](COMMERCIAL_ACCOUNT_ERASURE.md)
+adopta00012 como precondición operativa, preserva00010 explícitamente y exige planes
+nuevos. Este documento conserva la evidencia/estado histórico del cierre PR49.
+
+
 ## Evidencia real comunicada por el propietario
 
 Código ensayado: `c417aaeee65a4c9f9d319e4c82c5cf39a8e3c173`.
@@ -72,7 +77,8 @@ se conservan con su alcance y autoría; no se les atribuye esta ejecución del p
 | Código cerrado | `ad46e1745248ec5712b36182b1f84e4e852b4a5ab246ac520960e46336ffbe15` |
 
 No se alteran identidades PR35/41/43/45/47 ni00010-nav. El proveedor
-`scripts/lifecycle-release.cjs` y sus precondiciones históricas siguen fijados a00010.
+`scripts/lifecycle-release.cjs` estaba fijado a00010 al cerrar PR49; la entrega E posterior adopta00012 con
+precondiciones revisadas y conserva00010 como historia.
 **00012 es la observación vigente, no una autorización ni una sustitución ficticia
 de los pines del código.** Una futura operación debe aprobar su observación completa
 con el mecanismo existente o adoptar la nueva base mediante revisión; no reutilizar

@@ -1,0 +1,289 @@
+# Aceptación de eliminación de la cuenta sintética E
+
+Preparación sobre main `918051b` (PR49 fusionada). **Defaults cerrados.** Codex no
+ha efectuado operaciones Firebase reales, IAM, despliegues, renovaciones ni borrados
+reales. Cada acción del procedimiento necesita autorización independiente.
+
+## Evidencia reutilizada y contrato
+
+[PR49: evidencia del propietario](COMMERCIAL_LIFECYCLE_TRIAL_RESULTS.md): parche
+`7c4e67a`,9 copias E,8 IndexedDB+1 localStorage,0 bytes de originales fotográficos
+locales; exportación privada v1 SHA-256
+`409700fbf03b8b11cf1d4bcdc056e8533fa722f23909374e2fdc2995e250cac8`.
+No demuestra que no existan fotos remotas ni custodia permanente. La cuenta E
+**aún no ha sido eliminada**. El inventario anterior no es consentimiento de borrado:
+se prepara otro y se revisa cualquier diferencia antes de ejecutar.
+
+El proveedor operativo adopta `remotev1-00012-baf`, build
+`ae4e3525-5284-44fb-bb8c-653ee10150af`, digest
+`sha256:7cda325934e85d0aba253765bec3abd1bb3f8f9b129f9bbbae692cbb02fc8d3a`,
+fingerprint `76071f63219495ffc58a0c910f4414ac3c039a589f09eb784d83e76d25a62b29`,
+código cerrado **ad46e1745248ec5712b36182b1f84e4e852b4a5ab246ac520960e46336ffbe15**.
+00010 se conserva como `HISTORICAL_00010`; los proveedores PR35/41/43/45 no cambian.
+Nuevos hashes/planes obligatorios: un plan/autorización anterior no se reutiliza.
+
+- Runner separado `scripts/account-erasure.cjs`, Node22, offline por defecto.
+  Configuración privada fija E y las cuatro cuentas protegidas A/B/C/D, todas distintas.
+  No acepta compactación, admisión, UID alternativo, creación de cuenta ni deploy.
+- Consentimiento de acción+configuración+base; para escribir/borrar, además plan,
+  ejecutor, política mínima y riesgo de última copia. No se conceden permisos solos.
+- Manifiesto técnico v3: objetos bajo `users/E/` con generación/tamaño; documentos y
+  descendientes incluso con padres ausentes, reservas/uso/entitlements/admisión;
+  solicitudes anteriores, avisos y jobs globales de E por filtros UID/UID-hash,
+  con sus descendientes. Incluye archivos, chunks, fotos y revisiones/recibos.
+- Los registros globales de otras cuentas no se eliminan. A/B/C/D se cotejan antes
+  y después contra la base protegida sellada en el manifiesto. El control compartido
+  solo ajusta plaza/asignación y crédito/débito de E; no reinicia contadores históricos.
+- Tombstone/bloqueo impiden nuevos escritores participantes; leases inciertas bloquean.
+  Lotes de32 objetos/documentos, CAS/hash, ausencia posterior y reanudación expresa
+  con **mismo manifiesto/ID**. Auth se revoca/elimina al final, después de verificar datos.
+- La vigencia de la solicitud (24h) se vuelve a comprobar al iniciar. Un job ya
+  iniciado puede completarse después con su prueba/plan y consentimiento nuevo por
+  paso; no se inventa otra solicitud cuando Auth ya pudo haberse eliminado.
+- `--verify` es lectura independiente: datos vivos/solicitudes anteriores ausentes,
+  Auth ausente, prueba/tombstone correctos y A/B/C/D sin diferencias. Un403/error no
+  es ausencia. La guardia cubre los metadatos/objetos conocidos, no una auditoría universal.
+
+**Prueba mínima propuesta, pendiente de aprobación para el ensayo:** tombstone con
+hash de UID/hash de operación/estado, proof acotado con hash del plan, fase/cursor,
+conteos de bytes y momento de comprobación; agregados históricos imprescindibles para
+conciliar presupuestos. Sin copia del contenido o UID en claro en esos documentos.
+Los IDs/hashes siguen siendo seudónimos, no anonimización. Plazo legal/purga de esas
+pruebas aún por aprobar; no hay TTL ni retención legal comercial inventada.
+El plan privado contiene rutas/UID y debe custodiarse fuera de Git y `/tmp` para
+reanudar; no se publica. El ejecutor elimina los jobs/solicitudes antiguos de E,
+no conserva todos sus snapshots ni trazas detalladas indefinidamente.
+
+## Preparación local/offline
+
+No repetir compactación, auditoría o ensayos PR35/37/39/41/43/45/47/49.
+Solo quedan dos casos nuevos de emuladores; no son los3/3 ya confirmados de PR49.
+
+```sh
+cd ~/fullhouse
+git status --short
+git fetch origin
+git switch --detach origin/feat/commercial-account-erasure-acceptance
+nvm use 24.22.1
+npm run test:account-erasure:emulator
+nvm use 22.23.5
+npm run plan:account-erasure
+npm run plan:account-erasure:iam
+```
+
+Si faltan versiones, instalar esas versiones con nvm. Dependencias según locks,
+sin aprobar scripts indiscriminadamente. El runner de emuladores solo usa
+`demo-fullhouse-remote`; ante fallo de descarga detener, sin fallback a servicios reales.
+
+Crear una carpeta privada durable. Copiar allí el **archivo exportado verificado** y
+la lista JSON de los UID A/B/C/D, en ese orden. No introducir contraseñas ni tokens.
+Este ejemplo solo lee archivos locales y crea la configuración, no importa datos:
+
+```sh
+umask 077
+export FH_ERASURE_PRIVATE="$HOME/fullhouse-erasure-E"
+mkdir -p "$FH_ERASURE_PRIVATE"
+chmod 700 "$FH_ERASURE_PRIVATE"
+# Archivos privados0600: E-local-recovery.json y protected-ABCD.json.
+node <<'JS'
+const fs=require('node:fs'),{hash}=require('./remote/contract.cjs'),E=require('./scripts/account-erasure.cjs');
+const folder=process.env.FH_ERASURE_PRIVATE,bytes=fs.readFileSync(folder+'/E-local-recovery.json');
+if(hash(bytes)!==E.EXPORT)throw Error('No es la exportación ya verificada; conservar ambas y revisar');
+const copy=JSON.parse(bytes),rows=copy.records.filter(x=>x.row.key.endsWith(':account-delete-request'));
+if(copy.format!=='fullhouse-private-local-recovery'||copy.version!==1||copy.project!=='fullhouse-staging'||rows.length!==1)throw Error('No identificar otra cuenta automáticamente');
+const prior=JSON.parse(rows[0].row.raw),protectedUids=JSON.parse(fs.readFileSync(folder+'/protected-ABCD.json'));
+if(prior.uid!==copy.uid||prior.project!==copy.project)throw Error('Solicitud/cuenta no coinciden');
+const value={version:1,targetUid:copy.uid,protectedUids,requestId:prior.operationId,exportSha256:E.EXPORT};
+fs.writeFileSync(folder+'/erasure.local.json',JSON.stringify(value),{mode:0o600,flag:'wx'});
+E.config(folder+'/erasure.local.json');
+JS
+export FH_ERASURE_CONFIG="$FH_ERASURE_PRIVATE/erasure.local.json"
+export FULLHOUSE_APPROVED_ACCOUNT_ERASURE_CONFIG=$(node -p 'require("./lifecycle/archive.cjs").stateHash(require("./scripts/account-erasure.cjs").config(process.env.FH_ERASURE_CONFIG))')
+export FULLHOUSE_APPROVED_ACCOUNT_ERASURE_BASE=$(node -p 'require("./lifecycle/archive.cjs").stateHash(require("./scripts/account-erasure-release.cjs").IDENTITY)')
+```
+
+Si falta la fila de solicitud, no adivinar su ID: usar el identificador confirmado
+que conservó el propietario e inspeccionarlo antes. No sobrescribir configuraciones,
+exportaciones o planes anteriores. La carpeta está fuera del repositorio; no subirla.
+
+## IAM mínimo: propuesta sin aplicar
+
+Reutilizar `fullhouse-maintenance@fullhouse-staging.iam.gserviceaccount.com` y roles
+existentes `fullhouseLifecycleData` (6 permisos Firestore), `fullhouseLifecycleAuth`
+(get/update/delete Auth), `fullhouseLifecycleList` (list bucket) y
+`fullhouseLifecycleToken` (getAccessToken del operador sobre esa identidad).
+No volver a crear la identidad ni modificar esos roles. Verificar sus definiciones
+actuales de solo lectura, con consentimiento, antes de concederlos; si difieren, parar.
+
+El rol histórico de objetos incluye `storage.objects.create`, innecesario aquí.
+Se propone **solo si no existe**, previa autorización, `fullhouseErasureObjects`
+con get/delete, condicionado al prefijo exacto de E. No altera el rol histórico.
+Cinco bindings temporales, no seis: **ningún grant al runtime**, sin create/upload,
+Owner/Editor o claves JSON. Firestore/Auth y listado de bucket tienen alcance mayor
+que un UID; la herramienta/manifiesto limita mutaciones a E. No prometer aislamiento
+por UID únicamente mediante IAM. La lista de A/B/C/D usa metadata, no descarga fotos.
+
+```sh
+export FH_ERASURE_OPERATOR=$(gcloud auth list --filter=status:ACTIVE --format='value(account)')
+node scripts/account-erasure-iam.cjs --config "$FH_ERASURE_CONFIG" \
+  --operator "user:$FH_ERASURE_OPERATOR" --out "$FH_ERASURE_PRIVATE/iam"
+```
+
+Esto genera `iam-diff.json`, `objects-role.json`, `commands.txt` y `revoke.txt`;
+**no ejecuta gcloud**. El JSON incluye el comando exacto de creación del rol si falta.
+Revisar y autorizar cada create/grant por separado. `commands.txt` contiene los cinco
+comandos de concesión exactos; no ejecutarlo a ciegas. Tras aceptación retirar solo
+esos bindings efectivamente añadidos, usando `revoke.txt` (misma condición exacta).
+No borrar recursos ni roles reutilizados para «restaurar» IAM.
+
+## Aceptación real corta, solo tras autorizaciones independientes
+
+No ejecutar ahora. E y sus copias se conservan hasta cada consentimiento concreto.
+
+### 1. Inspeccionar la solicitud y las cuentas protegidas (lectura)
+
+Con Node22, sesión operadora gcloud ya autorizada (sin ADC/key/depuración/emuladores):
+
+```sh
+export FULLHOUSE_AUTHORIZE_ACCOUNT_ERASURE=fullhouse-staging:inspect-request
+node scripts/account-erasure.cjs --inspect-request --config "$FH_ERASURE_CONFIG"
+```
+
+Esperar `request-current`, `request-expired` o `request-missing` con canPrepare,
+fecha original/vencimiento y huella protegida. Contradicciones/permisos fallan,
+no se convierten en «ausente». No modifica ni renueva fechas o solicitudes.
+
+### 2. Solo si caducó o falta: reconfirmar con Auth reciente
+
+Requiere autorización propia para una ventana E-only mediante el transporte existente,
+y para Hosting/Auth. No hace falta renovar Premium ni abrir escrituras de datos.
+
+- Conservar la configuración PR49 antes de preparar otra. En
+  `staging/lifecycle-trial.local.json`0600 usar exactamente
+  `{"version":1,"uids":["UID_E_VERIFICADO"],"wireTransferAccounting":false}`.
+  El candidato nuevo admite un solo UID y rechaza D/A/B/C antes de leases/contadores.
+- Generar un **plan nuevo** con `npm run plan:lifecycle:trial`. Base00012, hashes nuevos,
+  builder/runtime/repositorio/región/capacidad originales. No utilizar plan PR49.
+- Reutilizar los pasos de autorización [del transporte](COMMERCIAL_LIFECYCLE_ACCEPTANCE.md):
+  `--inspect-base`, `--deploy` y, con su estado/hash/ID administrativo propios,
+  **solo `--open-read`**. No admissions/admit/open-write ni resets. E ya está admitida.
+  `writesEnabled:false` permanece; la ventana permite únicamente el acceso necesario
+  para pedir la eliminación. El scope E-only impide usarla para D/A/B/C.
+- En la página corregida, E sale y vuelve a entrar (autenticación<5min), confirma
+  exportación y pulsa **«Reconfirmar eliminación con una solicitud nueva»** solo
+  después de inspeccionar la anterior. La anterior se archiva localmente intacta;
+  nueva operación durable antes de enviar. Si hay un candidato pendiente, exportarlo
+  y conciliarlo con las herramientas existentes; la reconfirmación se bloquea, no
+  lo descarta. Reintento por el mismo ID si se pierde
+  respuesta. Renovar un token por sí solo no reautentica: salir/entrar con contraseña.
+  El servidor vigente exige Auth reciente y asigna la fecha original.
+  Si la fila local no existe, usar la solicitud normal con consentimiento nuevo.
+- Conservar el ID confirmado nuevo en una **nueva configuración privada** y aprobar
+  su hash. No alterar la solicitud antigua, auth_time o requestedAtMs. Ante acuse
+  incierto inspeccionar el recibo antes de otra reconfirmación.
+- Cerrar y hacer rollback autorizado al código cerrado ad46 e inspección existente;
+  restaurar Hosting habitual bajo autorización separada. El rollback tendrá otra
+  revisión, **no será00012 de nuevo**. Guardar su observación oficial privada0600.
+
+Para continuar tras ese cierre nuevo, aprobar su identidad exacta por separado:
+
+```sh
+export FULLHOUSE_APPROVED_ACCOUNT_ERASURE_BASE=$(node -p 'const r=require(process.env.FH_ERASURE_PRIVATE+"/closed-observed.json"),R=require("./scripts/account-erasure-release.cjs");require("./lifecycle/archive.cjs").stateHash(Object.fromEntries(Object.keys(R.IDENTITY).map(k=>[k,r[k]])))')
+# Añadir --base-file "$FH_ERASURE_PRIVATE/closed-observed.json" a inspect-request/preview.
+```
+
+Solo se acepta código cerrado ad46 y siete controles verificados por inspección real.
+El fichero y la aprobación no omiten esa comprobación. El manifiesto nuevo liga esa
+observación; no se cambia automáticamente el pin00012 ni se reutiliza una autorización.
+Este ramal es innecesario si la solicitud sigue vigente: no desplegar por rutina.
+
+### 3. Manifiesto remoto y eliminación local (consentimientos separados)
+
+```sh
+export FULLHOUSE_AUTHORIZE_ACCOUNT_ERASURE=fullhouse-staging:preview
+node scripts/account-erasure.cjs --preview --config "$FH_ERASURE_CONFIG" \
+  --out "$FH_ERASURE_PRIVATE/manifest-E.json"
+```
+
+Si hubo cierre nuevo, añadir `--base-file` como arriba. Revisar UID-hash, alcance,
+objetos/documentos/globales, raíz protegida A/B/C/D y versión3; solicitar el permiso
+físico solo para ese manifiesto. Los nombres/rutas quedan privados. Una reserva o
+lease incierta debe conciliarse; no se expira por reloj para poder borrar.
+
+**Local E:** usar el cliente corregido en el mismo perfil/origen, revalidar inventario
+y exportar el estado actual (puede diferir de las9 copias antiguas tras reconfirmar).
+Solo bajo autorización local propia: cerrar otras pestañas, confirmar copia o renuncia,
+marcar ambos consentimientos y confirmar **«Eliminar copias locales revisadas»**.
+Se releen stores/localStorage; solo epoch de protección puede quedar en bases revisadas.
+Descarga `fullhouse-eliminacion-local-comprobacion.json`: uidHash/planHash, alcance,
+remainingWorkRecords:0 y epochs verificados. Alcance parcial nunca equivale a todos
+los perfiles. Otra cuenta, v1 y alias conservados; cierre de sesión al terminar.
+Si falla, no declarar completo ni reintentar eliminaciones automáticamente.
+
+Hacer la eliminación local antes de retirar Auth remoto evita necesitar iniciar sesión
+con E ya eliminada. Conservar solicitud/configuración/manifiesto fuera del navegador.
+No volver a crear E para comprobar el borrado; futuras capturas/candidatos no resucitan
+el UID cuando los runtimes participantes consultan su tombstone. No activar clientes
+antiguos que omitan esa comprobación.
+
+### 4. Eliminar remotamente y comprobar (autorizar cada lote)
+
+Revisar el manifiesto, aprobar prueba mínima/retención y riesgo de última copia;
+el respaldo local con0 bytes de fotos **no prueba una copia íntegra del servidor**.
+E es sintética/descartable: el propietario debe aceptar la pérdida de su contenido
+o custodiar también sus exportaciones remotas. No se reutiliza el consentimiento
+para retirar archivos de D o últimas copias de usuarios reales.
+
+```sh
+export FULLHOUSE_APPROVED_MAINTENANCE_PLAN=$(node -p 'require(process.env.FH_ERASURE_PRIVATE+"/manifest-E.json").planHash')
+export FULLHOUSE_APPROVED_MAINTENANCE_TOOL=$(node -p 'require(process.env.FH_ERASURE_PRIVATE+"/manifest-E.json").toolHash')
+export FULLHOUSE_APPROVED_ERASURE_RETENTION=$(node -p 'require("./lifecycle/archive.cjs").stateHash(require("./scripts/account-erasure.cjs").POLICY)')
+export FH_ERASURE_UID_HASH=$(node -p 'require("./remote/contract.cjs").hash(require("./scripts/account-erasure.cjs").config(process.env.FH_ERASURE_CONFIG).targetUid)')
+export FULLHOUSE_ERASURE_LAST_COPY_CONSENT="$FH_ERASURE_UID_HASH:$FULLHOUSE_APPROVED_MAINTENANCE_PLAN"
+export FULLHOUSE_AUTHORIZE_PHYSICAL_DELETION="$FH_ERASURE_UID_HASH:$FULLHOUSE_APPROVED_MAINTENANCE_PLAN"
+export FULLHOUSE_AUTHORIZE_ACCOUNT_ERASURE=fullhouse-staging:start
+node scripts/account-erasure.cjs --start --config "$FH_ERASURE_CONFIG" --plan-file "$FH_ERASURE_PRIVATE/manifest-E.json"
+# Cada step es otro consentimiento, un solo lote, sin bucle/reintento automático:
+export FULLHOUSE_AUTHORIZE_ACCOUNT_ERASURE=fullhouse-staging:step
+node scripts/account-erasure.cjs --step --config "$FH_ERASURE_CONFIG" --plan-file "$FH_ERASURE_PRIVATE/manifest-E.json"
+```
+
+Esperar phase/complete y autorizar manualmente el siguiente lote. Mantener mismo plan.
+Si se pierde respuesta, ejecutar `--status` con autorización `fullhouse-staging:status`,
+no generar otro ID. STOPPED puede significar cambios ya confirmados, no rollback.
+Al completar, lectura independiente:
+
+```sh
+export FULLHOUSE_AUTHORIZE_ACCOUNT_ERASURE=fullhouse-staging:verify
+node scripts/account-erasure.cjs --verify --config "$FH_ERASURE_CONFIG" --plan-file "$FH_ERASURE_PRIVATE/manifest-E.json"
+```
+
+Esperado `synthetic-E-erasure-verified`, objetos/documentos0, Auth ausente y
+protectedUnchanged:true. Comunicar solo hashes/conteos/estado, no archivos privados.
+Retirar cinco bindings realmente añadidos, autorizaciones de entorno y cualquier
+página temporal; conservar backend/control cerrados. No hay rollback automático
+de datos borrados. Recuperación solo desde copias que el propietario haya custodiado.
+
+## Límites y pruebas
+
+Soft-delete7d observado anteriormente, copias/versiones/retenciones del proveedor,
+logs, exportaciones y otros dispositivos pueden seguir existiendo/facturándose.
+La prueba acredita inventario vivo conocido+Auth, no destrucción forense absoluta,
+custodia permanente ni ahorro de factura. No se inspeccionaron esas políticas ahora.
+Los registros globales necesitan una raíz con UID/UID-hash verificable; no se borran
+huérfanos desconocidos o datos de otras cuentas para simular limpieza completa.
+Un caso no atribuible requiere revisión, no una búsqueda destructiva global.
+
+Codex: conjunto focalizado75/75 en Node24.22.1 y75/75 en Node22.23.5; los casos nuevos adicionales y el endurecimiento final se verificaron después en el
+subconjunto afectado:40/40 por Node (incluye11 del fichero nuevo). Los conteos
+se solapan, no son pruebas únicas acumulables.
+Chromium1280/390 con core real: reconfirmación/ID previo conservado y reporte posterior
+al borrado local sintético;0 errores JS, red interceptada. TypeScript aprobado.
+Dos casos SDK/emuladores nuevos preparados; intento detenido por descarga fallida de
+Firestore1.22.0 antes de ejecutarlos. **Pendientes**, sin sustitución por evidencia
+PR49 y sin fallback real. No suites generales, compactaciones/ensayos históricos
+repetidos. Firefox/WebKit/teléfonos físicos no probados.
+
+Pendientes: aceptación real E y sus IAM/consentimientos; privacidad/plazo de prueba
+mínima, UX/guardado asíncrono, informes históricos, correo español, pagos/soporte,
+13 avisos moderados dev/pin tar, costes, BUG05 y seis TODO. Usuarios externos bloqueados.

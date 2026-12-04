@@ -1,3 +1,30 @@
+# Comercial · preparación de aceptación de eliminación sintética E
+
+- Base main918051b/PR49, rama feat/commercial-account-erasure-acceptance. Proveedor
+  operativo revisado00012-baf/ad46 con00010 conservado como HISTORICAL_00010;
+  proveedores históricos intactos, planes/consentimientos nuevos obligatorios.
+- Runner Node22 E-only, config privada/E+A/B/C/D, guardias antes/después,
+  solicitud vigente24h al iniciar, manifiesto técnico v3 reanudable por32 filas.
+  Incluye archivos/fotos/revisiones/recibos y metadatos globales propios; Auth al final.
+  Conserva solo tombstone/prueba acotada y agregados, sin reiniciar contadores.
+- Reconﬁrmación explícita con Auth<5min, solicitud anterior inmutable/copia local,
+  nuevo ID durable antes de enviar y reintento por el mismo ID. Sin cambiar fechas.
+  Si hace falta ventana de solicitud, candidato E-only/lectura, sin abrir escrituras;
+  otro cierre observado requiere su hash aprobado y manifiesto nuevo.
+- Eliminación local relee la ausencia de registros de trabajo (solo epoch), informe
+  seguro descargable de alcance/huellas; nueve copias anteriores son evidencia,
+  no un plan reutilizable ni garantía de respaldo del contenido remoto.
+- IAM no aplicado: identidad existente, cuatro roles reutilizados, cinco bindings;
+  nuevo rol get/delete de objetos solo si falta evita reotorgar create. Sin grants
+  runtime/Owner/Editor/claves, con comandos de retirada exactos.
+- Codex:75/75 focalizados Node24/22; tras ajustes finales40/40 motor/runner (incluye
+  11 nuevos), se solapan. Chromium1280/390,0 errores/red interceptada, TypeScript
+  y build web cerrado11 archivos. Dos emuladores nuevos pendientes por descarga
+  Firestore1.22.0 fallida; no se repiten ensayos históricos ni suites generales.
+- Sin Firebase real, despliegues, IAM, renovación Premium, eliminación real o merge.
+  User externos, privacidad/prueba mínima, UX/informes, pagos/soporte/dependencias y
+  costes siguen pendientes. Guía: docs/COMMERCIAL_ACCOUNT_ERASURE.md.
+
 # Comercial · PR49: aceptación local verificada y cierre documental
 
 - Evidencia del propietario sobre7c4e67a999b8309e49a100bee2d1b9ac2545245c:

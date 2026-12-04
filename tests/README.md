@@ -1,5 +1,35 @@
 # Base de regresión de Fullhouse
 
+## Aceptación E · preparación posterior a PR49
+
+[Contrato/comandos/consentimientos](../docs/COMMERCIAL_ACCOUNT_ERASURE.md).
+No hay operaciones Firebase reales de Codex. Se reutiliza la evidencia del
+propietario PR49 (incluida preparación/exportación9 copias) sin volver a ejecutarla.
+
+- Node24.22.1 y22.23.5:75/75 focalizados en el primer conjunto. Después de los
+  ajustes de manifest/allowlist:40/40 en el subconjunto motor/runner/transport,
+  incluidos11 casos nuevos; los conteos se solapan.
+- Cubiertos: base00012/historia00010, UID/plan/consentimiento, caducidad sin cambiar
+  fecha, reconfirmación/ID anterior, scopes globales, interrupción/generación,
+  Auth al final, counters/ABCD, IAM, candidato E-only y cierre posterior aprobado.
+- Chromium1280/390: nueva reconfirmación con copia anterior, borrado local sintético
+  y reporte de ausencia posterior, otra cuenta/v1 intactos;0 errores JS/red interceptada.
+- TypeScript cliente y compilación web cerrada11 archivos aprobados.
+- **Dos casos SDK/emuladores nuevos pendientes:** el runner intentó descargar
+  Firestore1.22.0 y falló antes de tests. No equivalen a los3/3 PR49 del propietario.
+
+```sh
+npm run test:account-erasure
+npm run test:account-erasure:emulator
+npm run plan:account-erasure
+npm run plan:account-erasure:iam
+```
+
+Runtime/backend/proveedor/planes se verifican solo de forma sintética/offline aquí.
+No suites generales/auditorías repetidas ni Firefox/WebKit/teléfonos físicos.
+BUG05/seis TODO,13 moderados dev/pin tar se conservan. No nuevas dependencias.
+
+
 ## PR49 · cierre real y corrección de IndexedDB
 
 Propietario sobrec417aaeee65a4c9f9d319e4c82c5cf39a8e3c173: custodia3/3 emuladores,
