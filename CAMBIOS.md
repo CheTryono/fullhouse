@@ -1,3 +1,24 @@
+# Comercial · PR50: cierre documental de aceptación real E
+
+- Propietario: emuladores2/2 sobre81371c3, Node24.22.1; cliente15eec4e con informe
+  autenticado en error/sin Planner, cancelación y aceptación positiva comprobadas.
+- Local: local-account-erasure-confirmed, remainingWorkRecords:0, verifiedEpochs:1,
+  enumerationComplete:true en fullhouse-private-beta-v1; plan
+  f6fb89eeab360aaec6f79f7e1d7856ddcc07803667a939ef839f4329d35a35c4.
+- Remoto: manifiesto v3 9d62a1cd554ec6f8b5a3975fae726faaec18d843d602c8da575a04be138b1b60,
+  4 objetos/2741 bytes/17 documentos/0 globales adicionales; toolHash original,
+  solicitud vigente/precondiciones y consentimiento independiente en cada fase.
+  synthetic-E-erasure-verified:0 objetos/0 documentos/Auth ausente/protegidos intactos.
+  Solo prueba mínima/tombstone conservados, sin acreditar borrado de copias proveedor.
+- Hosting habitual13 restaurado/comparado. erasure-temporary-iam-revocation-verified:
+  cinco asignaciones retiradas, roles/identidad conservados y runtime sin modificar.
+  Backend cerrado00012-baf intacto. Sin inferir ahorro de factura o custodia permanente.
+- Evidencia atribuida al propietario, separada de pruebas previas de Codex. Solo
+  documentación: no se repiten pruebas/operaciones ni cambian código/datos/servicios.
+  PR lista para revisión/fusión del propietario, no merge ni externos autorizados.
+  Privacidad/plazos, UX/informes, pagos/soporte/dependencias/costes, BUG05/seis TODO
+  pendientes. Guía: docs/COMMERCIAL_ACCOUNT_ERASURE.md.
+
 # Comercial · PR50: confirmación e informe sin Planner montado
 
 - Incidencia del propietario sobre81371c3: manifiesto E y cliente temporal preparados,

@@ -1,5 +1,13 @@
 # PR49 · cierre del ensayo D/E y fiabilidad local
 
+**Cierre posterior PR50:** el propietario confirmó sobre15eec4e la eliminación local
+y remota del inventario vivo conocido de E y Auth, protección de las otras cuentas,
+Hosting habitual y retirada de cinco grants;00012-baf conservado.
+[Evidencia y límites](COMMERCIAL_ACCOUNT_ERASURE.md). Las menciones a E pendiente
+en este documento describen el estado histórico de PR49, no el cierre actual.
+No se acredita eliminación de copias del proveedor ni se autorizan externos.
+
+
 Nota posterior a la fusión de PR49: [preparación de aceptación E](COMMERCIAL_ACCOUNT_ERASURE.md)
 adopta00012 como precondición operativa, preserva00010 explícitamente y exige planes
 nuevos. Este documento conserva la evidencia/estado histórico del cierre PR49.

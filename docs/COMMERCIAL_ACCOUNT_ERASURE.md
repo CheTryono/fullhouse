@@ -1,14 +1,53 @@
 # Aceptación de eliminación de la cuenta sintética E
 
-Preparación sobre main `918051b` (PR49 fusionada). **Defaults cerrados.** Codex no
+Preparación original sobre main `918051b` (PR49 fusionada). **Defaults cerrados.** Codex no
 ha efectuado operaciones Firebase reales, IAM, despliegues, renovaciones ni borrados
-reales. Cada acción del procedimiento necesita autorización independiente.
+reales. Cada acción futura necesita autorización independiente; este cierre no
+autoriza repetir el procedimiento ya realizado.
 
-## Corrección del cliente durante la aceptación sobre81371c3
+## Cierre real de aceptación comunicado por el propietario
+
+**Aceptación completada sobre `15eec4e6dd4b77b0db85f82eab30761f9653ee64`.**
+La evidencia siguiente pertenece al propietario, no a ejecuciones nuevas de Codex.
+Este cierre solo actualiza documentación; no repite pruebas, compilaciones,
+auditorías, despliegues, IAM, eliminaciones o solicitudes a servicios reales.
+
+| Comprobación del propietario | Resultado comunicado |
+| --- | --- |
+| Emuladores sobre `81371c3` | **2/2 aprobados**, Node24.22.1; resuelve el pendiente posterior al fallo de descarga de Codex |
+| Cliente corregido `15eec4e` | Comprobación segura con sesión autenticada, phase:error, remoteReady:false, plannerMounted:false; cancelación y aceptación positiva satisfactorias |
+| Eliminación local | **local-account-erasure-confirmed**, remainingWorkRecords:0, verifiedEpochs:1, enumerationComplete:true |
+| Ámbito local | `fullhouse-private-beta-v1`, dentro del perfil/origen y cuenta revisados |
+| Plan local | `f6fb89eeab360aaec6f79f7e1d7856ddcc07803667a939ef839f4329d35a35c4` |
+| Manifiesto remoto v3 | `9d62a1cd554ec6f8b5a3975fae726faaec18d843d602c8da575a04be138b1b60` |
+| Inventario remoto | **4 objetos,2741 bytes,17 documentos,0 documentos globales adicionales** |
+| Precondiciones | toolHash original conservado, solicitud vigente y precondiciones verificadas |
+| Ejecución remota | objects → documents → verify → complete, con consentimientos independientes |
+| Verificación independiente | **synthetic-E-erasure-verified**, objetos:0, documentos:0, authAbsent:true, protectedUnchanged:true |
+| Evidencia conservada | Únicamente prueba técnica mínima y tombstone; no contenido de respaldos ni configuraciones privadas en este informe |
+| Hosting | Habitual restaurado y comparado correctamente,13 archivos |
+| Retirada IAM | **erasure-temporary-iam-revocation-verified**, cinco asignaciones retiradas; roles e identidad de mantenimiento conservados, runtime sin modificaciones |
+| Backend cerrado | **remotev1-00012-baf**, conservado; sin nueva identidad de release |
+
+Se acredita la eliminación efectiva **del inventario vivo conocido de E y Auth**,
+con protección dirigida de A/B/C/D. El caso real no necesitó documentos globales
+adicionales; no se generaliza ese inventario vacío a otras cuentas. El informe local
+conserva un epoch técnico y su alcance no incluye otros perfiles, orígenes o dispositivos.
+No acredita destrucción física absoluta de copias del proveedor, logs, soft-delete,
+exportaciones o archivos custodiados fuera del sistema, ni ahorro de facturación.
+Los hashes/tombstones son seudónimos, no anonimización; se mantienen las decisiones
+legales de finalidad/plazo, custodia y retención pendientes.
+
+La PR queda preparada para revisión y fusión del propietario; no se fusiona en este
+cierre ni se autorizan usuarios externos o nuevas operaciones. Los procedimientos
+de abajo se conservan como referencia de la aceptación realizada: **no repetirlos**
+para cerrar la PR. La evidencia previa de Codex conserva sus commits, autoría y límites.
+
+## Corrección del cliente durante la aceptación sobre81371c3 (historia)
 
 **Evidencia del propietario:** el manifiesto remoto exclusivo de E se preparó y
 el cliente temporal se publicó con backend cerrado en00012-baf. Inventario local:
-9 copias/una base/0 bytes de originales; exportación correcta. La eliminación no
+9 copias/una base/0 bytes de originales; exportación correcta. En ese intento inicial la eliminación no
 se ejecutó: no apareció confirmación, y «Descargar comprobación segura» no respondía.
 No se añaden hashes de manifiesto ni resultados de borrado que no fueron comunicados.
 
@@ -44,7 +83,7 @@ informe final/logout y D/v1/alias preservados;0 errores JS. La regresión con Pl
 montado también pasa en ambos tamaños. TypeScript y compilación beta cerrada
 aprobados. No se repiten emuladores, suites generales o auditorías históricas.
 
-### Reanudar únicamente la aceptación cliente
+### Procedimiento de aceptación cliente ya realizado (referencia)
 
 1. Revisar este commit. Solo tras autorización de Hosting, reconstruir/publicar el
    cliente corregido usando una **salida nueva** y la configuración pública privada
@@ -79,8 +118,8 @@ node -p 'require("./scripts/lifecycle-maintenance.cjs").toolHash()'
 
 El último comando es offline y debe coincidir con el hash anterior. Chromium y
 Playwright deben estar disponibles para los dos casos de navegador. Firefox/WebKit
-y teléfonos físicos no se declaran probados. La corrección real aún requiere la
-aceptación del propietario; las pruebas sintéticas no se atribuyen a Staging real.
+y teléfonos físicos no se declaran probados por Codex. La aceptación real posterior
+del propietario consta arriba; las pruebas sintéticas no se atribuyen a Staging real.
 
 ## Evidencia reutilizada y contrato
 
@@ -88,8 +127,9 @@ aceptación del propietario; las pruebas sintéticas no se atribuyen a Staging r
 `7c4e67a`,9 copias E,8 IndexedDB+1 localStorage,0 bytes de originales fotográficos
 locales; exportación privada v1 SHA-256
 `409700fbf03b8b11cf1d4bcdc056e8533fa722f23909374e2fdc2995e250cac8`.
-No demuestra que no existan fotos remotas ni custodia permanente. La cuenta E
-**aún no ha sido eliminada**. El inventario anterior no es consentimiento de borrado:
+No demuestra que no existan fotos remotas ni custodia permanente. Al cerrar PR49, E
+**todavía no se había eliminado**; su aceptación posterior completada consta arriba.
+El inventario anterior no era consentimiento de borrado:
 se prepara otro y se revisa cualquier diferencia antes de ejecutar.
 
 El proveedor operativo adopta `remotev1-00012-baf`, build
@@ -122,7 +162,7 @@ Nuevos hashes/planes obligatorios: un plan/autorización anterior no se reutiliz
   Auth ausente, prueba/tombstone correctos y A/B/C/D sin diferencias. Un403/error no
   es ausencia. La guardia cubre los metadatos/objetos conocidos, no una auditoría universal.
 
-**Prueba mínima propuesta, pendiente de aprobación para el ensayo:** tombstone con
+**Prueba mínima aplicada en el ensayo sintético, según el propietario:** tombstone con
 hash de UID/hash de operación/estado, proof acotado con hash del plan, fase/cursor,
 conteos de bytes y momento de comprobación; agregados históricos imprescindibles para
 conciliar presupuestos. Sin copia del contenido o UID en claro en esos documentos.
@@ -214,9 +254,10 @@ comandos de concesión exactos; no ejecutarlo a ciegas. Tras aceptación retirar
 esos bindings efectivamente añadidos, usando `revoke.txt` (misma condición exacta).
 No borrar recursos ni roles reutilizados para «restaurar» IAM.
 
-## Aceptación real corta, solo tras autorizaciones independientes
+## Procedimiento de aceptación real realizado (referencia histórica)
 
-No ejecutar ahora. E y sus copias se conservan hasta cada consentimiento concreto.
+No ejecutar de nuevo. En el ensayo, E y sus copias se conservaron hasta cada
+consentimiento concreto; la eliminación completada y sus límites constan arriba.
 
 ### 1. Inspeccionar la solicitud y las cuentas protegidas (lectura)
 
@@ -358,10 +399,11 @@ se solapan, no son pruebas únicas acumulables.
 Chromium1280/390 con core real: reconfirmación/ID previo conservado y reporte posterior
 al borrado local sintético;0 errores JS, red interceptada. TypeScript aprobado.
 Dos casos SDK/emuladores nuevos preparados; intento detenido por descarga fallida de
-Firestore1.22.0 antes de ejecutarlos. **Pendientes**, sin sustitución por evidencia
-PR49 y sin fallback real. No suites generales, compactaciones/ensayos históricos
-repetidos. Firefox/WebKit/teléfonos físicos no probados.
+Firestore1.22.0 antes de ejecutarlos. **Posteriormente2/2 aprobados por el
+propietario sobre81371c3, Node24.22.1**, como consta arriba. No se atribuyen a Codex
+ni se sustituyen por evidencia PR49; no se usó un fallback real para estos tests.
+No suites generales, compactaciones/ensayos históricos repetidos. Firefox/WebKit/teléfonos físicos no probados.
 
-Pendientes: aceptación real E y sus IAM/consentimientos; privacidad/plazo de prueba
-mínima, UX/guardado asíncrono, informes históricos, correo español, pagos/soporte,
+Aceptación E y retirada de sus cinco grants completadas según el propietario.
+Pendientes: privacidad/plazo de prueba mínima, UX/guardado asíncrono, informes históricos, correo español, pagos/soporte,
 13 avisos moderados dev/pin tar, costes, BUG05 y seis TODO. Usuarios externos bloqueados.
