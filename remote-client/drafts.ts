@@ -46,12 +46,12 @@ export class DraftCheckpoints {
   async list(){return (await this.store.drafts()).filter(row=>{try{return JSON.parse(row.raw).hasWork===true;}catch{return true;}});}
   async exportCurrent(){return JSON.stringify(await this.capture(),null,2);}
   async restore(row:DraftRow,consent:boolean):Promise<{manual:string[]}>{
-    if(!consent||this.session.blocked()||this.planner.hasUnsavedChanges())throw Error('La recuperación requiere una sesión activa, confirmación y ningún trabajo abierto.');
+    if(!consent||this.session.hasPending||this.session.blocked()||this.planner.hasUnsavedChanges())throw Error('La recuperación requiere una sesión activa, confirmación y ningún trabajo abierto.');
     if(row.owner!==this.store.owner||await digest(row.raw)!==row.hash)throw Error('La copia no pertenece a esta cuenta o no coincide con su huella.');
     const snapshot=JSON.parse(row.raw) as Snapshot;
     if(snapshot.format!=='fullhouse-local-draft-v1'||snapshot.project!==this.session.project||snapshot.uid!==this.session.uid||snapshot.build!==this.build||snapshot.zone!==this.zone||!snapshot.hasWork||!snapshot.state||!Array.isArray(snapshot.notes)||snapshot.notes.some(x=>!Array.isArray(x)||x.length!==2||x.some(v=>typeof v!=='string')))throw Error('Copia incompatible; expórtala para revisión.');
     const currentRaw=canonical(JSON.stringify(this.planner.state.data)),hash=await digest(currentRaw),base=this.session.confirmed?.revisionId||null;
-    if(this.session.blocked()||this.planner.hasUnsavedChanges()||canonical(JSON.stringify(this.planner.state.data))!==currentRaw)throw Error('La sesión o el trabajo cambió durante la recuperación. Conserva la copia.');
+    if(this.session.hasPending||this.session.blocked()||this.planner.hasUnsavedChanges()||canonical(JSON.stringify(this.planner.state.data))!==currentRaw)throw Error('La sesión o el trabajo cambió durante la recuperación. Conserva la copia.');
     if(hash!==snapshot.workingHash||!(snapshot.baseRevision===base||snapshot.candidateId===base))throw Error('La base o los datos cambiaron. No reasignaremos este borrador; conserva la exportación.');
     const state=Object.fromEntries(fields.filter(k=>Object.hasOwn(snapshot.state,k)).map(k=>[k,snapshot.state[k]])),manual=snapshot.numericEdits.map(x=>x.label+': '+x.value);
     if(snapshot.day!==this.day()&&state.reviewDraft){manual.push('Revisión de '+snapshot.day+': '+state.reviewDraft);state.reviewDraft=this.planner.state.data.dayReviews?.[this.day()]?.note||'';}

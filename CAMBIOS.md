@@ -1,3 +1,49 @@
+# Comercial · PR51: cierre documental del guardado continuo en D
+
+- Evidencia del propietario sobre57f4259c44641fa1dffe7dbbe1708607fbca3970:
+  Cloud Shell16/16 async-save, Node24.22.1; ensayo exclusivo de D sin readmisiones
+  ni reinicio de cuotas. Red lenta sin bloqueo, persistencia tras recarga,
+  candidato inmutable/edición posterior/huella/recuperación/sincronización verificados.
+- La simulación offline de Chrome no acreditó desconexión de escrituras: los
+  respaldos local/remoto coincidieron íntegramente. La desconexión física posterior
+  sí dejó candidato pendiente durable. No se presenta como ensayo de acuse perdido.
+- Dos pestañas: primera copia durable, segunda en RAM y exportada, sin sobrescritura;
+  ambas exportaciones verificadas y primera rama reconciliada. Informe final:
+  confirmed/saved, asyncSaves:true, durable:durable, hasPending:false.
+- Plan8ce3788f…b02a5, release de ensayo4c6d8945…62fb4, revisión00013-div.
+  Cierre0a982742…7d0ea: enabled/writes/admissions false, admitted:4, usagePreserved:true.
+  Nueva identidad cerrada observada00014-vog/build4146d125…dd0f, mismo código ad46;
+  rollback/inspección independiente con siete controles aprobados. Hosting habitual
+  comparado byte a byte y única asignación temporal IAM de listado retirada/verificada.
+  [Identificadores completos y límites](docs/COMMERCIAL_ASYNC_SAVE.md).
+- Pendiente visual: el detalle podía seguir mostrando «Protegiendo cambios» durante
+  desconexión aunque IndexedDB ya confirmara. No se corrige código en este cierre.
+- Resultados reales atribuidos al propietario; pruebas previas de Codex conservadas,
+  sin repetición. Solo documentación y descripción de PR: no operaciones reales,
+  código, configuración, datos ni dependencias modificados. PR en borrador para
+  revisión/fusión del propietario; no externos autorizados. Pines00012 e identidades
+  históricas intactos; futuras operaciones necesitan base/planes/autorizaciones nuevos.
+  Privacidad/custodia/soft-delete/costes, UX/informes, pagos/soporte, 13 moderados/pin
+  tar y BUG05/seis TODO siguen pendientes. No se publican UID ni respaldos.
+
+# Comercial · guardado continuo del Planner v1 en beta privada (preparación inicial)
+
+- Las acciones ordinarias pueden encadenarse mientras se confirma la red. Un
+  candidato enviado conserva ID/base/contenido/huella; el snapshot posterior se
+  agrupa y protege en IndexedDB, con promoción tras verificar el recibo anterior.
+- Una publicación en vuelo por cuenta/origen mediante Web Locks, comparación
+  transaccional local y CAS remoto. Sin mezcla destructiva: conflictos y fallos
+  conservan trabajo, exportación completa y recuperación explícita.
+- Estados de protección local/sincronización/confirmación/atención separados;
+  el Planner usa la última edición y no se recarga con respuestas antiguas.
+  Restauración, eliminación, importación y cambio de cuenta conservan barreras.
+- Pruebas focalizadas y guía en docs/COMMERCIAL_ASYNC_SAVE.md. Sin operaciones
+  reales, despliegue, activación, borrado o merge; base cerrada00012-baf intacta.
+  app.tsx/app.js, backend, reglas, IAM, dependencias, cuotas y datos preexistentes
+  no modificados. La aceptación real posterior se registra en el cierre PR51;
+  permanecen límites de serialización/durabilidad del navegador; BUG05/seis TODO
+  y revisión comercial siguen abiertos.
+
 # Comercial · PR50: cierre documental de aceptación real E
 
 - Propietario: emuladores2/2 sobre81371c3, Node24.22.1; cliente15eec4e con informe

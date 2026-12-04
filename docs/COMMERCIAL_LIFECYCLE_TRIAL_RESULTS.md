@@ -1,5 +1,12 @@
 # PR49 · cierre del ensayo D/E y fiabilidad local
 
+**Cierre posterior PR51:** el propietario confirmó el guardado continuo exclusivo
+de D y el retorno a **remotev1-00014-vog/ad46**, controles cerrados, uso conservado,
+Hosting habitual comparado y retirada de la única asignación temporal de listado.
+[Identidad completa y límites del ensayo](COMMERCIAL_ASYNC_SAVE.md). Las tablas
+00012 y las pruebas siguientes describen PR49/50; no se reescriben ni se modifican
+las precondiciones del código. Sin nuevas pruebas u operaciones reales de Codex.
+
 **Cierre posterior PR50:** el propietario confirmó sobre15eec4e la eliminación local
 y remota del inventario vivo conocido de E y Auth, protección de las otras cuentas,
 Hosting habitual y retirada de cinco grants;00012-baf conservado.
@@ -87,9 +94,11 @@ se conservan con su alcance y autoría; no se les atribuye esta ejecución del p
 No se alteran identidades PR35/41/43/45/47 ni00010-nav. El proveedor
 `scripts/lifecycle-release.cjs` estaba fijado a00010 al cerrar PR49; la entrega E posterior adopta00012 con
 precondiciones revisadas y conserva00010 como historia.
-**00012 es la observación vigente, no una autorización ni una sustitución ficticia
-de los pines del código.** Una futura operación debe aprobar su observación completa
-con el mecanismo existente o adoptar la nueva base mediante revisión; no reutilizar
+**00012 fue la observación al cerrar PR49/50; no una autorización ni una
+sustitución ficticia de los pines del código.** El cierre posterior00014 de PR51
+se registra al inicio y no altera esa evidencia histórica. Una futura operación
+debe aprobar su observación completa con el mecanismo existente o adoptar la
+nueva base mediante revisión; no reutilizar
 un plan antiguo o un hash de otra release para superar el control.
 
 ## Causa de IndexedDB: integración y compilación, no solo navegador

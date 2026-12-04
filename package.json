@@ -19,6 +19,8 @@
     "test:remote": "node --test tests/remote-unit.test.cjs",
     "test:remote:emulator": "node scripts/test-remote-emulators.cjs",
     "check:remote-client": "tsc -p remote-client/tsconfig.json",
+    "test:async-save": "node --test tests/async-save.test.cjs",
+    "test:async-save:browser": "node tests/browser/async-save.cjs",
     "test:remote-client": "node --test tests/remote-client.test.cjs",
     "test:remote-durable": "node --test tests/durable-work.test.cjs",
     "build:remote-lab": "node scripts/build-remote-lab.cjs",

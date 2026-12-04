@@ -1,5 +1,13 @@
 # Comercial 3B.2 · persistencia durable y recuperación de trabajo
 
+Ampliación optativa posterior: [guardado continuo de beta privada](COMMERCIAL_ASYNC_SAVE.md).
+El propietario confirmó el ensayo real exclusivo de D sobre57f4259: red lenta,
+recarga, desconexión física con candidato durable y conflicto entre pestañas con
+ambas exportaciones verificadas; primera rama reconciliada. Cierre observado
+**remotev1-00014-vog/ad46**, controles cerrados y uso conservado. Detalle visual de
+«Protegiendo cambios» pendiente; pruebas de Codex y evidencias históricas siguientes
+se conservan separadas. No se modifican las precondiciones00012 del código.
+
 Base: PR #22 / `5955fb9`. Implementación exclusivamente en el laboratorio comercial v1. No se importa el motor histórico experimental, no se activa almacenamiento remoto en usuarios ni se cambia Pages o Staging.
 
 ## Implementación

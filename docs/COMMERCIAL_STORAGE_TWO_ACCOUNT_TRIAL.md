@@ -1,5 +1,11 @@
 # Almacenamiento real v1: ensayo de dos cuentas — issue #40
 
+Cierre observado posterior PR51, según el propietario: **remotev1-00014-vog/ad46**,
+tras el ensayo exclusivo de D; controles cerrados y uso conservado.
+[Identidad completa, evidencia y límites](COMMERCIAL_ASYNC_SAVE.md). Las identidades
+y precondiciones de los ensayos anteriores se conservan; no se repiten pruebas
+ni operaciones de almacenamiento en este cierre documental.
+
 Base `b49c6082fc3c9cfda93e60352436952bea929b53` (PR39 fusionada). **Issue40 / PR41:
 ensayo real completado y cerrado satisfactoriamente, según el propietario**, sobre
 `77d27aa1243a3186843964631687e7225dcecd7c`. Evidencia al final de esta guía.
@@ -12,7 +18,7 @@ hash de código cerrado. [Identidad completa y límites de evidencia de PR43](CO
 Posteriormente, el propietario confirmó el cierre observado al concluir PR45:
 **`remotev1-00008-mex`**, con código corregido ad46e174 y rollback/observación7/7.
 [Identidades completas, aceptación puntual y límites de PR45](COMMERCIAL_PREMIUM_ACCEPTANCE.md).
-El cierre observado vigente posterior corresponde a PR47: **`remotev1-00010-nav`**,
+El cierre histórico observado de PR47 fue: **`remotev1-00010-nav`**,
 código corregido ad46e174 y rollback/inspección 7/7, según el propietario.
 [Identidad completa y límites del ensayo](COMMERCIAL_PRIVATE_BETA.md).
 00006 se conserva como base inicial del ensayo Premium; las precondiciones de

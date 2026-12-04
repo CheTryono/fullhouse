@@ -1,9 +1,18 @@
 # Beta privada del Planner v1 · issue #46
 
-Cierre posterior de PR49 comunicado por el propietario: **remotev1-00012-baf**,
+Ampliación optativa posterior: [guardado continuo de beta privada](COMMERCIAL_ASYNC_SAVE.md).
+El propietario confirmó el ensayo real exclusivo de D sobre57f4259: red lenta,
+recarga, desconexión física con candidato durable y conflicto entre pestañas con
+ambas exportaciones verificadas; primera rama reconciliada. Cierre observado
+**remotev1-00014-vog/ad46**, controles cerrados y uso conservado. Detalle visual de
+«Protegiendo cambios» pendiente; pruebas de Codex y evidencias históricas siguientes
+se conservan separadas. No se modifican las precondiciones00012 del código.
+
+Cierre histórico posterior de PR49 comunicado por el propietario: **remotev1-00012-baf**,
 código cerrado ad46; [identidad completa, evidencia y límites](COMMERCIAL_LIFECYCLE_TRIAL_RESULTS.md).
 La tabla00010 y los resultados PR47 siguientes son históricos; no se cambian los
-pines del código ni se declara completada la eliminación local/remota de E.
+pines del código. La eliminación posterior de E se documenta en
+[PR50](COMMERCIAL_ACCOUNT_ERASURE.md); el ensayo PR51 no reutilizó esa cuenta.
 
 
 **Ensayo real de PR47 completado y cerrado, según el propietario**, sobre el
