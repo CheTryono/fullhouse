@@ -33,7 +33,7 @@ function controls(root,member,s){
  if(!root.enabled)fail('unavailable','Fullhouse está cerrado temporalmente. Conserva tus copias locales.');
  if(!member||member.version!==1||member.enabled!==true||member.synthetic!==true||!isId(member.admissionId)||!Number.isSafeInteger(member.legacyOperationsCap)||member.legacyOperationsCap<0||!Number.isSafeInteger(member.legacyBytesCap)||member.legacyBytesCap<0)fail('permission-denied','Tu cuenta no tiene una invitación activa a la beta. Contacta con soporte.');
 }
-function createHandler({db,bucket,now,clock=Date.now,settings=DEFAULTS,env={},fault}){
+function createHandler({db,bucket,now,clock=Date.now,settings=DEFAULTS,env={},fault,reservationFootprint,productMeasure,chargeObjectDownloads=true}){
  settingsCheck(settings);const p=settings.proposal;
  return async request=>{
   if(!settings.remoteEnabled||!settings.policyApproved||env.FULLHOUSE_REMOTE_STAGING_ENABLED!=='1'||env.FULLHOUSE_PRIVATE_BETA_ENABLED!=='1')fail('unavailable','La beta privada todavía está cerrada.');
@@ -56,7 +56,7 @@ function createHandler({db,bucket,now,clock=Date.now,settings=DEFAULTS,env={},fa
    tx.set(userRef,c.q);tx.set(rootRef,{...c.root,usage:c.global});
   });
   async function downloadCharge(bytes){await db.runTransaction(async tx=>{const c=await check(tx);c.q.dayReadBytes+=bytes;c.global.dayReadBytes+=bytes;if(c.q.dayReadBytes>p.guardrails.downloadDay||c.global.dayReadBytes>p.globalDownloadDay)fail('resource-exhausted','Límite de transferencia. Tus datos no se borraron; conserva las copias y contacta con soporte.');tx.set(userRef,c.q);tx.set(rootRef,{...c.root,usage:c.global});});}
-  const guardedBucket={file:name=>{const f=bucket.file(name);return {save:(...a)=>f.save(...a),getMetadata:(...a)=>f.getMetadata(...a),download:async(...a)=>{const [m]=await f.getMetadata();const n=Number(m.size);if(!Number.isSafeInteger(n)||n<0||n>LIMITS.backupBytes)fail('data-loss','Tamaño de objeto no verificable.');await downloadCharge(n);return f.download(...a);}};}};
+  const guardedBucket={file:name=>{const f=bucket.file(name);return {save:(...a)=>f.save(...a),getMetadata:(...a)=>f.getMetadata(...a),download:async(...a)=>{const [m]=await f.getMetadata();const n=Number(m.size);if(!Number.isSafeInteger(n)||n<0||n>LIMITS.backupBytes)fail('data-loss','Tamaño de objeto no verificable.');if(chargeObjectDownloads)await downloadCharge(n);return f.download(...a);}};}};
   const original=createMediaService({db,bucket:guardedBucket,now,clock,trialUids:[uid],fault});
   if(method==='status'){
    fields(input,[]);return db.runTransaction(async tx=>{const c=await check(tx);return {version:1,tier:c.tier,writesEnabled:c.root.writesEnabled,limits:c.limit,retention:{activityDays:c.limit.activityDays,enforced:false},usage:{reservedBytes:c.q.reservedBytes,totalOperations:c.q.totalOperations,dayOperations:c.q.dayOperations,monthOperations:c.q.monthOperations},legacyLimited:c.member.legacyOperationsCap>0,legacyRemaining:c.member.legacyOperationsCap>0?Math.max(0,c.member.legacyOperationsCap-c.q.totalOperations):null,effectiveRetainedBytes:Math.min(c.limit.retainedBytes,c.member.legacyBytesCap||c.limit.retainedBytes)};});
@@ -67,7 +67,7 @@ function createHandler({db,bucket,now,clock=Date.now,settings=DEFAULTS,env={},fa
    const rows=[];for(let i=0;id&&i<20;i++){if(!isId(id)||rows.some(r=>r.revisionId===id))fail('data-loss','Cadena de revisiones no verificable.');const snap=await db.doc(`users/${uid}/revisions/${id}`).get(),v=snap.data();if(!snap.exists||v.uid!==uid||v.revisionId!==id||!(v.baseRevision===null||isId(v.baseRevision))||!Number.isSafeInteger(v.sequence)||!Number.isFinite(v.createdAt?.toMillis?.()))fail('not-found','Revisión no disponible en tu cuenta.');rows.push({revisionId:id,sequence:v.sequence,createdAtMs:v.createdAt.toMillis()});id=v.baseRevision;}
    const result={rows,next:id??null};await downloadCharge(Buffer.byteLength(JSON.stringify(result)));return result;
   }
-  const reservation=preflight(method,input);let base,raw;
+  const reservation=preflight(method,input);if(reservation&&reservationFootprint){const bytes=await reservationFootprint(uid,method,input,reservation);if(!Number.isSafeInteger(bytes)||bytes<1||bytes>reservation.bytes)fail('data-loss','Reserva física no verificable.');reservation.bytes=bytes;reservation.accountingVersion=2;}let base,raw;
   if(write){
    // Reservation covers immutable uploads, including retry orphans. Never refund
    // or reset on failure, conflict or downgrade; identical retries reuse it.
@@ -85,10 +85,10 @@ function createHandler({db,bucket,now,clock=Date.now,settings=DEFAULTS,env={},fa
    const candidate=product.measure(raw),before=base?product.measure(base.backup):null;
    const protectedDb={doc:key=>db.doc(key),runTransaction:fn=>db.runTransaction(async tx=>{
     const c=await check(tx,true),head=await tx.get(db.doc(`users/${uid}/storage/head`)),op=await tx.get(db.doc(`users/${uid}/operations/${input.operationId}`));
-    if(!op.exists){if(c.q.dayOperations>p.guardrails.operationsDay||c.global.dayOperations>p.guardrails.globalOperationsDay||c.q.reservedBytes>c.limit.retainedBytes)fail('resource-exhausted','La cuota cambió antes de confirmar. Conserva el candidato.');if((head.exists?head.data().revisionId:null)!==input.baseRevision)fail('failed-precondition','La revisión base cambió.');product.evaluate(candidate,before,c.limit);}
+    if(!op.exists){if(c.q.dayOperations>p.guardrails.operationsDay||c.global.dayOperations>p.guardrails.globalOperationsDay||c.q.reservedBytes>c.limit.retainedBytes)fail('resource-exhausted','La cuota cambió antes de confirmar. Conserva el candidato.');if((head.exists?head.data().revisionId:null)!==input.baseRevision)fail('failed-precondition','La revisión base cambió.');const context={tier:c.tier,tx,nowMs:clock()};product.evaluate(productMeasure?await productMeasure(raw,context):candidate,productMeasure&&base?await productMeasure(base.backup,context):before,c.limit);}
     return fn(tx);
    })};
-   return createMediaService({db:protectedDb,bucket:guardedBucket,now,clock,trialUids:[uid],fault})[method](request.auth,input);
+   const result=await createMediaService({db:protectedDb,bucket:guardedBucket,now,clock,trialUids:[uid],fault})[method](request.auth,input);if(!chargeObjectDownloads)await downloadCharge(Buffer.byteLength(JSON.stringify(result)));return result;
   }
   const result=await original[method](request.auth,input);
   if(method==='read')await downloadCharge(Buffer.byteLength(JSON.stringify(result)));return result;

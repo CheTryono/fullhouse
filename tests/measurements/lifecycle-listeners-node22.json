@@ -1,0 +1,29 @@
+{
+  "node": "v22.23.5",
+  "storageSdk": "8.4.0",
+  "scope": "loopback only; no Firebase calls",
+  "rounds": 20,
+  "delayBodyMs": 10,
+  "calls": 60,
+  "dataAndCRCVerified": true,
+  "warnings": 40,
+  "warningStreams": 20,
+  "warningKinds": [
+    "close",
+    "error"
+  ],
+  "maxWarningCount": 11,
+  "firstWarning": {
+    "event": "error",
+    "count": 11,
+    "emitter": "PassThrough",
+    "origin": "teeny-request/build/src/index.js:461:43"
+  },
+  "openObservedStreams": 0,
+  "maxListenersOnCompletedStream": 8,
+  "gcExposed": true,
+  "collectedWarningStreams": 20,
+  "listenerLimitBefore": 10,
+  "listenerLimitAfter": 10,
+  "processWarningListenersBefore": 1
+}

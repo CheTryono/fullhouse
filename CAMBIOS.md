@@ -1,3 +1,138 @@
+# Comercial · PR49: aceptación local verificada y cierre documental
+
+- Evidencia del propietario sobre7c4e67a999b8309e49a100bee2d1b9ac2545245c:
+  compilación/publicación temporal correctas; preparación E en el mismo perfil,
+  9 copias/una base IndexedDB/0 bytes de fotografías originales locales.
+- Descarga verificada con PowerShell: fullhouse-private-local-recovery,v1,
+  8 registros IDB+1 localStorage; SHA-256
+  409700fbf03b8b11cf1d4bcdc056e8533fa722f23909374e2fdc2995e250cac8.
+  Preparación y exportación local verificadas en Staging; no eliminación efectiva
+  ni restauración integral/custodia permanente demostradas por la descarga.
+- Rechazo remoto esperado con backend cerrado. Hosting habitual restaurado13 archivos,
+  HTML comparado; identidad observada00012-baf y sus campos intactos. Sin eliminación,
+  renovación Premium, IAM o nueva release backend. E sigue conservada.
+- Solo documentación de cierre: no se repiten pruebas/compilaciones/auditorías ni
+  operaciones reales por Codex. Regresiones previas y evidencias históricas preservadas.
+  Eliminación E, última copia/custodia, UX amplia y requisitos comerciales siguen
+  pendientes. PR preparada para revisión/fusión del propietario, permanece en borrador.
+
+# Comercial · PR49: cierre real D/E y corrección de acceso local
+
+- Propietario enc417aaee: custodia3/3, admisión/aislamiento/guardado/recuperación,
+  actividades pasadas, foto Premium y exportaciones JSON/HTML/v1 offline comprobados.
+  Compactación D365d/México/corte2025-12-04;23/23 objetos reconstruidos antes de
+  retirada,22/22 revisiones/recibos y una foto después. Capacidad66.158→63.395 B,
+  crédito2.763 B, originales35.709 B, reservas0 y bloqueo liberado; no ahorro de factura.
+  A/B/C manifiesto idéntico, Hosting restaurado y seis grants temporales retirados.
+- Cierre observado00012-baf/ad46, identidad completa en guía;00010 y demás cierres
+  históricos y pines del código intactos. Sin operaciones reales nuevas de Codex.
+- E: solicitud confirmada, eliminación local y remota pendientes. Causa reproducida
+  en aplicación: App Check oculta el global IndexedDB, botón ignoraba la fábrica
+  capturada. Se reutiliza esa capacidad, sin restaurar global/persistir tokens.
+- Inspección local segura ante ausencia/denegación/bloqueo/timeout, cierre de handles,
+  mensajes/procesamiento/reintento y diagnóstico sin contenido. No inventa inventario
+  vacío ni declara completitud cuando solo puede revisar la base actual.
+- Codex:38/38 Node24 y38/38 Node22, TypeScript/build cerrado y Chromium1280/390
+  con core real y errores simulados; cero errores JS y red interceptada. Nuevas
+  regresiones preservan notas/fotos/candidatos/otra cuenta/v1. Sin pruebas reales repetidas.
+- Warning SDK reproducido loopback Node22:40 avisos/20 streams terminados y recolectados,
+  traza teeny-request;2/2 regresiones. No evidencia de acumulación en esa muestra,
+  sin supresión/límites mayores/actualizaciones. No prueba universal de ausencia de fugas.
+- Última copia/custodia y E pendientes; mejoras amplias de guardado/consulta/HTML,
+  español de correo, privacidad/pagos/soporte/dependencias/costes, BUG05/seis TODO
+  quedan abiertas. Guía: docs/COMMERCIAL_LIFECYCLE_TRIAL_RESULTS.md.
+
+# Comercial · PR49: tramos offline, custodia y aceptación D/E
+
+- Evidencia del propietario,3fb1b2196e022ef21aa0c448b0997aaa677cfeb2:
+  Node24.22.1, tres emuladores paginados3/3/salida0; planes Node22.23.5
+  lifecycle22131d8d…efc4b/ejecutor56501bca…5a9b5. Base00010, sin operaciones
+  reales. Se conserva atribuida al propietario y no autoriza código/planes nuevos.
+- Checkpointa9607ad documental y917a9e3 funcional publicados; respaldo original
+  28d8d9e en backup/pr49-recovery-6c1a39a intacto.
+- Exportación paginada/multipartes con fotos deduplicadas por tramo, HTML offline,
+  JSON verificable y respaldo v1 por fuente, sin fusionar hechos ni cambiar fotos/IDs.
+- Aviso visible30d, checkpoints7d, custodia releída y consentimiento específico para
+  retirada técnica; sin TTL ni retiros reales. Pines/leases y reservas sin recibo
+  bloquean. Reconciliación física/ledger; fuentes compartidas quedan protegidas.
+- Recibo retirado exige candidato completo y compara sus hashes/bytes con prueba
+  y recibo original. Paquetes v1 antiguos preservados; sin confirmación de solo
+  metadatos. Lectura/restauración remota de fuentes retiradas deja de estar disponible.
+- Solicitud propia de eliminación desde UI aislada, exportación ofrecida, Auth
+  reciente, ID durable/idempotente. No elimina nada por pulsar solicitar. Borrado
+  físico sigue separado del runtime, con permisos/plan/consentimiento propios.
+- Candidato real de ensayo restringido a D/E exactas; A/B/C no se revocan/reinician.
+  Transporte y verificación anteriores reutilizados con base00010, hashes y
+  consentimiento independiente. Generador IAM/guardia de metadata, sin aplicar IAM.
+- Presión4MiB/8 publicaciones solo señal técnica, no cuota comercial. Texto activo
+  durante downgrade se mide sin cargarle historia conservada en gracia; validación
+  transaccional de tier/política y cuotas actuales sin cortar datos guardados.
+- Modelo365d repetido solo para casos antes excedidos: pico vivo6.066.209 B Gratis,
+  26.020.279 B Premium+gracia; archivo/gracia separados. Condicionado a mantenimiento
+  y custodia puntuales, no prueba de Firebase/factura/RAM; soft-delete estimado hasta
+  1,93GB Premium. Nuevas cuotas no aumentadas; no promete20 usuarios de carga extrema.
+- Pruebas focalizadas/documentación en tests/README. Nuevos emuladores de custodia3
+  pendientes por descarga fallida; no se atribuyen a los3 anteriores del propietario.
+  Código público/workflow, reglas, IAM real y locks intactos. Sin operaciones reales,
+  activaciones, merge o despliegues.13 moderados dev/pin tar, BUG05 y6TODO conservados.
+  Guía: docs/COMMERCIAL_LIFECYCLE_ACCEPTANCE.md.
+
+# Comercial · PR49: recuperación, mantenimiento por lotes y límites medidos
+
+- Recuperado commit6c1a39a y trabajo pendiente sin reset/clean. Backup remoto
+  `backup/pr49-recovery-6c1a39a` y rama PR49 protegidos por
+  28d8d9e51369ad1c528b583f597a88dddd746a26; checkpoint61ebc2e posterior.
+- Evidencia del propietario en5ace02b: Auth/Firestore/Storage emulados3/3,
+  Node24.22.1/salida0; plan offline Node22 f4555d2f…3b03. Se atribuye al
+  propietario y a ese código, no autoriza versiones o planes posteriores.
+- Lotes nuevos sin techo global2.000/500: páginas64, archivo inmutable CDC/gzip,
+ 16 objetos/8MiB por paso, CAS/pines/leases y recibos v1 exactos. Compensa capacidad
+  solo tras reconciliar físico/reservas; débito si el archivo cuesta más. Mantiene
+  reservas inciertas e históricos; fotos nuevas verificadas no se cobran repetidas.
+- Ejecutor Node22 separado, IAM propuesto no aplicado, UID sintético nuevo,
+  manifiesto privado/hash de herramienta, consentimientos por acción y físicos,
+  status de solo lectura y reanudación sin rollback/reintento automático. Borrado
+ 32 objetos/docs por paso, incluye hijos de padres ausentes; Auth al final.
+- Borrado local: vista previa/exportación privada/consentimiento, alcance UID/proyecto,
+  CAS y hashes de fotos; época bloquea instancias antiguas. Otras cuentas, v1 global
+  y alias intactos; no promete borrar perfiles/dispositivos/exportaciones ajenos.
+- Modelo representativo200 guardados/día con notas y PNG semanal Premium:
+ 30d3,91/5,03MB físicos;365d41,90/73,08MB. Gratis365 excede32MiB; pico Premium
+ 164,89MB excede128MiB. Codec medido, no latencia/factura/memoria Firebase. No se
+  elevan cuotas; se proponen cadencia por bytes y custodia/retirada por aprobar.
+- Contabilidad alternativa de transferencia opt-in permanece false; cuotas numéricas
+  e históricos sin resets. Archivo completo combinado sigue limitado500/32MiB.
+- Pruebas focalizadas y tabla final en tests/README y guía. Nuevos emuladores3
+  preparados, intento detenido al descargar Firestore1.22.0; el3/3 anterior del
+  propietario permanece válido para5ace. Sin repetir suite general/auditorías.
+- Todo cerrado, sin Firebase real/IAM/despliegues/borrados reales. Usuarios externos
+  bloqueados por sostenibilidad, última copia/privacidad y aceptación pendiente.
+  Sin nuevas dependencias;13 moderados dev/pin tar, BUG05 y seis TODO conservados.
+
+# Comercial · issue48: ciclo de datos opt-in y consulta de confirmados
+
+- Nueva base operativa 00010-nav, sin alterar proveedores históricos 00006/00008,
+  datos, recibos, reservas, tres admisiones ni uso de los ensayos reales.
+- Ventana activa de actividades 30/365 por día civil/zona aprobada; futuras y datos
+  activos conservados. Downgrade sin fecha verificable bloquea poda. Sin TTL.
+- Archivo inmutable con huellas y fuentes v1 separadas, HTML/JSON offline, rango y
+  respaldo por fuente; visor local sin importar al Planner. Recibos antiguos leen
+  sus bytes archivados. Compactación CAS/generaciones, pines, checkpoints y crédito
+  físico separado, sin reiniciar contadores. Última copia no se retira.
+- Eliminación propia por UID en puertos: autenticación reciente/consentimiento,
+  inventario, bloqueo, progreso reanudable, verificación y Auth al final; tombstone
+  mínimo impide volver a publicar con candidatos antiguos. No hay ejecutor real.
+- Consulta de confirmados en otro Planner de solo lectura durante recuperación;
+  candidato/borradores/ID/base/hash/paquete conservados. App pública intacta.
+- Codex: 20/20 Node24 y 20/20 Node22, Framework3/3 Node22, regresiones31/31 y planes3/3,
+  TypeScript/build cerrado correctos; Chromium1280/390 interceptado sin errores JS.
+  Tres casos de emuladores preparados, bloqueados antes de correr por descarga de
+  Firestore1.22.0. Sin prueba ni operación Firebase real.
+- Bloqueos: emuladores, ejecutor/permisos mínimos, custodia y procesamiento por lotes;
+  no se demuestra capacidad diaria 30/365. Sin habilitar usuarios externos, despliegue,
+  pagos o borrados reales.13 moderados/pin tar y BUG05/seis TODO siguen pendientes.
+  Guía: docs/COMMERCIAL_LIFECYCLE.md.
+
 # Comercial · PR47: ensayo real cerrado, evidencia del propietario
 
 - Propietario confirmó ensayo sobre a19ea3acf51841a1c79c284f025cc047d3af525c:

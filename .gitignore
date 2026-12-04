@@ -27,3 +27,6 @@ staging/remote-config.local.json
 dist-private-beta*/
 staging/private-beta-command.local.json
 staging/private-beta-public.local.json
+
+dist-lifecycle*/
+staging/lifecycle-*.local.json

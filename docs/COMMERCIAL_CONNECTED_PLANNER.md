@@ -1,5 +1,10 @@
 # Planner v1 conectado · issue #42
 
+Cierre observado posterior de PR49:00012-baf/ad46, comunicado por el propietario.
+[Identidad y pruebas actuales](COMMERCIAL_LIFECYCLE_TRIAL_RESULTS.md); las evidencias
+PR43/45/47 y las precondiciones históricas del código se conservan abajo.
+
+
 Ensayo posterior completado (issue44 / PR45):
 [Premium y aceptación puntual](COMMERCIAL_PREMIUM_ACCEPTANCE.md). El propietario
 confirmó foto/huellas, restore exacto, recuperación guiada antes de envío y tras

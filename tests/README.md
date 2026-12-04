@@ -1,5 +1,109 @@
 # Base de regresión de Fullhouse
 
+## PR49 · cierre real y corrección de IndexedDB
+
+Propietario sobrec417aaeee65a4c9f9d319e4c82c5cf39a8e3c173: custodia3/3 emuladores,
+ensayo D/E, compactación D,23/23 originales reconstruidos antes de retirada,
+22/22 revisiones/recibos y foto después, crédito reconciliado2.763 B y A/B/C intactas.
+Cierre observado00012-baf; no eliminación E ni custodia de última copia.
+[Evidencia completa y límites](../docs/COMMERCIAL_LIFECYCLE_TRIAL_RESULTS.md).
+
+**Propietario sobre7c4e67a999b8309e49a100bee2d1b9ac2545245c:** compilación/publicación
+temporal e inventario local E satisfactorios en el mismo perfil:9 copias/una base,
+0 bytes de originales fotográficos locales. Recuperación descargada y JSON comprobado
+con PowerShell (`fullhouse-private-local-recovery`,v1,8 IDB+1 localStorage), SHA-256
+`409700fbf03b8b11cf1d4bcdc056e8533fa722f23909374e2fdc2995e250cac8`.
+Hosting habitual13 archivos/HTML comparado; rechazo remoto esperado por backend
+cerrado, identidad00012-baf intacta. **Preparación y exportación verificadas en
+Staging; eliminación local/remota y restauración integral no demostradas por ello.**
+Sin renovación Premium, IAM o deploy backend. Este cierre solo documenta: no se
+repitieron pruebas ni se atribuye esta evidencia a Codex.
+
+**Codex, parche local posterior:**38/38 Node24.22.1 y38/38 Node22.23.5
+(eliminación10 + cliente/durabilidad28), TypeScript y build beta cerrado11 archivos.
+Chromium1280/390 en dos perfiles de prueba: core real oculta el global, capacidad
+capturada, errores/timeout/reintento/procesamiento/informe seguro, originales de
+ambas cuentas conservados. La integración existente ahora también incluye el core;
+0 errores JS, red interceptada. Eliminación sintética local comprobada allí, nunca E real.
+Listeners: diagnóstico loopback Node22 +2/2 regresiones, sin aumentar límites.
+No se repiten emuladores aprobados, suites generales ni auditorías históricas.
+
+```sh
+npm run check:remote-client
+node --test tests/lifecycle-local-erasure.test.cjs tests/durable-work.test.cjs tests/remote-client.test.cjs
+npm run test:lifecycle:local-storage:browser
+```
+
+## Continuación PR49 · custodia, tramos y D/E (evidencia anterior)
+
+Propietario en3fb1b2196e022ef21aa0c448b0997aaa677cfeb2: **3/3 emuladores
+paginados**, Node24.22.1, cero fallos/salida0. Planes Node22.23.5 correctos:
+lifecycle22131d8d3a4289067823d0590639aa1d7b47f6c1f7930ffa1c02230c266efc4b,
+ejecutor56501bca6db97defc60d3939a2d4005f4243211fe970e4be1e0f56438eb5a9b5.
+Sin Firebase real. No es ejecución de Codex ni autorización del código nuevo.
+
+Codex: pruebas de la continuación en puertos sintéticos; no equivalen a IAM real:
+
+| Comprobación | Resultado |
+| --- | --- |
+| Custodia/tramos/solicitud/quota-gracia/allowlist/transporte nuevos |16/16 en Node24 y16/16 en Node22 tras los últimos ajustes de retirada; incluidos en el conjunto previo47/47 |
+| Lotes9 + ejecutor4 + regresiones ciclo anterior18 + nuevos16 |47/47 Node24.22.1 y47/47 Node22.23.5, cero fail/skip/TODO |
+| Cliente/sesión/durabilidad/informes y regresiones beta afectadas |49/49 Node24; después del hook opt-in de texto activo,35/35 custodia+beta (solapadas) |
+| Functions Framework Node22, artefacto/UIDs opt-in actualizados |3/3: arranque cerrado y negativos de Auth/App Check/proyecto, sintéticos |
+| TypeScript del cliente |Aprobado |
+| Chromium1280/390, tráfico interceptado |JSON/HTML por tramos con foto, solicitud de borrado sin eliminación, confirmados/candidato y borrado local; cero errores JS |
+| Emuladores de custodia |Intento de Codex bloqueado por descarga; posteriormente3/3 confirmados por propietario enc417aaee |
+
+Compilación web beta cerrada aprobada (11 archivos, enabled:false, deployed:false);
+planes genéricos/ejecutor/IAM/guardia/ensayo offline correctos. El candidato concreto
+necesita configuración privada D/E y una autorización nueva; no es el plan histórico.
+No se repiten suite general/auditorías/ensayos reales ni los3 emuladores ya
+aprobados por el propietario. Los conteos se solapan; no sumar como pruebas únicas.
+[Procedimiento D/E y límites](../docs/COMMERCIAL_LIFECYCLE_ACCEPTANCE.md).
+
+Medición local365d con presión+gracia: [JSON](measurements/lifecycle-pressure-grace-node24.json).
+Solo se repitieron los dos escenarios antes excedidos; nuevas hipótesis de custodia
+explícitas. Picos6,07/26,02MB, no garantía de precio/latencia/RAM. Archivo/medios/
+checkpoints/soft-delete separados; [tramo con fotos deduplicadas](measurements/lifecycle-segment-cost-node24.json).
+No Firefox/WebKit/teléfonos físicos. BUG05 y seis TODO,13 moderados dev y tar siguen
+pendientes, sin audit o actualización de dependencias.
+
+## Ciclo de datos cerrado · issue48 / PR49
+
+**Propietario, Cloud Shell5ace02b**: emuladores Auth/Firestore/Storage3/3,
+Node24.22.1, cero fail/skip/TODO, salida0. Plan offline Node22.23.5 correcto,
+f4555d2fc81b4ca3cddf0be57b213c7e05d9dd05f668f67f9a68ae0633023b03.
+No es ejecución de Codex ni Firebase real, y no cubre el protocolo nuevo de lotes.
+
+| Codex, pruebas focalizadas | Evidencia |
+| --- | --- |
+| Suite original ciclo de datos |20/20 en Node24.22.1 y22.23.5 antes de interrupción; conservada |
+| Nuevos lotes iniciales |3/3 preservados; ampliados posteriormente |
+| `lifecycle*.test.cjs` + `durable-work.test.cjs`, checkpoint de endurecimiento |48/48 Node24.22.1 y48/48 Node22.23.5; tres casos de prueba se añadieron después |
+| Lotes/ejecutor finales (se solapan con la fila anterior) |13/13 Node24.22.1 y13/13 Node22.23.5;9 lotes y4 ejecutor, no resultados de IAM real |
+| Borrado local específico |3/3 fake-indexeddb; hash de fotos, cuenta B/v1 intactos, época, exportación, CAS y rechazo de sesión/plan ajenos |
+| TypeScript cliente | `check:remote-client` aprobado |
+| Chromium1280/390 | navegación confirmados/candidato intacto y borrado local/exportación; otra cuenta/v1 preservados, red interceptada, cero errores JS |
+| Framework/regresiones anteriores no repetidas si no afectadas |3/3 Framework Node22,31+3 regresiones, builds cerrados originales correctos |
+| Nuevos emuladores paginados | **3 pendientes**, intento detenido antes de tests: descarga Firestore1.22.0 fallida |
+
+`test:lifecycle:batches:emulator` prueba el protocolo nuevo únicamente; no repite los
+3 antiguos aprobados por el propietario. Proyecto fijo demo-fullhouse-remote, sin
+fallback real. Registra commit/Node/resultados antes de aceptar mantenimiento real.
+La suite de lotes incluye >2.000 objetos/520 revisiones, archivo por bytes, recibos,
+acuses perdidos, ledger crédito/débito, reservas inciertas, colisiones y eliminación
+UID con padre ausente. El operador se ensaya con puertos/token sintéticos y sin red.
+
+[Medición30/365 reproducible](measurements/lifecycle-horizons-node24.json): modelo
+con codec real,200 snapshots/día y PNG semanal Premium. No prueba de carga Firebase,
+latencia móvil, factura o reducción RAM. Gratis365 y pico Premium365 exceden las
+reservas actuales: ver [guía con decisiones](../docs/COMMERCIAL_LIFECYCLE.md).
+`npm run measure:lifecycle:horizons` es offline y costoso (~10min observado total);
+no repetirlo por cambios solo documentales. Los resultados son agregados sintéticos.
+
+No suite general/auditorías/ensayos reales repetidos. No Firefox/WebKit/teléfonos
+físicos. BUG05/seis TODO,13 moderados dev y pin tar siguen abiertos; sin audit nuevo.
+
 ## Planner habitual de beta privada (issue46, desactivado)
 
 **Ensayo real final comunicado por el propietario**, commit funcional

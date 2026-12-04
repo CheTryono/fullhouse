@@ -1,8 +1,55 @@
 # Actividades, revisiones y retención provisional · PR47
 
-Contrato de preparación, sin poda, TTL, archivo completo ni eliminación automática.
+Contrato original PR47, conservado como historia. La entrega opt-in de issue48
+implementa ventana activa, archivo verificable, compactación por referencias y
+eliminación por UID en puertos controlados; [alcance y bloqueos](COMMERCIAL_LIFECYCLE.md).
+El propietario confirmó posteriormente el ensayo sintético real de PR49 en
+c417aaee: [evidencia y límites](COMMERCIAL_LIFECYCLE_TRIAL_RESULTS.md). Codex no
+ejecutó mantenimiento en Firebase real. No hay TTL, limpieza automática ni retirada
+aprobada de última copia. Las secciones siguientes describen el punto de partida
+PR47; sus tareas se detallan con estado actualizado en la guía de issue48.
 Sustituye la propuesta comercial de contar guardados diarios/mensuales del commit
 `4e09a515b7efe358bdff82096e6aebab1f34f659`. No modifica datos ni contadores existentes.
+
+## Continuación vigente PR49: custodia y exportación por tramos
+
+[Procedimiento y contrato](COMMERCIAL_LIFECYCLE_ACCEPTANCE.md): activos30/365,
+checkpoints7d, aviso/gracia30d, retirada técnica solo consentida y con copia
+releída; no TTL. Tramos paginados con diccionario de fotos y fuentes v1 exactas;
+no hace falta reunir500/73.000 revisiones en una respuesta. El endpoint combinado
+antiguo conserva sus límites; la vía nueva declara fuentes ya retiradas.
+
+Una revisión técnica retirada deja de ofrecer restauración remota; sus hechos
+vigentes siguen en la cabeza activa y su archivo privado permite consulta offline.
+El candidato completo puede probar su recibo sin re-publicar o confiar solo en
+metadatos. Reservas inciertas bloquean retirada. Cambios actuales de texto durante
+gracia se miden por ventana activa, sin recortar el documento guardado ni elevar
+las cuotas físicas. Contadores históricos y derechos de fotos conservados.
+
+Modelo nuevo de presión+custodia puntual: picos vivos6,07MB Gratis365 y26,02MB
+Premium365+gracia. No garantía de coste/carga; soft-delete/metadata/egreso y trabajo
+operativo cuentan aparte. Las mediciones originales siguientes quedan como historia.
+
+## Actualización PR49, todavía sin activación real
+
+El nuevo mantenimiento inventaría en páginas y ejecuta lotes reanudables; ya no
+rechaza a la cuenta solo por2.000 objetos/500 revisiones. Archivo por fragmentos y
+ledger físico conservan recibos v1 y reservas inciertas. Consulta de confirmados
+y borrado local por cuenta disponibles en la variante cerrada. La exportación
+combinada conserva su límite500 fuentes/32MiB: no se promete archivo infinito.
+
+Medición nueva del codec con200 snapshots/día: a30d, modelo Gratis3,91MB y
+Premium5,03MB vivos; a365d Gratis41,90MB supera32MiB y Premium73,08MB tiene pico
+estimado164,89MB, mayor que128MiB. Incluye notas y una foto pequeña/semana Premium,
+no carga/factura Firebase. **No se aumentan cuotas**: hace falta cadencia por presión
+y política aprobada de custodia/retirada para evitar crecimiento indefinido.
+La ventana activa30/365 no elimina automáticamente la última copia archivada.
+
+Contabilidad de fotos nuevas por existencia verificada, sin renovar presupuestos
+legado. Propuesta de transferencia por payload opt-in y desactivada, sin aumentar
+256MiB/día o2GiB globales. Detalles, datos y aprobaciones en
+[guía de ciclo de datos](COMMERCIAL_LIFECYCLE.md). Lo que sigue conserva el contrato
+histórico de PR47; no constituye autorización operativa de los planes nuevos.
 
 **Cierre real comunicado por el propietario sobre a19ea3a:** las descargas HTML,
 JSON y respaldo v1 se comprobaron, incluido HTML con fotografía sin Internet.

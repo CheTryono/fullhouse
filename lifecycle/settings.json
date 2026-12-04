@@ -1,0 +1,14 @@
+{
+  "version": 1,
+  "deploymentAuthorized": false,
+  "enabled": false,
+  "physicalDeletionAuthorized": false,
+  "externalUsersAuthorized": false,
+  "technicalDays": 7,
+  "deliveryGraceDays": 30,
+  "maxObjects": 2000,
+  "maxDocuments": 2000,
+  "maxArchiveBytes": 33554432,
+  "wireTransferAccounting": false,
+  "trialUidHashes": []
+}
