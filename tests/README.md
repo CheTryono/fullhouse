@@ -8,8 +8,42 @@ conflictos, cambio de cuenta y compatibilidad con paquetes anteriores.
 servicio simulado y todas las URLs interceptadas. Chromium escritorio1280 y
 viewport móvil390: acciones rápidas, recarga en vuelo, última edición, exportación,
 conflicto, dos pestañas, fallo local, operaciones especiales y cuenta/local legado.
-No acredita Firebase real ni teléfonos físicos. Guía y aceptación pendiente:
+La suite de Chromium no acredita Firebase real ni teléfonos físicos. Guía,
+resultados previos de Codex y aceptación real posterior del propietario:
 [COMMERCIAL_ASYNC_SAVE.md](../docs/COMMERCIAL_ASYNC_SAVE.md).
+
+## PR51 · aceptación real del propietario, sin nuevas pruebas de Codex
+
+Commit funcional `57f4259c44641fa1dffe7dbbe1708607fbca3970`: **16/16 async-save
+aprobadas en Cloud Shell con Node24.22.1**, comunicadas por el propietario.
+No se confunden con los16/16 Node22/24,60 regresiones y Chromium simulados
+previamente ejecutados por Codex; no se repite ninguna suite en este cierre.
+
+El propietario confirmó el ensayo real exclusivo de D: ediciones consecutivas
+con red lenta sin bloqueo, persistencia tras recarga, candidato inmutable,
+snapshot posterior, huella de confirmado, recuperación y sincronización. Chrome
+«offline» no acreditó desconexión de escrituras: respaldos local/remoto coincidieron
+íntegramente. La **desconexión física posterior** sí produjo candidato pendiente
+y copia durable. La pérdida de acuse conserva solo la evidencia sintética previa
+de esta entrega; no se atribuye una nueva prueba real a ese escenario.
+
+Conflicto de dos pestañas: primera copia durable, segunda RAM conservada/exportada,
+sin sobrescritura; ambas exportaciones verificadas privadamente y primera rama
+reconciliada. No se declara fusión/sincronización de la segunda. Informe final:
+confirmed/saved, asyncSaves:true, durable:durable, hasPending:false.
+
+Ensayo en00013-div; cierre observado **remotev1-00014-vog/ad46**: controles false,
+admitted:4, uso conservado, rollback e inspección independiente con siete controles,
+Hosting comparado byte a byte y única asignación temporal de listado retirada.
+[Hashes completos, identidad y límites](../docs/COMMERCIAL_ASYNC_SAVE.md).
+Pines00012 e identidades históricas conservados; observaciones del propietario,
+no verificaciones nuevas de Codex. No se publican UID, respaldos ni datos.
+
+**Pendiente visual:** detalle «Protegiendo cambios» podía seguir visible durante
+la desconexión después de confirmar IndexedDB. No equivale a pérdida de la copia
+ni a confirmación remota; corregir el texto en una entrega posterior. Sin cambios
+de código, infraestructura o datos en este cierre; PR en borrador, externos
+no autorizados, pendientes comerciales y BUG05/seis TODO conservados.
 
 # Base de regresión de Fullhouse
 
@@ -218,7 +252,7 @@ acceso remoto. No se infieren de los informes cliente pruebas independientes,
 identidades/huellas no comunicadas o archivo histórico completo.
 
 Rollback e inspección independiente del propietario: beta-closed-observed 7/7
-cada uno, mismo código corregido ad46e174 y nueva identidad observada vigente
+cada uno, mismo código corregido ad46e174 y nueva identidad histórica observada
 **remotev1-00010-nav**, build dc2a97e3-16f9-45f5-b9df-e074fbaf58c1,
 digest f016289e…be74c y fingerprint d8b85be9…b13f6. Hosting habitual 13 archivos
 restaurado y HTML remoto igual a dist-staging/index.html. Identidades completas

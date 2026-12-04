@@ -1,9 +1,12 @@
 # Comercial 3B · integración asíncrona v1, solo laboratorio
 
 Ampliación optativa posterior: [guardado continuo de beta privada](COMMERCIAL_ASYNC_SAVE.md).
-Permite nuevas acciones durante la red con secuencia durable; el protocolo original
-que se documenta abajo y sus evidencias históricas se conservan. Defaults cerrados;
-aceptación real del guardado continuo todavía pendiente.
+El propietario confirmó el ensayo real exclusivo de D sobre57f4259: red lenta,
+recarga, desconexión física con candidato durable y conflicto entre pestañas con
+ambas exportaciones verificadas; primera rama reconciliada. Cierre observado
+**remotev1-00014-vog/ad46**, controles cerrados y uso conservado. Detalle visual de
+«Protegiendo cambios» pendiente; pruebas de Codex y evidencias históricas siguientes
+se conservan separadas. No se modifican las precondiciones00012 del código.
 
 **Continuación 3B.2:** el laboratorio utiliza ahora el [almacén durable comercial](COMMERCIAL_DURABLE_WORK.md)
 para candidatos, borradores y originales fotográficos. Las descripciones de

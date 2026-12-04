@@ -1,8 +1,10 @@
 # Planner v1 conectado · issue #42
 
-Cierre observado posterior de PR49:00012-baf/ad46, comunicado por el propietario.
-[Identidad y pruebas actuales](COMMERCIAL_LIFECYCLE_TRIAL_RESULTS.md); las evidencias
-PR43/45/47 y las precondiciones históricas del código se conservan abajo.
+Último cierre observado comunicado por el propietario, PR51: **remotev1-00014-vog/ad46**.
+[Ensayo de guardado continuo en D, identidad completa y límites](COMMERCIAL_ASYNC_SAVE.md).
+El cierre histórico PR49 en00012 y [sus pruebas](COMMERCIAL_LIFECYCLE_TRIAL_RESULTS.md),
+las evidencias PR43/45/47/50 y las precondiciones del código se conservan; este
+cierre documental no cambia pines ni autoriza operaciones o usuarios externos.
 
 
 Ensayo posterior completado (issue44 / PR45):

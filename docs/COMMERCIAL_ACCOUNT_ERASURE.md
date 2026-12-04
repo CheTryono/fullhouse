@@ -1,5 +1,11 @@
 # Aceptación de eliminación de la cuenta sintética E
 
+Cierre posterior PR51 comunicado por el propietario: **remotev1-00014-vog/ad46**,
+tras ensayar el guardado continuo exclusivamente con D.
+[Identidad completa y evidencia](COMMERCIAL_ASYNC_SAVE.md). El cierre00012 y la
+eliminación de E siguientes son históricos; E no se reutilizó. No se modifican
+precondiciones, tombstones, datos ni autorizaciones mediante esta actualización.
+
 Preparación original sobre main `918051b` (PR49 fusionada). **Defaults cerrados.** Codex no
 ha efectuado operaciones Firebase reales, IAM, despliegues, renovaciones ni borrados
 reales. Cada acción futura necesita autorización independiente; este cierre no

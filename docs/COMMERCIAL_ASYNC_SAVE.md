@@ -5,6 +5,80 @@ Rama `feat/commercial-async-save-v1`. Implementación solo cliente, optativa al
 construir el workspace de beta. La publicación habitual local y los defaults
 cerrados permanecen intactos. No habilita usuarios externos.
 
+## Cierre real de PR51 comunicado por el propietario
+
+**Ensayo completado sobre `57f4259c44641fa1dffe7dbbe1708607fbca3970`.**
+La evidencia siguiente fue proporcionada por el propietario; no corresponde a
+solicitudes, pruebas o verificaciones remotas nuevas de Codex. Este cierre solo
+actualiza documentación y la descripción de la PR. Las pruebas locales y
+simuladas previas de Codex se conservan separadas al final.
+
+### Preparación y resultado funcional
+
+| Comprobación del propietario | Resultado comunicado |
+| --- | --- |
+| Cloud Shell | `test:async-save`, **16/16 aprobadas**, Node24.22.1; son pruebas cliente, no una nueva suite de emuladores |
+| Alcance real | Exclusivamente la cuenta sintética D, sin readmisiones ni reinicio de cuotas |
+| Red lenta | Ediciones consecutivas sin bloqueo de la interfaz; persistencia verificada tras recarga |
+| Simulación offline de Chrome | **No acreditó desconexión de las escrituras**: los respaldos local y remoto coincidieron íntegramente |
+| Desconexión física posterior | Sí produjo candidato pendiente y copia durable; no se confunde con la simulación anterior |
+| Secuencia y recuperación | Candidato inmutable, edición posterior en cola, huella de confirmado, recuperación tras recarga y sincronización verificados |
+| Conflicto entre dos pestañas | Primera copia durable; segunda conservada en memoria y exportada, sin sobrescritura. Ambas exportaciones verificadas privadamente; primera rama reconciliada |
+| Informe final del cliente | `phase: confirmed`, `syncState: saved`, `asyncSaves: true`, `durable: durable`, `hasPending: false` |
+
+No se afirma que la segunda rama se fusionara o sincronizara automáticamente.
+La pérdida de acuse conserva su cobertura sintética previa; la evidencia de este
+ensayo no se presenta como una nueva prueba real de pérdida de acuse. El informe
+final sigue siendo una observación cliente, sin ampliar su alcance a una
+certificación independiente ni a todos los navegadores o dispositivos.
+
+**Mejora visual pendiente:** durante la desconexión, el texto de detalle podía
+seguir diciendo «Protegiendo cambios» aunque IndexedDB ya hubiese confirmado la
+copia. Debe alinearse el detalle con el estado durable comprobado; este cierre no
+corrige código ni convierte esa inconsistencia de texto en pérdida de datos.
+Una copia local confirmada sigue sin equivaler a una confirmación remota.
+
+### Identificadores del ensayo y cierre de controles
+
+| Dato del propietario | Valor |
+| --- | --- |
+| Plan del ensayo | `8ce3788f846bb698f041834bb34e1d063ce9dbb064c83c7c8afddf0a8c7b02a5` |
+| Release del ensayo | `4c6d8945e3a58be8d6bcab52bef300ddb7bf6fedc093ebb1a6838efe3e962fb4` |
+| Revisión temporal | `remotev1-00013-div` |
+| Cierre de controles confirmado | `0a982742ca9ac3f79954ceb5a963998a74871f1c40c9bd34161634c57bf7d0ea` |
+| Estado final | `enabled:false`, `writesEnabled:false`, `admissionsEnabled:false`, `admitted:4`, `usagePreserved:true` |
+
+El recuento de admisiones y el uso se conservan: no implica cuatro cuentas
+habilitadas ni nuevas admisiones. No se publican UID, respaldos, exportaciones,
+contenido de datos o configuraciones privadas.
+
+### Nueva identidad cerrada observada después de PR51
+
+| Campo | Evidencia del propietario |
+| --- | --- |
+| Revisión | `remotev1-00014-vog` |
+| Build ID | `4146d125-b63d-4d23-adf1-7de251c5dd0f` |
+| Digest | `sha256:d0913d4c2999d91675230e58e97a1585949eb919dc2cf00b06dc9f983bc55cef` |
+| Fingerprint | `bd52bdf5d3da7e5a4521f06a12f7c8b4b61a8e3aa6252078984c0d4f93462879` |
+| Release cerrada | `ad46e1745248ec5712b36182b1f84e4e852b4a5ab246ac520960e46336ffbe15` |
+
+El propietario comunicó rollback e inspección independiente con siete controles
+aprobados; Hosting habitual restaurado y comparado byte a byte; la única
+asignación temporal IAM de listado fue retirada y su ausencia verificada.
+Codex no repite esas operaciones ni las atribuye a sus pruebas anteriores.
+
+**00014-vog es el cierre observado comunicado, no una modificación de los pines
+del repositorio.** La base00012-baf del ensayo y las identidades PR35/41/43/45/47/49/50
+se conservan como historia; las precondiciones fijadas en código permanecen
+intactas. Cualquier futura operación requiere revisión de la nueva base, planes
+nuevos y autorización independiente; estos hashes no son consentimientos reutilizables.
+
+El cierre funcional no autoriza usuarios externos ni resuelve privacidad,
+custodia/soft-delete/copias del proveedor, costes, pagos/suscripciones, soporte,
+informes/UX amplios, 13 avisos moderados de desarrollo, pin temporal de tar,
+BUG05 o seis TODO históricos. No se afirma ahorro de facturación ni durabilidad
+física absoluta. La PR permanece en borrador para revisión y fusión del propietario.
+
 ## Contrato acotado
 
 Una acción ordinaria actualiza inmediatamente el Planner y solicita su protección
@@ -150,14 +224,17 @@ El navegador de la suite se encuentra en `/usr/bin/chromium` y Playwright debe
 estar disponible en el entorno de pruebas, como en las suites anteriores. No se
 instala ni modifica una dependencia del producto para ejecutar este ensayo.
 
-Resultados de Codex y aceptación pendiente: véase el cierre de esta sección en
-la PR. No se reejecutan emuladores ni auditorías de infraestructura porque el
-contrato y el backend no cambiaron. BUG05, seis TODO históricos, 13 avisos
-moderados de desarrollo y el pin temporal de tar permanecen pendientes.
+Los resultados previos de Codex se conservan al final y el ensayo real del
+propietario se registra al inicio. Estos comandos quedan como referencia: no se
+repiten pruebas, emuladores ni auditorías en este cierre documental. BUG05, seis
+TODO históricos, 13 avisos moderados de desarrollo y el pin temporal de tar
+permanecen pendientes.
 
-## Aceptación posterior breve, por el propietario
+## Procedimiento original de aceptación — ya ejecutado por el propietario
 
-Esta PR no autoriza operaciones reales. La base operativa continúa en
+El recorrido siguiente es histórico: no autoriza repetir operaciones ni reutilizar
+planes o consentimientos. El cierre posterior observado es00014-vog, documentado
+al inicio. En el procedimiento original, la base operativa era
 `remotev1-00012-baf`, build `ae4e3525-5284-44fb-bb8c-653ee10150af`, código
 `ad46e1745248ec5712b36182b1f84e4e852b4a5ab246ac520960e46336ffbe15`.
 Se conservan las identidades anteriores y sus precondiciones. Los cambios del
@@ -201,7 +278,7 @@ Guías operativas conservadas: [lifecycle](COMMERCIAL_LIFECYCLE_TRIAL_RESULTS.md
 Las mejoras amplias de informes/UX, privacidad/legal, costes, pagos, suscripciones
 y soporte quedan fuera de esta entrega. Usuarios externos siguen bloqueados.
 
-## Resultados de esta entrega (Codex)
+## Pruebas previas de implementación (Codex, sin repetir en este cierre)
 
 - Node24.22.1: 16 pruebas nuevas y 60 regresiones focalizadas del cliente, almacén
   durable, integración y beta: aprobadas. Node22.23.5: 16 nuevas aprobadas.
@@ -212,6 +289,8 @@ y soporte quedan fuera de esta entrega. Usuarios externos siguen bloqueados.
 - `npm run check` y `npm run check:remote-client`: aprobados; TypeScript y app.js
   coinciden sin escribirlos. Builds optativos cerrados y activos solo sintéticos
   preparados por las suites, sin publicación ni cambio de configuración desplegada.
-- No se ejecutaron servicios reales, emuladores, suites generales ni auditorías
-  históricas en esta entrega. La evidencia previa del propietario se conserva y
-  no se atribuye a estas pruebas de Codex.
+- Durante la implementación de Codex no se ejecutaron servicios reales,
+  emuladores, suites generales ni auditorías históricas. El ensayo real posterior
+  del propietario está separado al inicio; no se atribuye a estas pruebas.
+- En este cierre documental Codex solo revisa el diff y los metadatos Git/PR;
+  no repite pruebas, compilaciones, auditorías, despliegues ni solicitudes Firebase.

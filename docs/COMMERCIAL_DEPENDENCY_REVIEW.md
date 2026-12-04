@@ -1,7 +1,13 @@
 # Dependencias comerciales · revisión selectiva de PR45
 
+Referencia observada posterior, PR51: **remotev1-00014-vog**, mismo código cerrado
+corregido ad46e174. [Identidad completa y cierre comunicado por el propietario](COMMERCIAL_ASYNC_SAVE.md).
+Sin nueva auditoría ni cambio de dependencias o lockfiles: continúan pendientes
+13 avisos moderados de desarrollo y pin temporal de tar. Las bases y los resultados
+anteriores se conservan; la observación no actualiza precondiciones del código.
+
 Referencia posterior: el propietario cerró PR47 con el mismo código corregido
-ad46e174 y nueva identidad observada vigente **remotev1-00010-nav**, build
+ad46e174 y identidad histórica observada **remotev1-00010-nav**, build
 dc2a97e3-16f9-45f5-b9df-e074fbaf58c1; rollback/inspección 7/7 en cada operación.
 [Identidad completa y evidencia](COMMERCIAL_PRIVATE_BETA.md). 00008 conserva el
 cierre histórico de PR45 y la base inicial de PR47; los pines 00008/00006 no cambian
