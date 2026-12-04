@@ -1,28 +1,42 @@
 ## Informes personales v1 · pruebas focalizadas
 
-- `npm run test:history-reports`: 17 nuevas pruebas, deduplicación por aparición,
-  versiones distintas, multiplicidad de avances, fuentes inmutables, fechas/zonas,
-  estadísticas, referencias ausentes, pasos/alternativas, fotos raster, HTML hostil
-  y compatibilidad con informes individuales antiguos. Codex:17/17 Node24 y22.
+- `npm run test:history-reports`:20 pruebas. Deduplicación, versiones distintas,
+  multiplicidad de avances, fuentes inmutables, fechas/zonas, estadísticas,
+  referencias ausentes, pasos/alternativas, fotos raster, HTML hostil y consulta
+  de informes antiguos. Incluye igualdad exacta de JSON/manifiestos/estadísticas
+  con los datos del commit aceptado6a5cfbd, texto de usuario intacto, lenguaje
+  generado sencillo, cinco temas/automático e impresión declarativa con CSP intacta.
 - Regresiones afectadas: `tests/private-beta-activity-report.test.cjs` y
-  `tests/lifecycle-client.test.cjs`:5/5 por versión; total22/22 con las nuevas.
-- `node --test --test-name-pattern='^segments continue' tests/lifecycle-custody.test.cjs`:
-  1/1 dirigido, fuentes/fotos/partes exactas y más de500 revisiones. Sin repetir
-  mantenimiento ni auditorías no afectados; no se ejecutan emuladores o servicios reales.
-- `npm run test:history-reports:browser`: dos informes ×1280/390, claro/oscuro,
-  imágenes offline, navegación e impresión; fuentes HTML intactas, sin solicitudes
-  externas. HTML hostil sin ejecución y workspace con puertos sintéticos conserva
+  `tests/lifecycle-client.test.cjs`:5/5. **Codex:25/25 por versión** en Node24.22.1
+  y22.23.5, sin fallos, omisiones o TODO. TypeScript y ejemplos aprobados.
+- `npm run test:history-reports:browser`: **ocho vistas**, dos informes
+  ×1280/1440/1920/390. Barra lateral, tarjetas adaptables, fechas ordenadas,
+  fotografías offline, navegación/teclado, cinco temas y automático claro/oscuro.
+  En cada tema: impresión blanca independiente por defecto y con colores;
+  controles ocultos, estadísticas y orden invariantes. Fuentes intactas, sin
+  solicitudes externas. Capturas de pantalla/medios de impresión, no impresora física.
+- HTML hostil sin ejecución y workspace con puertos sintéticos conserva
   Planner/candidato/ID/base/huella/IndexedDB/fuente local al consultar archivos.
-- `file://` está bloqueado por la política del navegador administrado. Se comprueban
-  los bytes HTML exactos sin red mediante automatización, sin modificar/eludir
-  esa política; doble clic en el equipo del propietario queda pendiente. No prueba
-  Firefox, WebKit ni teléfonos físicos. Capturas son Chromium de escritorio.
+- `file://` bloqueado por política del Chromium administrado: bytes HTML exactos
+  comprobados sin red, sin modificar/eludir la política. Firefox, WebKit y teléfonos
+  físicos no probados. Las capturas móviles son viewport de Chromium de escritorio.
 
-[Contrato y aceptación](../docs/COMMERCIAL_HISTORY_REPORT.md) ·
-[HTML sintéticos descargables](../examples/history/README.md).
-Estas son pruebas de Codex de esta rama, separadas de ensayos reales del propietario.
-No se cambian fuentes/hashes, esquemas, backend/reglas/dependencias ni defaults.
-BUG05/seis TODO y pendientes comerciales se conservan.
+**Evidencia anterior de Codex:**22/22 Node24/22 y tramo dirigido1/1 con más de500
+revisiones. No se repite mantenimiento/tramos no afectados, infraestructura,
+emuladores ni suites generales en esta revisión de presentación.
+
+**Evidencia del propietario, separada:**10/10 sobre
+`6a5cfbd36bfe1010897821228791792e80b30532`: apertura directa de ambos HTML,
+índice, metas/avances, rutinas/pasos/alternativas, cronología, sin códigos molestos,
+nota del paseo del5 sin duplicar, fotografías/diseño offline, impresión y ventana
+estrecha. Los ajustes posteriores de lenguaje, distribución y selectores todavía
+requieren aceptación visual final. PR52 continúa en borrador.
+
+[Guía y aceptación](../docs/COMMERCIAL_HISTORY_REPORT.md) ·
+[HTML y capturas sintéticos](../examples/history/README.md).
+No se cambian fuentes reales, esquemas, backend/reglas/dependencias ni defaults.
+Dos frases explicativas de fixtures se simplificaron: cambian solo sus hashes
+sintéticos regenerados. BUG05/seis TODO y pendientes comerciales se conservan.
 
 ## Guardado continuo de beta privada
 

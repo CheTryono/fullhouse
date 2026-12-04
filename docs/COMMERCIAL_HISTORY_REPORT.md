@@ -8,14 +8,14 @@ historial v2, nuevos procesos de retención, pagos, PDF ni rediseño del Planner
 
 Un único HTML reúne las fuentes disponibles: encabezado Fullhouse/período,
 índice, resumen, calendario de constancia, metas, rutinas y cronología por
-año/mes/día. Paleta medianoche, fuentes del sistema, tema claro según preferencia
-CSS, adaptación móvil y estilos de impresión. Las imágenes raster se incorporan
+año/mes/día. Fuentes del sistema, cinco paletas de Fullhouse seleccionables,
+adaptación móvil y dos modos de impresión independientes. Las imágenes raster se incorporan
 al documento; no usa JavaScript, CDN, fuentes remotas, telemetría o servicios.
 
 Los códigos quedan en un bloque técnico opcional cerrado al final; nunca se
 utilizan como títulos ordinarios ni aparecen al imprimir. Los nombres se resuelven
 por identidades exactas presentes en las fuentes. Una referencia ausente muestra
-«sin definición disponible»; nombres diferentes para una misma identidad permanecen
+«sin nombre guardado»; nombres diferentes para una misma identidad permanecen
 visibles, sin elegir el más reciente ni enlazar entidades por tener igual nombre.
 
 La selección de fechas filtra **solo el HTML**. JSON y respaldo contienen las fuentes
@@ -23,6 +23,40 @@ completas: esto se advierte en la interfaz y el informe. Los controles Desde/Has
 se aplican a revisión individual, archivo y tramo. Fechas civiles se presentan
 sin convertir de zona horaria, incluso si la fecha no existió localmente en una
 zona determinada. Esta vista no vuelve a ejecutar ni validar el calendario.
+
+## Lenguaje, distribución y apariencia
+
+La lectura ordinaria usa español sencillo: «Tiempo previsto», «copias guardadas»,
+«Pasos marcados» y «Sobre este informe». Las limitaciones siguen visibles:
+registros diferentes, nombres que pudieron cambiar, datos ausentes, tiempo previsto
+frente a tiempo real y cobertura parcial. Los detalles de formatos, hashes,
+identidades y fórmulas permanecen en el desplegable técnico. No se reescriben los
+títulos ni las notas introducidos por el usuario.
+
+Desde1100 px el índice y los controles ocupan una barra lateral; el contenido usa
+el ancho disponible hasta1880 px. Metas, rutinas y días se organizan en cuadrículas
+adaptables. Las tarjetas de rutinas extensas y días con imágenes disponen de más
+espacio en pantallas grandes. Los párrafos mantienen un ancho de lectura limitado.
+No cambia el orden cronológico del documento; al imprimir se vuelve a una secuencia
+lineal por fechas. En ventanas pequeñas el índice vuelve al flujo normal y las
+tarjetas se apilan. No hay reorganización funcional del Planner.
+
+En **Colores e impresión** se elige:
+
+- Pantalla: «Según mi dispositivo» o Medianoche, Aurora, Océano, Atardecer y Bosque.
+  Se reutilizan las paletas de Fullhouse con ajustes de contraste para textos pequeños.
+- Impresión: **fondo blanco, menos tinta** por defecto, independientemente del tema
+  de pantalla; o **colores del tema**. El modo blanco conserva las fotografías en
+  color y elimina fondos decorativos: no promete impresión monocroma.
+
+Son controles nativos HTML y selectores CSS `:has()`, sin JavaScript, formularios,
+almacenamiento, dependencias o recursos externos. Las preferencias son para el
+documento abierto; no se promete conservarlas al volver a abrirlo. En navegadores
+sin soporte de `:has()` se ocultan los selectores y se avisa: tema automático e
+impresión blanca. Ambos modos ocultan controles, índice y detalles técnicos.
+Para imprimir con colores puede ser necesario activar **Gráficos de fondo** en el
+diálogo del navegador; sus opciones y la impresora tienen la última decisión.
+Las capturas de medios de impresión no acreditan impresión física.
 
 ## Alcance, identidad y deduplicación
 
@@ -111,13 +145,20 @@ permanente, recuperación futura o autorización para retirar la última copia.
 · [Instrucciones](../examples/history/README.md).
 [Vista escritorio](../examples/history/preview-desktop.png) ·
 [Vista móvil](../examples/history/preview-mobile.png) ·
-[Sección de rutinas](../examples/history/preview-routines.png).
+[Sección de rutinas](../examples/history/preview-routines.png) ·
+[Pantalla amplia](../examples/history/preview-wide.png) ·
+[Impresión blanca](../examples/history/preview-print-white.png) ·
+[Impresión con tema](../examples/history/preview-print-theme.png).
 
 Datos e ilustraciones completamente sintéticos. Los HTML están listos para
 descargar/abrir; no necesitan compilación ni servicios. Las imágenes son geometría
 raster determinista, sin personas o datos privados. Incluyen metas cuantitativas,
 cualitativas e hitos, rutinas/pasos/alternativas, notas, fotografías incorporadas,
 registros sin plantilla, cambios entre fuentes y una elección v1 ambigua.
+Se simplificaron dos frases explicativas de la muestra sintética, por lo que sus
+hashes de ejemplo se regeneran. No se retocan fuentes reales ni hashes históricos.
+Una regresión reconstruye los mismos datos del commit aceptado6a5cfbd y exige
+JSON, manifiestos y estadísticas exactamente iguales a los resultados anteriores.
 
 ## Verificación reproducible y aceptación breve
 
@@ -129,11 +170,11 @@ npm run build:history-reports
 npm run test:history-reports
 npm run test:history-reports:browser
 node --test tests/private-beta-activity-report.test.cjs tests/lifecycle-client.test.cjs
-node --test --test-name-pattern='^segments continue' tests/lifecycle-custody.test.cjs
 ```
 
 La suite Chromium comprueba los bytes HTML exactos con red bloqueada, imágenes,
-escritorio/móvil, claro/oscuro, impresión y seguridad. También usa el workspace
+anchos1280/1440/1920/390, los cinco temas, modo automático, impresión y seguridad.
+También usa el workspace
 real con puertos sintéticos: consultar archivo/JSON individual solo descarga HTML,
 sin alterar datos del Planner, candidato, ID, base, hash, IndexedDB o fuente local.
 El navegador administrado bloquea `file://` por política: se carga el contenido
@@ -142,19 +183,22 @@ declara verificada allí la apertura por doble clic. Firefox/WebKit/teléfonos f
 no probados. La suite usa Playwright y Chromium ya disponibles, como las pruebas
 de navegador anteriores; no se añaden dependencias al producto. Resultados abajo.
 
-Aceptación por el propietario, **sin desplegar ni activar servicios**:
+Aceptación visual final de esta revisión, **sin desplegar ni activar servicios**:
 
 1. Descargar monthly.html y years.html y abrirlos en su navegador. Desconectar la
    red: deben mantenerse fotografías, estilo, índice y enlaces de fechas.
-2. Leer resumen/constancia; comprobar denominadores y tiempo **planificado**.
-   Saltar a Metas/Rutinas y revisar pasos/alternativas, sin confundirlos con marcas.
-3. En Cronología, encontrar el estado distinto del8 de noviembre y el registro
-   sin plantilla del28. La nota del paseo del5 aparece una sola vez. Las fuentes
-   diferentes no se presentan como nuevas actividades ni se elige la última.
-4. Revisar el ejemplo amplio por año/mes, cambiar la preferencia claro/oscuro y
-   abrir la vista de impresión. No es una exportación PDF. Los códigos solo se
-   consultan al desplegar el bloque técnico y no aparecen en impresión.
-5. Comunicar navegador/ancho, resultado offline e impresión y legibilidad; no
+2. En1280,1440 y1920 px, comprobar barra lateral y aprovechamiento del ancho;
+   en390 px o ventana estrecha comprobar lectura y controles sin desplazamiento
+   horizontal. Revisar Metas/Rutinas y días con fotografías.
+3. Leer resumen y avisos: deben ser comprensibles sin términos técnicos. El tiempo
+   sigue siendo **previsto**, no real. Revisar que la nota del paseo del5 no se
+   repite y las diferencias del8 no desaparecen.
+4. Abrir **Colores e impresión** y elegir los cinco temas. Con Medianoche, abrir
+   impresión: debe ser blanca inicialmente. Elegir **Colores del tema**, activar
+   **Gráficos de fondo** si el navegador lo requiere y volver a la vista previa.
+   Los controles y detalles técnicos nunca deben imprimirse. Cambiar la impresión
+   no debe cambiar el tema de pantalla. No se implementa PDF.
+5. Comunicar navegador/ancho, temas, resultado offline e impresión y legibilidad; no
    compartir archivos personales, UID, respaldos o fotografías reales. Cualquier
    ensayo con datos privados o publicación necesita su autorización independiente.
 
@@ -171,7 +215,20 @@ No es una nueva release del backend ni un cambio de destino del rollback cerrado
 BUG05, seis TODO,13 avisos moderados de desarrollo y pin tar, privacidad/legal,
 custodia/soft-delete/costes, pagos/suscripciones y soporte siguen pendientes.
 
-## Resultados de Codex en esta entrega
+## Evidencia del propietario — diseño inicial aceptado
+
+Sobre `6a5cfbd36bfe1010897821228791792e80b30532`, el propietario informó **10/10**
+comprobaciones aprobadas: apertura directa de ambos HTML en su computadora,
+navegación por índice, metas/avances comprensibles, rutinas/pasos/alternativas,
+cronología organizada, ausencia de códigos técnicos molestos, nota del paseo del5
+de noviembre sin duplicación, fotografías/diseño sin Internet, vista de impresión
+adecuada y adaptación al reducir la ventana.
+
+Esta evidencia es del propietario, no una ejecución nueva de Codex. Acredita el
+diseño anterior; la revisión de textos, distribución y selectores aquí descrita
+permanece pendiente de su **aceptación visual final**. PR52 continúa en borrador.
+
+## Resultados iniciales de Codex — conservados como evidencia histórica
 
 - Node24.22.1 y Node22.23.5: **22/22** por versión, sin fallos/omisiones/TODO:
   17 nuevas y cinco regresiones de informes y archivo/consulta confirmada.
@@ -188,6 +245,25 @@ custodia/soft-delete/costes, pagos/suscripciones y soporte siguen pendientes.
   revisión confirmada, datos del Planner, copia IndexedDB o `fullhouse-v01`.
 - La apertura directa `file://` fue bloqueada por la política del Chromium
   administrado. No se modificó ni eludió. Los bytes exactos se probaron offline
-  en memoria; doble clic en el equipo del propietario permanece pendiente.
+  en memoria. El propietario confirmó posteriormente la apertura directa del
+  diseño inicial, según la sección anterior.
 - Sin servicios reales, emuladores, auditorías de infraestructura o suites generales
   en esta entrega. No se reutiliza evidencia real anterior como ejecución nueva.
+
+## Resultados de Codex — revisión de lenguaje, espacio y apariencia
+
+- Node24.22.1 y22.23.5: **25/25 por versión**, sin fallos, omisiones o TODO:
+  20 pruebas de informes y cinco regresiones afectadas. Incluyen igualdad exacta
+  de JSON/manifiestos/estadísticas sobre los datos aceptados, texto del usuario
+  intacto, lenguaje generado, controles declarativos y CSP sin relajaciones.
+- `npm run check:remote-client` y regeneración de ambos ejemplos aprobados.
+- Chromium: **ocho vistas**, dos informes ×1280/1440/1920/390. En cada una se
+  comprueban los cinco temas, preferencia automática clara/oscura, navegación,
+  teclado en selectores, impresión blanca y con tema, imágenes offline, orden de
+  fechas y estadísticas invariantes. Sin desbordamientos, errores JavaScript o
+  solicitudes externas. Capturas renovadas, incluyendo ambos modos de impresión.
+- HTML hostil y consulta del workspace: seguridad, originales y candidato intactos.
+  La política local de `file://` permanece sin cambios. Firefox, WebKit, teléfonos
+  físicos e impresoras no probados en esta revisión.
+- Solo pruebas focalizadas; no se repiten tramos/mantenimiento, emuladores,
+  infraestructura, servicios reales o suites generales no afectados.

@@ -1,3 +1,32 @@
+# Comercial · PR52: lectura sencilla, pantallas amplias y apariencia offline
+
+- Evidencia del propietario sobre6a5cfbd36bfe1010897821228791792e80b30532:
+  10/10 comprobaciones aprobadas, incluidos ambos HTML por apertura directa,
+  navegación, metas/avances, rutinas/pasos/alternativas, cronología, ausencia de
+  códigos molestos, nota del paseo del5 sin duplicar, fotos offline, impresión
+  y adaptación de ventana. No son pruebas nuevas de Codex.
+- Textos generados en español sencillo; advertencias de datos incompletos o
+  diferentes conservadas. Detalles técnicos en el desplegable. Las notas y nombres
+  del usuario no se reescriben; estadísticas, datos originales y formatos intactos.
+- Barra lateral en escritorio, cuadrículas adaptables, tarjetas amplias para
+  rutinas extensas y fotografías, párrafos acotados. Fechas en el mismo orden;
+  cronología lineal al imprimir. Vistas revisadas en1280/1440/1920/390.
+- Selector nativo de cinco paletas de Fullhouse y modo automático. Impresión
+  independiente blanca por defecto o con el tema elegido; controles ocultos.
+  Aviso sobre Gráficos de fondo; sin JavaScript, almacenamiento ni recursos externos.
+  Navegadores sin :has() conservan tema automático e impresión blanca con aviso.
+- Ambos ejemplos y capturas regenerados. Dos frases explicativas de datos
+  sintéticos simplificadas; hashes de ejemplos nuevos, sin alterar fuentes reales.
+  Regresión exacta de los JSON/manifiestos/estadísticas del commit aceptado.
+- Codex:25/25 en Node24.22.1 y22.23.5; TypeScript y ejemplos aprobados. Chromium:
+  ocho vistas, cinco temas, automático y dos modos de impresión, navegación,
+  teclado, offline, integridad y HTML hostil; sin solicitudes externas. No se
+  repiten suites generales, emuladores o pruebas remotas no afectadas.
+- PR52 permanece en borrador hasta aceptación visual final de estos ajustes.
+  No impresión física, Firefox/WebKit o teléfonos probados. Backend observado
+  00014-vog/defaults cerrados intactos; sin despliegue, IAM, datos o dependencias.
+  Guía y evidencia separada: docs/COMMERCIAL_HISTORY_REPORT.md.
+
 # Comercial · informes personales de historial v1
 
 - Los HTML de revisión confirmada, archivo disponible y tramos usan una presentación
@@ -20,7 +49,8 @@
 - Codex: 22/22 en Node24 y22 (17 nuevas +5 regresiones), tramo dirigido1/1;
   TypeScript aprobado; Chromium1280/390 claro/oscuro/impresión y consulta inmutable.
   La política local impide file://; bytes HTML probados offline en memoria, sin
-  eludirla. Apertura directa/diseño final pendientes de revisión del propietario.
+  eludirla. Evidencia inicial; apertura directa posteriormente confirmada por el
+  propietario sobre6a5cfbd, según la actualización anterior.
 - Sin datos personales ni fuentes reales, dependencias, infraestructura, IAM,
   backend, retención o historial v2. Observación cerrada00014-vog y precondiciones
   históricas intactas, defaults cerrados; sin despliegue/activación/merge.
