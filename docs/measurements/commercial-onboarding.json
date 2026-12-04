@@ -1,0 +1,60 @@
+{
+  "kind": "codex-local-focused-verification",
+  "base": "185fc5ddbf23361ba52c348473aba5b07a69d3e6",
+  "node": "24.22.1",
+  "unit": {
+    "total": 42,
+    "passed": 42,
+    "failed": 0,
+    "skipped": 0,
+    "todo": 0,
+    "newOnboarding": 11,
+    "authUnit": 8,
+    "accountPlanner": 4,
+    "asyncSave": 16,
+    "betaPlanBuild": 3
+  },
+  "demoBrowser": {
+    "widths": [
+      1440,
+      390
+    ],
+    "profiles": 2,
+    "initialSessionRestorationGated": true,
+    "remoteCalls": false
+  },
+  "connectedBrowser": {
+    "profiles": 3,
+    "widths": [
+      1280,
+      390
+    ],
+    "network": "all service traffic intercepted",
+    "nativeIndexedDB": true,
+    "realServices": false
+  },
+  "authEmulator": {
+    "project": "demo-fullhouse-auth",
+    "profiles": 2,
+    "widths": [
+      1280,
+      390
+    ],
+    "realSDK": true,
+    "usedCodeRejected": true,
+    "wrongTypeRejectedWithoutConsumption": true,
+    "realEmailDelivery": false,
+    "realServices": false
+  },
+  "restrictions": {
+    "observedClosedRevision": "remotev1-00014-vog",
+    "deployed": false,
+    "activated": false,
+    "iamChanged": false,
+    "merged": false,
+    "ownerAcceptance": "pending",
+    "physicalDevices": false,
+    "firefox": false,
+    "webkit": false
+  }
+}

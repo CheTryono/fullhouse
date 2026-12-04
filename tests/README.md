@@ -1,3 +1,32 @@
+## Primera experiencia comercial v1 · pruebas focalizadas
+
+- Node24.22.1:42/42, sin fallos/omisiones/TODO:11 nuevas de onboarding,
+  8 Auth unitarias,4 Planner por cuenta,16 de guardado asíncrono y3 de planes/build.
+  Las11 nuevas vuelven a comprobar el paquete local final; no se suman como otras11.
+- `npm run check:auth` y `npm run check:remote-client`: aprobados.
+- `npm run test:onboarding:browser`: dos perfiles Chromium1440/390, cinco paletas,
+  navegación/teclado, registro/verificación simulados, contraseña/errores/enlaces,
+  guía opcional, cuentas separadas, formulario pendiente y originales v1 intactos.
+- `FULLHOUSE_ONBOARDING_BROWSER=1 node tests/browser/private-beta.cjs`: tres perfiles
+  con SDK Web/Planner reales, IndexedDB nativo y TODO el tráfico interceptado.
+  Guardado/recuperación/recibo/conflicto/cuotas/aislamiento, Premium sintético,
+  restauración/exportación y acciones de correo. Sin solicitudes a servicios reales.
+- `npm run test:auth:emulator`: dos recorridos1280/390 con SDK y emulador Auth
+  demo-fullhouse-auth. Registro, correo no verificado, verificación real del emulador,
+  códigos usados/tipo incorrecto rechazados sin consumir el restablecimiento,
+  contraseña nueva/anterior, red fallida, recarga, A/B y cierre con borrador protegido.
+  No entrega de correos ni App Check/infraestructura Firebase reales.
+- El driver conectado actualiza el encabezado exacto de informes a PR52; conserva
+  las comprobaciones de CSP/fotos y datos. No se retiran pruebas de integridad.
+- Sin suites generales/auditorías no afectadas. Firefox/WebKit y teléfonos físicos
+  no probados. Errores de enlaces vencidos se simulan; no se acredita TTL real de
+  Firebase ni entrega de email. Datos/capturas completamente sintéticos.
+
+[Guía y aceptación](../docs/COMMERCIAL_ONBOARDING.md) ·
+[Capturas y distribución local](../examples/onboarding/README.md).
+Backend observado00014-vog, defaults y controles de admisión intactos. Sin nuevas
+operaciones reales ni evidencia del propietario para esta UI todavía.
+
 ## Informes personales v1 · pruebas focalizadas
 
 - `npm run test:history-reports`:20 pruebas. Deduplicación, versiones distintas,

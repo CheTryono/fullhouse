@@ -1,3 +1,11 @@
+> Actualización de experiencia comercial desde185fc5d: el constructor usa
+> `commercial/index.html` y formularios compartidos de `auth/experience.ts`.
+> Conserva SDK, sesión por pestaña y separación local, sin conectar el backend.
+> Nuevos recorridos de emulador y configuración pendiente de correos se documentan
+> en [COMMERCIAL_ONBOARDING.md](COMMERCIAL_ONBOARDING.md). El texto y los resultados
+> siguientes se conservan como contexto de la primera integración Auth; no son
+> una ejecución nueva ni describen una activación remota actual.
+
 # Comercial 2 · cuentas y Hosting de pruebas
 
 Base origin/main d159fe6 (PR #19). Rama feat/commercial-auth-staging.

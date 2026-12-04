@@ -1,0 +1,6 @@
+'use strict';
+const http=require('node:http'),fs=require('node:fs'),path=require('node:path');
+const root=path.resolve(process.argv[2]||(fs.existsSync(path.join(__dirname,'demo-config.js'))?__dirname:'dist-onboarding')),port=Number(process.env.FULLHOUSE_DEMO_PORT||5173);
+if(!Number.isSafeInteger(port)||port<1024||port>65535||!fs.existsSync(path.join(root,'demo-config.js')))throw Error('Se requiere una distribución de demostración existente y un puerto local válido.');
+const types={'.html':'text/html; charset=utf-8','.js':'text/javascript; charset=utf-8','.css':'text/css; charset=utf-8','.svg':'image/svg+xml','.png':'image/png'};
+http.createServer((req,res)=>{try{const name=decodeURIComponent(new URL(req.url,'http://localhost').pathname),file=path.resolve(root,'.'+(name.endsWith('/')?name+'index.html':name));if(!file.startsWith(root+path.sep)||!fs.statSync(file).isFile()){res.writeHead(404);res.end();return;}res.writeHead(200,{'Content-Type':types[path.extname(file)]||'application/octet-stream','Cache-Control':'no-store','Referrer-Policy':'no-referrer','X-Content-Type-Options':'nosniff'});fs.createReadStream(file).pipe(res);}catch{res.writeHead(404);res.end();}}).listen(port,'127.0.0.1',()=>console.log('DEMOSTRACIÓN LOCAL · http://127.0.0.1:'+port+' · Solo datos ficticios; sin Firebase.'));

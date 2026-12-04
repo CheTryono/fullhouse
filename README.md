@@ -2,6 +2,14 @@
 
 **Fullhouse** es una herramienta independiente de organización integral: metas, rutinas, calendario propio y progreso. Es la versión ligera para prueba e iteraciones, sin sincronización con calendarios ni servicios externos.
 
+## Primera experiencia comercial en revisión
+
+Presentación, acceso en español y bienvenida opcional sobre los componentes
+existentes. Staging sigue local por cuenta; la variante remota conserva controles
+cerrados y necesita autorización independiente. No activa pagos ni usuarios externos.
+[Demostración local, capturas y aceptación](examples/onboarding/README.md) ·
+[Implementación, pruebas y configuración de correos](docs/COMMERCIAL_ONBOARDING.md).
+
 ## Protección del historial en la preparación comercial
 
 Las rutinas utilizadas conservan sus definiciones: un cambio que altere actividades

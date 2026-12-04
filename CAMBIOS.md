@@ -1,3 +1,32 @@
+# Comercial · presentación, acceso y bienvenida v1
+
+- Base185fc5d (PR52 fusionada), rama feat/commercial-onboarding-v1. Presentación
+  «Construye la vida que quieres vivir», ejemplos ficticios de funciones existentes,
+  cinco paletas/logo/iconos y planes sin precios, compra o nuevas promesas.
+- Formularios compartidos para registro/acceso, contraseña visible/oculta,
+  confirmación/requisitos, recuperación/cambio por enlace, verificación/reenvío y
+  errores. SDK solicita español; enlaces verificados por tipo y códigos retirados
+  de la URL, sin guardar credenciales. Confirmaciones solo tras respuesta del SDK.
+- Staging conserva13 archivos públicos y almacenamiento local por cuenta; beta
+  comercial opt-in mantiene App Check, admisión y persistencia existentes, cerrada
+  por defecto. El cierre continúa pasando por las mismas guardas de pendientes.
+- Bienvenida opcional con acciones reales, sin crear contenido ni inferir cuenta
+  nueva por preferencias ausentes. Preferencias por proyecto/UID dentro del alcance
+  de eliminación local existente. Contenedor adaptable para diálogos del iframe,
+  sin cambios al Planner público, historial o guardado asíncrono.
+- Laboratorio loopback navegable, sin SDK/red Firebase y datos solo en memoria;
+  distribución sin npm para revisión local, capturas escritorio/móvil y tres
+  previsualizaciones españolas de correos. Configuración y entrega reales pendientes.
+- Codex:42/42 focalizadas Node24, TypeScript, dos perfiles de demostración,
+  tres perfiles conectados con tráfico interceptado y dos recorridos SDK/Auth
+  emulado. No pruebas reales, Firefox/WebKit ni teléfonos físicos. Guía y límites:
+  docs/COMMERCIAL_ONBOARDING.md. La nueva UI requiere aceptación visual.
+- Defaults, admisiones, identidades históricas y backend observado00014-vog
+  conservados. Los nuevos archivos de UI se añaden a los controles del plan para
+  exigir nueva aprobación de hashes. Sin IAM, dependencias/locks, backend,
+  configuración desplegada, pagos, migraciones, activaciones o merge. Se conservan
+  privacidad/soporte/custodia/costes,13 moderados/pin tar, BUG05 y seis TODO.
+
 # Comercial · PR52: aceptación visual final y cierre documental
 
 - Evidencia del propietario sobre `eadebcb73d1e4bceb091885a62a18952c4cfc091`:
