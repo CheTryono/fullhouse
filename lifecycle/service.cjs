@@ -8,7 +8,7 @@ const {compact}=require('./retention.cjs');
 const {createChunkStore}=require('./chunk-store.cjs');
 const A=require('./archive.cjs'),DEFAULTS=require('./settings.json');
 function createLifecycle({db,bucket,authAdmin,now,clock=Date.now,settings=DEFAULTS,fault=async()=>{}}){
- if(!Array.isArray(settings.trialUidHashes)||![0,2].includes(settings.trialUidHashes.length)||new Set(settings.trialUidHashes).size!==settings.trialUidHashes.length||settings.trialUidHashes.some(x=>!isHash(x)))throw Error('Alcance de ensayo incompatible.');
+ if(!Array.isArray(settings.trialUidHashes)||![0,1,2].includes(settings.trialUidHashes.length)||new Set(settings.trialUidHashes).size!==settings.trialUidHashes.length||settings.trialUidHashes.some(x=>!isHash(x)))throw Error('Alcance de ensayo incompatible.');
  if(Object.keys(settings).length!==Object.keys(DEFAULTS).length||settings.version!==1||['deploymentAuthorized','enabled','physicalDeletionAuthorized','externalUsersAuthorized','wireTransferAccounting'].some(k=>typeof settings[k]!=='boolean')||settings.externalUsersAuthorized)throw Error('Configuración de ciclo de datos incompatible.');
  for(const key of ['technicalDays','deliveryGraceDays','maxObjects','maxDocuments','maxArchiveBytes'])if(!Number.isSafeInteger(settings[key])||settings[key]<1||settings[key]>DEFAULTS[key])throw Error('Presupuesto de ciclo de datos inválido.');
  const chunks=createChunkStore({db,bucket});
