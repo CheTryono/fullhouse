@@ -11,9 +11,16 @@ El ensayo sobre `c417aaeee65a4c9f9d319e4c82c5cf39a8e3c173` ya concluyó:
 3/3 emuladores de custodia, compactación D y reconstrucción/recibos/foto,
 A/B/C intactas y cierre observado **remotev1-00012-baf/ad46**.
 E conserva cuenta y copias: solicitud confirmada, eliminación local/remota pendiente.
-[Resultados completos, causa de IndexedDB, corrección y aceptación local mínima](COMMERCIAL_LIFECYCLE_TRIAL_RESULTS.md).
+[Resultados completos, causa de IndexedDB y aceptación local verificada](COMMERCIAL_LIFECYCLE_TRIAL_RESULTS.md).
 La retirada de originales redundantes no acredita retirada de últimas copias.
 Esta actualización no ejecuta operaciones reales ni cambia los pines históricos00010.
+
+El propietario verificó después el parche **7c4e67a** en Staging: inventario E en
+el mismo perfil,9 copias/una base/0 bytes de originales fotográficos locales;
+exportación JSON v1 con8 registros IndexedDB+1 localStorage y SHA-256 documentado.
+Hosting habitual13 archivos/HTML comparado; backend cerrado y00012-baf intactos.
+**Preparación/exportación verificadas; eliminación efectiva local/remota pendiente.**
+No se repite el procedimiento de aceptación ni se amplía su evidencia a restauración.
 
 ## Continuación de producto y ensayo D/E
 

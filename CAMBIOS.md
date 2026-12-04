@@ -1,3 +1,21 @@
+# Comercial · PR49: aceptación local verificada y cierre documental
+
+- Evidencia del propietario sobre7c4e67a999b8309e49a100bee2d1b9ac2545245c:
+  compilación/publicación temporal correctas; preparación E en el mismo perfil,
+  9 copias/una base IndexedDB/0 bytes de fotografías originales locales.
+- Descarga verificada con PowerShell: fullhouse-private-local-recovery,v1,
+  8 registros IDB+1 localStorage; SHA-256
+  409700fbf03b8b11cf1d4bcdc056e8533fa722f23909374e2fdc2995e250cac8.
+  Preparación y exportación local verificadas en Staging; no eliminación efectiva
+  ni restauración integral/custodia permanente demostradas por la descarga.
+- Rechazo remoto esperado con backend cerrado. Hosting habitual restaurado13 archivos,
+  HTML comparado; identidad observada00012-baf y sus campos intactos. Sin eliminación,
+  renovación Premium, IAM o nueva release backend. E sigue conservada.
+- Solo documentación de cierre: no se repiten pruebas/compilaciones/auditorías ni
+  operaciones reales por Codex. Regresiones previas y evidencias históricas preservadas.
+  Eliminación E, última copia/custodia, UX amplia y requisitos comerciales siguen
+  pendientes. PR preparada para revisión/fusión del propietario, permanece en borrador.
+
 # Comercial · PR49: cierre real D/E y corrección de acceso local
 
 - Propietario enc417aaee: custodia3/3, admisión/aislamiento/guardado/recuperación,

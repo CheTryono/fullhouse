@@ -8,6 +8,17 @@ ensayo D/E, compactación D,23/23 originales reconstruidos antes de retirada,
 Cierre observado00012-baf; no eliminación E ni custodia de última copia.
 [Evidencia completa y límites](../docs/COMMERCIAL_LIFECYCLE_TRIAL_RESULTS.md).
 
+**Propietario sobre7c4e67a999b8309e49a100bee2d1b9ac2545245c:** compilación/publicación
+temporal e inventario local E satisfactorios en el mismo perfil:9 copias/una base,
+0 bytes de originales fotográficos locales. Recuperación descargada y JSON comprobado
+con PowerShell (`fullhouse-private-local-recovery`,v1,8 IDB+1 localStorage), SHA-256
+`409700fbf03b8b11cf1d4bcdc056e8533fa722f23909374e2fdc2995e250cac8`.
+Hosting habitual13 archivos/HTML comparado; rechazo remoto esperado por backend
+cerrado, identidad00012-baf intacta. **Preparación y exportación verificadas en
+Staging; eliminación local/remota y restauración integral no demostradas por ello.**
+Sin renovación Premium, IAM o deploy backend. Este cierre solo documenta: no se
+repitieron pruebas ni se atribuye esta evidencia a Codex.
+
 **Codex, parche local posterior:**38/38 Node24.22.1 y38/38 Node22.23.5
 (eliminación10 + cliente/durabilidad28), TypeScript y build beta cerrado11 archivos.
 Chromium1280/390 en dos perfiles de prueba: core real oculta el global, capacidad

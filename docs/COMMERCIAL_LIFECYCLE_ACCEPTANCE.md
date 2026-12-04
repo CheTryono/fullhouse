@@ -9,11 +9,18 @@ Sustituye los bloqueos de implementación del checkpoint3fb1b21 en la [guía his
 ## Cierre posterior del ensayo
 
 **Propietario: c417aaee,3/3 emuladores y ensayo D/E realizados.**
-[Cierre real,00012-baf, incidente local y próxima aceptación sin borrar E](COMMERCIAL_LIFECYCLE_TRIAL_RESULTS.md).
+[Cierre real,00012-baf y aceptación local sin borrar E](COMMERCIAL_LIFECYCLE_TRIAL_RESULTS.md).
 Los pasos de activación y planes que siguen conservan el procedimiento histórico;
 **no hay que repetirlo** para aceptar esta corrección local. Los tres emuladores de
 custodia ya no están pendientes. Retirada definitiva/custodia de última copia y
 eliminación E siguen sin completarse; no se autorizan por este cierre.
+
+**Aceptación local posterior completada por el propietario sobre7c4e67a:**
+preparación y exportación E verificadas en Staging,9 copias/una base/0 bytes
+fotográficos locales; JSON v1 verificado8 IDB+1 localStorage. Hosting habitual
+restaurado13 archivos y HTML comparado. Backend cerrado/00012-baf conservados.
+Eliminación efectiva no ejecutada. Los procedimientos siguientes son referencias;
+no repetir activaciones, emuladores ni publicaciones para este cierre documental.
 
 ## Evidencia y alcance
 

@@ -32,6 +32,35 @@ No se añaden versiones de Node, hashes o controles que no acompañaban este inf
 - E: solicitud remota confirmada; **eliminación local y remota NO completadas**.
   Sus copias y cuenta siguen conservadas. Una solicitud no acredita eliminación.
 
+## Aceptación local del parche: verificada en Staging por el propietario
+
+Commit probado: **`7c4e67a999b8309e49a100bee2d1b9ac2545245c`**.
+Evidencia posterior e independiente de las pruebas locales/sintéticas de Codex.
+El propietario confirmó:
+
+- Compilación y publicación temporal del cliente corregido satisfactorias.
+- Inventario local de E preparado correctamente en el **mismo perfil** del ensayo
+  anterior: **9 copias en una base IndexedDB,0 bytes de fotografías originales
+  locales**. Esto describe ese inventario local, no la ausencia de fotos en la nube.
+- Descarga de recuperación satisfactoria. JSON verificado mediante PowerShell:
+  formato `fullhouse-private-local-recovery`, versión1, **8 registros IndexedDB y
+  1 de localStorage**. SHA-256 del archivo:
+  `409700fbf03b8b11cf1d4bcdc056e8533fa722f23909374e2fdc2995e250cac8`.
+- El error de acceso remoto fue esperado: **el backend permaneció cerrado**.
+- Hosting habitual restaurado: **13 archivos**, comparación del HTML satisfactoria.
+- Sin eliminación local/remota, renovación Premium, cambios IAM ni nuevo despliegue
+  del backend. La cuenta E y sus copias permanecen conservadas.
+
+**Preparación y exportación local verificadas en Staging.** No acredita ejecución
+de eliminación, restauración integral del paquete ni custodia permanente. La
+eliminación efectiva de E sigue pendiente y requiere autorización independiente.
+La identidad cerrada observada **remotev1-00012-baf** y sus campos siguientes
+permanecen intactos; no hubo una release backend nueva.
+
+Este cierre es exclusivamente documental: Codex no repite pruebas, compilaciones,
+auditorías, despliegues o solicitudes remotas. Las verificaciones de Codex anteriores
+se conservan con su alcance y autoría; no se les atribuye esta ejecución del propietario.
+
 ## Identidad cerrada observada después del ensayo
 
 | Campo | Evidencia del propietario |
@@ -133,9 +162,12 @@ sustituirlo por un SDK simulado que conserve IndexedDB visible. No se repiten su
 generales, emuladores backend ya aprobados ni auditorías de infraestructura.
 Firefox/WebKit/teléfonos físicos no probados. BUG05 y seis TODO conservados.
 
-## Próxima aceptación mínima: solo inventario y exportación local de E
+## Procedimiento de aceptación local completada (referencia)
 
-**No autorizada por esta entrega.** No necesita renovar Premium, modificar IAM,
+**El propietario ya completó el inventario y la exportación sobre7c4e67a**, como
+consta arriba. Los pasos siguientes se conservan como referencia histórica;
+**no repetirlos por este cierre**. No autorizan eliminación ni otra publicación.
+El ensayo no necesitó renovar Premium, modificar IAM,
 desplegar Functions, reabrir almacenamiento o repetir compactación/aislamiento.
 E ya existe y no se vuelve a crear. Conservar su solicitud/ID y todas sus copias.
 
