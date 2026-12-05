@@ -1,12 +1,15 @@
-## Primera experiencia comercial v1 · pruebas focalizadas
+## Primera experiencia comercial v1 · pruebas focalizadas tras revisión visual
 
-- Node24.22.1:42/42, sin fallos/omisiones/TODO:11 nuevas de onboarding,
+- Node24.22.1:43/43, sin fallos/omisiones/TODO:12 de onboarding,
   8 Auth unitarias,4 Planner por cuenta,16 de guardado asíncrono y3 de planes/build.
-  Las11 nuevas vuelven a comprobar el paquete local final; no se suman como otras11.
+  Se conserva la evidencia inicial42/42 de500a0b0 en la guía; no se suman ambas pasadas.
 - `npm run check:auth` y `npm run check:remote-client`: aprobados.
-- `npm run test:onboarding:browser`: dos perfiles Chromium1440/390, cinco paletas,
+- `npm run test:onboarding:browser`: cuatro vistas Chromium1280/1440/1920/390, cinco paletas,
   navegación/teclado, registro/verificación simulados, contraseña/errores/enlaces,
-  guía opcional, cuentas separadas, formulario pendiente y originales v1 intactos.
+  guía lateral única y navegación estable, minimizar/reabrir móvil, ayuda contextual
+  con formulario, cuentas separadas, cierre/cambio protegido y originales v1 intactos.
+  Dos escenarios adicionales de errores transitorios/restricción, enlace agotado sin
+  comprobación redundante, preferencias de movimiento y restauración inicial de sesión.
 - `FULLHOUSE_ONBOARDING_BROWSER=1 node tests/browser/private-beta.cjs`: tres perfiles
   con SDK Web/Planner reales, IndexedDB nativo y TODO el tráfico interceptado.
   Guardado/recuperación/recibo/conflicto/cuotas/aislamiento, Premium sintético,
@@ -17,7 +20,9 @@
   contraseña nueva/anterior, red fallida, recarga, A/B y cierre con borrador protegido.
   No entrega de correos ni App Check/infraestructura Firebase reales.
 - El driver conectado actualiza el encabezado exacto de informes a PR52; conserva
-  las comprobaciones de CSP/fotos y datos. No se retiran pruebas de integridad.
+  las comprobaciones de CSP/fotos y datos. El driver abre los nuevos detalles al
+  interactuar con recuperación; cuota/conflicto siguen visibles fuera del desplegable.
+  No se retiran pruebas de integridad.
 - Sin suites generales/auditorías no afectadas. Firefox/WebKit y teléfonos físicos
   no probados. Errores de enlaces vencidos se simulan; no se acredita TTL real de
   Firebase ni entrega de email. Datos/capturas completamente sintéticos.
@@ -25,7 +30,9 @@
 [Guía y aceptación](../docs/COMMERCIAL_ONBOARDING.md) ·
 [Capturas y distribución local](../examples/onboarding/README.md).
 Backend observado00014-vog, defaults y controles de admisión intactos. Sin nuevas
-operaciones reales ni evidencia del propietario para esta UI todavía.
+operaciones reales. Evidencia separada del propietario sobre500a0b0: Windows,
+Node22.14.0 y Chrome, aceptación funcional favorable de la distribución anterior.
+La presentación nueva y el lanzador .cmd quedan pendientes de aceptación visual.
 
 ## Informes personales v1 · pruebas focalizadas
 

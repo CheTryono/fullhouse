@@ -203,13 +203,13 @@ document.getElementById('logout')!.onclick=()=>{void act(async()=>{
  if(current){const lease=current;
   if(options.connected){
    if(lease.session.asyncSaves)lease.session.pauseScheduledSync();
-   if(lease.tasks||lease.volatile.size||lease.session.busy)throw Error('Espera a que termine la operación antes de cerrar.');
+   if(lease.tasks||lease.volatile.size||lease.session.busy)throw Error('Estamos terminando una operación. Espera un momento antes de salir.');
    await lease.drafts?.flush();
    if(lease.drafts?.unprotected||lease.session.pending&&lease.session.durability!=='durable')throw Error('No se confirmó la copia local; exporta antes de cerrar.');
-   if((lease.session.hasPending||lease.planner?.hasUnsavedChanges())&&!await confirm(lease,'Cerrar conservando trabajo','Los candidatos y borradores confirmados en IndexedDB seguirán separados por esta cuenta. No se enviarán al volver; revisa el recibo o recupera el borrador explícitamente. No borres los datos del sitio.','Cerrar conservando'))return;
+   if((lease.session.hasPending||lease.planner?.hasUnsavedChanges())&&!await confirm(lease,'Cerrar conservando trabajo','Los cambios que ya protegimos en este dispositivo seguirán asociados a esta cuenta. Al volver podrás revisarlos antes de enviarlos. Conserva también una descarga y no borres los datos del sitio.','Cerrar conservando'))return;
    if(lease.tasks||lease.session.busy)throw Error('La operación cambió durante la confirmación. Espera y vuelve a confirmar el cierre.');
   }else{
-   if(lease.session.hasPending||lease.tasks||lease.volatile.size||lease.planner?.hasUnsavedChanges())throw Error('Conserva y resuelve los candidatos, fotos y borradores antes de salir.');
+   if(lease.session.hasPending||lease.tasks||lease.volatile.size||lease.planner?.hasUnsavedChanges())throw Error('Tus cambios siguen aquí. Guarda o descarga lo pendiente antes de salir.');
    await lease.drafts?.flush();if(lease.drafts?.unprotected)throw Error('No se confirmó la copia local; expórtala antes de salir.');
   }
  }

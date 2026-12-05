@@ -52,9 +52,94 @@
     "activated": false,
     "iamChanged": false,
     "merged": false,
-    "ownerAcceptance": "pending",
+    "ownerAcceptance": "initial local functional acceptance on 500a0b0; revised visual acceptance pending",
     "physicalDevices": false,
     "firefox": false,
     "webkit": false
+  },
+  "ownerEvidence": {
+    "commit": "500a0b026e71f986f7c090f2ece4ff3616050fbb",
+    "source": "owner report, separate from Codex executions",
+    "os": "Windows",
+    "node": "22.14.0",
+    "browser": "Chrome, version not provided",
+    "functionalAcceptance": "favorable",
+    "flows": [
+      "registration",
+      "login",
+      "welcome",
+      "Planner",
+      "interactive recovery",
+      "three email previews"
+    ],
+    "realFirebaseVerified": false,
+    "revisedVisualAndWindowsLauncherAcceptance": "pending"
+  },
+  "refinement": {
+    "source": "Codex focused local executions",
+    "node": "24.22.1",
+    "unit": {
+      "total": 43,
+      "passed": 43,
+      "failed": 0,
+      "skipped": 0,
+      "todo": 0,
+      "onboarding": 12,
+      "authUnit": 8,
+      "accountPlanner": 4,
+      "asyncSave": 16,
+      "betaPlanBuild": 3
+    },
+    "typescript": [
+      "Auth passed",
+      "remote client passed"
+    ],
+    "browser": "Chromium 156.0.8078.79",
+    "viewports": [
+      {
+        "width": 1280,
+        "height": 900
+      },
+      {
+        "width": 1440,
+        "height": 900
+      },
+      {
+        "width": 1920,
+        "height": 900
+      },
+      {
+        "width": 390,
+        "height": 844
+      }
+    ],
+    "actionErrorFixtures": 2,
+    "checks": [
+      "sidebar and main Planner",
+      "stable guide navigation",
+      "single contextual help",
+      "mobile minimize and reopen",
+      "protected pending work and account switch",
+      "five palettes",
+      "reduced motion",
+      "exhausted action code classification",
+      "legacy v1 data unchanged"
+    ],
+    "connectedMockProfiles": 3,
+    "authEmulatorProfiles": 2,
+    "emulatorProject": "demo-fullhouse-auth",
+    "realServiceCalls": false,
+    "nativeWindowsLauncherExecution": false,
+    "physicalDevices": false,
+    "firefox": false,
+    "webkit": false,
+    "distribution": {
+      "file": "examples/onboarding/Fullhouse-Onboarding-PR53.zip",
+      "sha256": "cd7a455bbda2de6ae93e4efd07c89149a945a7691842fbb95055a42f4877054d",
+      "files": 19,
+      "bytes": 174470,
+      "archiveReadBackMatchesBuild": true,
+      "windowsLauncherNativeExecution": "pending owner acceptance"
+    }
   }
 }

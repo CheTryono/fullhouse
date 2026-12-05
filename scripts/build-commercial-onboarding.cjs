@@ -4,7 +4,15 @@ async function buildDemo({out=path.join(root,'dist-onboarding')}={}){
  if(fs.existsSync(out))throw Error('La carpeta ya existe; elige --out con una carpeta nueva para conservarla.');
  fs.mkdirSync(out,{recursive:true});for(const file of ['app.js','styles.css','logo.svg'])fs.copyFileSync(path.join(root,file),path.join(out,file));fs.cpSync(path.join(root,'vendor'),path.join(out,'vendor'),{recursive:true});
  fs.copyFileSync(path.join(root,'scripts/serve-commercial-onboarding.cjs'),path.join(out,'serve.cjs'));
- fs.writeFileSync(path.join(out,'LEEME.txt'),'FULLHOUSE - DEMOSTRACION LOCAL\nSolo datos ficticios, en memoria; sin Firebase.\nCon Node 22 o 24 instalado: abre una terminal en esta carpeta y ejecuta node serve.cjs\nAbre http://127.0.0.1:5173 . Ctrl+C detiene el servidor. No necesita npm ni Internet.\nUsa un correo ficticio @example.test y una clave inventada. Los cambios se pierden al recargar.\nLos correos en emails/ son HTML autonomos de vista previa, no mensajes entregados.\n');
+ fs.writeFileSync(path.join(out,'Iniciar Fullhouse.cmd'),[
+  '@echo off','setlocal','cd /d "%~dp0"','where node >nul 2>&1',
+  'if errorlevel 1 (','  echo Se necesita Node.js 22 o 24 instalado.','  echo Abre una terminal nueva despues de instalar Node.js.','  pause','  exit /b 1',')',
+  'echo Fullhouse - demostracion local. Solo datos ficticios.',
+  'echo La direccion aparecera debajo. Manten esta ventana abierta.',
+  'node "%~dp0serve.cjs"','if errorlevel 1 echo No se pudo iniciar o se detuvo el servidor. Revisa el mensaje anterior.',
+  'pause','endlocal',''
+ ].join('\r\n'));
+ fs.writeFileSync(path.join(out,'LEEME.txt'),'FULLHOUSE - DEMOSTRACION LOCAL\nSolo datos ficticios, en memoria; sin Firebase.\nWINDOWS: con Node 22 o 24 instalado, doble clic en Iniciar Fullhouse.cmd.\nAlternativa: abre PowerShell en esta carpeta y ejecuta node .\\serve.cjs\nAbre http://127.0.0.1:5173 . Manten la consola abierta; Ctrl+C detiene.\nNo necesita npm ni Internet despues de descargar. No abrir index.html directamente.\nUsa un correo ficticio @example.test y una clave inventada. Recargar pierde los datos de demo.\nLa guia es lateral en PC; en movil puedes minimizarla y reabrirla.\nEscenarios de demo: abre Controles de demostracion; Funcionamiento normal permite continuar.\nLos correos en emails/ son vistas HTML, sin envio real.\n');
  fs.copyFileSync(path.join(root,'commercial/commercial.css'),path.join(out,'commercial.css'));
  const csp='<meta http-equiv="Content-Security-Policy" content="default-src \'self\'; script-src \'self\'; connect-src \'none\'; style-src \'self\' \'unsafe-inline\'; img-src \'self\' data:; frame-src \'self\'; base-uri \'none\'; form-action \'none\'">';
  fs.writeFileSync(path.join(out,'index.html'),require('../commercial/page.cjs').page('demo').replace('<head>','<head>'+csp));

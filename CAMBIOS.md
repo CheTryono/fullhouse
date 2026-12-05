@@ -1,3 +1,30 @@
+# Comercial · PR53: guía integrada y refinamiento de acceso
+
+- Evidencia del propietario sobre500a0b0: aceptación funcional favorable en Windows,
+  Node22.14.0 y Chrome de registro, acceso, bienvenida, Planner, recuperación y tres
+  correos de muestra. No son pruebas de Firebase real ni una aceptación visual de
+  esta revisión. Se conserva por separado la evidencia automatizada inicial.
+- Planner como espacio principal, bienvenida lateral en escritorio y minimizable
+  en móvil; Anterior/Continuar estables, Omitir arriba y acciones separadas. La ayuda
+  de los botones `?` reutiliza el mismo panel, conservando formularios y guardas.
+  Cuenta/controles compactos, errores de guardado visibles incluso con detalles
+  plegados; sin cambios al Planner público o contratos de persistencia.
+- Textos pequeños más legibles, uso de pantallas amplias y animaciones discretas
+  con movimiento reducido respetado. Cinco paletas y preferencias separadas.
+- Enlaces agotados ofrecen otro enlace o regreso; errores transitorios permiten
+  reintentar sin afirmar caducidad. Restricciones por intentos conservadas; mensajes
+  de salida/cambio de cuenta más claros, sin descartar trabajo ni simular éxitos.
+- Codex:43/43 Node24 y TypeScript aprobados; Chromium1280/1440/1920/390 con guía,
+  formularios, ayuda, paletas, movimiento reducido y cierre protegido. Tres perfiles
+  conectados con tráfico interceptado y dos recorridos SDK/Auth emulados aprobados.
+  Sin repetir suites generales ni auditorías. Capturas y ZIP regenerados; distribución
+  incluye serve.cjs y lanzador de Windows sin npm. Lanzador nativo y aceptación visual
+  final pendientes del propietario; Firefox/WebKit/teléfonos físicos no probados.
+- El control de hashes añade auth/workspace.ts, dependencia compartida de la guía;
+  planes futuros exigen regeneración/aprobación, no reutilizar autorizaciones.
+  Backend observado00014-vog, defaults, datos, IAM y dependencias intactos.
+  Sin despliegues, activaciones, pagos o merge. Guía: docs/COMMERCIAL_ONBOARDING.md.
+
 # Comercial · presentación, acceso y bienvenida v1
 
 - Base185fc5d (PR52 fusionada), rama feat/commercial-onboarding-v1. Presentación
