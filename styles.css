@@ -842,3 +842,14 @@ html{scrollbar-gutter:stable}
 .app-shell .week-chart .bar{background:var(--primary)!important}
 .topbar .commercial-save-button{display:inline-flex}
 @media(max-width:700px){.commercial-workspace .crumb>span:not(.icon){display:none}.commercial-workspace .topbar{padding-inline:16px;gap:8px}.commercial-workspace .commercial-save-button{font-size:14px}}
+
+/* Full means rendered surfaces, rather than a text/accent-only switch. */
+.app-shell[data-theme="aurora"][data-surfaces="full"]{--bg:#e9dffb;--card:#f9f5ff;--card-soft:#eee5fb;--tint:#e8dcfa}
+.app-shell[data-theme="ocean"][data-surfaces="full"]{--bg:#d9edf8;--card:#f2faff;--card-soft:#e4f3fb;--tint:#d9eff8}
+.app-shell[data-theme="sunset"][data-surfaces="full"]{--bg:#fae1dc;--card:#fff6f1;--card-soft:#fceee9;--tint:#f9e5df}
+.app-shell[data-theme="forest"][data-surfaces="full"]{--bg:#ddefe2;--card:#f2faf4;--card-soft:#e9f6ed;--tint:#dcf0e3}
+.app-shell>.main{background:var(--bg)}.commercial-workspace{background:var(--bg)}
+.commercial-context-dialog{width:min(420px,calc(100vw - 24px));max-height:calc(100dvh - 24px);border:0;border-radius:22px;padding:0;background:var(--card);color:var(--text);overflow:visible}.commercial-context-dialog::backdrop{background:#100c2540;backdrop-filter:blur(2px)}
+.commercial-context-dialog .commercial-tour{position:relative;left:auto!important;top:auto!important;width:100%!important;height:min(650px,calc(100dvh - 32px));max-height:calc(100dvh - 32px);box-shadow:none}
+.commercial-welcome-intro{width:min(620px,calc(100vw - 24px));max-height:calc(100dvh - 32px);overflow:auto;margin:auto;border:1px solid var(--border);border-top:4px solid var(--primary);border-radius:26px;background:var(--card);color:var(--text);padding:clamp(24px,5vw,44px);box-shadow:0 30px 100px #08071755;font:17px/1.7 system-ui,sans-serif}.commercial-welcome-intro::backdrop{background:#100c2588;backdrop-filter:blur(4px)}.commercial-welcome-intro img{width:70px;height:70px}.commercial-welcome-intro h2{font:800 clamp(28px,4vw,38px)/1.15 system-ui,sans-serif;color:var(--heading);margin:20px 0 16px;letter-spacing:-.03em}.commercial-welcome-intro p{margin:12px 0;color:var(--text)}.commercial-welcome-intro .welcome-choices{display:flex;gap:12px;flex-wrap:wrap;margin-top:24px}.commercial-welcome-intro .welcome-choices .btn{flex:1;min-width:150px;white-space:normal}
+.commercial-tour .guide-progress{gap:5px}.commercial-tour .guide-tag{font-size:12px}.commercial-tour em{font-style:italic;font-weight:600}.commercial-context-dialog .commercial-tour-actions{display:flex;gap:8px;flex-wrap:wrap}.commercial-context-dialog .commercial-tour-actions .btn{flex:1;width:auto}

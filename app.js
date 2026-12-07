@@ -3394,7 +3394,7 @@ class Planner extends React.Component {
                         React.createElement("div", { className: "eyebrow" }, "FULLHOUSE \u00B7 DETALLES"),
                         React.createElement("h2", { className: "modal-title" }, title)),
                     React.createElement("div", { className: "modal-header-actions" },
-                        this.commercialUI && React.createElement("button", { className: 'icon-btn', onClick: this.commercialUI.openAccount, "aria-label": 'Abrir mi cuenta desde el formulario', title: 'Mi cuenta' },
+                        this.commercialUI && React.createElement("button", { className: 'icon-btn', onClick: this.commercialUI.openAccount, disabled: this.hasUnsavedChanges(), "aria-label": 'Abrir mi cuenta desde el formulario', title: this.hasUnsavedChanges() ? 'Guarda o cierra el formulario antes de abrir Mi cuenta.' : 'Mi cuenta' },
                             React.createElement(Icon, { name: 'settings', size: 17 })),
                         ['goal', 'routine', 'event'].includes(modal) && React.createElement("button", { type: 'button', className: 'advanced-toggle ' + (this.state.advancedOpen ? 'active' : ''), onClick: this.toggleAdvanced, title: 'Mostrar u ocultar opciones avanzadas' }, this.state.advancedOpen ? '− Avanzado' : '+ Avanzado'),
                         React.createElement("button", { className: 'icon-btn', title: 'Ayuda sobre esta ventana', "aria-label": 'Ayuda sobre esta ventana', onClick: () => this.openHelp(modal === 'goal' ? 'metas' : modal === 'routine' ? 'rutinas' : modal === 'event' ? 'calendario' : 'horario') },

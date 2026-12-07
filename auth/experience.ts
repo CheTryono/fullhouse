@@ -61,5 +61,5 @@ export function mountAccess(root:HTMLElement,options:ExperienceOptions){
  if(port)stop=port.watch(value=>{if(!observed&&feedback.textContent==='Comprobando tu sesión…')say('');observed=true;const old=user?.uid;user=value;if(old!==user?.uid)clearSecrets();render();if(!action.active)options.onUser?.(user);if(action.active&&action.valid&&action.mode==='resetPassword'&&!resetRequested){resetRequested=true;void checkReset();}},()=>{observed=true;user=null;clearSecrets();say('No pudimos comprobar la sesión. Vuelve a iniciar sesión.',true);render();options.onUser?.(null);});
  else say('Este entorno de acceso todavía no está configurado o permanece cerrado. No se han abierto datos locales.',true);
  render();if(port&&!observed)say('Comprobando tu sesión…');
- return{workspaceReady:()=>{if(user?.emailVerified&&!feedback.classList.contains('error'))say('');},select,hasAction:()=>action.active,newAccount:(uid:string)=>registeredUid===uid,dispose:()=>{stop();clearSecrets();}};
+ return{workspaceReady:()=>{if(user?.emailVerified&&!feedback.classList.contains('error'))say('');},select,hasAction:()=>action.active,newAccount:(uid:string)=>{if(registeredUid!==uid)return false;registeredUid='';return true;},dispose:()=>{stop();clearSecrets();}};
 }
