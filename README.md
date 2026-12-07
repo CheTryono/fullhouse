@@ -4,7 +4,8 @@
 
 ## Primera experiencia comercial en revisión
 
-Presentación, acceso en español y bienvenida flotante opcional. Cuenta y recuperación
+Presentación y acceso en español; bienvenida central tras registro nuevo y guía
+flotante opcional con nueve áreas. Cuenta y recuperación
 integradas en el Planner a ventana completa; apariencia unificada desde Ajustes,
 con cinco paletas y superficies completas o neutras. Reutiliza los componentes
 existentes. Staging sigue local por cuenta; la variante remota conserva controles

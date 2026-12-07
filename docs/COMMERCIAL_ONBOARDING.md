@@ -1,8 +1,8 @@
 # Primera experiencia comercial de Fullhouse · PR53
 
 Base185fc5ddbf23361ba52c348473aba5b07a69d3e6; rama
-`feat/commercial-onboarding-v1`. Revisión de7945104: cuenta integrada,
-guía flotante y apariencia compartida. PR en borrador, aceptación visual pendiente.
+`feat/commercial-onboarding-v1`. Revisión de722aeaa: bienvenida central, nueve áreas de guía, cuenta organizada
+y superficies efectivas. PR en borrador, nueva aceptación visual pendiente.
 
 ## Variantes y límites
 
@@ -32,6 +32,14 @@ y el acceso desde un formulario abren un diálogo que contiene **los mismos nodo
 manejadores** de acceso, cambio de contraseña, cierre protegido y recuperación.
 La cuenta también ofrece ir a Ajustes mediante `canNavigate` y `route`.
 
+Mi cuenta agrupa Acceso y seguridad, Tus preferencias y Guardado y recuperación,
+con encabezado, X superior y Volver al Planner. Escape y un clic iniciado/terminado
+fuera del diálogo cierran solo su presentación; los controles y valores no se recrean.
+Una confirmación protegida conserva su propio control de cierre. Un formulario
+con cambios sin enviar bloquea el acceso a Cuenta y conserva su borrador. Este caso
+se verifica aparte de un candidato remoto pendiente con el formulario ya cerrado: allí
+se permite acceder a recuperación y cancelar el cierre sin alterar el paquete durable.
+
 No se copia la lógica de cierre ni se cambia cuándo se permite salir. Cuando una
 acción solicita confirmación al Planner, se cierra antes el diálogo de cuenta y
 se delega en su `askConfirm` original; cancelar conserva el trabajo. Los mensajes
@@ -50,31 +58,32 @@ ni un menú de cuenta. No se alteran contratos remotos ni motores de datos.
 
 ## Guía flotante: aprender con los controles reales
 
-Se conserva la presentación de pasos, progreso y explicación del tutorial original,
-con un recorrido comercial opcional de cinco pasos. La guía pública anterior no se
-reescribe. No se infiere cuenta nueva de preferencias ausentes: la apertura inicial
-solo sigue al registro confirmado en esa sesión o a la preferencia ya guardada.
+La primera bienvenida se muestra centrada **solo después de un registro nuevo
+confirmado en esa sesión**. El indicador se consume una vez; ni la falta de
+preferencias, ni un acceso de cuenta existente prueban que sea nueva. Comenzar la
+guía abre el recorrido flotante; Omitir lo cierra. Se puede recuperar desde Guía paso
+a paso, en la barra lateral. No se crea contenido ni se abren formularios automáticamente.
 
-- La ventana flota sobre la consulta, sin reservar anchura o altura al Planner.
-  Anterior/Continuar tienen posiciones estables dentro de ella, Omitir está arriba
-  a la derecha y las acciones del paso se presentan separadas.
-- «Ir a Metas», «Ir a Rutinas» e «Ir a Horario» navegan únicamente a la sección.
-  Se destaca Crear meta, Nueva rutina o Añadir bloque cuando corresponda. El usuario
-  pulsa esos controles, rellena y guarda por su cuenta; no se invoca openGoal,
-  openRoutine u openEvent desde la guía ni se crean entidades automáticamente.
-- Los botones `?` reutilizan `helpBody` en esta misma ventana; no aparecen dos
-  tutoriales. Las instrucciones de fotografías se adaptan al modo real de la página.
-- Un cálculo acotado busca huecos alrededor del objetivo, navegación, botones de
-  cabecera, formulario, selector abierto e inspector. Recalcula con cambios de DOM,
-  scroll y tamaño. Puede estrecharse; si no cabe o hay confirmación se minimiza.
-  No se obliga a completar pasos ni se cierra un formulario para mostrar la guía.
-- Se puede minimizar, omitir y reabrir desde la ayuda del Planner. En móviles con
-  formulario abierto suele no existir espacio suficiente; se conserva el formulario.
-  La ventana puede ocupar superficies de consulta no protegidas: minimizarla deja
-  todo el espacio libre. No se promete detectar cada elemento arbitrario del DOM.
+Nueve pasos independientes: Inicio, Mi día, Metas, Rutinas, Horario, Calendario,
+Progreso, Mi cuenta y Ajustes. Cada uno ofrece navegar a su sección, explica su uso
+y resalta el control real correspondiente cuando está disponible. Las menciones
+de controles aparecen en cursiva; Anterior/Continuar mantienen posiciones estables,
+con Omitir/Minimizar separados de la acción del paso.
 
-Las preferencias de bienvenida mantienen la clave y el formato existentes
-(version1, step, open), aislados por proyecto/UID y dentro del alcance de eliminación.
+Los signos `?` muestran el contenido original de `helpBody` para el área o formulario.
+La guía introductoria y esta ayuda comparten un único panel. El cálculo de posición
+protege navegación, controles, formularios y confirmaciones. Si no cabe la ayuda
+específica junto al formulario, **el mismo panel se presenta en un diálogo accesible**,
+con Volver al formulario; no desaparece ni descarta el contenido introducido. Escape
+cierra la ayuda sin cerrar el editor. La guía general puede minimizarse cuando no cabe;
+se conserva el acceso para reabrirla. No se promete detectar cada elemento arbitrario.
+
+Las preferencias conservan la clave `fullhouse-commercial-welcome-v1`, el ámbito
+proyecto/UID y los campos version1/step/open. La extensión de presentación añade
+tourVersion2, stepId, completed y welcomed; no cambia Data ni el respaldo. Los cinco
+pasos anteriores se corresponden con Inicio/Metas/Rutinas/Horario/Progreso y conservan
+su estado abierto/cerrado. Una guía terminada no se reinicia en una recarga; las
+preferencias desconocidas o inaccesibles nunca demuestran una cuenta nueva.
 
 ## Apariencia y legibilidad
 
@@ -90,16 +99,30 @@ recuperación/eliminación. No se guarda en Data ni en el respaldo. Si falla la 
 se conserva el modo anterior y se informa, sin afirmar que quedó persistido.
 En el Planner público funciona con su almacenamiento local existente.
 
+Diagnóstico reproducido sobre722aeaa: el fondo de `.main` era transparente y
+heredaba visualmente la superficie del contenedor; cuatro paletas claras variaban
+muy poco y mantenían tarjetas blancas. Medianoche sí presentaba una diferencia
+amplia. No se atribuye a todas las paletas una ausencia absoluta de cambio. Ahora
+`.main` pinta su fondo y el modo completo aporta fondos y paneles distinguibles;
+el modo neutro conserva superficies neutras y acentos. La propagación a Cuenta y
+guía lee los colores efectivos del contenedor, sin otro selector autenticado.
+Las pruebas comparan los colores calculados de fondo/panel y un píxel de una zona
+libre de sombras y controles, además de generar las diez capturas comparativas.
+
 Cuenta, guía y mensajes toman los colores del Planner; la consulta de confirmados
 puede recibir esa apariencia de la misma sesión sin escribir preferencias. Se ajustan
 acentos de contraste, texto secundario, bordes de controles y gráficos; sin cambiar
 valores, etiquetas de estados ni significados. Las pruebas miden pares representativos
 texto/superficie, secundario/superficie y botón/fondo: no es una auditoría WCAG completa.
 
-Presentación con aparición de tarjetas al entrar en pantalla, traslación/escala,
+Presentación con traslación/escala al entrar las tarjetas en pantalla,
 fondo decorativo lento y movimiento visual de progreso ficticio. No cambian números
 ni estadísticas. CSS y IntersectionObserver nativos; contenido disponible sin animación,
-movimiento reducido estático y decoración detenida al abrir el Planner. Sin dependencias,
+movimiento reducido estático y decoración detenida al abrir el Planner. Las tarjetas
+reveladas conservan visibilidad y no vuelven a reducir opacidad al desplazarse rápido.
+La entrada al Planner tiene una transición breve, desactivada con movimiento reducido.
+La navegación superior usa tipografía de sistema más legible (17 px escritorio,
+16 px móvil). Sin dependencias,
 fuentes externas, telemetría o cambios a informes/calendario/metas/rutinas generales.
 
 ## Acceso y recuperación
@@ -127,13 +150,18 @@ no correos enviados ni una promesa de que Firebase admita copiar todo su HTML.
   navegación, bienvenida, protección al salir y recuperación favorables. Observaciones
   sobre animación, tipografía, espacio de formularios y demasiados intentos; nuevas
   solicitudes de cuenta integrada, guía flotante y apariencia compartida.
+- Tercera aceptación, sobre la distribución de722aeaa: **14/18** comprobaciones
+  aprobadas según el propietario. Solicitó mejorar tipografía/animación, bienvenida
+  central, Cuenta, recorrido por áreas, ayuda dentro de formularios y fondos de paleta;
+  observó favorablemente el bloqueo de Cuenta durante determinadas ediciones. No se
+  inventa el resultado individual de los cuatro casos restantes ni su causa.
 - No se atribuyen al propietario las comprobaciones restantes o las nuevas pruebas
   de esta revisión. No acredita Firebase real, correo entregado o persistencia remota.
   La aceptación visual de la distribución nueva sigue pendiente.
 
 ## Verificaciones focalizadas de Codex
 
-- Node24.22.1: **49/49**, cero fallos/omisiones/TODO:18 onboarding/presentación,
+- Node24.22.1: **52/52**, cero fallos/omisiones/TODO:21 onboarding/presentación,
   8 Auth,4 Planner por cuenta,16 async-save y3 planes/build. Incluye geometría,
   preferencias, fallo de capacidad, revocación de ámbito y consulta de solo lectura.
 - **194/194 regresiones públicas**, incluidas guardas históricas, guardado y límites
@@ -144,20 +172,27 @@ no correos enviados ni una promesa de que Firebase admita copiar todo su HTML.
 - Chromium156.0.8078.79:1280×900,1440×900,1920×900 y390×844. Ventana completa
   con guía abierta/cerrada; objetivos no cubiertos; navegación a secciones y uso manual
   de botones; formulario/confirmación, cuenta/cierre protegido y ayuda contextual
-  realmente pulsable. Diez combinaciones por tamaño, contraste representativo,
+  realmente pulsable, con diálogo alternativo cuando no cabe. Primera bienvenida
+  central y acceso existente sin bienvenida repetida, nueve pasos independientes,
+  cierre de Cuenta con X/Escape/fuera sin perder valores. Diez combinaciones por
+  tamaño, colores calculados y píxel renderizado (40 muestras RGB coinciden
+  exactamente), contraste representativo,
   persistencia al volver a la cuenta y separación; originales v1 intactos.
   Movimiento normal/reducido, cambio de píxeles en animación sin cambiar contenido,
+  desplazamiento rápido sin ocultación de tarjetas y entrada animada al Planner;
   navegación offline y Planner público independiente con guardado/recarga.
 - Beta comercial simulada: tres perfiles1280/390, SDK Web/Planner reales, IndexedDB
   nativo y **todo el tráfico interceptado**. Recuperación accesible con iframe inerte,
   cuotas, conflicto, recibo/acuse perdido, Premium ficticio, restauración y descargas.
-  Consulta de confirmados y vuelta al candidato conservan contenido y uso.
+  Consulta de confirmados y vuelta al candidato conservan contenido y uso. Con
+  formulario cerrado, cancelar el cierre de sesión conserva exactamente el paquete
+  pendiente exportado y no altera el contador de operaciones.
 - Auth/Hosting emulados demo-fullhouse-auth: dos recorridos1280/390, registro,
   verificación, código usado/de tipo incorrecto, contraseña nueva/anterior, red fallida,
   borrador protegido y A/B. Preferencias de A se conservan tras recarga; B empieza
   con sus ajustes independientes. Sin proyecto real ni entrega de correos.
 - Evidencia anterior de Codex conservada en el JSON:42/42 sobre500a0b0 y43/43 en
-  revisión7945104, con sus capturas/artefactos vinculados a esos commits, sin sumar
+  revisión7945104, y49/49 en92824b6/722aeaa, con sus capturas/artefactos vinculados a esos commits, sin sumar
   pasadas como casos únicos adicionales.
 
 ```sh
@@ -175,7 +210,8 @@ Sin suites generales, auditorías históricas, nuevas dependencias o servicios r
 Firefox, WebKit, teléfonos físicos y rendimiento móvil real no probados. El viewport
 móvil no acredita Android/iPhone. Caducidad y restricciones se ensayan sintéticamente,
 sin demostrar TTL ni tiempos reales de desbloqueo. Launcher sin cambios respecto
-al aceptado en Windows; Codex no ejecutó Windows nativo.
+al aceptado en Windows; Codex no ejecutó Windows nativo. El ZIP se extrajo en una
+carpeta temporal y su serve.cjs sirvió el HTML exacto en loopback con Node24.
 
 ## Distribución y aceptación breve
 
@@ -189,10 +225,10 @@ Usar solo direcciones @example.test y claves inventadas. Recargar pierde la demo
 | Acción | Dónde mirar / resultado esperado | Qué comunicar |
 | --- | --- | --- |
 | Recorrer presentación y reducir movimiento en Windows | Tarjetas/fondo/progreso con movimiento discreto; versión estática legible con movimiento reducido | Ancho, preferencia y observación |
-| Registrar y simular verificación en controles de demo | Antes de verificar no hay Planner; después ocupa toda la ventana, sin barras comerciales | Resultado de ambas fases |
-| Abrir guía y pasar por Metas/Rutinas/Horario | Guía flotante, Anterior/Continuar estables, botón real destacado; no abre formulario sola | Sección y observación |
-| Abrir el formulario real, escribir y pulsar ? | Ayuda al lado si cabe; si no, minimizada. Borrador y confirmación accesibles | Ancho y resultado |
-| Abrir Mi cuenta y tratar de salir con formulario pendiente | Mensaje comprensible, salida bloqueada y borrador intacto. Descartar solo con consentimiento | Bloqueo/cancelación |
+| Registrar y simular verificación en controles de demo | Antes de verificar no hay Planner; después bienvenida central con Comenzar/Omitir. Entrada posterior de cuenta existente sin repetirla | Resultado de ambas fases |
+| Abrir guía y pasar por las nueve áreas, separando Horario y Calendario | Guía flotante, Anterior/Continuar estables, botón real destacado; no abre formulario sola | Sección y observación |
+| Abrir el formulario real, escribir y pulsar ? | Ayuda al lado si cabe; si no, diálogo con Volver al formulario. Escape conserva borrador y editor | Ancho y resultado |
+| Escribir en Crear meta y tratar de abrir Cuenta; cerrar el formulario explícitamente y volver a Cuenta | Cuenta bloqueada durante la edición. Después X/Escape/fuera cierran solo Cuenta y conservan valores | Bloqueo/cierre/valores |
 | Mi cuenta → Apariencia y ajustes; probar cinco paletas con switch sí/no | Planner/guía/cuenta coordinados; sin selector externo. Volver a la misma cuenta conserva ajustes en la misma demo | Paletas y observación de contraste |
 | Abrir otra cuenta ficticia y volver | Preferencias y datos separados. Una recarga completa de la demo los descarta por diseño | Separación observada |
 | Escenario Demasiados intentos / enlace vencido | Mensaje breve sin éxito ficticio; solicitar otro enlace cuando esté agotado | Texto/acciones observados |
@@ -242,7 +278,7 @@ El propietario autorizó cambios acotados a app.tsx/app.js y estilos en esta rev
 solo presentación de cuenta, preferencias y puntos de guía. No se cambia Data,
 respaldos v1, motores históricos/calendario ni contratos de persistencia. Se añaden
 planner-chrome.ts y tour-position.ts al control de hashes; app.js, estilos y bootstrap
-ya estaban cubiertos. Todo plan futuro requiere regeneración/aprobación independiente;
+ya estaban cubiertos. Los cambios posteriores también invalidan planes futuros hasta regeneración/aprobación independiente;
 no se alteran hashes históricos ni se reutilizan autorizaciones.
 
 Pendientes: aceptación visual nueva, publicación/ensayo comercial autorizados por

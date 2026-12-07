@@ -1,6 +1,6 @@
 ## Primera experiencia comercial v1 · cuenta, guía y apariencia integradas (PR53)
 
-- Codex, Node24.22.1:49/49, sin fallos/omisiones/TODO:18 onboarding/presentación,
+- Codex, Node24.22.1:52/52, sin fallos/omisiones/TODO:21 onboarding/presentación,
   8 Auth,4 Planner por cuenta,16 async-save y3 controles/planes. Preferencias existentes,
   fallo de almacenamiento, ámbito revocado, recuperación/eliminación y geometría.
 - 194/194 regresiones públicas. Se conservan los seis TODO históricos de otras suites
@@ -10,16 +10,21 @@
 - test:onboarding:browser:1280×900/1440×900/1920×900/390×844, iframe a ventana
   completa sin barras comerciales, guía flotante abierta/cerrada, controles reales
   destacados y accionados manualmente, navegación, ayuda realmente pulsable junto
-  al formulario o minimizada cuando no cabe, confirmaciones y cierre protegido.
-  Diez combinaciones de apariencia por tamaño, contrastes representativos4.5:1,
+  al formulario o en un diálogo accesible cuando no cabe, confirmaciones y cierre protegido.
+  Bienvenida central solo con registro nuevo, nueve pasos, adaptación de preferencias,
+  X/Escape/fuera sin perder valores; guía general puede minimizarse ante falta de espacio.
+  Diez combinaciones de apariencia por tamaño: colores calculados de main/panel y
+  píxel PNG de fondo sin sombras; contrastes representativos4.5:1,
   preferencias y cuentas separadas, originales v1 intactos. Planner público sin cuenta
   conserva guardado y recarga; movimiento normal/reducido y píxeles animados sin
-  alterar el contenido. Capturas sintéticas, sin solicitudes a Firebase real.
+  alterar el contenido, scroll rápido con tarjetas visibles y transición al Planner.
+  Capturas sintéticas, sin solicitudes a Firebase real.
 - FULLHOUSE_ONBOARDING_BROWSER=1 node tests/browser/private-beta.cjs: tres perfiles,
   SDK/Planner e IndexedDB nativos, todo el tráfico de servicios interceptado. Mantiene
   acuse perdido/recarga/recibo, cuota/conflicto, aislamiento, Premium ficticio,
   restauración y descargas. Recuperación con iframe inerte y consulta de confirmados
-  sin perder el candidato ni generar otra operación. No se relajan guardas.
+  sin perder el candidato ni generar otra operación. Cancelar cierre con formulario
+  cerrado conserva exactamente el paquete pendiente exportado y uso. No se relajan guardas.
 - test:auth:emulator: dos recorridos1280/390, demo-fullhouse-auth con SDK real,
   Auth/Hosting emulados. Registro/verificación/código usado/tipo incorrecto,
   contraseña anterior/nueva, red fallida, borrador protegido y A/B. Paleta y modo
@@ -27,8 +32,9 @@
   o proyecto real. Drivers adaptados a abrir Mi cuenta, sin clics forzados.
 - Evidencia del propietario separada: aceptación inicial favorable en Windows,
   Node22.14.0/Chrome sobre500a0b0; segunda aceptación10/14 sobre7945104,
-  lanzador Windows funcionando y observaciones registradas. Revisión nueva pendiente.
-- Evidencia Codex anterior42/42 y43/43 conservada con sus commits en la guía/JSON;
+  lanzador Windows funcionando; tercera aceptación14/18 sobre722aeaa y observaciones
+  registradas. Revisión nueva pendiente.
+- Evidencia Codex anterior42/42,43/43 y49/49 conservada con sus commits en la guía/JSON;
   no se suma cada repetición como prueba nueva. Sin suites generales ni auditorías
   históricas repetidas. Firefox/WebKit/teléfonos físicos no probados; viewport móvil
   no acredita un dispositivo real. Contraste parcial, no auditoría WCAG completa.

@@ -1,3 +1,28 @@
+# Comercial · PR53: revisión de bienvenida, ayudas y superficies
+
+- Evidencia del propietario sobre722aeaa:14/18 aprobadas; se conserva por separado
+  la aceptación inicial y10/14 de7945104 con el lanzador Windows aprobado. No se
+  atribuyen resultados individuales a los cuatro casos restantes. Nueva aceptación visual pendiente.
+- Primera bienvenida central solo tras registro nuevo confirmado en esa sesión,
+  indicador consumido una vez; Comenzar/Omitir y acceso posterior desde la barra lateral.
+  Nueve áreas independientes, con Horario y Calendario separados, controles reales
+  y menciones en cursiva. Preferencias antiguas conservan estado y correspondencia de paso.
+- Ayuda específica conserva contenido y formulario. Si no cabe al lado, usa un diálogo
+  accesible con Volver al formulario; Escape cierra solo la ayuda. La guía general
+  aún puede minimizarse para dejar libres controles en espacios estrechos.
+- Mi cuenta organiza acceso, preferencias y recuperación; X, Escape o clic exterior
+  cierran solo la presentación. Editor pendiente bloqueado; candidato de sincronización
+  con formulario cerrado conserva la confirmación de salida y su paquete durable.
+- Tarjetas siempre visibles tras revelarse, navegación superior más legible y transición
+  breve al Planner, con movimiento reducido estático. Sin recursos externos nuevos.
+- Paletas: se reproduce fondo principal transparente y tonos claros poco distintos con
+  tarjetas blancas. El modo completo ahora pinta fondos/paneles distinguibles; el neutro
+  conserva acentos. Colores calculados y píxeles renderizados comprobados en cinco paletas.
+- Pruebas focalizadas y capturas/distribución actualizadas en la guía. Sin cambios de
+  contratos/motores, backend cerrado00014-vog, infraestructura, dependencias o datos.
+  Sin Firebase real, despliegues, IAM, activaciones, pagos o merge. BUG05/seis TODO,
+  13 moderados/pin tar y requisitos comerciales permanecen pendientes.
+
 # Comercial · PR53: cuenta integrada, guía flotante y apariencia compartida
 
 - Propietario sobre7945104: segunda aceptación10/14 y lanzador de Windows aprobado;
