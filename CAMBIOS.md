@@ -1,3 +1,35 @@
+# Comercial · PR53: cuenta integrada, guía flotante y apariencia compartida
+
+- Propietario sobre7945104: segunda aceptación10/14 y lanzador de Windows aprobado;
+  registro/acceso/navegación/bienvenida/cierre protegido/recuperación favorables.
+  Observaciones de animación, tipografía, formularios y demasiados intentos conservadas;
+  no se le atribuyen las pruebas nuevas ni los cuatro casos restantes.
+- Planner a ventana completa tras montaje autorizado, sin barras comerciales externas.
+  Cuenta dentro del perfil/encabezado y formulario; controles existentes reutilizados.
+  Recuperación disponible incluso si el iframe está inerte, sin retirar ese bloqueo;
+  confirmaciones delegadas al manejador original y copia confirmada separada del candidato.
+- Guía flotante con apariencia del tutorial original, sin reservar ancho. Navega a
+  Metas/Rutinas/Horario, destaca sus botones reales y deja que el usuario cree y guarde.
+  No invoca formularios desde secciones ajenas. Ayuda contextual única, posición
+  recalculada con scroll/tamaño/ventanas; alternativa estrecha o minimizar si no cabe.
+- Ajustes controla paletas de Planner/guía/cuenta. Switch de superficies completas
+  o neutras, preferencia por proyecto/UID y alcance de recuperación/eliminación existente.
+  No resetea paletas previas, modifica datos v1 ni comparte preferencias entre cuentas.
+- Tipografía secundaria mayor, animación de entrada al desplazar, decoración lenta
+  y progreso ficticio con movimiento; versión estática con movimiento reducido.
+  Demasiados intentos simplificado, sin prometer desbloqueo ni reintentos automáticos.
+- Codex:49/49 focalizadas Node24,194/194 regresiones públicas, TypeScript/app.js
+  sincronizados y Auth/cliente remoto aprobados. Chromium1280/1440/1920/390,
+  diez combinaciones por ancho, contraste representativo, formularios/confirmaciones,
+  paletas y Planner local sin cuenta. Tres perfiles conectados con todo el tráfico
+  interceptado y dos recorridos SDK/Auth emulado con preferencias tras recarga.
+  ZIP/capturas regenerados; launcher aceptado sin cambios. Aceptación visual nueva pendiente.
+- Alcance autorizado ampliado solo a integración/presentación de app.tsx/app.js/estilos.
+  Contratos/motores, dependencias/locks, infraestructura y backend observado00014-vog
+  intactos. Nuevos módulos de presentación cubiertos por hashes; futuros planes requieren
+  nueva aprobación. Sin Firebase real, IAM, activaciones, pagos, despliegues o merge.
+  Se conservan BUG05, seis TODO,13 moderados/pin tar y pendientes comerciales.
+
 # Comercial · PR53: guía integrada y refinamiento de acceso
 
 - Evidencia del propietario sobre500a0b0: aceptación funcional favorable en Windows,

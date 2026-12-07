@@ -1,132 +1,209 @@
-# Primera experiencia comercial de Fullhouse
+# Primera experiencia comercial de Fullhouse · PR53
 
-Base `185fc5ddbf23361ba52c348473aba5b07a69d3e6` (PR52 fusionada).
-Rama `feat/commercial-onboarding-v1`. Presentación, acceso y bienvenida; sin
-rediseño del Planner, pagos ni nuevas funciones de almacenamiento.
+Base185fc5ddbf23361ba52c348473aba5b07a69d3e6; rama
+`feat/commercial-onboarding-v1`. Revisión de7945104: cuenta integrada,
+guía flotante y apariencia compartida. PR en borrador, aceptación visual pendiente.
 
-## Qué se entrega y dónde funciona
+## Variantes y límites
 
-| Variante | Comportamiento |
+| Variante | Qué hace |
 | --- | --- |
-| `build:staging` | Nueva presentación y formularios con el SDK Auth existente. Conserva los **13 archivos públicos** y el almacenamiento local por cuenta; no conecta `remoteV1`. Sin configuración no ofrece formularios operativos ni abre datos. |
-| `buildPage({onboarding:true})` de `build-private-beta-page.cjs` | Misma experiencia sobre el cliente de beta, App Check y persistencia existentes. `enabled:false` por defecto. El constructor habitual y los ensayos anteriores conservan su variante anterior por defecto. No hay selector Premium ni admisión desde el navegador. |
-| `build:onboarding` | Demostración independiente, sin SDK Firebase, claves, sesión real o peticiones externas. Solo loopback, `demo-fullhouse-onboarding`, datos ficticios en memoria y CSP `connect-src 'none'`. No abre espacios reales ni consulta `fullhouse-v01`. Recargar descarta únicamente la demostración. |
+| Staging habitual | Formularios con el SDK Auth existente,13 archivos públicos, datos locales por cuenta. Sin conexión a remoteV1. Sin configuración falla de forma cerrada. |
+| Beta comercial opt-in (`onboarding:true`) | Reutiliza App Check, admisión, almacenamiento, candidatos durables, confirmación, conflictos y recuperación existentes. `enabled:false` por defecto; constructor y ensayos anteriores conservan su variante anterior. |
+| Distribución de demostración | Solo loopback, proyecto ficticio demo-fullhouse-onboarding, sin SDK Firebase ni solicitudes externas, CSP connect-src none. Datos y preferencias en RAM por cuenta ficticia: recargar los descarta. No consulta fullhouse-v01. |
 
-Presentación con las cinco paletas, logo e iconos existentes; su selector no
-sustituye las preferencias de apariencia del Planner. Ejemplos sintéticos
-legibles de metas, rutinas, día y notas. No testimonios, precios, resultados
-prometidos, compra o acceso externo. Las tarjetas Gratis/Premium leen los límites
-de `beta/settings.json`:3/50 metas activas,5/50 rutinas,10/100 pasos y30/365 días
-previstos. Las fotos Premium conservan sus límites existentes:100 imágenes únicas
-no equivalen a100 fotos de cualquier tamaño; el respaldo completo sigue limitado a
-8 MiB. Retención manual y límites técnicos no se presentan como almacenamiento ilimitado.
+Sin testimonios, compra, precios prometidos ni admisión desde el navegador. Las
+cinco paletas, logo e iconos pertenecen a Fullhouse. Gratis/Premium muestran los
+límites existentes, no almacenamiento ilimitado:3/50 metas,5/50 rutinas,10/100 pasos
+por rutina y30/365 días previstos;100 imágenes únicas no equivalen a100 fotos de
+cualquier tamaño. El respaldo v1 sigue limitado a8 MiB. Sin cambios de cuotas,
+retención, medios, derechos ni políticas de datos.
 
-## Acceso, correos y protección del trabajo
+## Cuenta dentro del Planner
 
-`auth/experience.ts` comparte formularios con etiquetas visibles, gestores de
-contraseñas, mostrar/ocultar, confirmación de contraseña y estados de procesamiento.
-Registro pide8–128 caracteres sin normalizar ni truncar; Firebase decide si también
-se cumplen las reglas del proyecto. Se mantienen sesión por pestaña, verificación
-de correo, mensajes sin enumerar cuentas y errores controlados, sin mostrar detalles
-del servicio. Los éxitos requieren respuesta del SDK; solicitar un correo no prueba
-su entrega. Si una respuesta se pierde, no se afirma que la acción no ocurrió.
+Una sesión verificada no basta para mostrar la experiencia completa: se espera a
+que el puerto existente autorice y monte el Planner. En remoto esto sigue dependiendo
+de admisión/carga y sus controles; no se salta un error para abrir ejemplos.
+Mientras no pueda abrirse, se conserva la pantalla de acceso y recuperación.
 
-Cambiar contraseña se ofrece mediante el **enlace de restablecimiento existente**;
-no se añade una vía sin reautenticación. Se comprueba el código antes de mostrar el
-formulario. Para verificar correo, `checkActionCode` exige `VERIFY_EMAIL` antes de
-aplicar el código: otro tipo de acción no se consume como si verificara un correo.
-Los códigos que el SDK declara inválidos o vencidos (incluidos los ya utilizados)
-ofrecen solicitar un enlace nuevo o volver al acceso, sin una comprobación redundante.
-Un fallo de conexión o resultado desconocido permite volver a comprobar, sin afirmar
-que el enlace está agotado. Demasiados intentos conserva la restricción del servicio;
-cambiar de pantalla no la elimina. No se sigue `continueUrl`; los códigos se retiran de la URL al cargar,
-se mantienen solo en RAM y no se registran. Contraseñas no se guardan como borrador.
-No se implementa cambio de dirección de correo ni su reversión desde esta interfaz.
+Después del montaje, el iframe ocupa el100% de la ventana útil. La presentación,
+selector comercial y barras externas desaparecen. Mi cuenta, el estado de guardado
+y el acceso desde un formulario abren un diálogo que contiene **los mismos nodos y
+manejadores** de acceso, cambio de contraseña, cierre protegido y recuperación.
+La cuenta también ofrece ir a Ajustes mediante `canNavigate` y `route`.
 
-`auth/staging.ts` reutiliza `createWorkspaceManager`. La beta reutiliza
-`startPlannerWorkspace` y su **mismo cierre protegido**, recibos, IndexedDB,
-conflictos y recuperación; solo se delega la presentación del login con
-`authManaged:true`. Restauración, eliminación y cambios de cuenta no eluden sus
-guardas. No hay fusiones o migraciones nuevas. La cuenta no verificada no monta
-Planner. Una sesión inesperada mantiene los borradores aislados como antes.
+No se copia la lógica de cierre ni se cambia cuándo se permite salir. Cuando una
+acción solicita confirmación al Planner, se cierra antes el diálogo de cuenta y
+se delega en su `askConfirm` original; cancelar conserva el trabajo. Los mensajes
+siguen disponibles y el botón indica «Requiere atención» para error/conflicto.
 
-La bienvenida es opcional y no guarda entidades. Sus botones abren acciones reales
-(`openGoal`, `openRoutine`, `openEvent`, `route`) que requieren el guardado explícito
-normal. Se puede continuar, omitir y reabrir. La ausencia de preferencias locales
-**no demuestra una cuenta nueva**: solo el registro confirmado en esa sesión permite
-abrirla inicialmente; para cuentas existentes se ofrece el botón sin abrirla sola.
-Preferencias separadas por proyecto/UID mediante `accountStorage`, dentro del
-prefijo que ya reconoce la eliminación local. Se conservan la clave y los campos
-`version:1`, `step` y `open`; no se copian preferencias entre cuentas.
+Si el iframe queda inerte por una recuperación, no se retira ese bloqueo para abrir
+Cuenta: un acceso del contenedor ocupa su lugar visual en el encabezado. También
+permite volver desde la consulta de confirmados. No es una barra comercial nueva ni
+una autorización para editar; ejecuta el mismo manejador de cuenta. La consulta de
+solo lectura conserva candidato y preferencias, y no escribe al consultar.
 
-La guía ocupa una columna lateral en escritorio y una franja minimizable en móvil.
-Anterior y Continuar reservan siempre el mismo espacio; Omitir queda arriba a la
-derecha y las acciones del paso tienen su propia zona. El Planner conserva el espacio
-principal. La guía existente y los botones `?` del iframe comercial abren este mismo
-panel, reutilizando su contenido contextual; no muestran dos tutoriales a la vez.
-Se puede consultar ayuda mientras se conserva abierto un formulario. En móvil, abrir
-un formulario minimiza la bienvenida; una confirmación la aparta para dejar accesible
-el consentimiento. La ayuda se puede reabrir sin cerrar el borrador. Las adaptaciones
-de métodos y estilos pertenecen solo al iframe de la sesión y se retiran al cerrarla;
-no se modifica el tutorial del Planner público.
+La capacidad de presentación es efímera, solo para el iframe de una sesión activa.
+Se comprueba otra vez el ámbito al utilizarla y se retiran puentes/observadores al
+cerrar o cambiar de cuenta. El Planner público sin sesión no obtiene esta capacidad
+ni un menú de cuenta. No se alteran contratos remotos ni motores de datos.
 
-Cuenta y controles auxiliares compactos; recuperación e incidencias siguen disponibles
-en su desplegable. Los estados de error/conflicto conservan un resumen visible fuera
-del desplegable, sin convertir durabilidad local en confirmación remota. Los mensajes
-de salida y cambio de cuenta explican cómo conservar el trabajo y mantienen las mismas
-guardas. Animaciones discretas de presentación, desactivadas con `prefers-reduced-motion`.
+## Guía flotante: aprender con los controles reales
 
-## Probar la distribución local, sin Firebase
+Se conserva la presentación de pasos, progreso y explicación del tutorial original,
+con un recorrido comercial opcional de cinco pasos. La guía pública anterior no se
+reescribe. No se infiere cuenta nueva de preferencias ausentes: la apertura inicial
+solo sigue al registro confirmado en esa sesión o a la preferencia ya guardada.
 
-Node24 y las dependencias existentes para construir; sin dependencias nuevas:
+- La ventana flota sobre la consulta, sin reservar anchura o altura al Planner.
+  Anterior/Continuar tienen posiciones estables dentro de ella, Omitir está arriba
+  a la derecha y las acciones del paso se presentan separadas.
+- «Ir a Metas», «Ir a Rutinas» e «Ir a Horario» navegan únicamente a la sección.
+  Se destaca Crear meta, Nueva rutina o Añadir bloque cuando corresponda. El usuario
+  pulsa esos controles, rellena y guarda por su cuenta; no se invoca openGoal,
+  openRoutine u openEvent desde la guía ni se crean entidades automáticamente.
+- Los botones `?` reutilizan `helpBody` en esta misma ventana; no aparecen dos
+  tutoriales. Las instrucciones de fotografías se adaptan al modo real de la página.
+- Un cálculo acotado busca huecos alrededor del objetivo, navegación, botones de
+  cabecera, formulario, selector abierto e inspector. Recalcula con cambios de DOM,
+  scroll y tamaño. Puede estrecharse; si no cabe o hay confirmación se minimiza.
+  No se obliga a completar pasos ni se cierra un formulario para mostrar la guía.
+- Se puede minimizar, omitir y reabrir desde la ayuda del Planner. En móviles con
+  formulario abierto suele no existir espacio suficiente; se conserva el formulario.
+  La ventana puede ocupar superficies de consulta no protegidas: minimizarla deja
+  todo el espacio libre. No se promete detectar cada elemento arbitrario del DOM.
+
+Las preferencias de bienvenida mantienen la clave y el formato existentes
+(version1, step, open), aislados por proyecto/UID y dentro del alcance de eliminación.
+
+## Apariencia y legibilidad
+
+Antes del acceso permanece el selector de presentación. Una vez dentro, **Ajustes
+es la única fuente de apariencia**: cinco paletas y switch «Aplicar la paleta a toda
+la interfaz». Activado incluye fondos/paneles; desactivado usa superficies neutras
+con acentos de la paleta. Se conservan la paleta ya elegida y los fondos anteriores
+cuando no existe la preferencia nueva; no se resetea ningún ajuste existente.
+
+La clave nueva fullhouse-palette-surfaces-v1 utiliza plannerStorage: prefijo local
+por proyecto/UID o prefijo de preferencias de beta, ambos ya incluidos en
+recuperación/eliminación. No se guarda en Data ni en el respaldo. Si falla la escritura,
+se conserva el modo anterior y se informa, sin afirmar que quedó persistido.
+En el Planner público funciona con su almacenamiento local existente.
+
+Cuenta, guía y mensajes toman los colores del Planner; la consulta de confirmados
+puede recibir esa apariencia de la misma sesión sin escribir preferencias. Se ajustan
+acentos de contraste, texto secundario, bordes de controles y gráficos; sin cambiar
+valores, etiquetas de estados ni significados. Las pruebas miden pares representativos
+texto/superficie, secundario/superficie y botón/fondo: no es una auditoría WCAG completa.
+
+Presentación con aparición de tarjetas al entrar en pantalla, traslación/escala,
+fondo decorativo lento y movimiento visual de progreso ficticio. No cambian números
+ni estadísticas. CSS y IntersectionObserver nativos; contenido disponible sin animación,
+movimiento reducido estático y decoración detenida al abrir el Planner. Sin dependencias,
+fuentes externas, telemetría o cambios a informes/calendario/metas/rutinas generales.
+
+## Acceso y recuperación
+
+Se mantienen gestores de contraseñas, etiquetas, mostrar/ocultar y confirmación,
+longitud8–128 sin normalizar ni truncar. Firebase decide requisitos y resultados.
+SDK solicita español; pedir un correo no demuestra su entrega. No se enumeran cuentas
+ni se guardan contraseñas/códigos como borradores o logs. Códigos retirados de la URL,
+checkActionCode por tipo antes de aplicar y sin seguir continueUrl.
+
+Enlaces agotados ofrecen solicitar otro o volver al acceso, sin una comprobación
+redundante. Conexión/resultado desconocido permite reintentar sin afirmar que caducó.
+«Demasiados intentos. Espera unos minutos y vuelve a intentarlo» no promete un plazo
+exacto, no reintenta automáticamente ni elimina la restricción al cambiar de pantalla.
+No se añade cambio de dirección ni recoverEmail. Las tres vistas de correo son modelos,
+no correos enviados ni una promesa de que Firebase admita copiar todo su HTML.
+
+## Evidencia del propietario (separada de Codex)
+
+- Sobre500a0b026e71f986f7c090f2ece4ff3616050fbb: aceptación funcional favorable en
+  Windows, Node22.14.0 y Chrome de registro, acceso, bienvenida, Planner,
+  recuperación interactiva y tres correos. Sin recuento ni versión de Chrome.
+- Segunda aceptación sobre79451049198fb9cf46bd5d26c25321e8190b32d0: **10/14**
+  comprobaciones aprobadas y **lanzador de Windows funcionando**. Registro, acceso,
+  navegación, bienvenida, protección al salir y recuperación favorables. Observaciones
+  sobre animación, tipografía, espacio de formularios y demasiados intentos; nuevas
+  solicitudes de cuenta integrada, guía flotante y apariencia compartida.
+- No se atribuyen al propietario las comprobaciones restantes o las nuevas pruebas
+  de esta revisión. No acredita Firebase real, correo entregado o persistencia remota.
+  La aceptación visual de la distribución nueva sigue pendiente.
+
+## Verificaciones focalizadas de Codex
+
+- Node24.22.1: **49/49**, cero fallos/omisiones/TODO:18 onboarding/presentación,
+  8 Auth,4 Planner por cuenta,16 async-save y3 planes/build. Incluye geometría,
+  preferencias, fallo de capacidad, revocación de ámbito y consulta de solo lectura.
+- **194/194 regresiones públicas**, incluidas guardas históricas, guardado y límites
+  ya existentes. Las últimas modificaciones de marcado/CSS no cambian esos métodos.
+  No se declara BUG05 resuelto ni se retiran los seis TODO históricos de otras suites.
+- TypeScript/app.js sincronizados (`npm run check`), Auth y cliente remoto aprobados;
+  builds de demostración, Staging13 archivos y beta cerrada comprobados.
+- Chromium156.0.8078.79:1280×900,1440×900,1920×900 y390×844. Ventana completa
+  con guía abierta/cerrada; objetivos no cubiertos; navegación a secciones y uso manual
+  de botones; formulario/confirmación, cuenta/cierre protegido y ayuda contextual
+  realmente pulsable. Diez combinaciones por tamaño, contraste representativo,
+  persistencia al volver a la cuenta y separación; originales v1 intactos.
+  Movimiento normal/reducido, cambio de píxeles en animación sin cambiar contenido,
+  navegación offline y Planner público independiente con guardado/recarga.
+- Beta comercial simulada: tres perfiles1280/390, SDK Web/Planner reales, IndexedDB
+  nativo y **todo el tráfico interceptado**. Recuperación accesible con iframe inerte,
+  cuotas, conflicto, recibo/acuse perdido, Premium ficticio, restauración y descargas.
+  Consulta de confirmados y vuelta al candidato conservan contenido y uso.
+- Auth/Hosting emulados demo-fullhouse-auth: dos recorridos1280/390, registro,
+  verificación, código usado/de tipo incorrecto, contraseña nueva/anterior, red fallida,
+  borrador protegido y A/B. Preferencias de A se conservan tras recarga; B empieza
+  con sus ajustes independientes. Sin proyecto real ni entrega de correos.
+- Evidencia anterior de Codex conservada en el JSON:42/42 sobre500a0b0 y43/43 en
+  revisión7945104, con sus capturas/artefactos vinculados a esos commits, sin sumar
+  pasadas como casos únicos adicionales.
+
+```sh
+npm run check
+npm run check:auth
+npm run check:remote-client
+node --test tests/commercial-onboarding.test.cjs tests/auth-unit.test.cjs tests/auth-planner.test.cjs tests/async-save.test.cjs tests/private-beta-ops.test.cjs
+npm run test:regression
+FULLHOUSE_ONBOARDING_SCREENSHOTS=/tmp/fullhouse-onboarding-captures npm run test:onboarding:browser
+FULLHOUSE_ONBOARDING_BROWSER=1 node tests/browser/private-beta.cjs
+npm run test:auth:emulator
+```
+
+Sin suites generales, auditorías históricas, nuevas dependencias o servicios reales.
+Firefox, WebKit, teléfonos físicos y rendimiento móvil real no probados. El viewport
+móvil no acredita Android/iPhone. Caducidad y restricciones se ensayan sintéticamente,
+sin demostrar TTL ni tiempos reales de desbloqueo. Launcher sin cambios respecto
+al aceptado en Windows; Codex no ejecutó Windows nativo.
+
+## Distribución y aceptación breve
+
+[ZIP, capturas y huella del paquete](../examples/onboarding/README.md).
+Con Node22 o24 instalado en Windows: Extraer todo, entrar en la carpeta y abrir
+**Iniciar Fullhouse.cmd**. Mantener la consola abierta y visitar
+**http://127.0.0.1:5173/**. Alternativa en PowerShell: `node .\serve.cjs`.
+Ctrl+C detiene. No abrir index.html directamente; no requiere npm ni Internet.
+Usar solo direcciones @example.test y claves inventadas. Recargar pierde la demo.
+
+| Acción | Dónde mirar / resultado esperado | Qué comunicar |
+| --- | --- | --- |
+| Recorrer presentación y reducir movimiento en Windows | Tarjetas/fondo/progreso con movimiento discreto; versión estática legible con movimiento reducido | Ancho, preferencia y observación |
+| Registrar y simular verificación en controles de demo | Antes de verificar no hay Planner; después ocupa toda la ventana, sin barras comerciales | Resultado de ambas fases |
+| Abrir guía y pasar por Metas/Rutinas/Horario | Guía flotante, Anterior/Continuar estables, botón real destacado; no abre formulario sola | Sección y observación |
+| Abrir el formulario real, escribir y pulsar ? | Ayuda al lado si cabe; si no, minimizada. Borrador y confirmación accesibles | Ancho y resultado |
+| Abrir Mi cuenta y tratar de salir con formulario pendiente | Mensaje comprensible, salida bloqueada y borrador intacto. Descartar solo con consentimiento | Bloqueo/cancelación |
+| Mi cuenta → Apariencia y ajustes; probar cinco paletas con switch sí/no | Planner/guía/cuenta coordinados; sin selector externo. Volver a la misma cuenta conserva ajustes en la misma demo | Paletas y observación de contraste |
+| Abrir otra cuenta ficticia y volver | Preferencias y datos separados. Una recarga completa de la demo los descarta por diseño | Separación observada |
+| Escenario Demasiados intentos / enlace vencido | Mensaje breve sin éxito ficticio; solicitar otro enlace cuando esté agotado | Texto/acciones observados |
+
+Para construir desde código con Node24 y dependencias existentes, elegir carpeta
+nueva para conservar distribuciones previas:
 
 ```sh
 npm run build:onboarding -- --out /tmp/fullhouse-onboarding-review
 node scripts/serve-commercial-onboarding.cjs /tmp/fullhouse-onboarding-review
 ```
-
-Elegir una carpeta nueva: el constructor conserva las anteriores. Abrir
-`http://127.0.0.1:5173`; Ctrl+C detiene el servidor. No publicar este laboratorio.
-La distribución descargable también incluye `serve.cjs`, `LEEME.txt` e
-`Iniciar Fullhouse.cmd`, sin npm ni Internet (Node22/24).
-Los tres HTML de `emails/` se pueden abrir directamente como vistas previas.
-La aplicación navegable requiere el servidor loopback, no doble clic en index.html.
-
-### Windows
-
-1. Descargar el ZIP actualizado y elegir **Extraer todo**; entrar en la carpeta extraída.
-2. Con Node22 o24 instalado, abrir `Iniciar Fullhouse.cmd`. El lanzador usa únicamente
-   `node` y el `serve.cjs` incluido; no instala paquetes ni abre servicios externos.
-3. Mantener la consola abierta y visitar **http://127.0.0.1:5173/** en Chrome.
-4. Como alternativa, abrir PowerShell en esa carpeta y ejecutar `node .\serve.cjs`.
-   Ctrl+C detiene el servidor. Si el puerto está ocupado, detener la demostración
-   anterior; no abrir el HTML de la aplicación mediante doble clic.
-
-El propietario verificó la distribución anterior con PowerShell y Node22.14.0.
-El nuevo lanzador `.cmd` tiene comprobaciones de contenido automatizadas; su ejecución
-en Windows y la nueva distribución visual quedan pendientes de aceptación del propietario.
-
-### Aceptación breve del propietario
-
-Solo direcciones inventadas `@example.test` y contraseñas sin valor real.
-
-| Acción | Dónde mirar / resultado esperado | Qué comunicar |
-| --- | --- | --- |
-| Recorrer presentación en PC y ventana estrecha; elegir las cinco paletas | Mensaje, ejemplos y planes legibles; sin desplazamiento horizontal | Navegador/ancho y observación visual |
-| «Comenzar gratis», completar dos contraseñas diferentes y después iguales | Explicación del desacuerdo; después «Verifica tu correo», sin Planner | Mensajes y resultado, sin contraseña |
-| «Ya verifiqué» antes de simular el enlace | Sigue bloqueado | Bloqueo confirmado |
-| Abrir «Controles de demostración», simular enlace confirmado y volver a comprobar | Bienvenida opcional y Planner vacío para el registro nuevo | Bienvenida visible, sin contenido creado automáticamente |
-| Recorrer los cinco pasos en PC | Planner principal y guía lateral; Anterior/Continuar no saltan; Omitir arriba y acciones separadas | Ancho y observación visual |
-| Crear formulario de meta, escribir, abrir `?` y tratar de cerrar sesión | Una sola ayuda, formulario conservado y salida rechazada; descartar solo con confirmación | Resultado de ayuda y bloqueo |
-| En ventana estrecha, minimizar y reabrir guía; abrir formulario y confirmación | Formularios utilizables; confirmación accesible y guía apartada | Resultado y ancho |
-| Omitir/reabrir guía; salir y entrar como `a@example.test` | Cuenta de demostración existente, con datos ficticios; no abre bienvenida por falta de preferencia | Cuenta separada / guía opcional |
-| Escenarios «Fallo de conexión» y «Demasiados intentos»; volver a «Funcionamiento normal» explícitamente | Fallo simulado identificado, sin acceso ni envío falsamente confirmados | Estado observado |
-| Revisar enlace vencido y solicitar otro | Explicación breve, nuevo enlace/regreso; sin volver a comprobar el código agotado | Opciones observadas |
-| Consultar verificación, recuperación y aviso de cambio de correo | Vistas previas españolas, botones ilustrativos; no se entrega ningún correo | Claridad de los textos |
-
-La salida JSON de las pruebas automatizadas y el informe seguro existente de la
-beta contienen estados y resultados, no contraseñas, códigos, UID o contenido de
-respaldos. La demostración no certifica Auth, App Check o guardado de servidor.
 
 ## Configuración manual futura de correos
 
@@ -155,95 +232,20 @@ autorizar por separado la publicación del cliente:
    El aviso de cambio de correo es una **previsualización propuesta**, no una nueva
    operación de Fullhouse ni una notificación enviada en esta entrega.
 
-## Evidencia del propietario sobre 500a0b0
-
-Aceptación manual favorable de la **distribución local inicial** en Windows,
-Node22.14.0 y Chrome: registro, acceso, bienvenida, Planner, recuperación interactiva
-y los tres modelos de correo. El propietario señaló falta de altura útil, paneles
-apilados, textos pequeños y confusión en determinados errores; esta revisión responde
-a esas observaciones. No se proporcionó un recuento de casos ni versión de Chrome.
-Esta evidencia no acredita entrega de correo, Firebase real ni persistencia remota.
-La nueva presentación y el lanzador requieren una nueva aceptación visual.
-
-## Verificaciones focalizadas de Codex
-
-La evidencia inicial del commit500a0b0 se conserva a continuación; las siguientes
-son ejecuciones nuevas sobre la revisión de interfaz, no resultados del propietario:
-
-- Node24.22.1: **43/43**, sin fallos/omisiones/TODO:12 de onboarding (incluida
-  clasificación de enlaces),8 Auth,4 Planner por cuenta,16 async-save y3 planes/build.
-  TypeScript Auth/cliente remoto y construcciones cerradas aprobados.
-- Chromium156.0.8078.79: cuatro recorridos **1280×900,1440×900,1920×900,390×844**.
-  Cinco paletas, legibilidad, espacio del iframe, ausencia de desbordamiento horizontal
-  o desplazamiento vertical del contenedor exterior al usar el Planner, navegación
-  estable por los cinco pasos, teclado, ayuda única, borrador conservado, minimizar y
-  reabrir en móvil. Pruebas sintéticas de cierre/cambio protegido, separación de
-  cuentas y enlaces agotados, más dos escenarios de error transitorio/restricción.
-  Movimiento reducido y animación normal verificados. Ninguna petición Firebase real.
-- Repetidas las regresiones conectadas: **tres perfiles1280/390**, todo el tráfico
-  de servicios interceptado; las mismas comprobaciones de guardado, conflicto, cuota,
-  recibos, aislamiento, recuperación y descargas. El error de cuota sigue visible
-  aunque los detalles estén plegados. SDK Auth/Hosting emulados: **dos recorridos
-  1280/390 aprobados**, sin entrega real de correo ni proyecto real.
-- Las últimas modificaciones de texto/tamaño no alteran el puerto SDK ni la
-  persistencia; la pasada final de43 casos y los cuatro tamaños incluye esas
-  modificaciones. No se repiten suites generales ni auditorías no afectadas.
-- Capturas nuevas sintéticas en `examples/onboarding`; no se publica la captura
-  del navegador personal del propietario. El contenido de `fullhouse-v01`, su alias
-  y las preferencias del Planner permanecen separados.
-
-### Evidencia inicial conservada (500a0b0)
-
-- Node24.22.1: **42/42** —11 de onboarding,8 de aislamiento/errores Auth,4 de
-  Planner por cuenta,16 de guardado asíncrono y3 de controles/build de beta.
-  Sin fallos/omisiones/TODO. Las11 nuevas se repiten tras empaquetar el servidor
-  local para comprobar la distribución final; no son once casos adicionales.
-- TypeScript Auth y cliente remoto aprobados. Construcciones de demostración,
-  Staging cerrado sin configuración y variante beta cerrada aprobadas.
-- Chromium sintético: dos recorridos1440/390, cinco paletas, teclado, registro,
-  errores, verificación, contraseñas, bienvenida, aislamiento, espera de restauración
-  inicial de sesión y bloqueo de salida
-  con formulario pendiente. Sin llamadas reales. Capturas en `examples/onboarding`.
-- Variante comercial conectada: tres perfiles1280/390, SDK Web y Planner reales,
-  IndexedDB nativo y **todo el tráfico interceptado**; guardado, cuota, pérdida de
-  respuesta/recarga/recibo, aislamiento, Premium sintético, restauración, descargas,
-  comprobación segura y regreso de acciones. No demuestra servicios reales.
-- SDK Auth contra emuladores `demo-fullhouse-auth`: dos recorridos1280/390,
-  registro/verificación/aplicación, códigos usados y de otro tipo rechazados sin
-  consumir el restablecimiento, separación A/B, recarga, contraseña nueva/anterior,
-  red fallida y cierre con borrador protegido. Sin proyecto real ni entrega de correo.
-- El driver de beta esperaba el encabezado de informe anterior a PR52: se actualizó
-  al encabezado exacto actual, sin retirar las comprobaciones de CSP, fotos o datos.
-- Sin suites generales, auditorías de infraestructura, nuevas dependencias, cambios
-  de locks ni operaciones de servicios reales. Firefox, WebKit y teléfonos físicos
-  no probados; viewport móvil de Chromium no acredita Android/iPhone real.
-
-Comandos focalizados:
-
-```sh
-npm run check:auth
-npm run check:remote-client
-node --test tests/commercial-onboarding.test.cjs tests/auth-unit.test.cjs tests/auth-planner.test.cjs tests/async-save.test.cjs tests/private-beta-ops.test.cjs
-FULLHOUSE_ONBOARDING_SCREENSHOTS=/tmp/fullhouse-onboarding-captures npm run test:onboarding:browser
-FULLHOUSE_ONBOARDING_BROWSER=1 node tests/browser/private-beta.cjs
-npm run test:auth:emulator
-```
-
 ## Restricciones y siguiente paso
 
-Observación cerrada **remotev1-00014-vog**, identidades/precondiciones históricas,
-configuración desplegada, IAM y defaults de admisión/backend/cliente intactos.
-Ninguna nueva autorización, reset de uso, migración o pago. No se modifica
-`app.tsx`, `app.js`, Pages, reglas, contratos, dependencia o lockfile.
-Los seis archivos nuevos compartidos por la variante beta se incluyen en los
-controles del constructor de planes; esta revisión añade también `auth/workspace.ts`,
-dependencia compartida de preferencias, para que no escape a la aprobación por hash;
-cualquier plan futuro debe regenerarse y revisarse. No se reutilizan autorizaciones
-ni se ajustan identidades de releases cerradas para hacer coincidir código nuevo.
+Observación cerrada remotev1-00014-vog y precondiciones históricas intactas.
+Defaults de backend/cliente/admisión cerrados; datos, cuotas, recibos y uso sin cambios.
+No despliegues, IAM, pagos, importaciones, migraciones o operaciones Firebase reales.
 
-Pendientes: aceptación visual del propietario, configuración/entrega real de
-correos de esta interfaz, publicación y ensayo real autorizados por separado;
-privacidad/condiciones/contacto de soporte definitivos, pagos/suscripciones,
-custodia/costes,13 avisos moderados y pin tar, BUG05/seis TODO. No se declara la
-beta abierta ni el producto listo para cobrar. Una revisión aprobada permite
-preparar la publicación del cliente; no autoriza activar usuarios o backend.
+El propietario autorizó cambios acotados a app.tsx/app.js y estilos en esta revisión:
+solo presentación de cuenta, preferencias y puntos de guía. No se cambia Data,
+respaldos v1, motores históricos/calendario ni contratos de persistencia. Se añaden
+planner-chrome.ts y tour-position.ts al control de hashes; app.js, estilos y bootstrap
+ya estaban cubiertos. Todo plan futuro requiere regeneración/aprobación independiente;
+no se alteran hashes históricos ni se reutilizan autorizaciones.
+
+Pendientes: aceptación visual nueva, publicación/ensayo comercial autorizados por
+separado, configuración y entrega de correo reales, privacidad/condiciones/soporte,
+pagos/suscripciones, custodia/costes,13 moderados/pin tar y BUG05/seis TODO.
+No se autoriza la apertura a usuarios externos ni se declara listo para cobrar.

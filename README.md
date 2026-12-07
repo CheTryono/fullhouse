@@ -4,7 +4,9 @@
 
 ## Primera experiencia comercial en revisión
 
-Presentación, acceso en español y bienvenida opcional sobre los componentes
+Presentación, acceso en español y bienvenida flotante opcional. Cuenta y recuperación
+integradas en el Planner a ventana completa; apariencia unificada desde Ajustes,
+con cinco paletas y superficies completas o neutras. Reutiliza los componentes
 existentes. Staging sigue local por cuenta; la variante remota conserva controles
 cerrados y necesita autorización independiente. No activa pagos ni usuarios externos.
 [Demostración local, capturas y aceptación](examples/onboarding/README.md) ·

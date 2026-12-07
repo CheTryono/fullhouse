@@ -1,38 +1,42 @@
-## Primera experiencia comercial v1 · pruebas focalizadas tras revisión visual
+## Primera experiencia comercial v1 · cuenta, guía y apariencia integradas (PR53)
 
-- Node24.22.1:43/43, sin fallos/omisiones/TODO:12 de onboarding,
-  8 Auth unitarias,4 Planner por cuenta,16 de guardado asíncrono y3 de planes/build.
-  Se conserva la evidencia inicial42/42 de500a0b0 en la guía; no se suman ambas pasadas.
-- `npm run check:auth` y `npm run check:remote-client`: aprobados.
-- `npm run test:onboarding:browser`: cuatro vistas Chromium1280/1440/1920/390, cinco paletas,
-  navegación/teclado, registro/verificación simulados, contraseña/errores/enlaces,
-  guía lateral única y navegación estable, minimizar/reabrir móvil, ayuda contextual
-  con formulario, cuentas separadas, cierre/cambio protegido y originales v1 intactos.
-  Dos escenarios adicionales de errores transitorios/restricción, enlace agotado sin
-  comprobación redundante, preferencias de movimiento y restauración inicial de sesión.
-- `FULLHOUSE_ONBOARDING_BROWSER=1 node tests/browser/private-beta.cjs`: tres perfiles
-  con SDK Web/Planner reales, IndexedDB nativo y TODO el tráfico interceptado.
-  Guardado/recuperación/recibo/conflicto/cuotas/aislamiento, Premium sintético,
-  restauración/exportación y acciones de correo. Sin solicitudes a servicios reales.
-- `npm run test:auth:emulator`: dos recorridos1280/390 con SDK y emulador Auth
-  demo-fullhouse-auth. Registro, correo no verificado, verificación real del emulador,
-  códigos usados/tipo incorrecto rechazados sin consumir el restablecimiento,
-  contraseña nueva/anterior, red fallida, recarga, A/B y cierre con borrador protegido.
-  No entrega de correos ni App Check/infraestructura Firebase reales.
-- El driver conectado actualiza el encabezado exacto de informes a PR52; conserva
-  las comprobaciones de CSP/fotos y datos. El driver abre los nuevos detalles al
-  interactuar con recuperación; cuota/conflicto siguen visibles fuera del desplegable.
-  No se retiran pruebas de integridad.
-- Sin suites generales/auditorías no afectadas. Firefox/WebKit y teléfonos físicos
-  no probados. Errores de enlaces vencidos se simulan; no se acredita TTL real de
-  Firebase ni entrega de email. Datos/capturas completamente sintéticos.
+- Codex, Node24.22.1:49/49, sin fallos/omisiones/TODO:18 onboarding/presentación,
+  8 Auth,4 Planner por cuenta,16 async-save y3 controles/planes. Preferencias existentes,
+  fallo de almacenamiento, ámbito revocado, recuperación/eliminación y geometría.
+- 194/194 regresiones públicas. Se conservan los seis TODO históricos de otras suites
+  y BUG05; no se declara resuelto ni se retiran casos para aprobar esta entrega.
+- npm run check: TypeScript y app.js sincronizados; check:auth y check:remote-client
+  aprobados. Builds cerrados de demo, Staging13 archivos y beta comprobados.
+- test:onboarding:browser:1280×900/1440×900/1920×900/390×844, iframe a ventana
+  completa sin barras comerciales, guía flotante abierta/cerrada, controles reales
+  destacados y accionados manualmente, navegación, ayuda realmente pulsable junto
+  al formulario o minimizada cuando no cabe, confirmaciones y cierre protegido.
+  Diez combinaciones de apariencia por tamaño, contrastes representativos4.5:1,
+  preferencias y cuentas separadas, originales v1 intactos. Planner público sin cuenta
+  conserva guardado y recarga; movimiento normal/reducido y píxeles animados sin
+  alterar el contenido. Capturas sintéticas, sin solicitudes a Firebase real.
+- FULLHOUSE_ONBOARDING_BROWSER=1 node tests/browser/private-beta.cjs: tres perfiles,
+  SDK/Planner e IndexedDB nativos, todo el tráfico de servicios interceptado. Mantiene
+  acuse perdido/recarga/recibo, cuota/conflicto, aislamiento, Premium ficticio,
+  restauración y descargas. Recuperación con iframe inerte y consulta de confirmados
+  sin perder el candidato ni generar otra operación. No se relajan guardas.
+- test:auth:emulator: dos recorridos1280/390, demo-fullhouse-auth con SDK real,
+  Auth/Hosting emulados. Registro/verificación/código usado/tipo incorrecto,
+  contraseña anterior/nueva, red fallida, borrador protegido y A/B. Paleta y modo
+  de A conservados tras recarga; B empieza independiente. Sin entrega de correo
+  o proyecto real. Drivers adaptados a abrir Mi cuenta, sin clics forzados.
+- Evidencia del propietario separada: aceptación inicial favorable en Windows,
+  Node22.14.0/Chrome sobre500a0b0; segunda aceptación10/14 sobre7945104,
+  lanzador Windows funcionando y observaciones registradas. Revisión nueva pendiente.
+- Evidencia Codex anterior42/42 y43/43 conservada con sus commits en la guía/JSON;
+  no se suma cada repetición como prueba nueva. Sin suites generales ni auditorías
+  históricas repetidas. Firefox/WebKit/teléfonos físicos no probados; viewport móvil
+  no acredita un dispositivo real. Contraste parcial, no auditoría WCAG completa.
 
 [Guía y aceptación](../docs/COMMERCIAL_ONBOARDING.md) ·
-[Capturas y distribución local](../examples/onboarding/README.md).
-Backend observado00014-vog, defaults y controles de admisión intactos. Sin nuevas
-operaciones reales. Evidencia separada del propietario sobre500a0b0: Windows,
-Node22.14.0 y Chrome, aceptación funcional favorable de la distribución anterior.
-La presentación nueva y el lanzador .cmd quedan pendientes de aceptación visual.
+[ZIP y capturas](../examples/onboarding/README.md) ·
+[Resultados seguros](../docs/measurements/commercial-onboarding.json).
+Backend observado00014-vog, defaults y precondiciones históricas intactos.
 
 ## Informes personales v1 · pruebas focalizadas
 

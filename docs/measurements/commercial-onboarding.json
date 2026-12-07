@@ -52,7 +52,7 @@
     "activated": false,
     "iamChanged": false,
     "merged": false,
-    "ownerAcceptance": "initial local functional acceptance on 500a0b0; revised visual acceptance pending",
+    "ownerAcceptance": "initial functional favorable; second 10/14 on 7945104; integrated visual acceptance pending",
     "physicalDevices": false,
     "firefox": false,
     "webkit": false
@@ -139,7 +139,110 @@
       "files": 19,
       "bytes": 174470,
       "archiveReadBackMatchesBuild": true,
-      "windowsLauncherNativeExecution": "pending owner acceptance"
+      "windowsLauncherNativeExecution": "pending owner acceptance",
+      "commit": "79451049198fb9cf46bd5d26c25321e8190b32d0",
+      "historicalDownload": "https://raw.githubusercontent.com/CheTryono/fullhouse/79451049198fb9cf46bd5d26c25321e8190b32d0/examples/onboarding/Fullhouse-Onboarding-PR53.zip"
+    }
+  },
+  "ownerSecondAcceptance": {
+    "commit": "79451049198fb9cf46bd5d26c25321e8190b32d0",
+    "source": "owner report, not Codex executions",
+    "passed": 10,
+    "checked": 14,
+    "windowsLauncher": "accepted, unchanged in new distribution",
+    "favorableFlows": [
+      "registration",
+      "login",
+      "navigation",
+      "welcome",
+      "protected exit",
+      "recovery"
+    ],
+    "remainingObservations": [
+      "animation",
+      "typography",
+      "form space",
+      "too many attempts message"
+    ],
+    "newIntegratedExperience": "awaiting owner acceptance"
+  },
+  "integratedRefinement": {
+    "source": "Codex focused local/synthetic verification",
+    "implementationCheckpoint": "92824b61377d0e1279e5bb5bab9dea1f6a8cb955",
+    "node": "24.22.1",
+    "unit": {
+      "total": 49,
+      "passed": 49,
+      "failed": 0,
+      "skipped": 0,
+      "todo": 0,
+      "onboarding": 18,
+      "authUnit": 8,
+      "accountPlanner": 4,
+      "asyncSave": 16,
+      "betaPlanBuild": 3
+    },
+    "publicRegression": {
+      "passed": 194,
+      "failed": 0
+    },
+    "browser": "Chromium 156.0.8078.79",
+    "viewports": [
+      {
+        "width": 1280,
+        "height": 900
+      },
+      {
+        "width": 1440,
+        "height": 900
+      },
+      {
+        "width": 1920,
+        "height": 900
+      },
+      {
+        "width": 390,
+        "height": 844
+      }
+    ],
+    "appearanceCombinationsPerViewport": 10,
+    "representativeContrastMinimum": 4.5,
+    "completeAccessibilityAudit": false,
+    "fullViewport": true,
+    "floatingGuideTargetUncovered": true,
+    "manualPlannerControls": true,
+    "contextHelpClickableOrMinimized": true,
+    "pendingWorkGuards": true,
+    "reducedMotion": true,
+    "animationPixelsChangeWithoutChangingContent": true,
+    "publicLocalPlannerSaveAndReload": true,
+    "connectedMockProfiles": 3,
+    "confirmedConsultationPreservesCandidateAndUsage": true,
+    "nativeIndexedDB": true,
+    "serviceTraffic": "all intercepted in connected browser",
+    "authEmulator": {
+      "project": "demo-fullhouse-auth",
+      "profiles": 2,
+      "sdk": true,
+      "hosting": true,
+      "accountPaletteIsolatedAndReloaded": true,
+      "actualEmailDelivery": false
+    },
+    "realFirebase": false,
+    "deployed": false,
+    "activated": false,
+    "iamChanged": false,
+    "physicalDevices": false,
+    "firefox": false,
+    "webkit": false,
+    "ownerVisualAcceptance": "pending",
+    "distribution": {
+      "file": "examples/onboarding/Fullhouse-Onboarding-PR53.zip",
+      "sha256": "f74268fc7165d4944d613ca01c996ec30ff3b5732e51aa524dfebe69674c2b08",
+      "files": 19,
+      "bytes": 179405,
+      "readBackMatchesBuild": true,
+      "windowsLauncherMatchesOwnerAccepted7945104": true
     }
   }
 }
