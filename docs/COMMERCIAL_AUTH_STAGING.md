@@ -1,3 +1,10 @@
+> Ensayo actual sobre main d8823c8: seguir
+> [COMMERCIAL_REAL_AUTH_EMAIL_ACCEPTANCE.md](COMMERCIAL_REAL_AUTH_EMAIL_ACCEPTANCE.md).
+> Se conserva el proveedor integrado y el controlador **nativo**. La propuesta
+> histórica de URL propia del paso3 inferior no debe aplicarse a este ensayo;
+> primero inspeccionar el destino actual en Console y revisar cualquier diferencia.
+> No se han ejecutado envíos ni consultas Firebase reales en esta preparación.
+
 > Actualización de experiencia comercial desde185fc5d: el constructor usa
 > `commercial/index.html` y formularios compartidos de `auth/experience.ts`.
 > Conserva SDK, sesión por pestaña y separación local, sin conectar el backend.

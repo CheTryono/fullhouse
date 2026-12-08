@@ -1,3 +1,26 @@
+# Comercial · preparación de aceptación real de Auth y correos
+
+- Base main d8823c824184a6bc2532940f6dd2a864c8684e84 verificada (PR53 fusionada), rama
+  feat/commercial-real-auth-email-acceptance. SDK, formularios, sesiones, borradores,
+  aislamiento, código del Planner y backend intactos; sin dependencias nuevas.
+- Guía de plantillas españolas y textos ya aprobados: proveedor integrado, variables
+  oficiales, límites de edición en Console y distinción respecto a las vistas HTML.
+  URL de acción real aún sin inspeccionar: conservar controlador nativo; no cambiar
+  un destino personalizado sin revisar la diferencia y obtener autorización.
+- Inspector de artefacto exclusivamente offline: proyecto/app/dominio,13 archivos
+  públicos, ausencia de emulador configurado/endpoint remoto, defaults cerrados y
+  manifiesto con hash; no valida correo entregado, apiKey contra servicio o configuración real.
+- Codex Node24.22.1: check:auth y build configurado correctos;12/12 Auth existentes
+  y4/4 inspector. SDK/Auth/Hosting emulados de PR53 reutilizados, sin repetirlos.
+  Procedimiento posterior: dos correos, cuenta nueva MAIL-1 y buzón del propietario;
+  rechazo previo a verificación, contraseña anterior/nueva/enlace usado y mismo espacio.
+- Publicación solo Hosting, ensayo y configuración requieren consentimiento separado;
+  reversión de Hosting/plantillas descrita sin eliminar cuentas, datos ni tocar Functions.
+  Sin consultas Firebase reales, envíos, registros, despliegues, IAM o admisiones.
+- Backend observado remotev1-00014-vog, precondiciones/defaults cerrados y siete tareas
+  visuales aplazadas conservados. Continúan pendientes comerciales,13 moderados/pin tar,
+  BUG05 y seis TODO históricos. Guía: docs/COMMERCIAL_REAL_AUTH_EMAIL_ACCEPTANCE.md.
+
 # Comercial · PR53: cierre documental con mejoras aplazadas
 
 - Evidencia del propietario sobre `03b4dc6666a4c78f5dcc23aa835ed70a100f4a39`: **8/15**

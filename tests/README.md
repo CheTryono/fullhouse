@@ -1,3 +1,28 @@
+## Preparación real de Auth y correos · cliente sin cambios
+
+Base d8823c8, Node24.22.1. Codex ejecutó check:auth,12/12 pruebas Auth existentes
+(aislamiento/UID, bloqueo previo a verificación, sesiones/borradores/revocación) y
+4/4 del inspector de artefacto (proyecto/dominio/app/emulador, archivos privados,
+endpoint remoto, configuración no exclusiva de Hosting y defaults abiertos rechazados).
+Build local real configurado:13 recursos públicos de fullhouse-staging, sin conexión
+a remoteV1. La inspección no consulta servicios ni demuestra entrega o validez del
+controlador actual. Se conserva la evidencia emulada de PR53; no se repite.
+
+```sh
+npm run check:auth
+npm run test:auth
+node --test tests/commercial-auth-email.test.cjs
+npm run build:staging
+node scripts/check-auth-email-staging.cjs dist-staging
+```
+
+El build reemplaza dist-staging; conservar copias previas útiles antes. Sin envío,
+cuenta real nueva, publicación, Firebase real o modificaciones de IAM. Aceptación de
+buzón/plantillas/nativo y Hosting posterior pendiente del propietario, con permisos
+independientes. No se repitieron suites históricas ni se resolvieron los pendientes
+de diseño. [Procedimiento](../docs/COMMERCIAL_REAL_AUTH_EMAIL_ACCEPTANCE.md) ·
+[Resultado local](../docs/measurements/commercial-real-auth-email.json).
+
 ## Primera experiencia comercial v1 · cuenta, guía y apariencia integradas (PR53)
 
 Cierre exclusivamente documental sobre `03b4dc6666a4c78f5dcc23aa835ed70a100f4a39`: el

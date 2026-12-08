@@ -1,0 +1,134 @@
+{
+  "kind": "Codex-local-preparation-only",
+  "base": "d8823c824184a6bc2532940f6dd2a864c8684e84",
+  "branch": "feat/commercial-real-auth-email-acceptance",
+  "node": "24.22.1",
+  "sdk": "firebase 13.4.0",
+  "typescriptAuth": "passed",
+  "executedTests": {
+    "existingAuth": {
+      "total": 12,
+      "passed": 12,
+      "failed": 0,
+      "skipped": 0,
+      "todo": 0
+    },
+    "offlineArtifactInspector": {
+      "total": 4,
+      "passed": 4,
+      "failed": 0,
+      "skipped": 0,
+      "todo": 0
+    }
+  },
+  "configuredBuild": {
+    "mode": "offline-build-inspection",
+    "project": "fullhouse-staging",
+    "configured": true,
+    "emulatorConfigured": false,
+    "publicFiles": 13,
+    "remoteEndpointInArtifact": false,
+    "repositoryDefaultsClosed": true,
+    "realFirebaseInspected": false,
+    "apiKeyFidelityRequiresConsoleReview": true,
+    "currentActionHandler": "not-inspected",
+    "deliveryVerified": false,
+    "deploymentAuthorized": false,
+    "hostingConfigHash": "a2a389623ff9ea8503f29b03ccbb12079ae4573122765196178dfa686ee74d69",
+    "artifactHash": "a113e9d07545da39aad473ceb38ff39707e65a243313af7286981c881b72d5a9",
+    "manifest": [
+      {
+        "name": "app.js",
+        "bytes": 358645,
+        "sha256": "9e0db24abca6a66027b532b284029588ab788238642fe0689717ce99df27a34d"
+      },
+      {
+        "name": "auth.css",
+        "bytes": 20827,
+        "sha256": "fd244885858f40de4b0bad650bed6494c28f83140ab1ea8b2a67cf9fad42f36c"
+      },
+      {
+        "name": "auth.js",
+        "bytes": 184955,
+        "sha256": "2dbf2960e2b94de1c8ede8a078c9ec1511595384ac87f316ef1eb0acbf69aecd"
+      },
+      {
+        "name": "index.html",
+        "bytes": 9597,
+        "sha256": "11ad69c0fd458c95134c2e5293e0bdfb22c54306b492599ca61e495fed92ad18"
+      },
+      {
+        "name": "legacy-fragment.js",
+        "bytes": 56,
+        "sha256": "00635448fb31b950ff9608efa72dc6cdf7af1969478a024b5b93b6d1a6989b04"
+      },
+      {
+        "name": "logo.svg",
+        "bytes": 1683,
+        "sha256": "cc8f3225499fd10225094f9ba4933a6d28371a471773bfae93e8318e7f6ae3ca"
+      },
+      {
+        "name": "planner-bootstrap.js",
+        "bytes": 768,
+        "sha256": "d63df31020c10df0dbb12a8d56f765eaa8a1a6774743a73fc1f572927e1f22d8"
+      },
+      {
+        "name": "planner.html",
+        "bytes": 5746,
+        "sha256": "5407984bc708386f7953c355518b462512444f1c4fe28d30f2e0e569fe704a03"
+      },
+      {
+        "name": "runtime-config.js",
+        "bytes": 320,
+        "sha256": "5fe6dcf5a3c53e523f8bae3f0beee0bd6729655df2838aa4dcee5b78660f0df1"
+      },
+      {
+        "name": "styles.css",
+        "bytes": 137666,
+        "sha256": "59851612a998104c4dfd973a9e0bb46906e9af1aa842407fcd00e523da0ddbd8"
+      },
+      {
+        "name": "vendor/LICENCIA-Y-ATRIBUCION.txt",
+        "bytes": 1309,
+        "sha256": "f7e254c661eb3b592a46f075d0b4a5b7cf2a3d3e1465dc218a10ed8406b190b5"
+      },
+      {
+        "name": "vendor/react-dom.production.min.js",
+        "bytes": 99856,
+        "sha256": "e03adea1453937b72c2bf9ac1c1980a1f83e8bc5a5ebc35ccd1cab16a857e820"
+      },
+      {
+        "name": "vendor/react.production.min.js",
+        "bytes": 6240,
+        "sha256": "ff877caaf733bd43b2ea5ff08b7c24b28a886bfc24d85dfacea54a0f55b62925"
+      }
+    ]
+  },
+  "apiKeyMatchesOwnerPreviouslySuppliedPublicConfiguration": true,
+  "localConfigIgnoredByGit": true,
+  "sourceAuthAndPlannerChanges": false,
+  "reusedEvidence": {
+    "authEmulator": "PR53, two profiles with SDK/Auth/Hosting emulated; not rerun",
+    "onboardingAndPalettes": "PR53 evidence retained; deferred visual tasks remain open"
+  },
+  "manualConfiguration": {
+    "currentActionUrl": "not inspected; owner Console review required",
+    "senderAndTemplateEditability": "not inspected in the real Console",
+    "nativeHandlerRequiredForThisTrial": true,
+    "actualEmailDelivery": "not tested",
+    "newTrialAccountCreated": false,
+    "integratedProvider": "not inspected in the real Console"
+  },
+  "restrictions": {
+    "observedClosedRevision": "remotev1-00014-vog",
+    "realFirebaseRequests": false,
+    "emailsSent": false,
+    "deployed": false,
+    "iamChanged": false,
+    "admissionsOpened": false,
+    "externalUsersAuthorized": false,
+    "hostingPagesChanged": false,
+    "templatesChanged": false
+  },
+  "dependencies": "Unchanged; previous 13 moderate development advisories and temporary tar pin retained, no new audit."
+}
