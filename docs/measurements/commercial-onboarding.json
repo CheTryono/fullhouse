@@ -52,7 +52,7 @@
     "activated": false,
     "iamChanged": false,
     "merged": false,
-    "ownerAcceptance": "initial functional favorable; second 10/14 on 7945104; third 14/18 on 722aeaa; current visual acceptance pending",
+    "ownerAcceptance": "initial functional favorable; second 10/14 on 7945104; third 14/18 on 722aeaa; final 8/15 on 03b4dc6 with visual work deferred, owner accepts proceeding toward commercialization",
     "physicalDevices": false,
     "firefox": false,
     "webkit": false
@@ -1001,11 +1001,35 @@
       "windowsLauncherMatchesOwnerAccepted7945104": true,
       "extractedServerAndExactLocalhostHTML": true
     },
-    "ownerCurrentVisualAcceptance": "pending",
+    "ownerCurrentVisualAcceptance": "partial 8/15 on 03b4dc6; owner accepts proceeding with deferred improvements; remaining checks not approved",
     "realFirebase": false,
     "nativeWindowsLauncherExecution": false,
     "physicalDevices": false,
     "firefox": false,
-    "webkit": false
+    "webkit": false,
+    "rapidScrollEvidenceLimit": "Historical synthetic opacity assertion only; owner still observes momentary disappearance of Metas con dirección; defect unresolved"
+  },
+  "ownerFinalAcceptance": {
+    "source": "owner report; not Codex execution",
+    "commit": "03b4dc6666a4c78f5dcc23aa835ed70a100f4a39",
+    "passed": 8,
+    "checked": 15,
+    "remainingChecks": "not declared passed; individual results not provided",
+    "decision": "proceed toward commercialization with visual improvements deferred",
+    "deferredDesignAndFunctionality": [
+      "Hacer más notoria la transición de entrada al Planner e incorporar una pantalla de carga agradable.",
+      "Mejorar los tamaños y las familias tipográficas.",
+      "Utilizar las tonalidades actuales del modo completo como modalidad predeterminada y aplicar fondos de colores sólidos al activar «Aplicar a toda la interfaz».",
+      "Mencionar Mi cuenta al final de la guía introductoria.",
+      "Rediseñar visualmente Mi cuenta.",
+      "Retirar los accesos mediante iconos de ajustes dentro de las ventanas de edición, preservando las protecciones y las vías necesarias de recuperación.",
+      "Corregir la desaparición momentánea de la tarjeta «Metas con dirección» durante el desplazamiento rápido."
+    ],
+    "flickerResolved": false,
+    "externalUsersAuthorized": false,
+    "newTestBuildOrRemoteExecutions": false,
+    "demoAndScreenshotsRebuilt": false,
+    "prDraft": true,
+    "observedClosedRevision": "remotev1-00014-vog"
   }
 }

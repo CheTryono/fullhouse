@@ -16,7 +16,13 @@ En Windows, con Node22 o24 instalado:
 
 El propietario aprobó el lanzador de7945104 (sin cambios en esta distribución) y
 10/14 comprobaciones de esa revisión. Su tercera aceptación, sobre722aeaa, fue14/18;
-se conserva separada de las pruebas de Codex. Esta revisión espera nueva aceptación visual.
+se conserva separada de las pruebas de Codex. Sobre `03b4dc6666a4c78f5dcc23aa835ed70a100f4a39`,
+el propietario informa **8/15 aprobadas** y acepta avanzar hacia la comercialización
+aplazando las mejoras visuales. Los casos restantes no están declarados aprobados.
+Sigue pendiente la desaparición momentánea de «Metas con dirección» al desplazarse
+rápido. [Diseño y funcionalidades aplazados](../../docs/COMMERCIAL_ONBOARDING.md#diseño-y-funcionalidades-pendientes-aplazados-por-el-propietario).
+
+El ZIP y las capturas de03b4dc6 se conservan sin reconstruir en este cierre documental.
 
 | Vista | Escritorio | Ventana móvil |
 | --- | --- | --- |

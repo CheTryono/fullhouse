@@ -2,7 +2,9 @@
 
 Base185fc5ddbf23361ba52c348473aba5b07a69d3e6; rama
 `feat/commercial-onboarding-v1`. Revisión de722aeaa: bienvenida central, nueve áreas de guía, cuenta organizada
-y superficies efectivas. PR en borrador, nueva aceptación visual pendiente.
+y superficies efectivas. Cierre documental sobre `03b4dc6666a4c78f5dcc23aa835ed70a100f4a39`: aceptación
+parcial **8/15** del propietario, con mejoras aplazadas. PR en borrador, lista para su
+revisión/fusión por el propietario; sin merge ni activaciones realizados.
 
 ## Variantes y límites
 
@@ -118,8 +120,11 @@ texto/superficie, secundario/superficie y botón/fondo: no es una auditoría WCA
 Presentación con traslación/escala al entrar las tarjetas en pantalla,
 fondo decorativo lento y movimiento visual de progreso ficticio. No cambian números
 ni estadísticas. CSS y IntersectionObserver nativos; contenido disponible sin animación,
-movimiento reducido estático y decoración detenida al abrir el Planner. Las tarjetas
-reveladas conservan visibilidad y no vuelven a reducir opacidad al desplazarse rápido.
+movimiento reducido estático y decoración detenida al abrir el Planner. Las
+comprobaciones sintéticas anteriores observaron tarjetas reveladas con opacidad
+conservada. **El propietario sigue observando la desaparición momentánea de «Metas
+con dirección» al desplazarse rápido; no se declara resuelta.** Aquellas comprobaciones
+no cubren completamente las condiciones de su observación.
 La entrada al Planner tiene una transición breve, desactivada con movimiento reducido.
 La navegación superior usa tipografía de sistema más legible (17 px escritorio,
 16 px móvil). Sin dependencias,
@@ -155,11 +160,33 @@ no correos enviados ni una promesa de que Firebase admita copiar todo su HTML.
   central, Cuenta, recorrido por áreas, ayuda dentro de formularios y fondos de paleta;
   observó favorablemente el bloqueo de Cuenta durante determinadas ediciones. No se
   inventa el resultado individual de los cuatro casos restantes ni su causa.
-- No se atribuyen al propietario las comprobaciones restantes o las nuevas pruebas
-  de esta revisión. No acredita Firebase real, correo entregado o persistencia remota.
-  La aceptación visual de la distribución nueva sigue pendiente.
+- Cierre sobre `03b4dc6666a4c78f5dcc23aa835ed70a100f4a39`: **8/15** comprobaciones
+  aprobadas, según el propietario. Acepta continuar hacia la comercialización
+  aplazando mejoras visuales; los casos restantes no se presentan como aprobados.
+  No se dispone del desglose individual para atribuirles otro resultado. El parpadeo
+  de «Metas con dirección» sigue abierto.
+- Esta aceptación es evidencia del propietario, no una ejecución de Codex; tampoco
+  acredita Firebase real, correo entregado o persistencia remota nuevos.
 
-## Verificaciones focalizadas de Codex
+## Diseño y funcionalidades pendientes, aplazados por el propietario
+
+- Hacer más notoria la transición de entrada al Planner e incorporar una pantalla de carga agradable.
+- Mejorar los tamaños y las familias tipográficas.
+- Utilizar las tonalidades actuales del modo completo como modalidad predeterminada y aplicar fondos de colores sólidos al activar «Aplicar a toda la interfaz».
+- Mencionar Mi cuenta al final de la guía introductoria.
+- Rediseñar visualmente Mi cuenta.
+- Retirar los accesos mediante iconos de ajustes dentro de las ventanas de edición, preservando las protecciones y las vías necesarias de recuperación.
+- Corregir la desaparición momentánea de la tarjeta «Metas con dirección» durante el desplazamiento rápido.
+
+Son trabajo futuro, no correcciones incluidas en este cierre. Se conserva el
+comportamiento actual de paletas, guía y accesos hasta una implementación posterior.
+La aceptación parcial permite continuar la preparación comercial; no autoriza
+admitir usuarios externos, cobrar, desplegar ni activar el backend.
+
+## Verificaciones focalizadas de Codex (evidencia anterior)
+
+No se repitieron pruebas, compilaciones, auditorías ni ensayos en este cierre. Los
+resultados siguientes pertenecen a la implementación anterior, conservada sin cambios.
 
 - Node24.22.1: **52/52**, cero fallos/omisiones/TODO:21 onboarding/presentación,
   8 Auth,4 Planner por cuenta,16 async-save y3 planes/build. Incluye geometría,
@@ -179,7 +206,8 @@ no correos enviados ni una promesa de que Firebase admita copiar todo su HTML.
   exactamente), contraste representativo,
   persistencia al volver a la cuenta y separación; originales v1 intactos.
   Movimiento normal/reducido, cambio de píxeles en animación sin cambiar contenido,
-  desplazamiento rápido sin ocultación de tarjetas y entrada animada al Planner;
+  comprobaciones de opacidad durante desplazamiento rápido y entrada animada al Planner;
+  no demuestran resuelto el parpadeo observado después por el propietario;
   navegación offline y Planner público independiente con guardado/recarga.
 - Beta comercial simulada: tres perfiles1280/390, SDK Web/Planner reales, IndexedDB
   nativo y **todo el tráfico interceptado**. Recuperación accesible con iframe inerte,
@@ -281,7 +309,7 @@ planner-chrome.ts y tour-position.ts al control de hashes; app.js, estilos y boo
 ya estaban cubiertos. Los cambios posteriores también invalidan planes futuros hasta regeneración/aprobación independiente;
 no se alteran hashes históricos ni se reutilizan autorizaciones.
 
-Pendientes: aceptación visual nueva, publicación/ensayo comercial autorizados por
-separado, configuración y entrega de correo reales, privacidad/condiciones/soporte,
+Pendientes: diseño y funcionalidades aplazados arriba, publicación/ensayo comercial
+autorizados por separado, configuración y entrega de correo reales, privacidad/condiciones/soporte,
 pagos/suscripciones, custodia/costes,13 moderados/pin tar y BUG05/seis TODO.
 No se autoriza la apertura a usuarios externos ni se declara listo para cobrar.

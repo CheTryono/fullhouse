@@ -32,7 +32,7 @@ No es un compromiso de fechas ni autorización de despliegue.
 | ✅ | Aceptación de eliminación sintética E — PR50 fusionada | Propietario: emuladores2/2 Node24.22.1 sobre81371c3; cliente15eec4e confirmó informe en error/sin Planner, cancelación y positivo. Local:0 registros de trabajo/epoch1/alcance completo en fullhouse-private-beta-v1. Remoto v3:4 objetos/2741 B/17 documentos/0 globales adicionales; solicitud vigente/toolHash original/fases consentidas, verificación0 objetos/0 documentos/Auth ausente/protegidos intactos, prueba mínima/tombstone. Hosting13 restaurado/comparado y cinco grants retirados/verificados; roles/identidad conservados/runtime sin cambios. Backend cerrado00012 intacto. Evidencia del propietario, sin ejecuciones nuevas de Codex; límites legales/custodia/proveedor/costes y externos bloqueados. docs/COMMERCIAL_ACCOUNT_ERASURE.md |
 | ✅ | Guardado continuo del Planner v1 — PR51, ensayo cerrado; pendiente revisión/fusión | Propietario sobre57f4259: Cloud Shell16/16 Node24.22.1, D exclusiva sin readmisiones/reset, red lenta sin bloqueo y persistencia tras recarga. Chrome offline no acreditó desconexión; desconexión física sí dejó candidato durable. Candidato inmutable/cola/huella/recuperación/sync y conflicto entre pestañas con dos exportaciones verificados, primera rama reconciliada. Informe confirmed/saved/asyncSaves:true/durable/hasPending:false. Cierre de controles false/admitted:4/uso conservado; rollback e inspección con siete controles, nueva observación00014-vog/ad46, Hosting comparado byte a byte y grant temporal de listado retirado. Evidencia del propietario separada de pruebas Codex; pines00012 intactos, detalle visual «Protegiendo» pendiente, sin externos autorizados. docs/COMMERCIAL_ASYNC_SAVE.md |
 | ✅ | Archivo personal e informes históricos v1 — PR52 fusionada; aceptación del propietario conservada | Evidencia del propietario: 10/10 sobre6a5cfbd y aceptación visual final 7/7 sobre eadebcb73d1e4bceb091885a62a18952c4cfc091: lenguaje natural, espacio en PC, barra lateral, cinco temas, impresión blanca/con tema y controles offline. Márgenes negros de impresión a color aceptados; mejora estética aplazada. Pruebas previas de Codex25/25 Node24/22 y Chromium ocho vistas conservadas, sin repetirlas. Cierre solo documental, PR en borrador sin merge; backend observado00014/defaults cerrados intactos. docs/COMMERCIAL_HISTORY_REPORT.md |
-| 🔄 | Primera experiencia comercial v1 — PR53 en borrador, nueva aceptación pendiente | Propietario: aceptación inicial favorable,10/14 sobre7945104 (launcher Windows) y14/18 sobre722aeaa. Revisión: bienvenida central solo para registro explícito, nueve áreas, ayudas en formularios accesibles, cuenta organizada y fondos/paneles efectivos en cinco paletas. Codex52/52 focalizadas y194/194 regresiones; Chromium cuatro tamaños/diez combinaciones, beta simulada tres perfiles y Auth emulado dos. ZIP/capturas renovados, launcher intacto. Contratos/defaults/observación00014 sin cambios; sin operaciones reales. docs/COMMERCIAL_ONBOARDING.md |
+| 🔄 | Primera experiencia comercial v1 — PR53 con cierre documental, en borrador para revisión/fusión del propietario | Propietario sobre03b4dc6666a4c78f5dcc23aa835ed70a100f4a39:8/15 aprobadas; acepta avanzar hacia la comercialización aplazando mejoras, sin aprobar los casos restantes. Se conservan las aceptaciones anteriores y las pruebas previas de Codex52/52,194/194, Chromium, beta simulada y Auth emulado; no repetidas en este cierre. «Metas con dirección» sigue con desaparición momentánea observada; no resuelta. Siete tareas pendientes en el apartado de diseño siguiente. ZIP/capturas sin reconstruir, backend00014/defaults cerrados intactos. docs/COMMERCIAL_ONBOARDING.md |
 | 🔄 | Consulta y UX del Planner | Confirmados separados de candidato y eliminación local por cuenta preservados; PR49 corrige inventario/errores/procesamiento. Guardado continuo probado por el propietario en D; pendiente alinear el detalle «Protegiendo cambios» con IndexedDB durante desconexión, consulta de actividades pasadas, mejora estética aplazada de márgenes de impresión a color (informes PR52 ya aceptados), correo en español e información del plan sin duplicados |
 | ⬜ | Beta comercial limitada con usuarios externos | Ensayos PR47/49/50/51 cerrados; eliminación sintética E verificada en su alcance, sin autorizar externos. Pendientes privacidad/condiciones/plazos legales, retención/capacidad/custodia, soporte/costes y publicación aprobada. 13 moderados dev/pin tar, BUG05/seis TODO y pagos/suscripciones siguen pendientes |
 | 🔄 | Revisión precomercial de dependencias | Propietario comunicó19 raíz/1 backend. Codex npm11:32→13 moderados dev; omit-dev5→0 y backend6→0. Cross-spawn/websocket-driver/uuid corregidos, tar7 no afectado fijado temporalmente; sin downgrade Tools. Propietario confirmó base inicial ad46e174/00006-pex7/7 y cierres posteriores 00008-mex y 00010-nav 7/7 con el mismo código, comunicados por el propietario. Precondiciones de código 00006 intactas. Restan OpenTelemetry/glob/minimatch y pin temporal tar7.5.21. Sin auditoría nueva en este cierre. docs/COMMERCIAL_DEPENDENCY_REVIEW.md |
@@ -42,6 +42,27 @@ No es un compromiso de fechas ni autorización de despliegue.
 
 B.3c.1 permanece pausada en feature/history-scoped-events-shift-v2, commit 773c2d2.
 No se utiliza como base comercial y no se autoriza B.3c.2/B.4/4C.
+
+## Diseño y funcionalidades aplazados tras la aceptación parcial de PR53
+
+El propietario acepta continuar hacia la comercialización sobre
+`03b4dc6666a4c78f5dcc23aa835ed70a100f4a39`, con **8/15 comprobaciones aprobadas**.
+Los casos restantes no se presentan como aprobados. Estas tareas quedan para
+entregas posteriores; este cierre no cambia su implementación ni autoriza publicación,
+activaciones o usuarios externos.
+
+| Estado | Tarea pendiente |
+| --- | --- |
+| ⬜ | Hacer más notoria la transición de entrada al Planner e incorporar una pantalla de carga agradable. |
+| ⬜ | Mejorar los tamaños y las familias tipográficas. |
+| ⬜ | Utilizar las tonalidades actuales del modo completo como modalidad predeterminada y aplicar fondos de colores sólidos al activar «Aplicar a toda la interfaz». |
+| ⬜ | Mencionar Mi cuenta al final de la guía introductoria. |
+| ⬜ | Rediseñar visualmente Mi cuenta. |
+| ⬜ | Retirar los accesos mediante iconos de ajustes dentro de las ventanas de edición, preservando las protecciones y las vías necesarias de recuperación. |
+| ⬜ | Corregir la desaparición momentánea de la tarjeta «Metas con dirección» durante el desplazamiento rápido. |
+
+El parpadeo de «Metas con dirección» permanece abierto. Las pruebas sintéticas
+anteriores no acreditan su resolución en las condiciones observadas por el propietario.
 
 ## Etapa A · desarrollo seguro
 

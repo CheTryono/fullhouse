@@ -1,5 +1,11 @@
 ## Primera experiencia comercial v1 · cuenta, guía y apariencia integradas (PR53)
 
+Cierre exclusivamente documental sobre `03b4dc6666a4c78f5dcc23aa835ed70a100f4a39`: el
+propietario informa **8/15 aprobadas** y acepta avanzar con mejoras aplazadas. Los
+casos restantes no se declaran aprobados. Las ejecuciones siguientes son anteriores;
+no se repitieron pruebas ni compilaciones. El parpadeo de «Metas con dirección»
+permanece pendiente: las aserciones sintéticas de opacidad no prueban su resolución.
+
 - Codex, Node24.22.1:52/52, sin fallos/omisiones/TODO:21 onboarding/presentación,
   8 Auth,4 Planner por cuenta,16 async-save y3 controles/planes. Preferencias existentes,
   fallo de almacenamiento, ámbito revocado, recuperación/eliminación y geometría.
@@ -17,7 +23,8 @@
   píxel PNG de fondo sin sombras; contrastes representativos4.5:1,
   preferencias y cuentas separadas, originales v1 intactos. Planner público sin cuenta
   conserva guardado y recarga; movimiento normal/reducido y píxeles animados sin
-  alterar el contenido, scroll rápido con tarjetas visibles y transición al Planner.
+  alterar el contenido, aserciones acotadas de opacidad al desplazar y transición al
+  Planner. No es una comprobación completa del parpadeo observado por el propietario.
   Capturas sintéticas, sin solicitudes a Firebase real.
 - FULLHOUSE_ONBOARDING_BROWSER=1 node tests/browser/private-beta.cjs: tres perfiles,
   SDK/Planner e IndexedDB nativos, todo el tráfico de servicios interceptado. Mantiene
@@ -33,7 +40,8 @@
 - Evidencia del propietario separada: aceptación inicial favorable en Windows,
   Node22.14.0/Chrome sobre500a0b0; segunda aceptación10/14 sobre7945104,
   lanzador Windows funcionando; tercera aceptación14/18 sobre722aeaa y observaciones
-  registradas. Revisión nueva pendiente.
+  registradas. Cierre sobre03b4dc6:8/15 y mejoras aplazadas; sin declarar aprobados
+  los casos restantes. [Tareas pendientes](../ROADMAP.md#diseño-y-funcionalidades-aplazados-tras-la-aceptación-parcial-de-pr53).
 - Evidencia Codex anterior42/42,43/43 y49/49 conservada con sus commits en la guía/JSON;
   no se suma cada repetición como prueba nueva. Sin suites generales ni auditorías
   históricas repetidas. Firefox/WebKit/teléfonos físicos no probados; viewport móvil

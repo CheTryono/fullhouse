@@ -1,3 +1,20 @@
+# Comercial · PR53: cierre documental con mejoras aplazadas
+
+- Evidencia del propietario sobre `03b4dc6666a4c78f5dcc23aa835ed70a100f4a39`: **8/15**
+  comprobaciones aprobadas. Acepta continuar hacia la comercialización y aplaza las
+  mejoras visuales restantes; no se declaran aprobados los otros casos. Evidencia
+  separada de las pruebas previas de Codex y de las aceptaciones funcional/10/14/14/18.
+- Roadmap conserva siete tareas: transición/carga, tipografías, tonalidades actuales
+  como modalidad predeterminada y fondos sólidos al activar el switch, Mi cuenta al
+  final de la guía, rediseño de Cuenta, retirada de iconos de ajustes en editores con
+  guardas/recuperación preservadas y desaparición de «Metas con dirección» al desplazar.
+  El parpadeo no está resuelto ni se considera aprobado por las pruebas sintéticas.
+- Únicamente documentación y descripción de la PR; sin pruebas nuevas, compilación,
+  reconstrucción de ZIP/capturas o cambios de código. PR en borrador, preparada para
+  revisión/fusión del propietario; sin merge realizado ni autorización de usuarios externos.
+- Backend observado `remotev1-00014-vog`, defaults, precondiciones históricas, datos,
+  dependencias e infraestructura intactos. Sin despliegues, activaciones, IAM u operaciones reales.
+
 # Comercial · PR53: revisión de bienvenida, ayudas y superficies
 
 - Evidencia del propietario sobre722aeaa:14/18 aprobadas; se conserva por separado
@@ -13,8 +30,10 @@
 - Mi cuenta organiza acceso, preferencias y recuperación; X, Escape o clic exterior
   cierran solo la presentación. Editor pendiente bloqueado; candidato de sincronización
   con formulario cerrado conserva la confirmación de salida y su paquete durable.
-- Tarjetas siempre visibles tras revelarse, navegación superior más legible y transición
-  breve al Planner, con movimiento reducido estático. Sin recursos externos nuevos.
+- Las comprobaciones sintéticas de visibilidad de tarjetas pasaron; no demostraron
+  la resolución del parpadeo de «Metas con dirección» observado después por el propietario.
+  Navegación superior más legible y transición breve al Planner, con movimiento reducido
+  estático. Sin recursos externos nuevos.
 - Paletas: se reproduce fondo principal transparente y tonos claros poco distintos con
   tarjetas blancas. El modo completo ahora pinta fondos/paneles distinguibles; el neutro
   conserva acentos. Colores calculados y píxeles renderizados comprobados en cinco paletas.
