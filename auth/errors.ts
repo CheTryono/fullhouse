@@ -8,7 +8,7 @@ export function authError(error: unknown): string {
     'auth/email-already-in-use':'No pudimos crear la cuenta. Prueba iniciar sesión o recuperar el acceso.',
     'auth/weak-password':'La contraseña no cumple los requisitos del proyecto. Usa al menos ocho caracteres.',
     'auth/password-does-not-meet-requirements':'La contraseña no cumple la política de seguridad del proyecto.',
-    'auth/too-many-requests':'Hubo demasiados intentos. Espera un momento antes de volver a intentar.',
+    'auth/too-many-requests':'Demasiados intentos. Espera unos minutos y vuelve a intentarlo.',
     'auth/network-request-failed':'No pudimos conectar. Revisa tu conexión y vuelve a intentar.',
     'auth/user-disabled':'No se pudo abrir esta cuenta. Contacta con soporte.',
     'auth/expired-action-code':'El enlace venció. Solicita uno nuevo.',

@@ -23,6 +23,7 @@ const colorOptions = ['#a26cf4', '#ed6dba', '#f7a853', '#39c8ab', '#54a9f4', '#e
 const ADVANCED_STORE = 'fullhouse-advanced-v08';
 const DURATION_STORE = 'fullhouse-duration-display-v07';
 const THEME_STORE = 'fullhouse-theme-v02';
+const PALETTE_SURFACES_STORE = 'fullhouse-palette-surfaces-v1';
 const LAYOUT_STORE = 'fullhouse-modal-layout-v02';
 const GUIDE_STORE = 'fullhouse-onboarding-v03'; // Mantener para no reiniciar guías ya finalizadas.
 function getPreference(name) { try {
@@ -777,7 +778,10 @@ function Icon({ name, size = 19 }) { return React.createElement("span", { classN
 function Btn({ children, onClick, kind = '', tiny = false, disabled = false, type = 'button', title }) { return React.createElement("button", { className: `btn ${kind} ${tiny ? 'tiny' : ''}`, onClick: onClick, type: type, disabled: disabled, title: title }, children); }
 class Planner extends React.Component {
     constructor(props) {
+        var _a, _b;
         super(props);
+        // Presentation-only account bridge; absent in the public local Planner.
+        this.commercialUI = null;
         this.noteDrafts = new Map();
         this.clockTimer = null;
         this.audioCtx = null;
@@ -804,6 +808,13 @@ class Planner extends React.Component {
         this.syncModalState = () => { document.body.style.overflow = this.state.pending && !this.state.confirmDialog ? '' : this.state.confirmDialog || this.state.modal || (this.state.guideOpen && this.state.guideStep === 0) ? 'hidden' : ''; };
         this.resizeTextareas = () => { document.querySelectorAll('.modal-body textarea').forEach(fitArea); };
         this.setTheme = (theme) => { putPreference(THEME_STORE, theme); this.setState({ theme }); };
+        this.setPaletteAll = (paletteAll) => { try {
+            plannerStorage.setItem(PALETTE_SURFACES_STORE, paletteAll ? 'on' : 'off');
+            this.setState({ paletteAll });
+        }
+        catch {
+            this.notice('No pudimos guardar esta preferencia. La apariencia anterior se conserva.');
+        } };
         this.changeDurationDisplay = (durationDisplay) => { putPreference(DURATION_STORE, durationDisplay); this.setState({ durationDisplay }); };
         this.dur = (m) => durationText(m, this.state.durationDisplay);
         this.playCheckSound = () => { var _a; if (!this.state.soundsOn || ((_a = accountWorkspace === null || accountWorkspace === void 0 ? void 0 : accountWorkspace.persistence) === null || _a === void 0 ? void 0 : _a.hasPending()))
@@ -2155,8 +2166,8 @@ class Planner extends React.Component {
                     React.createElement(NoteEditor, { ...this.noteProps(e, date, s.id), key: e.id + '-' + date + '-' + s.id, label: 'Nota de ' + (s.title || 'este paso'), value: ((_d = log.stepNotes) === null || _d === void 0 ? void 0 : _d[s.id]) || '', carry: upcomingNote(this.state.data, e, date, s.id), onSave: text => this.saveOccurrenceNote(e, date, text, s.id) })),
                 s.children && s.children.length > 0 && (!manual || !!chosen) && this.renderCheckSteps(s.children, e, date, log, allocation, level + 1));
         }));
-        const d = today(), initial = load();
-        this.state = { pending: null, recovery: initial.recovery, clockMinutes: clockNow(), expandedTodayId: '', scheduleFocusId: '', sleepStart: getPreference(SLEEP_START_STORE) || '23:00', sleepHours: safeSleepHours(Number(getPreference(SLEEP_HOURS_STORE)) || 8), soundsOn: getPreference(SOUND_STORE) !== 'off', dragOverCardId: '', confirmDialog: null, durationDisplay: getPreference(DURATION_STORE) === 'minutes' ? 'minutes' : 'hours', returnToSchedule: false, scheduleContextNote: '', data: initial.data, page: 'inicio', selectedDate: d, month: firstMonth(d), modal: null, goalDraft: gDraft(), routineDraft: rDraft(), eventDraft: eDraft(d), activeEventId: '', detailPath: [], progressValue: '', progressNote: '', progressStatus: 'pending', progressGoalId: '', toast: '', theme: (themeOptions.some(x => x.id === getPreference(THEME_STORE)) ? getPreference(THEME_STORE) : 'aurora'), modalLayout: getPreference(LAYOUT_STORE) === 'horizontal' ? 'horizontal' : 'vertical', guideOpen: !initial.recovery && getPreference(GUIDE_STORE) !== 'yes', guideStep: 0, guideGoalId: '', guideEventId: '', helpTopic: '', helpOpen: false, areaFilter: 'all', goalView: 'cards', mapGrouping: 'structure', colorEditorOpen: false, hexDraft: colorOptions[0], draggedStepId: '', dragTargetId: '', draggedCardType: '', draggedCardId: '', datePickerMonth: firstMonth(d), calendarDetailOpen: false, advancedOpen: getPreference(ADVANCED_STORE) === 'yes', expandedGoalPick: [], helpX: null, helpY: null, reviewDraft: '', evidenceCaption: '' };
+        const d = today(), initial = load(), appearance = (_a = accountWorkspace === null || accountWorkspace === void 0 ? void 0 : accountWorkspace.presentation) === null || _a === void 0 ? void 0 : _a.appearance;
+        this.state = { pending: null, recovery: initial.recovery, clockMinutes: clockNow(), expandedTodayId: '', scheduleFocusId: '', sleepStart: getPreference(SLEEP_START_STORE) || '23:00', sleepHours: safeSleepHours(Number(getPreference(SLEEP_HOURS_STORE)) || 8), soundsOn: getPreference(SOUND_STORE) !== 'off', dragOverCardId: '', confirmDialog: null, durationDisplay: getPreference(DURATION_STORE) === 'minutes' ? 'minutes' : 'hours', returnToSchedule: false, scheduleContextNote: '', data: initial.data, page: 'inicio', selectedDate: d, month: firstMonth(d), modal: null, goalDraft: gDraft(), routineDraft: rDraft(), eventDraft: eDraft(d), activeEventId: '', detailPath: [], progressValue: '', progressNote: '', progressStatus: 'pending', progressGoalId: '', toast: '', paletteAll: getPreference(PALETTE_SURFACES_STORE) ? getPreference(PALETTE_SURFACES_STORE) !== 'off' : (_b = appearance === null || appearance === void 0 ? void 0 : appearance.paletteAll) !== null && _b !== void 0 ? _b : true, theme: (themeOptions.some(x => x.id === getPreference(THEME_STORE)) ? getPreference(THEME_STORE) : themeOptions.some(x => x.id === (appearance === null || appearance === void 0 ? void 0 : appearance.theme)) ? appearance.theme : 'aurora'), modalLayout: getPreference(LAYOUT_STORE) === 'horizontal' ? 'horizontal' : 'vertical', guideOpen: !initial.recovery && getPreference(GUIDE_STORE) !== 'yes', guideStep: 0, guideGoalId: '', guideEventId: '', helpTopic: '', helpOpen: false, areaFilter: 'all', goalView: 'cards', mapGrouping: 'structure', colorEditorOpen: false, hexDraft: colorOptions[0], draggedStepId: '', dragTargetId: '', draggedCardType: '', draggedCardId: '', datePickerMonth: firstMonth(d), calendarDetailOpen: false, advancedOpen: getPreference(ADVANCED_STORE) === 'yes', expandedGoalPick: [], helpX: null, helpY: null, reviewDraft: '', evidenceCaption: '' };
     }
     componentDidMount() { this.syncModalState(); document.addEventListener('keydown', this.globalKeydown); window.addEventListener('beforeunload', this.beforeUnload); this.resizeTextareas(); this.clockTimer = setInterval(() => this.setState({ clockMinutes: clockNow() }), 30000); }
     componentDidUpdate(_, prev) {
@@ -2181,7 +2192,7 @@ class Planner extends React.Component {
         const pending = this.state.pending;
         if (!pending)
             return null;
-        return React.createElement("div", { className: 'app-shell', "data-theme": this.state.theme, style: { display: 'block' } },
+        return React.createElement("div", { className: 'app-shell', "data-theme": this.state.theme, "data-surfaces": this.state.paletteAll ? 'full' : 'neutral', style: { display: 'block' } },
             React.createElement("main", { className: 'content', style: { maxWidth: 800, margin: '0 auto' } },
                 React.createElement("section", { className: 'panel', role: 'alert', "aria-labelledby": 'pending-title' },
                     React.createElement("h1", { id: 'pending-title' }, "Cambios pendientes de guardar"),
@@ -2199,7 +2210,7 @@ class Planner extends React.Component {
         const recovery = this.state.recovery;
         if (!recovery)
             return null;
-        return React.createElement("div", { className: 'app-shell', "data-theme": this.state.theme, style: { display: 'block' } },
+        return React.createElement("div", { className: 'app-shell', "data-theme": this.state.theme, "data-surfaces": this.state.paletteAll ? 'full' : 'neutral', style: { display: 'block' } },
             React.createElement("main", { className: 'content', style: { maxWidth: 800, margin: '0 auto' } },
                 React.createElement("section", { className: 'panel', role: 'alert', "aria-labelledby": 'recovery-title' },
                     React.createElement("h1", { id: 'recovery-title' }, "Tu informaci\u00F3n est\u00E1 protegida"),
@@ -2221,28 +2232,33 @@ class Planner extends React.Component {
                         React.createElement("div", { className: "brand-name" }, "FULLHOUSE"),
                         React.createElement("div", { className: "brand-sub" }, "Tu espacio, completo"))),
                 React.createElement("div", { className: 'side-section' }, "Uso y seguimiento"),
-                React.createElement("nav", null, links.slice(0, 3).map(l => React.createElement("button", { key: l.id, className: `nav-item ${this.state.page === l.id ? 'active' : ''}`, onClick: () => this.route(l.id) },
+                React.createElement("nav", null, links.slice(0, 3).map(l => React.createElement("button", { key: l.id, "data-guide-nav": l.id, className: `nav-item ${this.state.page === l.id ? 'active' : ''}`, onClick: () => this.route(l.id) },
                     React.createElement(Icon, { name: l.icon }),
                     l.label))),
                 React.createElement("div", { className: 'side-section' }, "Planificar y editar"),
-                React.createElement("nav", null, links.slice(3, 6).map(l => React.createElement("button", { key: l.id, className: `nav-item ${this.state.page === l.id ? 'active' : ''}`, onClick: () => this.route(l.id) },
+                React.createElement("nav", null, links.slice(3, 6).map(l => React.createElement("button", { key: l.id, "data-guide-nav": l.id, className: `nav-item ${this.state.page === l.id ? 'active' : ''}`, onClick: () => this.route(l.id) },
                     React.createElement(Icon, { name: l.icon }),
                     l.label))),
                 React.createElement("div", { className: 'side-section' }, "Analizar y personalizar"),
-                React.createElement("nav", null, links.slice(6).map(l => React.createElement("button", { key: l.id, className: `nav-item ${this.state.page === l.id ? 'active' : ''}`, onClick: () => this.route(l.id) },
+                React.createElement("nav", null, links.slice(6).map(l => React.createElement("button", { key: l.id, "data-guide-nav": l.id, className: `nav-item ${this.state.page === l.id ? 'active' : ''}`, onClick: () => this.route(l.id) },
                     React.createElement(Icon, { name: l.icon }),
                     l.label))),
                 React.createElement("div", { className: "sidebar-bottom" },
                     React.createElement("button", { className: "nav-item nav-help", onClick: this.openGuide },
                         React.createElement(Icon, { name: "help" }),
                         " Gu\u00EDa paso a paso"),
-                    React.createElement("div", { className: "profile-mini" },
-                        React.createElement("div", { className: "avatar" }, "\u2726"),
+                    this.commercialUI ? React.createElement("button", { className: 'profile-mini account-profile', onClick: this.commercialUI.openAccount, "aria-label": 'Abrir mi cuenta' },
+                        React.createElement("div", { className: 'avatar' }, "\u2726"),
                         React.createElement("div", null,
-                            React.createElement("div", { className: "profile-name" }, "Mi espacio privado"),
-                            React.createElement("div", { className: "profile-meta" }, "Fullhouse \u00B7 0.9"))),
-                    React.createElement("small", null, "Organiza \u00B7 Act\u00FAa \u00B7 Progresa. Los datos se guardan en este navegador."))),
-            React.createElement("nav", { className: "mobile-nav", "aria-label": "Navegaci\u00F3n m\u00F3vil" }, links.filter(l => l.id !== 'ajustes' && l.id !== 'calendario' && l.id !== 'inicio').map(l => React.createElement("button", { key: l.id, className: `mobile-item ${this.state.page === l.id ? 'active' : ''}`, onClick: () => this.route(l.id) },
+                            React.createElement("div", { className: 'profile-name' }, "Mi cuenta"),
+                            React.createElement("div", { className: 'profile-meta' }, "Acceso, guardado y recuperaci\u00F3n"))) : React.createElement(React.Fragment, null,
+                        React.createElement("div", { className: "profile-mini" },
+                            React.createElement("div", { className: "avatar" }, "\u2726"),
+                            React.createElement("div", null,
+                                React.createElement("div", { className: "profile-name" }, "Mi espacio privado"),
+                                React.createElement("div", { className: "profile-meta" }, "Fullhouse \u00B7 0.9"))),
+                        React.createElement("small", null, "Organiza \u00B7 Act\u00FAa \u00B7 Progresa. Los datos se guardan en este navegador.")))),
+            React.createElement("nav", { className: "mobile-nav", "aria-label": "Navegaci\u00F3n m\u00F3vil" }, links.filter(l => l.id !== 'ajustes' && l.id !== 'calendario' && l.id !== 'inicio').map(l => React.createElement("button", { key: l.id, "data-guide-nav": l.id, className: `mobile-item ${this.state.page === l.id ? 'active' : ''}`, onClick: () => this.route(l.id) },
                 React.createElement(Icon, { name: l.icon }),
                 l.label.replace('Mis ', '')))));
     }
@@ -3272,6 +3288,11 @@ class Planner extends React.Component {
                     React.createElement("h2", null, "Paletas de colores"),
                     this.hint('ajustes')),
                 React.createElement("p", null, "Elige la atm\u00F3sfera que m\u00E1s te guste. La paleta \u00ABAurora\u00BB es la predeterminada."),
+                React.createElement("label", { className: 'palette-switch' },
+                    React.createElement("input", { type: 'checkbox', role: 'switch', checked: this.state.paletteAll, onChange: e => this.setPaletteAll(e.target.checked) }),
+                    React.createElement("span", null,
+                        "Aplicar la paleta a toda la interfaz",
+                        React.createElement("small", null, "Incluye fondos y paneles. Desact\u00EDvalo para usar superficies neutras."))),
                 React.createElement("div", { className: "theme-grid" }, themeOptions.map(t => React.createElement("button", { key: t.id, className: 'theme-tile ' + (this.state.theme === t.id ? 'chosen' : ''), onClick: () => this.setTheme(t.id) },
                     React.createElement("div", { className: "theme-bubbles" }, t.colors.map((c, i) => React.createElement("span", { key: i, style: { background: c } }))),
                     React.createElement("strong", null, t.name),
@@ -3373,6 +3394,8 @@ class Planner extends React.Component {
                         React.createElement("div", { className: "eyebrow" }, "FULLHOUSE \u00B7 DETALLES"),
                         React.createElement("h2", { className: "modal-title" }, title)),
                     React.createElement("div", { className: "modal-header-actions" },
+                        this.commercialUI && React.createElement("button", { className: 'icon-btn', onClick: this.commercialUI.openAccount, disabled: this.hasUnsavedChanges(), "aria-label": 'Abrir mi cuenta desde el formulario', title: this.hasUnsavedChanges() ? 'Guarda o cierra el formulario antes de abrir Mi cuenta.' : 'Mi cuenta' },
+                            React.createElement(Icon, { name: 'settings', size: 17 })),
                         ['goal', 'routine', 'event'].includes(modal) && React.createElement("button", { type: 'button', className: 'advanced-toggle ' + (this.state.advancedOpen ? 'active' : ''), onClick: this.toggleAdvanced, title: 'Mostrar u ocultar opciones avanzadas' }, this.state.advancedOpen ? '− Avanzado' : '+ Avanzado'),
                         React.createElement("button", { className: 'icon-btn', title: 'Ayuda sobre esta ventana', "aria-label": 'Ayuda sobre esta ventana', onClick: () => this.openHelp(modal === 'goal' ? 'metas' : modal === 'routine' ? 'rutinas' : modal === 'event' ? 'calendario' : 'horario') },
                             React.createElement(Icon, { name: 'help', size: 18 })),
@@ -3944,12 +3967,14 @@ class Planner extends React.Component {
                 log.completed && React.createElement("span", { className: "small-tag" }, "Actividad completada")));
     }
     render() {
+        if (!this.commercialUI && (accountWorkspace === null || accountWorkspace === void 0 ? void 0 : accountWorkspace.presentation))
+            this.commercialUI = accountWorkspace.presentation;
         if (this.state.recovery)
             return this.renderRecovery();
         if (this.state.pending)
             return this.renderPending();
         const title = { hoy: 'Mi día', inicio: 'Inicio', metas: 'Metas', rutinas: 'Rutinas', horario: 'Horario', calendario: 'Calendario', progreso: 'Progreso', ajustes: 'Ajustes' };
-        return React.createElement("div", { className: "app-shell", "data-theme": this.state.theme },
+        return React.createElement("div", { className: "app-shell", "data-theme": this.state.theme, "data-surfaces": this.state.paletteAll ? 'full' : 'neutral' },
             this.renderSidebar(),
             React.createElement("main", { className: "main" },
                 React.createElement("header", { className: "topbar" },
@@ -3959,7 +3984,7 @@ class Planner extends React.Component {
                         React.createElement("span", null, "/"),
                         React.createElement("strong", null, title[this.state.page])),
                     React.createElement("div", { className: "top-right" },
-                        React.createElement("span", { className: "pill" },
+                        this.commercialUI ? React.createElement("button", { className: 'pill commercial-save-button ' + (this.commercialUI.needsAttention ? 'attention' : ''), onClick: this.commercialUI.openAccount, "aria-label": 'Cuenta y estado de guardado', title: this.commercialUI.summary }, this.commercialUI.summary) : React.createElement("span", { className: "pill" },
                             React.createElement("span", { className: "dot" }),
                             " Datos locales"),
                         React.createElement("button", { className: "icon-btn guide-top-button", onClick: this.openGuide, title: "Gu\u00EDa de inicio", "aria-label": "Abrir gu\u00EDa de inicio" },

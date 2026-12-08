@@ -1,0 +1,1035 @@
+{
+  "kind": "codex-local-focused-verification",
+  "base": "185fc5ddbf23361ba52c348473aba5b07a69d3e6",
+  "node": "24.22.1",
+  "unit": {
+    "total": 42,
+    "passed": 42,
+    "failed": 0,
+    "skipped": 0,
+    "todo": 0,
+    "newOnboarding": 11,
+    "authUnit": 8,
+    "accountPlanner": 4,
+    "asyncSave": 16,
+    "betaPlanBuild": 3
+  },
+  "demoBrowser": {
+    "widths": [
+      1440,
+      390
+    ],
+    "profiles": 2,
+    "initialSessionRestorationGated": true,
+    "remoteCalls": false
+  },
+  "connectedBrowser": {
+    "profiles": 3,
+    "widths": [
+      1280,
+      390
+    ],
+    "network": "all service traffic intercepted",
+    "nativeIndexedDB": true,
+    "realServices": false
+  },
+  "authEmulator": {
+    "project": "demo-fullhouse-auth",
+    "profiles": 2,
+    "widths": [
+      1280,
+      390
+    ],
+    "realSDK": true,
+    "usedCodeRejected": true,
+    "wrongTypeRejectedWithoutConsumption": true,
+    "realEmailDelivery": false,
+    "realServices": false
+  },
+  "restrictions": {
+    "observedClosedRevision": "remotev1-00014-vog",
+    "deployed": false,
+    "activated": false,
+    "iamChanged": false,
+    "merged": false,
+    "ownerAcceptance": "initial functional favorable; second 10/14 on 7945104; third 14/18 on 722aeaa; final 8/15 on 03b4dc6 with visual work deferred, owner accepts proceeding toward commercialization",
+    "physicalDevices": false,
+    "firefox": false,
+    "webkit": false
+  },
+  "ownerEvidence": {
+    "commit": "500a0b026e71f986f7c090f2ece4ff3616050fbb",
+    "source": "owner report, separate from Codex executions",
+    "os": "Windows",
+    "node": "22.14.0",
+    "browser": "Chrome, version not provided",
+    "functionalAcceptance": "favorable",
+    "flows": [
+      "registration",
+      "login",
+      "welcome",
+      "Planner",
+      "interactive recovery",
+      "three email previews"
+    ],
+    "realFirebaseVerified": false,
+    "revisedVisualAndWindowsLauncherAcceptance": "pending"
+  },
+  "refinement": {
+    "source": "Codex focused local executions",
+    "node": "24.22.1",
+    "unit": {
+      "total": 43,
+      "passed": 43,
+      "failed": 0,
+      "skipped": 0,
+      "todo": 0,
+      "onboarding": 12,
+      "authUnit": 8,
+      "accountPlanner": 4,
+      "asyncSave": 16,
+      "betaPlanBuild": 3
+    },
+    "typescript": [
+      "Auth passed",
+      "remote client passed"
+    ],
+    "browser": "Chromium 156.0.8078.79",
+    "viewports": [
+      {
+        "width": 1280,
+        "height": 900
+      },
+      {
+        "width": 1440,
+        "height": 900
+      },
+      {
+        "width": 1920,
+        "height": 900
+      },
+      {
+        "width": 390,
+        "height": 844
+      }
+    ],
+    "actionErrorFixtures": 2,
+    "checks": [
+      "sidebar and main Planner",
+      "stable guide navigation",
+      "single contextual help",
+      "mobile minimize and reopen",
+      "protected pending work and account switch",
+      "five palettes",
+      "reduced motion",
+      "exhausted action code classification",
+      "legacy v1 data unchanged"
+    ],
+    "connectedMockProfiles": 3,
+    "authEmulatorProfiles": 2,
+    "emulatorProject": "demo-fullhouse-auth",
+    "realServiceCalls": false,
+    "nativeWindowsLauncherExecution": false,
+    "physicalDevices": false,
+    "firefox": false,
+    "webkit": false,
+    "distribution": {
+      "file": "examples/onboarding/Fullhouse-Onboarding-PR53.zip",
+      "sha256": "cd7a455bbda2de6ae93e4efd07c89149a945a7691842fbb95055a42f4877054d",
+      "files": 19,
+      "bytes": 174470,
+      "archiveReadBackMatchesBuild": true,
+      "windowsLauncherNativeExecution": "pending owner acceptance",
+      "commit": "79451049198fb9cf46bd5d26c25321e8190b32d0",
+      "historicalDownload": "https://raw.githubusercontent.com/CheTryono/fullhouse/79451049198fb9cf46bd5d26c25321e8190b32d0/examples/onboarding/Fullhouse-Onboarding-PR53.zip"
+    }
+  },
+  "ownerSecondAcceptance": {
+    "commit": "79451049198fb9cf46bd5d26c25321e8190b32d0",
+    "source": "owner report, not Codex executions",
+    "passed": 10,
+    "checked": 14,
+    "windowsLauncher": "accepted, unchanged in new distribution",
+    "favorableFlows": [
+      "registration",
+      "login",
+      "navigation",
+      "welcome",
+      "protected exit",
+      "recovery"
+    ],
+    "remainingObservations": [
+      "animation",
+      "typography",
+      "form space",
+      "too many attempts message"
+    ],
+    "newIntegratedExperience": "awaiting owner acceptance"
+  },
+  "integratedRefinement": {
+    "source": "Codex focused local/synthetic verification",
+    "implementationCheckpoint": "92824b61377d0e1279e5bb5bab9dea1f6a8cb955",
+    "node": "24.22.1",
+    "unit": {
+      "total": 49,
+      "passed": 49,
+      "failed": 0,
+      "skipped": 0,
+      "todo": 0,
+      "onboarding": 18,
+      "authUnit": 8,
+      "accountPlanner": 4,
+      "asyncSave": 16,
+      "betaPlanBuild": 3
+    },
+    "publicRegression": {
+      "passed": 194,
+      "failed": 0
+    },
+    "browser": "Chromium 156.0.8078.79",
+    "viewports": [
+      {
+        "width": 1280,
+        "height": 900
+      },
+      {
+        "width": 1440,
+        "height": 900
+      },
+      {
+        "width": 1920,
+        "height": 900
+      },
+      {
+        "width": 390,
+        "height": 844
+      }
+    ],
+    "appearanceCombinationsPerViewport": 10,
+    "representativeContrastMinimum": 4.5,
+    "completeAccessibilityAudit": false,
+    "fullViewport": true,
+    "floatingGuideTargetUncovered": true,
+    "manualPlannerControls": true,
+    "contextHelpClickableOrMinimized": true,
+    "pendingWorkGuards": true,
+    "reducedMotion": true,
+    "animationPixelsChangeWithoutChangingContent": true,
+    "publicLocalPlannerSaveAndReload": true,
+    "connectedMockProfiles": 3,
+    "confirmedConsultationPreservesCandidateAndUsage": true,
+    "nativeIndexedDB": true,
+    "serviceTraffic": "all intercepted in connected browser",
+    "authEmulator": {
+      "project": "demo-fullhouse-auth",
+      "profiles": 2,
+      "sdk": true,
+      "hosting": true,
+      "accountPaletteIsolatedAndReloaded": true,
+      "actualEmailDelivery": false
+    },
+    "realFirebase": false,
+    "deployed": false,
+    "activated": false,
+    "iamChanged": false,
+    "physicalDevices": false,
+    "firefox": false,
+    "webkit": false,
+    "ownerVisualAcceptance": "pending",
+    "distribution": {
+      "file": "examples/onboarding/Fullhouse-Onboarding-PR53.zip",
+      "sha256": "f74268fc7165d4944d613ca01c996ec30ff3b5732e51aa524dfebe69674c2b08",
+      "files": 19,
+      "bytes": 179405,
+      "readBackMatchesBuild": true,
+      "windowsLauncherMatchesOwnerAccepted7945104": true
+    }
+  },
+  "ownerThirdAcceptance": {
+    "source": "owner report, separate from Codex executions",
+    "revisionReference": "722aeaa675fbed1a3e1d3df027e143ec511a5fb4",
+    "passed": 14,
+    "checked": 18,
+    "individualRemainingResults": "not provided; not inferred",
+    "favorableObservation": "Account remains inaccessible during certain unfinished edits",
+    "followup": "typography, animations, first welcome, account, nine areas, contextual help and visibly painted surfaces",
+    "currentRevisionAcceptance": "pending"
+  },
+  "polishRefinement": {
+    "source": "Codex focused local and synthetic executions",
+    "implementationCheckpoint": "d1efa292f1094c61bcad6328b32950fe2cd2b5d2",
+    "node": "24.22.1",
+    "unit": {
+      "total": 52,
+      "passed": 52,
+      "failed": 0,
+      "skipped": 0,
+      "todo": 0,
+      "onboarding": 21,
+      "authUnit": 8,
+      "accountPlanner": 4,
+      "asyncSave": 16,
+      "betaPlanBuild": 3
+    },
+    "publicRegression": {
+      "passed": 194,
+      "failed": 0
+    },
+    "typescript": [
+      "app.js matches app.tsx",
+      "Auth passed",
+      "remote client passed"
+    ],
+    "browser": "Chromium 156.0.8078.79",
+    "browserResult": {
+      "status": "onboarding-refinement-browser-passed",
+      "results": [
+        {
+          "width": 1280,
+          "height": 900,
+          "fullViewport": true,
+          "floating": true,
+          "appearanceCombinations": 10,
+          "mobileMinimize": false,
+          "firstWelcome": true,
+          "tourSteps": 9,
+          "accountDismissal": true,
+          "paintedSurfaces": true,
+          "stableNavigation": true,
+          "contextHelpSingle": true,
+          "pendingProtected": true,
+          "realRequests": false
+        },
+        {
+          "width": 1440,
+          "height": 900,
+          "fullViewport": true,
+          "floating": true,
+          "appearanceCombinations": 10,
+          "mobileMinimize": false,
+          "firstWelcome": true,
+          "tourSteps": 9,
+          "accountDismissal": true,
+          "paintedSurfaces": true,
+          "stableNavigation": true,
+          "contextHelpSingle": true,
+          "pendingProtected": true,
+          "realRequests": false
+        },
+        {
+          "width": 1920,
+          "height": 900,
+          "fullViewport": true,
+          "floating": true,
+          "appearanceCombinations": 10,
+          "mobileMinimize": false,
+          "firstWelcome": true,
+          "tourSteps": 9,
+          "accountDismissal": true,
+          "paintedSurfaces": true,
+          "stableNavigation": true,
+          "contextHelpSingle": true,
+          "pendingProtected": true,
+          "realRequests": false
+        },
+        {
+          "width": 390,
+          "height": 844,
+          "fullViewport": true,
+          "floating": true,
+          "appearanceCombinations": 10,
+          "mobileMinimize": true,
+          "firstWelcome": true,
+          "tourSteps": 9,
+          "accountDismissal": true,
+          "paintedSurfaces": true,
+          "stableNavigation": true,
+          "contextHelpSingle": true,
+          "pendingProtected": true,
+          "realRequests": false
+        }
+      ],
+      "actionFixtures": 2,
+      "initialSessionRestorationGated": true,
+      "motionPreferences": true,
+      "paintedSurfaces": [
+        {
+          "width": 1280,
+          "theme": "aurora",
+          "modes": [
+            {
+              "all": false,
+              "background": "rgb(245, 246, 248)",
+              "panel": "rgb(255, 255, 255)",
+              "x": 1268,
+              "y": 88,
+              "pixel": [
+                245,
+                246,
+                248
+              ]
+            },
+            {
+              "all": true,
+              "background": "rgb(233, 223, 251)",
+              "panel": "rgb(249, 245, 255)",
+              "x": 1268,
+              "y": 88,
+              "pixel": [
+                233,
+                223,
+                251
+              ]
+            }
+          ]
+        },
+        {
+          "width": 1280,
+          "theme": "ocean",
+          "modes": [
+            {
+              "all": false,
+              "background": "rgb(245, 246, 248)",
+              "panel": "rgb(255, 255, 255)",
+              "x": 1268,
+              "y": 88,
+              "pixel": [
+                245,
+                246,
+                248
+              ]
+            },
+            {
+              "all": true,
+              "background": "rgb(217, 237, 248)",
+              "panel": "rgb(242, 250, 255)",
+              "x": 1268,
+              "y": 88,
+              "pixel": [
+                217,
+                237,
+                248
+              ]
+            }
+          ]
+        },
+        {
+          "width": 1280,
+          "theme": "sunset",
+          "modes": [
+            {
+              "all": false,
+              "background": "rgb(245, 246, 248)",
+              "panel": "rgb(255, 255, 255)",
+              "x": 1268,
+              "y": 88,
+              "pixel": [
+                245,
+                246,
+                248
+              ]
+            },
+            {
+              "all": true,
+              "background": "rgb(250, 225, 220)",
+              "panel": "rgb(255, 246, 241)",
+              "x": 1268,
+              "y": 88,
+              "pixel": [
+                250,
+                225,
+                220
+              ]
+            }
+          ]
+        },
+        {
+          "width": 1280,
+          "theme": "forest",
+          "modes": [
+            {
+              "all": false,
+              "background": "rgb(245, 246, 248)",
+              "panel": "rgb(255, 255, 255)",
+              "x": 1268,
+              "y": 88,
+              "pixel": [
+                245,
+                246,
+                248
+              ]
+            },
+            {
+              "all": true,
+              "background": "rgb(221, 239, 226)",
+              "panel": "rgb(242, 250, 244)",
+              "x": 1268,
+              "y": 88,
+              "pixel": [
+                221,
+                239,
+                226
+              ]
+            }
+          ]
+        },
+        {
+          "width": 1280,
+          "theme": "midnight",
+          "modes": [
+            {
+              "all": false,
+              "background": "rgb(245, 246, 248)",
+              "panel": "rgb(255, 255, 255)",
+              "x": 1268,
+              "y": 88,
+              "pixel": [
+                245,
+                246,
+                248
+              ]
+            },
+            {
+              "all": true,
+              "background": "rgb(21, 19, 42)",
+              "panel": "rgb(38, 34, 62)",
+              "x": 1268,
+              "y": 88,
+              "pixel": [
+                21,
+                19,
+                42
+              ]
+            }
+          ]
+        },
+        {
+          "width": 1440,
+          "theme": "aurora",
+          "modes": [
+            {
+              "all": false,
+              "background": "rgb(245, 246, 248)",
+              "panel": "rgb(255, 255, 255)",
+              "x": 1428,
+              "y": 88,
+              "pixel": [
+                245,
+                246,
+                248
+              ]
+            },
+            {
+              "all": true,
+              "background": "rgb(233, 223, 251)",
+              "panel": "rgb(249, 245, 255)",
+              "x": 1428,
+              "y": 88,
+              "pixel": [
+                233,
+                223,
+                251
+              ]
+            }
+          ]
+        },
+        {
+          "width": 1440,
+          "theme": "ocean",
+          "modes": [
+            {
+              "all": false,
+              "background": "rgb(245, 246, 248)",
+              "panel": "rgb(255, 255, 255)",
+              "x": 1428,
+              "y": 88,
+              "pixel": [
+                245,
+                246,
+                248
+              ]
+            },
+            {
+              "all": true,
+              "background": "rgb(217, 237, 248)",
+              "panel": "rgb(242, 250, 255)",
+              "x": 1428,
+              "y": 88,
+              "pixel": [
+                217,
+                237,
+                248
+              ]
+            }
+          ]
+        },
+        {
+          "width": 1440,
+          "theme": "sunset",
+          "modes": [
+            {
+              "all": false,
+              "background": "rgb(245, 246, 248)",
+              "panel": "rgb(255, 255, 255)",
+              "x": 1428,
+              "y": 88,
+              "pixel": [
+                245,
+                246,
+                248
+              ]
+            },
+            {
+              "all": true,
+              "background": "rgb(250, 225, 220)",
+              "panel": "rgb(255, 246, 241)",
+              "x": 1428,
+              "y": 88,
+              "pixel": [
+                250,
+                225,
+                220
+              ]
+            }
+          ]
+        },
+        {
+          "width": 1440,
+          "theme": "forest",
+          "modes": [
+            {
+              "all": false,
+              "background": "rgb(245, 246, 248)",
+              "panel": "rgb(255, 255, 255)",
+              "x": 1428,
+              "y": 88,
+              "pixel": [
+                245,
+                246,
+                248
+              ]
+            },
+            {
+              "all": true,
+              "background": "rgb(221, 239, 226)",
+              "panel": "rgb(242, 250, 244)",
+              "x": 1428,
+              "y": 88,
+              "pixel": [
+                221,
+                239,
+                226
+              ]
+            }
+          ]
+        },
+        {
+          "width": 1440,
+          "theme": "midnight",
+          "modes": [
+            {
+              "all": false,
+              "background": "rgb(245, 246, 248)",
+              "panel": "rgb(255, 255, 255)",
+              "x": 1428,
+              "y": 88,
+              "pixel": [
+                245,
+                246,
+                248
+              ]
+            },
+            {
+              "all": true,
+              "background": "rgb(21, 19, 42)",
+              "panel": "rgb(38, 34, 62)",
+              "x": 1428,
+              "y": 88,
+              "pixel": [
+                21,
+                19,
+                42
+              ]
+            }
+          ]
+        },
+        {
+          "width": 1920,
+          "theme": "aurora",
+          "modes": [
+            {
+              "all": false,
+              "background": "rgb(245, 246, 248)",
+              "panel": "rgb(255, 255, 255)",
+              "x": 1908,
+              "y": 88,
+              "pixel": [
+                245,
+                246,
+                248
+              ]
+            },
+            {
+              "all": true,
+              "background": "rgb(233, 223, 251)",
+              "panel": "rgb(249, 245, 255)",
+              "x": 1908,
+              "y": 88,
+              "pixel": [
+                233,
+                223,
+                251
+              ]
+            }
+          ]
+        },
+        {
+          "width": 1920,
+          "theme": "ocean",
+          "modes": [
+            {
+              "all": false,
+              "background": "rgb(245, 246, 248)",
+              "panel": "rgb(255, 255, 255)",
+              "x": 1908,
+              "y": 88,
+              "pixel": [
+                245,
+                246,
+                248
+              ]
+            },
+            {
+              "all": true,
+              "background": "rgb(217, 237, 248)",
+              "panel": "rgb(242, 250, 255)",
+              "x": 1908,
+              "y": 88,
+              "pixel": [
+                217,
+                237,
+                248
+              ]
+            }
+          ]
+        },
+        {
+          "width": 1920,
+          "theme": "sunset",
+          "modes": [
+            {
+              "all": false,
+              "background": "rgb(245, 246, 248)",
+              "panel": "rgb(255, 255, 255)",
+              "x": 1908,
+              "y": 88,
+              "pixel": [
+                245,
+                246,
+                248
+              ]
+            },
+            {
+              "all": true,
+              "background": "rgb(250, 225, 220)",
+              "panel": "rgb(255, 246, 241)",
+              "x": 1908,
+              "y": 88,
+              "pixel": [
+                250,
+                225,
+                220
+              ]
+            }
+          ]
+        },
+        {
+          "width": 1920,
+          "theme": "forest",
+          "modes": [
+            {
+              "all": false,
+              "background": "rgb(245, 246, 248)",
+              "panel": "rgb(255, 255, 255)",
+              "x": 1908,
+              "y": 88,
+              "pixel": [
+                245,
+                246,
+                248
+              ]
+            },
+            {
+              "all": true,
+              "background": "rgb(221, 239, 226)",
+              "panel": "rgb(242, 250, 244)",
+              "x": 1908,
+              "y": 88,
+              "pixel": [
+                221,
+                239,
+                226
+              ]
+            }
+          ]
+        },
+        {
+          "width": 1920,
+          "theme": "midnight",
+          "modes": [
+            {
+              "all": false,
+              "background": "rgb(245, 246, 248)",
+              "panel": "rgb(255, 255, 255)",
+              "x": 1908,
+              "y": 88,
+              "pixel": [
+                245,
+                246,
+                248
+              ]
+            },
+            {
+              "all": true,
+              "background": "rgb(21, 19, 42)",
+              "panel": "rgb(38, 34, 62)",
+              "x": 1908,
+              "y": 88,
+              "pixel": [
+                21,
+                19,
+                42
+              ]
+            }
+          ]
+        },
+        {
+          "width": 390,
+          "theme": "aurora",
+          "modes": [
+            {
+              "all": false,
+              "background": "rgb(245, 246, 248)",
+              "panel": "rgb(255, 255, 255)",
+              "x": 378,
+              "y": 75,
+              "pixel": [
+                245,
+                246,
+                248
+              ]
+            },
+            {
+              "all": true,
+              "background": "rgb(233, 223, 251)",
+              "panel": "rgb(249, 245, 255)",
+              "x": 378,
+              "y": 75,
+              "pixel": [
+                233,
+                223,
+                251
+              ]
+            }
+          ]
+        },
+        {
+          "width": 390,
+          "theme": "ocean",
+          "modes": [
+            {
+              "all": false,
+              "background": "rgb(245, 246, 248)",
+              "panel": "rgb(255, 255, 255)",
+              "x": 378,
+              "y": 75,
+              "pixel": [
+                245,
+                246,
+                248
+              ]
+            },
+            {
+              "all": true,
+              "background": "rgb(217, 237, 248)",
+              "panel": "rgb(242, 250, 255)",
+              "x": 378,
+              "y": 75,
+              "pixel": [
+                217,
+                237,
+                248
+              ]
+            }
+          ]
+        },
+        {
+          "width": 390,
+          "theme": "sunset",
+          "modes": [
+            {
+              "all": false,
+              "background": "rgb(245, 246, 248)",
+              "panel": "rgb(255, 255, 255)",
+              "x": 378,
+              "y": 75,
+              "pixel": [
+                245,
+                246,
+                248
+              ]
+            },
+            {
+              "all": true,
+              "background": "rgb(250, 225, 220)",
+              "panel": "rgb(255, 246, 241)",
+              "x": 378,
+              "y": 75,
+              "pixel": [
+                250,
+                225,
+                220
+              ]
+            }
+          ]
+        },
+        {
+          "width": 390,
+          "theme": "forest",
+          "modes": [
+            {
+              "all": false,
+              "background": "rgb(245, 246, 248)",
+              "panel": "rgb(255, 255, 255)",
+              "x": 378,
+              "y": 75,
+              "pixel": [
+                245,
+                246,
+                248
+              ]
+            },
+            {
+              "all": true,
+              "background": "rgb(221, 239, 226)",
+              "panel": "rgb(242, 250, 244)",
+              "x": 378,
+              "y": 75,
+              "pixel": [
+                221,
+                239,
+                226
+              ]
+            }
+          ]
+        },
+        {
+          "width": 390,
+          "theme": "midnight",
+          "modes": [
+            {
+              "all": false,
+              "background": "rgb(245, 246, 248)",
+              "panel": "rgb(255, 255, 255)",
+              "x": 378,
+              "y": 75,
+              "pixel": [
+                245,
+                246,
+                248
+              ]
+            },
+            {
+              "all": true,
+              "background": "rgb(21, 19, 42)",
+              "panel": "rgb(38, 34, 62)",
+              "x": 378,
+              "y": 75,
+              "pixel": [
+                21,
+                19,
+                42
+              ]
+            }
+          ]
+        }
+      ],
+      "realFirebase": false,
+      "physicalDevices": false
+    },
+    "rapidScrollRevealedCardsStayOpaque": true,
+    "plannerEntryAnimationAndReducedMotion": true,
+    "connectedMock": {
+      "profiles": 3,
+      "widths": [
+        1280,
+        390
+      ],
+      "nativeIndexedDB": true,
+      "serviceTraffic": "all intercepted",
+      "pendingSyncWithClosedEditor": "logout cancellation preserves exact exported pending packet and operation count",
+      "unchangedUnderlyingPersistenceContract": true
+    },
+    "authEmulator": {
+      "project": "demo-fullhouse-auth",
+      "profiles": 2,
+      "widths": [
+        1280,
+        390
+      ],
+      "realSDK": true,
+      "emulatedServices": [
+        "Authentication",
+        "Hosting"
+      ],
+      "emailDelivery": false,
+      "realProject": false
+    },
+    "paletteBaseline722aeaa": {
+      "main": "transparent; visible background from shell",
+      "lightThemes": "weakly differing backgrounds and unchanged white cards",
+      "midnight": "already had a meaningful dark full-surface difference",
+      "probe": "current computed main/panel plus a screenshot pixel in an unoccluded background margin; all 40 samples exactly match the computed RGB",
+      "completeAccessibilityAudit": false
+    },
+    "distribution": {
+      "file": "examples/onboarding/Fullhouse-Onboarding-PR53.zip",
+      "sha256": "31871e06a8787f3c5b6e45ef51ba01734e2efc987990dd0599602ccbac6ce81d",
+      "files": 19,
+      "bytes": 183890,
+      "readBackMatchesBuild": true,
+      "windowsLauncherMatchesOwnerAccepted7945104": true,
+      "extractedServerAndExactLocalhostHTML": true
+    },
+    "ownerCurrentVisualAcceptance": "partial 8/15 on 03b4dc6; owner accepts proceeding with deferred improvements; remaining checks not approved",
+    "realFirebase": false,
+    "nativeWindowsLauncherExecution": false,
+    "physicalDevices": false,
+    "firefox": false,
+    "webkit": false,
+    "rapidScrollEvidenceLimit": "Historical synthetic opacity assertion only; owner still observes momentary disappearance of Metas con dirección; defect unresolved"
+  },
+  "ownerFinalAcceptance": {
+    "source": "owner report; not Codex execution",
+    "commit": "03b4dc6666a4c78f5dcc23aa835ed70a100f4a39",
+    "passed": 8,
+    "checked": 15,
+    "remainingChecks": "not declared passed; individual results not provided",
+    "decision": "proceed toward commercialization with visual improvements deferred",
+    "deferredDesignAndFunctionality": [
+      "Hacer más notoria la transición de entrada al Planner e incorporar una pantalla de carga agradable.",
+      "Mejorar los tamaños y las familias tipográficas.",
+      "Utilizar las tonalidades actuales del modo completo como modalidad predeterminada y aplicar fondos de colores sólidos al activar «Aplicar a toda la interfaz».",
+      "Mencionar Mi cuenta al final de la guía introductoria.",
+      "Rediseñar visualmente Mi cuenta.",
+      "Retirar los accesos mediante iconos de ajustes dentro de las ventanas de edición, preservando las protecciones y las vías necesarias de recuperación.",
+      "Corregir la desaparición momentánea de la tarjeta «Metas con dirección» durante el desplazamiento rápido."
+    ],
+    "flickerResolved": false,
+    "externalUsersAuthorized": false,
+    "newTestBuildOrRemoteExecutions": false,
+    "demoAndScreenshotsRebuilt": false,
+    "prDraft": true,
+    "observedClosedRevision": "remotev1-00014-vog"
+  }
+}

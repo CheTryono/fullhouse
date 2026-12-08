@@ -2,7 +2,7 @@ import { initializeApp, type FirebaseOptions } from 'firebase/app';
 import { getAuth, setPersistence, browserSessionPersistence, inMemoryPersistence, connectAuthEmulator,
   onIdTokenChanged, createUserWithEmailAndPassword, signInWithEmailAndPassword,
   signOut, sendEmailVerification, sendPasswordResetEmail, reload, getIdToken,
-  applyActionCode, verifyPasswordResetCode, confirmPasswordReset, type User } from 'firebase/auth';
+  applyActionCode, checkActionCode, verifyPasswordResetCode, confirmPasswordReset, type User } from 'firebase/auth';
 export interface RuntimeConfig {firebase:FirebaseOptions; emulatorUrl?:string}
 export function validateConfig(value:unknown,hostname:string):RuntimeConfig {
   const c=value as RuntimeConfig;
@@ -14,6 +14,7 @@ export function validateConfig(value:unknown,hostname:string):RuntimeConfig {
 }
 export async function connectFirebase(config:RuntimeConfig,memoryOnly=false){
   const app=initializeApp(config.firebase),auth=getAuth(app);
+  auth.languageCode='es';
   if(config.emulatorUrl)connectAuthEmulator(auth,config.emulatorUrl,{disableWarnings:true});
   await setPersistence(auth,memoryOnly?inMemoryPersistence:browserSessionPersistence);
   return {
@@ -25,7 +26,7 @@ export async function connectFirebase(config:RuntimeConfig,memoryOnly=false){
     async verification(){if(!auth.currentUser)throw Error('Sin sesión');await sendEmailVerification(auth.currentUser,{url:location.origin+'/',handleCodeInApp:false});},
     async refresh(){if(!auth.currentUser)return;await reload(auth.currentUser);await getIdToken(auth.currentUser,true);},
     reset:(email:string)=>sendPasswordResetEmail(auth,email,{url:location.origin+'/',handleCodeInApp:false}),
-    apply:(code:string)=>applyActionCode(auth,code),
+    async apply(code:string){const action=await checkActionCode(auth,code);if(action.operation!=='VERIFY_EMAIL')throw {code:'auth/invalid-action-code'};await applyActionCode(auth,code);},
     resetEmail:(code:string)=>verifyPasswordResetCode(auth,code),
     confirmReset:(code:string,password:string)=>confirmPasswordReset(auth,code,password)
   };

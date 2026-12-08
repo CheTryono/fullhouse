@@ -1,3 +1,135 @@
+# Comercial · PR53: cierre documental con mejoras aplazadas
+
+- Evidencia del propietario sobre `03b4dc6666a4c78f5dcc23aa835ed70a100f4a39`: **8/15**
+  comprobaciones aprobadas. Acepta continuar hacia la comercialización y aplaza las
+  mejoras visuales restantes; no se declaran aprobados los otros casos. Evidencia
+  separada de las pruebas previas de Codex y de las aceptaciones funcional/10/14/14/18.
+- Roadmap conserva siete tareas: transición/carga, tipografías, tonalidades actuales
+  como modalidad predeterminada y fondos sólidos al activar el switch, Mi cuenta al
+  final de la guía, rediseño de Cuenta, retirada de iconos de ajustes en editores con
+  guardas/recuperación preservadas y desaparición de «Metas con dirección» al desplazar.
+  El parpadeo no está resuelto ni se considera aprobado por las pruebas sintéticas.
+- Únicamente documentación y descripción de la PR; sin pruebas nuevas, compilación,
+  reconstrucción de ZIP/capturas o cambios de código. PR en borrador, preparada para
+  revisión/fusión del propietario; sin merge realizado ni autorización de usuarios externos.
+- Backend observado `remotev1-00014-vog`, defaults, precondiciones históricas, datos,
+  dependencias e infraestructura intactos. Sin despliegues, activaciones, IAM u operaciones reales.
+
+# Comercial · PR53: revisión de bienvenida, ayudas y superficies
+
+- Evidencia del propietario sobre722aeaa:14/18 aprobadas; se conserva por separado
+  la aceptación inicial y10/14 de7945104 con el lanzador Windows aprobado. No se
+  atribuyen resultados individuales a los cuatro casos restantes. Nueva aceptación visual pendiente.
+- Primera bienvenida central solo tras registro nuevo confirmado en esa sesión,
+  indicador consumido una vez; Comenzar/Omitir y acceso posterior desde la barra lateral.
+  Nueve áreas independientes, con Horario y Calendario separados, controles reales
+  y menciones en cursiva. Preferencias antiguas conservan estado y correspondencia de paso.
+- Ayuda específica conserva contenido y formulario. Si no cabe al lado, usa un diálogo
+  accesible con Volver al formulario; Escape cierra solo la ayuda. La guía general
+  aún puede minimizarse para dejar libres controles en espacios estrechos.
+- Mi cuenta organiza acceso, preferencias y recuperación; X, Escape o clic exterior
+  cierran solo la presentación. Editor pendiente bloqueado; candidato de sincronización
+  con formulario cerrado conserva la confirmación de salida y su paquete durable.
+- Las comprobaciones sintéticas de visibilidad de tarjetas pasaron; no demostraron
+  la resolución del parpadeo de «Metas con dirección» observado después por el propietario.
+  Navegación superior más legible y transición breve al Planner, con movimiento reducido
+  estático. Sin recursos externos nuevos.
+- Paletas: se reproduce fondo principal transparente y tonos claros poco distintos con
+  tarjetas blancas. El modo completo ahora pinta fondos/paneles distinguibles; el neutro
+  conserva acentos. Colores calculados y píxeles renderizados comprobados en cinco paletas.
+- Pruebas focalizadas y capturas/distribución actualizadas en la guía. Sin cambios de
+  contratos/motores, backend cerrado00014-vog, infraestructura, dependencias o datos.
+  Sin Firebase real, despliegues, IAM, activaciones, pagos o merge. BUG05/seis TODO,
+  13 moderados/pin tar y requisitos comerciales permanecen pendientes.
+
+# Comercial · PR53: cuenta integrada, guía flotante y apariencia compartida
+
+- Propietario sobre7945104: segunda aceptación10/14 y lanzador de Windows aprobado;
+  registro/acceso/navegación/bienvenida/cierre protegido/recuperación favorables.
+  Observaciones de animación, tipografía, formularios y demasiados intentos conservadas;
+  no se le atribuyen las pruebas nuevas ni los cuatro casos restantes.
+- Planner a ventana completa tras montaje autorizado, sin barras comerciales externas.
+  Cuenta dentro del perfil/encabezado y formulario; controles existentes reutilizados.
+  Recuperación disponible incluso si el iframe está inerte, sin retirar ese bloqueo;
+  confirmaciones delegadas al manejador original y copia confirmada separada del candidato.
+- Guía flotante con apariencia del tutorial original, sin reservar ancho. Navega a
+  Metas/Rutinas/Horario, destaca sus botones reales y deja que el usuario cree y guarde.
+  No invoca formularios desde secciones ajenas. Ayuda contextual única, posición
+  recalculada con scroll/tamaño/ventanas; alternativa estrecha o minimizar si no cabe.
+- Ajustes controla paletas de Planner/guía/cuenta. Switch de superficies completas
+  o neutras, preferencia por proyecto/UID y alcance de recuperación/eliminación existente.
+  No resetea paletas previas, modifica datos v1 ni comparte preferencias entre cuentas.
+- Tipografía secundaria mayor, animación de entrada al desplazar, decoración lenta
+  y progreso ficticio con movimiento; versión estática con movimiento reducido.
+  Demasiados intentos simplificado, sin prometer desbloqueo ni reintentos automáticos.
+- Codex:49/49 focalizadas Node24,194/194 regresiones públicas, TypeScript/app.js
+  sincronizados y Auth/cliente remoto aprobados. Chromium1280/1440/1920/390,
+  diez combinaciones por ancho, contraste representativo, formularios/confirmaciones,
+  paletas y Planner local sin cuenta. Tres perfiles conectados con todo el tráfico
+  interceptado y dos recorridos SDK/Auth emulado con preferencias tras recarga.
+  ZIP/capturas regenerados; launcher aceptado sin cambios. Aceptación visual nueva pendiente.
+- Alcance autorizado ampliado solo a integración/presentación de app.tsx/app.js/estilos.
+  Contratos/motores, dependencias/locks, infraestructura y backend observado00014-vog
+  intactos. Nuevos módulos de presentación cubiertos por hashes; futuros planes requieren
+  nueva aprobación. Sin Firebase real, IAM, activaciones, pagos, despliegues o merge.
+  Se conservan BUG05, seis TODO,13 moderados/pin tar y pendientes comerciales.
+
+# Comercial · PR53: guía integrada y refinamiento de acceso
+
+- Evidencia del propietario sobre500a0b0: aceptación funcional favorable en Windows,
+  Node22.14.0 y Chrome de registro, acceso, bienvenida, Planner, recuperación y tres
+  correos de muestra. No son pruebas de Firebase real ni una aceptación visual de
+  esta revisión. Se conserva por separado la evidencia automatizada inicial.
+- Planner como espacio principal, bienvenida lateral en escritorio y minimizable
+  en móvil; Anterior/Continuar estables, Omitir arriba y acciones separadas. La ayuda
+  de los botones `?` reutiliza el mismo panel, conservando formularios y guardas.
+  Cuenta/controles compactos, errores de guardado visibles incluso con detalles
+  plegados; sin cambios al Planner público o contratos de persistencia.
+- Textos pequeños más legibles, uso de pantallas amplias y animaciones discretas
+  con movimiento reducido respetado. Cinco paletas y preferencias separadas.
+- Enlaces agotados ofrecen otro enlace o regreso; errores transitorios permiten
+  reintentar sin afirmar caducidad. Restricciones por intentos conservadas; mensajes
+  de salida/cambio de cuenta más claros, sin descartar trabajo ni simular éxitos.
+- Codex:43/43 Node24 y TypeScript aprobados; Chromium1280/1440/1920/390 con guía,
+  formularios, ayuda, paletas, movimiento reducido y cierre protegido. Tres perfiles
+  conectados con tráfico interceptado y dos recorridos SDK/Auth emulados aprobados.
+  Sin repetir suites generales ni auditorías. Capturas y ZIP regenerados; distribución
+  incluye serve.cjs y lanzador de Windows sin npm. Lanzador nativo y aceptación visual
+  final pendientes del propietario; Firefox/WebKit/teléfonos físicos no probados.
+- El control de hashes añade auth/workspace.ts, dependencia compartida de la guía;
+  planes futuros exigen regeneración/aprobación, no reutilizar autorizaciones.
+  Backend observado00014-vog, defaults, datos, IAM y dependencias intactos.
+  Sin despliegues, activaciones, pagos o merge. Guía: docs/COMMERCIAL_ONBOARDING.md.
+
+# Comercial · presentación, acceso y bienvenida v1
+
+- Base185fc5d (PR52 fusionada), rama feat/commercial-onboarding-v1. Presentación
+  «Construye la vida que quieres vivir», ejemplos ficticios de funciones existentes,
+  cinco paletas/logo/iconos y planes sin precios, compra o nuevas promesas.
+- Formularios compartidos para registro/acceso, contraseña visible/oculta,
+  confirmación/requisitos, recuperación/cambio por enlace, verificación/reenvío y
+  errores. SDK solicita español; enlaces verificados por tipo y códigos retirados
+  de la URL, sin guardar credenciales. Confirmaciones solo tras respuesta del SDK.
+- Staging conserva13 archivos públicos y almacenamiento local por cuenta; beta
+  comercial opt-in mantiene App Check, admisión y persistencia existentes, cerrada
+  por defecto. El cierre continúa pasando por las mismas guardas de pendientes.
+- Bienvenida opcional con acciones reales, sin crear contenido ni inferir cuenta
+  nueva por preferencias ausentes. Preferencias por proyecto/UID dentro del alcance
+  de eliminación local existente. Contenedor adaptable para diálogos del iframe,
+  sin cambios al Planner público, historial o guardado asíncrono.
+- Laboratorio loopback navegable, sin SDK/red Firebase y datos solo en memoria;
+  distribución sin npm para revisión local, capturas escritorio/móvil y tres
+  previsualizaciones españolas de correos. Configuración y entrega reales pendientes.
+- Codex:42/42 focalizadas Node24, TypeScript, dos perfiles de demostración,
+  tres perfiles conectados con tráfico interceptado y dos recorridos SDK/Auth
+  emulado. No pruebas reales, Firefox/WebKit ni teléfonos físicos. Guía y límites:
+  docs/COMMERCIAL_ONBOARDING.md. La nueva UI requiere aceptación visual.
+- Defaults, admisiones, identidades históricas y backend observado00014-vog
+  conservados. Los nuevos archivos de UI se añaden a los controles del plan para
+  exigir nueva aprobación de hashes. Sin IAM, dependencias/locks, backend,
+  configuración desplegada, pagos, migraciones, activaciones o merge. Se conservan
+  privacidad/soporte/custodia/costes,13 moderados/pin tar, BUG05 y seis TODO.
+
 # Comercial · PR52: aceptación visual final y cierre documental
 
 - Evidencia del propietario sobre `eadebcb73d1e4bceb091885a62a18952c4cfc091`:
