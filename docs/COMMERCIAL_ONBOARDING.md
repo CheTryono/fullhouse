@@ -1,3 +1,8 @@
+> Aceptación posterior de Auth/correos PR54: propietario16/16 sobrebc90202,
+> ambos correos recibidos y espacio local conservado; Hosting publicado por el
+> propietario, sin abrir el backend. [Resultados reales y límites](COMMERCIAL_REAL_AUTH_EMAIL_ACCEPTANCE.md).
+> No convierte la aceptación visual parcial de PR53 en aprobación de sus tareas aplazadas.
+
 > PR53 fusionada en main d8823c8. El cierre y las aceptaciones siguientes se
 > conservan como evidencia histórica, con mejoras aplazadas. El ensayo actual de
 > correos sigue [COMMERCIAL_REAL_AUTH_EMAIL_ACCEPTANCE.md](COMMERCIAL_REAL_AUTH_EMAIL_ACCEPTANCE.md),

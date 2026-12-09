@@ -117,7 +117,8 @@
     "nativeHandlerRequiredForThisTrial": true,
     "actualEmailDelivery": "not tested",
     "newTrialAccountCreated": false,
-    "integratedProvider": "not inspected in the real Console"
+    "integratedProvider": "not inspected in the real Console",
+    "evidenceScope": "Historical Codex-only preparation; owner confirmation is in ownerAcceptance, not an outstanding inspection."
   },
   "restrictions": {
     "observedClosedRevision": "remotev1-00014-vog",
@@ -128,7 +129,188 @@
     "admissionsOpened": false,
     "externalUsersAuthorized": false,
     "hostingPagesChanged": false,
-    "templatesChanged": false
+    "templatesChanged": false,
+    "evidenceScope": "No real operations by Codex during preparation or closure; authorized owner operations are recorded separately."
   },
-  "dependencies": "Unchanged; previous 13 moderate development advisories and temporary tar pin retained, no new audit."
+  "dependencies": "No dependency/lock changes. Prior targeted review is recorded below; the old 13-moderate-only status and tar7.5.21 exemption are historical, not the latest audit outcome.",
+  "evidenceScope": "Existing root test/build/manualConfiguration/restrictions fields record historical Codex preparation, not live owner state. Owner acceptance below is separate; no new executions in this closure.",
+  "ownerAcceptance": {
+    "source": "real acceptance reported by owner; not Codex execution",
+    "commit": "bc902022b56dc4a1307a1d7c11d18df5d1515ca7",
+    "passed": 16,
+    "checked": 16,
+    "additionalObservations": [],
+    "configuration": {
+      "emailPasswordEnabled": true,
+      "bothStagingDomainsAuthorized": true,
+      "provider": "Firebase integrated",
+      "nativeActionHandler": "https://fullhouse-staging.firebaseapp.com/__/auth/action",
+      "language": "es",
+      "senderDisplayName": "Fullhouse",
+      "verificationSubjectAndBodyEditable": false,
+      "recoverySubjectAndBodyEditable": false,
+      "nativeTemplatesRetained": true,
+      "backendClosedConfirmedByOwner": true
+    },
+    "cloudShell": {
+      "node": "24.22.1",
+      "firebaseTools": "15.37.0",
+      "typescript": "passed",
+      "authTests": {
+        "passed": 12,
+        "total": 12
+      },
+      "inspectorTests": {
+        "passed": 4,
+        "total": 4
+      },
+      "publicFiles": 13,
+      "artifactHash": "a113e9d07545da39aad473ceb38ff39707e65a243313af7286981c881b72d5a9",
+      "hostingConfigHash": "a2a389623ff9ea8503f29b03ccbb12079ae4573122765196178dfa686ee74d69"
+    },
+    "hosting": {
+      "previousVersionReported": "663ff5",
+      "ownerExplicitlyAuthorizedHostingOnly": true,
+      "uploadFinalizationAndPublicationConfirmed": true,
+      "servedHTMLMatchesLocalByteForByte": true,
+      "newVersionIdentifier": "not provided"
+    },
+    "trial": "MAIL-1",
+    "checks": [
+      {
+        "number": 1,
+        "check": "Registro completado.",
+        "result": "passed"
+      },
+      {
+        "number": 2,
+        "check": "Planner bloqueado antes de verificar el correo.",
+        "result": "passed"
+      },
+      {
+        "number": 3,
+        "check": "Correo de verificación recibido.",
+        "result": "passed"
+      },
+      {
+        "number": 4,
+        "check": "Correo en español y remitente identificable como Fullhouse.",
+        "result": "passed"
+      },
+      {
+        "number": 5,
+        "check": "Enlace de verificación funcional.",
+        "result": "passed"
+      },
+      {
+        "number": 6,
+        "check": "Acceso posterior a la verificación.",
+        "result": "passed"
+      },
+      {
+        "number": 7,
+        "check": "Bienvenida central mostrada.",
+        "result": "passed"
+      },
+      {
+        "number": 8,
+        "check": "Creación y guardado de la meta de prueba.",
+        "result": "passed"
+      },
+      {
+        "number": 9,
+        "check": "Solicitud de cambio de contraseña.",
+        "result": "passed"
+      },
+      {
+        "number": 10,
+        "check": "Correo de recuperación recibido.",
+        "result": "passed"
+      },
+      {
+        "number": 11,
+        "check": "Correo de recuperación en español.",
+        "result": "passed"
+      },
+      {
+        "number": 12,
+        "check": "Nueva contraseña establecida.",
+        "result": "passed"
+      },
+      {
+        "number": 13,
+        "check": "Contraseña anterior rechazada.",
+        "result": "passed"
+      },
+      {
+        "number": 14,
+        "check": "Acceso con la nueva contraseña.",
+        "result": "passed"
+      },
+      {
+        "number": 15,
+        "check": "Meta de prueba conservada.",
+        "result": "passed"
+      },
+      {
+        "number": 16,
+        "check": "Reutilización del enlace de recuperación rechazada.",
+        "result": "passed"
+      }
+    ],
+    "scopeProven": [
+      "real authentication",
+      "both emails actually received",
+      "local workspace retained"
+    ],
+    "notProven": [
+      "remote synchronization",
+      "delivery to all providers",
+      "natural expiry",
+      "email address change",
+      "commercial opening",
+      "additional checks not reported by owner"
+    ],
+    "externalAdmissionAuthorized": false
+  },
+  "dependencyReview": {
+    "scope": "previous targeted review before Hosting; no fresh audit in documentary closure",
+    "ownerAudit": {
+      "total": 17,
+      "moderate": 12,
+      "high": 5
+    },
+    "laterCodexAudit": {
+      "total": 19,
+      "moderate": 14,
+      "high": 5
+    },
+    "ownerProductionAuditVulnerabilities": 0,
+    "highEntries": [
+      "tar",
+      "firebase-tools",
+      "superstatic",
+      "re2",
+      "node-gyp"
+    ],
+    "highEntriesRelationship": "tar advisories inherited by four dependent packages; not five independent defects",
+    "tarPin": "7.5.21",
+    "tarPinExemptFromKnownVulnerabilities": false,
+    "hostingOnlyDecision": "acceptable exclusively for the bounded reviewed static Hosting path; not applicable to other deployments",
+    "compatibleToolingUpdate": "pending",
+    "advancedEmailPersonalization": "pending",
+    "dependenciesAndLocksModified": false
+  },
+  "documentaryClosure": {
+    "newTests": false,
+    "newAudit": false,
+    "rebuild": false,
+    "redeploy": false,
+    "realFirebaseOperationsByCodex": false,
+    "accountDeletion": false,
+    "iamChanges": false,
+    "newAdmissions": false,
+    "merge": false,
+    "closedRevisionPreserved": "remotev1-00014-vog"
+  }
 }

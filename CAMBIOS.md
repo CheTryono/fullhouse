@@ -1,3 +1,28 @@
+# Comercial · PR54: aceptación real de Auth y correos, cierre documental
+
+- Propietario sobre `bc902022b56dc4a1307a1d7c11d18df5d1515ca7`: **16/16**, sin observaciones
+  adicionales. Registro, bloqueo antes de verificar, recepción de ambos correos en
+  español, identidad Fullhouse, verificación/acceso/bienvenida, meta local creada y
+  conservada, contraseña anterior rechazada/nueva aceptada y enlace usado rechazado.
+- Configuración confirmada por el propietario: Email/Password, ambos dominios,
+  proveedor integrado y controlador nativo /__/auth/action. Asuntos y cuerpos de
+  ambas plantillas bloqueados por Firebase; se conservan las nativas. Personalización
+  avanzada pendiente. Backend cerrado remotev1-00014-vog confirmado por el propietario.
+- Cloud Shell del propietario: Node24.22.1/Tools15.37.0, TS aprobado,12/12 Auth,
+  4/4 inspector y13 archivos. Artifact/config hashes conservados en el informe;
+  Hosting anterior663ff5, autorización explícita, publicación Firebase confirmada
+  y comparación byte a byte del HTML aprobada. No son ejecuciones nuevas de Codex.
+- Auditorías previas diferenciadas: propietario17 (12 moderadas/5 altas), posterior
+  Codex19 (14/5), producción propietario0. Tar7.5.21 ya no está exento; cuatro
+  dependientes heredan sus avisos. Excepción acotada solo a Hosting estático revisado;
+  actualización compatible del tooling pendiente, sin cambiar dependencias/locks.
+- Alcance: Auth/entrega real/espacio local; no sincronización remota, entrega a todos
+  los proveedores, caducidad natural, cambio de dirección ni apertura comercial.
+  MAIL-1 conservada. Siete tareas visuales PR53, BUG05/seis TODO y demás pendientes intactos.
+- Cierre exclusivamente documental: sin pruebas, auditorías, build, despliegue,
+  solicitudes Firebase, IAM, admisiones, borrados o merge nuevos. PR54 para revisión/fusión
+  del propietario. Guía: docs/COMMERCIAL_REAL_AUTH_EMAIL_ACCEPTANCE.md.
+
 # Comercial · preparación de aceptación real de Auth y correos
 
 - Base main d8823c824184a6bc2532940f6dd2a864c8684e84 verificada (PR53 fusionada), rama

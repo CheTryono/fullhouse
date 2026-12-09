@@ -1,10 +1,90 @@
 # Aceptación real de Auth y correos · Fullhouse Staging
 
 Base `d8823c824184a6bc2532940f6dd2a864c8684e84` (PR53 fusionada), rama
-`feat/commercial-real-auth-email-acceptance`. Preparación local; **ningún envío,
-registro, consulta Firebase real, cambio de plantillas o despliegue ejecutado**.
+`feat/commercial-real-auth-email-acceptance`. Cierre documental sobre
+`bc902022b56dc4a1307a1d7c11d18df5d1515ca7`. **Aceptación real del propietario:16/16,
+sin observaciones adicionales.** Codex no repite pruebas, compilaciones, auditorías
+o despliegues en este cierre; las operaciones reales siguientes son del propietario.
 
-## Lo que ya sirve y lo que falta comprobar
+## Resultados reales confirmados por el propietario
+
+### Configuración y publicación
+
+- Email/Password habilitado y ambos dominios de Staging autorizados.
+- Proveedor integrado y controlador nativo conservados:
+  `https://fullhouse-staging.firebaseapp.com/__/auth/action`.
+- Español y nombre del remitente Fullhouse configurados. Firebase impide editar
+  **asuntos y cuerpos de ambas plantillas**; se conservaron las nativas. No se
+  aplicaron los textos/HTML ilustrativos como si fueran plantillas editables.
+- Backend cerrado confirmado por el propietario, sin nuevas admisiones.
+- Cloud Shell: Node24.22.1, Firebase Tools15.37.0, TypeScript aprobado,
+  **12/12 Auth y4/4 inspector**,13 archivos públicos. No son nuevas pruebas de Codex.
+- artifactHash: `a113e9d07545da39aad473ceb38ff39707e65a243313af7286981c881b72d5a9`.
+- hostingConfigHash: `a2a389623ff9ea8503f29b03ccbb12079ae4573122765196178dfa686ee74d69`.
+- Versión anterior de Hosting identificada: `663ff5`. El propietario autorizó
+  explícitamente publicar solo Hosting; Firebase confirmó carga, finalización y
+  publicación. Comparación byte a byte del HTML servido con el artefacto local aprobada.
+  No se comunicó otro identificador de versión Hosting; no se inventa uno.
+
+### Aceptación de MAIL-1:16/16
+
+| N.º | Comprobación confirmada por el propietario | Resultado |
+| --- | --- | --- |
+| 1 | Registro completado. | Aprobada |
+| 2 | Planner bloqueado antes de verificar el correo. | Aprobada |
+| 3 | Correo de verificación recibido. | Aprobada |
+| 4 | Correo en español y remitente identificable como Fullhouse. | Aprobada |
+| 5 | Enlace de verificación funcional. | Aprobada |
+| 6 | Acceso posterior a la verificación. | Aprobada |
+| 7 | Bienvenida central mostrada. | Aprobada |
+| 8 | Creación y guardado de la meta de prueba. | Aprobada |
+| 9 | Solicitud de cambio de contraseña. | Aprobada |
+| 10 | Correo de recuperación recibido. | Aprobada |
+| 11 | Correo de recuperación en español. | Aprobada |
+| 12 | Nueva contraseña establecida. | Aprobada |
+| 13 | Contraseña anterior rechazada. | Aprobada |
+| 14 | Acceso con la nueva contraseña. | Aprobada |
+| 15 | Meta de prueba conservada. | Aprobada |
+| 16 | Reutilización del enlace de recuperación rechazada. | Aprobada |
+
+**Sin observaciones adicionales.** No se publican UID, buzón, contraseñas,
+enlaces completos, códigos, tokens ni contenido de la meta. MAIL-1 y su espacio
+se conservan; no se elimina la cuenta ni se solicita repetir el recorrido.
+
+La aceptación acredita autenticación real, recepción de ambos correos y
+conservación del espacio local. No acredita sincronización remota, entrega a todos
+los proveedores, caducidad natural, cambio de dirección ni apertura comercial.
+Tampoco se deducen comprobaciones adicionales de UID, navegadores/dispositivos,
+reversión de Hosting o retirada de cuenta que no se hayan comunicado.
+
+### Evidencia de Codex y revisión de herramientas, separadas
+
+La preparación local previa conserva TypeScript,12/12 Auth,4/4 inspector y build13
+archivos, más evidencia emulada anterior de PR53. Son ejecuciones anteriores,
+no una recepción real de correo por Codex ni pruebas repetidas en este cierre.
+
+Revisión focalizada anterior a publicar: propietario17 entradas (12 moderadas,
+5 altas) y producción/omit-dev0; consulta posterior de Codex19 (14 moderadas,
+5 altas). Se conservan ambas ejecuciones sin atribuir una causa no comprobada a
+su diferencia. Las cinco altas son tar y cuatro padres que heredan sus avisos:
+firebase-tools, superstatic, re2 y node-gyp. **El pin tar7.5.21 ya no está exento.**
+
+La publicación se consideró aceptable solo para el artefacto estático propio,
+configuración exacta, CLI instalado, sin instalación/rebuild ni extracción de
+archivos ajenos. No se extiende a otros targets, CI genérico o entradas externas.
+[Revisión y actualización compatible pendiente](COMMERCIAL_DEPENDENCY_REVIEW.md#revisión-focalizada-pr54).
+La personalización avanzada de correos también queda pendiente.
+
+Observación cerrada conservada: **remotev1-00014-vog**. No se ha autorizado apertura
+comercial, nuevas admisiones o sincronización remota por este ensayo.
+
+## Referencia histórica de preparación: no reejecutar en este cierre
+
+Las instrucciones siguientes describen el procedimiento preparado. El registro
+de aceptación es exclusivamente la tabla16/16 anterior; no se convierten todos
+los resultados esperados de la guía en comprobaciones reales adicionales.
+
+## Componentes reutilizados y límites
 
 Se reutilizan `auth/firebase.ts`, `experience.ts`, `staging.ts`, `workspace.ts` y
 el constructor habitual. No se cambian SDK, formularios, sesión, borradores o motores.
@@ -53,16 +133,17 @@ En Firebase Console seleccionar **fullhouse-staging**, nunca otro proyecto. Revi
    incluye un `sendEmail.callbackUri` compartido. No modificar la acción de cambio
    de dirección ni enviar su correo en esta entrega.
 
-La configuración real de plantillas/controlador no se ha consultado desde Codex.
+Codex no consultó esa configuración real; el propietario ya confirmó el proveedor
+integrado, el controlador nativo indicado y las restricciones de edición.
 Las instrucciones históricas que proponían usar la raíz como controlador propio
 no son una instrucción para hacerlo ahora; esta aceptación conserva el nativo.
 
 ## 2. Plantillas en español, después de autorización del propietario
 
 Usar el proveedor integrado, sin SMTP, DNS, dominio nuevo o servicio de envío.
-Su configuración real aún debe inspeccionarse: si aparece SMTP o un proveedor
-distinto, no extraer secretos ni cambiarlo automáticamente; revisar la diferencia
-antes de pedir autorización.
+El propietario confirmó el proveedor integrado para este ensayo. Ante una futura
+configuración distinta, no extraer secretos ni cambiarla automáticamente; revisar
+la diferencia antes de pedir autorización.
 Antes de editar, conservar los valores anteriores **privadamente** para reversión.
 
 | Campo | Configuración propuesta y límites |
@@ -70,13 +151,15 @@ Antes de editar, conservar los valores anteriores **privadamente** para reversi�
 | Idioma | Seleccionar Español para revisar/guardar las variantes que ofrezca Console. El SDK ya solicita `es`; verificar el idioma del mensaje recibido, no solo su vista previa. |
 | Nombre del remitente | `Fullhouse`. Es un nombre visible, no una nueva dirección de envío. |
 | Dirección/remitente y respuesta | Conservar la dirección integrada existente. No inventar un buzón de soporte ni editar el dominio; un Reply-To solo se cambia si el propietario ya dispone de él y lo aprueba. |
-| Asunto de verificación | `Confirma tu correo en %APP_NAME%`, equivalente al título aprobado cuando el nombre del proyecto es Fullhouse. |
-| Asunto de recuperación | `Recupera el acceso a %APP_NAME%`. |
-| Cuerpo de verificación | Mantener la versión nativa española si Console bloquea su edición por protección contra abuso. No intentar forzarla mediante API. Si es editable, usar el texto aprobado, manteniendo las variables y el enlace oficial. |
-| Cuerpo de recuperación | En el campo editable, usar el texto siguiente con `%LINK%`; conservar los marcadores existentes que la plantilla admita. |
+| Asunto de verificación | Nativo de Firebase en español; edición bloqueada según el propietario. Conservado sin personalizar. |
+| Asunto de recuperación | Nativo de Firebase en español; edición bloqueada según el propietario. Conservado sin personalizar. |
+| Cuerpo de verificación | Nativo en español, no editable en este ensayo. No intentar eludir la restricción mediante API. |
+| Cuerpo de recuperación | Nativo en español, no editable en este ensayo. Variables/enlace oficiales conservados. |
 | URL de acción | Conservar el controlador nativo **previamente inspeccionado**; no sustituirlo por el HTML comercial. |
 
-Texto aprobado para verificación, únicamente en los campos realmente editables:
+**Propuestas históricas de texto, no aplicadas:** asuntos y cuerpos están bloqueados
+en el Console observado. Personalización avanzada pendiente de una entrega futura;
+no pegar estos textos o HTML para forzarla. Propuesta de verificación:
 
 > Gracias por crear tu cuenta. Confirma tu correo para continuar. El acceso a la
 > beta privada también requiere una invitación.
@@ -113,10 +196,10 @@ Referencias: [controlador nativo/personalizado](https://firebase.google.com/docs
 [envío y localización del SDK](https://firebase.google.com/docs/auth/web/manage-users),
 [esquema oficial de plantillas y callback](https://github.com/googleapis/google-api-nodejs-client/blob/main/discovery/identitytoolkit-v2.json).
 Se consultó el esquema público de Google en GitHub. Las páginas firebase.google.com
-no fueron accesibles desde este entorno; la editabilidad efectiva debe observarse
-en Console antes de cambiar nada.
+no fueron accesibles desde el entorno de preparación. Después, el propietario
+confirmó en Console que ambos asuntos y cuerpos no son editables.
 
-## 3. Artefacto y publicación: comandos para Cloud Shell
+## 3. Procedimiento histórico de artefacto y publicación (ya realizado)
 
 La construcción usa Node24; el runtime remoto Node22 **no se modifica**. En un
 checkout limpio de la rama y con `staging/firebase-config.local.json` existente:
@@ -174,14 +257,16 @@ adaptador ni configura remoteV1. No publicar laboratorios o archivos de respaldo
   anterior de Hosting identificada y artefacto/commit revisados. Si falta sesión,
   el propietario realiza `npx firebase login --no-localhost`; no comparte códigos o tokens.
 
-**Solo después de autorización independiente y explícita para Hosting**, ejecutar:
+**Referencia, no repetir:** este procedimiento exigía autorización independiente
+y explícita para Hosting, ya comunicada por el propietario. Para evitar una
+instalación implícita, la revisión focalizada recomienda el CLI local instalado:
 
 ```sh
 (
   set -e
   node scripts/check-auth-email-staging.cjs dist-staging > /tmp/fullhouse-auth-email-recheck.json
   cmp /tmp/fullhouse-auth-email-build.json /tmp/fullhouse-auth-email-recheck.json
-  npx firebase deploy --project fullhouse-staging --config firebase.staging.json --only hosting
+  node ./node_modules/firebase-tools/lib/bin/firebase.js deploy --project fullhouse-staging --config firebase.staging.json --only hosting --non-interactive
   curl --fail --silent --show-error https://fullhouse-staging.web.app/ -o /tmp/fullhouse-auth-email-live.html
   cmp dist-staging/index.html /tmp/fullhouse-auth-email-live.html
 )
@@ -204,7 +289,7 @@ y dos solicitudes de correo. Ninguna de ellas abre el almacenamiento remoto.
 El proveedor integrado mantiene sus cuotas/restricciones; no se prometen entrega,
 plazo de llegada o coste cero. No se habilitan servicios ni facturación nuevos.
 
-## 4. Aceptación real breve, con autorización propia
+## 4. Recorrido original de10 pasos (referencia; aceptación registrada en16 comprobaciones)
 
 Usar una **cuenta nueva**, identificada en el informe solo como `MAIL-1`, un buzón
 real controlado por el propietario y un perfil nuevo del navegador. Ninguna cuenta
@@ -257,4 +342,5 @@ en [el informe de preparación](measurements/commercial-real-auth-email.json).
 
 Se mantienen las [siete tareas visuales aplazadas](../ROADMAP.md#diseño-y-funcionalidades-aplazados-tras-la-aceptación-parcial-de-pr53),
 incluido el parpadeo sin resolver, y los pendientes comerciales/dependencias anteriores.
-Esta preparación no autoriza usuarios externos, pagos o apertura de admisiones.
+Este ensayo aceptado no autoriza usuarios externos, pagos o apertura de admisiones.
+PR54 preparada para revisión y fusión por el propietario; sin merge de Codex.
