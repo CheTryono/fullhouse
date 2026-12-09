@@ -1,3 +1,24 @@
+# Comercial · suscripciones v1 en simulación, pendiente de revisión
+
+- Base PR54/b406bdf. Nuevo módulo de pagos servidor aislado, SDK Stripe23.3.0/API
+  2026-11-18.endive en paquete/lock propios; raíz/remote sin actualización de
+  dependencias. Precio experimental99MXN mensual fijado por servidor, sin trials,
+  descuentos o anualidad. No se conecta ni despliega en el cliente habitual.
+- Cliente propio, Checkout/Portal, firma raw-body, conciliación canónica, leases,
+  claves estables y recibos; derechos `payments-backend` en el formato existente.
+  Pago nunca abre admisiones/backend. Cancelación/fin/impago/reembolso/disputa
+  conservan datos, fotos, recibos y presupuestos; política pendiente de aprobación.
+- Mi cuenta opcional y demo descargable loopback con Planner real/guardado durable,
+  cuotas existentes y simulador en RAM. Base/prefijos separados; lanzador Windows.
+- Codex:22/22 pagos Node22/24,46 regresiones Auth/onboarding/beta y13 de adaptador,
+  TypeScript/compilaciones y Chromium1440/390 aprobados. Sin Firebase/Stripe real,
+  emuladores ni aceptación del propietario en esta entrega. Auditoría del nuevo
+  paquete Stripe0; no se extrapola a tooling pendiente de PR54.
+- Backend cerrado observado00014-vog y pines históricos intactos; defaults pagos
+  falsos. Sandbox, transporte de nuevos endpoints, bajas/custodia comercial,
+  impuestos/soporte/legal y siete mejoras PR53 pendientes; BUG05/seis TODO siguen.
+  Guía: docs/COMMERCIAL_SUBSCRIPTIONS.md.
+
 # Comercial · PR54: aceptación real de Auth y correos, cierre documental
 
 - Propietario sobre `bc902022b56dc4a1307a1d7c11d18df5d1515ca7`: **16/16**, sin observaciones

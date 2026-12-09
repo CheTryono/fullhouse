@@ -112,7 +112,12 @@
     "build:onboarding": "node scripts/build-commercial-onboarding.cjs",
     "dev:onboarding": "node scripts/serve-commercial-onboarding.cjs",
     "test:onboarding": "node --test tests/commercial-onboarding.test.cjs",
-    "test:onboarding:browser": "node tests/browser/commercial-onboarding.cjs"
+    "test:onboarding:browser": "node tests/browser/commercial-onboarding.cjs",
+    "test:billing": "node --test tests/billing*.test.cjs",
+    "check:billing": "tsc -p commercial/subscriptions.tsconfig.json && node --check billing/service.cjs && node --check billing/stripe-adapter.cjs && node --check billing/gateway.cjs",
+    "build:billing-demo": "node scripts/build-subscription-demo.cjs",
+    "test:billing:browser": "node tests/browser/billing.cjs",
+    "plan:billing": "node scripts/plan-subscriptions.cjs"
   },
   "engines": {
     "node": ">=24.15.0 <25"

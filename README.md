@@ -2,6 +2,14 @@
 
 **Fullhouse** es una herramienta independiente de organización integral: metas, rutinas, calendario propio y progreso. Es la versión ligera para prueba e iteraciones, sin sincronización con calendarios ni servicios externos.
 
+## Suscripciones en demostración local
+
+[Integración de pagos v1](docs/COMMERCIAL_SUBSCRIPTIONS.md): Checkout, Billing y
+Portal simulados desde Mi cuenta, reutilizando Planner, derechos y recuperación.
+Precio experimental99MXN mensual; sin credenciales ni dinero real. Incluye
+lanzador Windows. El cliente publicado y el backend siguen cerrados a pagos;
+Stripe Sandbox, decisiones comerciales y activación requieren revisión separada.
+
 ## Primera experiencia comercial en revisión
 
 Presentación y acceso en español; bienvenida central tras registro nuevo y guía

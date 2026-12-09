@@ -1,5 +1,16 @@
 # Dependencias comerciales · revisión selectiva de PR45
 
+## Paquete aislado de pagos · posterior a PR54
+
+`billing/package.json` y su lock fijan Stripe23.3.0, Node22/24 y API2026-11-18.endive.
+SDK servidor sin dependencias transitivas runtime. Instalación limpia con
+`--ignore-scripts --engine-strict`; no scripts aprobados. Auditoría focalizada
+Codex del paquete nuevo:0 vulnerabilidades. No se actualizaron locks raíz/remote,
+no se repitió su auditoría ni se resolvieron sus avisos. El SDK no se incluye en
+el bundle de navegador; la distribución local incluye solo su uso servidor y
+licencia. No hay autorización para deploy ni para extrapolar la excepción de
+Hosting estático de PR54. Ver COMMERCIAL_SUBSCRIPTIONS.md.
+
 ## Revisión focalizada PR54
 
 Revisión anterior a la publicación de Hosting sobre

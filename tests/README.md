@@ -1,3 +1,29 @@
+## Suscripciones v1 · pruebas locales focalizadas
+
+Requiere instalación adicional aislada: `npm ci --prefix billing --ignore-scripts
+--engine-strict` (Node22/24). No modifica locks raíz ni remote.
+
+- `npm run test:billing`:22/22 Codex en Node24.22.1 y22.23.5. Servicio con puertos
+  en memoria, política de datos real, SDK Stripe para firma y serialización HTTP
+  interceptada. Pago/pendiente/impago/renovación/cancelación/fin/reembolso/disputa,
+  IDs estables, eventos repetidos/desordenados, dos cuentas, cierre y cuotas,
+  fotos/revisiones/notas conservadas; artefacto sin secretos ni endpoints reales.
+- `npm run check:billing`, `check:auth`, `check:remote-client`: aprobados.
+- `npm run test:billing:browser`: Chromium escritorio1440 y móvil390, Checkout y
+  Portal simulados, cancelación, expiración, descarga y fullhouse-v01 intacto;
+  sin errores JS, desbordamiento horizontal o solicitudes externas. No equivale
+  a teléfono físico. Capturas en examples/subscriptions.
+- Regresiones afectadas repetidas:46/46 (`auth-*`, commercial-onboarding,
+  private-beta) y13/13 remote-client, Node24.22.1. Incluyen compilación Staging
+  habitual de13 archivos. No se repitieron suites de infraestructura, emuladores
+  ni ensayo real; no se declaran resultados nuevos de BUG05 o seis TODO.
+- `npm run plan:billing`: plan offline; no permiso de ejecución. Nuevo paquete
+  Stripe23.3.0 auditado sin avisos. Auditorías previas de tooling permanecen abiertas.
+
+No es evidencia de Stripe Sandbox, cobro real, recepción remota de webhooks ni
+concurrencia de Firestore real. Aceptación del propietario todavía pendiente.
+Ver docs/COMMERCIAL_SUBSCRIPTIONS.md para Windows y pruebas posteriores.
+
 ## Auth y correos · PR54 aceptada16/16 por el propietario
 
 Cierre sobrebc90202: el propietario confirmó16/16 reales, sin observaciones.

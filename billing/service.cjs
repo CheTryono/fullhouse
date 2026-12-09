@@ -11,23 +11,23 @@ function createBilling({db,provider,settings=DEFAULTS,clock=Date.now,simulation=
  const refs=uid=>[account(uid),grant(uid),'privateBeta/control','privateBetaMembers/'+uid];
  async function transaction(keys,work){return db.runTransaction(async tx=>{const snaps=await tx.getAll(...keys.map(k=>db.doc(k)));return work(snaps.map(x=>x.exists?x.data():null),(key,value)=>tx.set(db.doc(key),value));});}
  function state(value,uid){if(value&&(value.version!==1||value.uid!==uid||value.binding!==policy.binding(settings,uid)))fail('data-loss','Relación de pago incompatible.');return value||{version:1,uid,binding:policy.binding(settings,uid),customerId:null,epoch:0};}
- function access(root,member){
+ function access(root,member,required=true){
   if(!root||root.version!==1||root.policyHash!==hash(JSON.stringify(BETA.proposal))||root.externalUsersAuthorized!==false||['enabled','writesEnabled','admissionsEnabled'].some(k=>typeof root[k]!=='boolean'))fail('failed-precondition','Controles de admisión no verificables.');
   const admitted=member?.version===1&&member.enabled===true&&member.synthetic===true&&isId(member.admissionId);
-  if(!admitted)fail('permission-denied','Esta cuenta no está admitida al ensayo.');
-  return{admitted:true,open:root.enabled,writes:root.enabled&&root.writesEnabled};
+  if(required&&!admitted)fail('permission-denied','Esta cuenta no está admitida al ensayo.');
+  return{admitted,open:root.enabled,writes:root.enabled&&root.writesEnabled};
  }
  function enabled(){if(!settings.enabled)fail('unavailable','Las suscripciones están cerradas.');}
- async function locked(uid,work){
-  const token=randomUUID();const initial=await transaction(refs(uid),(rows,set)=>{const s=state(rows[0],uid);access(rows[2],rows[3]);const ms=clock();if(s.lease&&s.lease.untilMs>ms)fail('unavailable','Hay otra operación de pago en curso; reintenta con el mismo identificador.');s.epoch++;s.lease={token,epoch:s.epoch,untilMs:ms+settings.leaseMs};set(account(uid),s);return s;});
+ async function locked(uid,work,webhook=false){
+  const token=randomUUID();const initial=await transaction(refs(uid),(rows,set)=>{const s=state(rows[0],uid);access(rows[2],rows[3],!webhook);const ms=clock();if(s.lease&&s.lease.untilMs>ms)fail('unavailable','Hay otra operación de pago en curso; reintenta con el mismo identificador.');s.epoch++;s.lease={token,epoch:s.epoch,untilMs:ms+settings.leaseMs};set(account(uid),s);return s;});
   async function commit(extra,fn){return transaction([...refs(uid),...extra],(rows,set)=>{const s=state(rows[0],uid);if(s.lease?.token!==token||s.lease.epoch!==initial.epoch||s.lease.untilMs<=clock())fail('aborted','La operación perdió su turno. Conserva su identificador y concilia.');return fn(rows,s,set);});}
   try{return await work(initial,commit);}finally{await transaction([account(uid)],([s],set)=>{if(s?.lease?.token===token){s.lease=null;set(account(uid),s);}});}
  }
  async function customer(uid,s,commit){
   const row=await read(grant(uid));if(!s.customerId&&row)fail('failed-precondition','Existe un derecho previo. Se necesita un handoff explícito antes de asociar pagos.');
   if(!s.customerSeed){s.customerSeed={id:randomUUID(),atMs:clock()};await commit([],(_,v,set)=>{v.customerSeed=s.customerSeed;set(account(uid),v);});}
-  if(!s.customerId){if(clock()-s.customerSeed.atMs>settings.idempotencyMaxMs)fail('failed-precondition','Respuesta de cliente incierta fuera de la ventana idempotente. Revisión manual requerida.');const c=await provider.createCustomer(s.binding,'customer_'+s.customerSeed.id);s.customerId=c.id;}
-  const c=await provider.customer(s.customerId);if(c.livemode!==false||c.binding!==s.binding||!policy.id(c.id,'cus'))fail('data-loss','Cliente de pagos de otra cuenta o modo.');
+  if(!s.customerId){if(clock()-s.customerSeed.atMs>settings.idempotencyMaxMs)fail('failed-precondition','Respuesta de cliente incierta fuera de la ventana idempotente. Revisión manual requerida.');const c=await provider.createCustomer(s.binding,'customer_'+hash(s.binding+':'+s.customerSeed.id));s.customerId=c.id;}
+  const c=await provider.customer(s.customerId);if(c.id!==s.customerId||c.livemode!==false||c.binding!==s.binding||!policy.id(c.id,'cus'))fail('data-loss','Cliente de pagos de otra cuenta o modo.');
   await commit(['billingCustomers/'+c.id],(rows,v,set)=>{const mapping=rows[4];if(mapping&&(mapping.uid!==uid||mapping.binding!==s.binding)||v.customerId&&v.customerId!==c.id)fail('data-loss','Cliente de pagos ambiguo.');v.customerId=c.id;set(account(uid),v);set('billingCustomers/'+c.id,{version:1,uid,binding:s.binding});});
  }
  async function reconcileLocked(uid,s,commit,eventReceipt=null,event=null){
@@ -51,13 +51,14 @@ function createBilling({db,provider,settings=DEFAULTS,clock=Date.now,simulation=
    const operation=op(uid,input.operationId),fingerprint=hash(JSON.stringify([method,settings.priceId,settings.monthlyAmount,settings.portalConfigurationId]));
    await commit([operation],(rows,v,set)=>{const previous=rows[4];const a=access(rows[2],rows[3]);if(!a.open||!a.writes)fail('unavailable','El backend está cerrado o pausado. No se abrirá un nuevo pago.');if(previous&&(previous.method!==method||previous.fingerprint!==fingerprint))fail('already-exists','El identificador pertenece a otro comando.');if(!previous)set(operation,{version:1,method,fingerprint,createdAtMs:clock()});});
    await customer(uid,s,commit);
-   if(method==='portal'){const prior=await read(operation);if(clock()-prior.createdAtMs>settings.idempotencyMaxMs)fail('failed-precondition','Operación de portal antigua; solicita una nueva explícitamente.');const result=await provider.portal(s.customerId,'portal_'+input.operationId);return{url:result.url,mode:simulation?'simulated':'test'};}
+   if(method==='portal'){const prior=await read(operation);if(clock()-prior.createdAtMs>settings.idempotencyMaxMs)fail('failed-precondition','Operación de portal antigua; solicita una nueva explícitamente.');const result=await provider.portal(s.customerId,'portal_'+hash(s.binding+':'+input.operationId));return{url:result.url,mode:simulation?'simulated':'test'};}
    await reconcileLocked(uid,s,commit);s=state(await read(account(uid)),uid);
    if(s.checkout?.sessionId){const previous=await provider.checkout(s.checkout.sessionId);if(previous.customerId!==s.customerId)fail('data-loss','Sesión de otra cuenta.');if(previous.status==='open')return{url:previous.url,mode:simulation?'simulated':'test'};if(s.checkout.operationId===input.operationId)fail('failed-precondition','Esta sesión ya terminó. Concíliala y solicita otra con un identificador nuevo.');}
    const snap=await provider.snapshot(s.customerId,s.disputes||[]);if(snap.subscriptions.some(x=>!['canceled','incomplete_expired'].includes(x.status)))fail('failed-precondition','Ya existe una suscripción. Utiliza Administrar o espera su resolución.');
    if(!s.checkout||s.checkout.sessionId){s.checkout={operationId:input.operationId,atMs:clock(),sessionId:null};await commit([],(_,v,set)=>{v.checkout=s.checkout;set(account(uid),v);});}
    if(clock()-s.checkout.atMs>settings.idempotencyMaxMs)fail('failed-precondition','Resultado de Checkout incierto; requiere conciliación, no otra suscripción.');
-   const checkout=await provider.createCheckout({customerId:s.customerId,binding:s.binding,operationId:s.checkout.operationId,expiresAt:Math.floor(s.checkout.atMs/1000)+1800});
+   const checkout=await provider.createCheckout({customerId:s.customerId,binding:s.binding,operationId:hash(s.binding+':'+s.checkout.operationId),expiresAt:Math.floor(s.checkout.atMs/1000)+1800});
+   if(checkout.customerId!==s.customerId||!policy.id(checkout.id,'cs')||!['open','complete','expired'].includes(checkout.status))fail('data-loss','Sesión de pago de otra cuenta o estado incompatible.');
    await commit([],(_,v,set)=>{const a=access(_[2],_[3]);if(!a.open||!a.writes)fail('unavailable','El backend cambió; no se entrega una sesión nueva.');v.checkout={...s.checkout,sessionId:checkout.id};set(account(uid),v);});
    if(checkout.status!=='open')fail('failed-precondition','La sesión ya terminó; concilia antes de preparar otro intento.');return{url:checkout.url,mode:simulation?'simulated':'test'};
   });
@@ -69,7 +70,7 @@ function createBilling({db,provider,settings=DEFAULTS,clock=Date.now,simulation=
   const prior=await transaction([key],([p],set)=>{if(p&&p.payloadHash!==payloadHash)fail('already-exists','Evento con contenido diferente.');if(!p)set(key,{...data,status:'received'});return p;});if(prior?.status==='applied'||prior?.status==='ignored')return{received:true,duplicate:true};
   if(!TYPES.has(event.type)){await transaction([key],([p],set)=>set(key,{...p,status:'ignored'}));return{received:true};}
   await provider.verifyConfiguration();const customerId=await provider.eventCustomer(event),mapping=await read('billingCustomers/'+customerId);if(!mapping){await transaction([key],([p],set)=>set(key,{...p,status:'ignored'}));return{received:true};}
-  await locked(mapping.uid,async(s,commit)=>{if(s.customerId!==customerId||s.binding!==mapping.binding)fail('data-loss','Relación del evento incompatible.');await reconcileLocked(mapping.uid,s,commit,{key,data},event);});return{received:true};
+  await locked(mapping.uid,async(s,commit)=>{if(s.customerId!==customerId||s.binding!==mapping.binding)fail('data-loss','Relación del evento incompatible.');await reconcileLocked(mapping.uid,s,commit,{key,data},event);},true);return{received:true};
  }
  return{call,webhook};
 }

@@ -1,0 +1,7 @@
+#subscription-account{display:flex;flex-wrap:wrap;gap:.7rem;align-items:flex-start;min-width:0}
+#subscription-account>h3,#subscription-account>p,#subscription-account>details{flex-basis:100%;margin:0;max-width:65ch}
+#subscription-account>p{line-height:1.6}
+#subscription-account>button{white-space:normal}
+#subscription-account>.billing-simulation{margin-top:1rem;border-top:1px solid var(--line);padding-top:.8rem;max-width:none}
+.billing-simulation summary{cursor:pointer;font-weight:650}.billing-simulation p{margin:.8rem 0;max-width:65ch}.billing-simulation button{margin:.25rem;white-space:normal}
+@media(max-width:600px){#subscription-account>button{flex:1 1 100%}}
