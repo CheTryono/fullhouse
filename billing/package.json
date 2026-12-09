@@ -1,0 +1,7 @@
+{
+  "name": "fullhouse-billing-experimental-v1",
+  "version": "0.1.0",
+  "private": true,
+  "engines": {"node": "22 || 24"},
+  "dependencies": {"stripe": "23.3.0"}
+}
