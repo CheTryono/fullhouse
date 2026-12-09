@@ -1,3 +1,37 @@
+## Auth y correos · PR54 aceptada16/16 por el propietario
+
+Cierre sobrebc90202: el propietario confirmó16/16 reales, sin observaciones.
+Recepción de verificación y recuperación en español, verificación/acceso/bienvenida,
+contraseña anterior rechazada/nueva aceptada, enlace usado rechazado y meta local
+conservada. Plantillas nativas con asuntos/cuerpos bloqueados, proveedor integrado
+y controlador nativo confirmados. Hosting autorizado/publicado por el propietario
+y HTML comparado byte a byte. Su Cloud Shell confirmó TS,12/12 Auth y4/4 inspector.
+No se repite ninguna prueba, auditoría, build o despliegue en este cierre.
+
+Evidencia **anterior de Codex**, separada: base d8823c8, Node24.22.1; ejecutó check:auth,12/12 pruebas Auth existentes
+(aislamiento/UID, bloqueo previo a verificación, sesiones/borradores/revocación) y
+4/4 del inspector de artefacto (proyecto/dominio/app/emulador, archivos privados,
+endpoint remoto, configuración no exclusiva de Hosting y defaults abiertos rechazados).
+Build local real configurado:13 recursos públicos de fullhouse-staging, sin conexión
+a remoteV1. La inspección no consulta servicios ni demuestra entrega o validez del
+controlador actual. Se conserva la evidencia emulada de PR53; no se repite.
+
+```sh
+npm run check:auth
+npm run test:auth
+node --test tests/commercial-auth-email.test.cjs
+npm run build:staging
+node scripts/check-auth-email-staging.cjs dist-staging
+```
+
+Comandos de referencia histórica, no una solicitud de repetición. No se acredita
+sincronización remota, entrega a todos los proveedores, caducidad natural, cambio de
+dirección ni apertura comercial. Revisión previa: propietario17 (12 moderadas/5 altas),
+posterior Codex19 (14/5); producción propietario0. Tar7.5.21 ya no está exento;
+excepción solo para el Hosting estático revisado. Sin cambios de código, locks o
+artefactos en este cierre, ni eliminación de MAIL-1. Pendientes de diseño conservados. [Procedimiento](../docs/COMMERCIAL_REAL_AUTH_EMAIL_ACCEPTANCE.md) ·
+[Resultado local](../docs/measurements/commercial-real-auth-email.json).
+
 ## Primera experiencia comercial v1 · cuenta, guía y apariencia integradas (PR53)
 
 Cierre exclusivamente documental sobre `03b4dc6666a4c78f5dcc23aa835ed70a100f4a39`: el

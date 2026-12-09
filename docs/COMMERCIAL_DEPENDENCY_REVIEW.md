@@ -1,5 +1,43 @@
 # Dependencias comerciales · revisión selectiva de PR45
 
+## Revisión focalizada PR54
+
+Revisión anterior a la publicación de Hosting sobre
+`bc902022b56dc4a1307a1d7c11d18df5d1515ca7`, documentada ahora sin repetir auditorías.
+
+| Ejecución | Resultado comunicado/obtenido |
+| --- | --- |
+| Propietario, Cloud Shell |17 entradas:12 moderadas y5 altas |
+| Posterior de Codex, revisión focalizada |19 entradas:14 moderadas y5 altas |
+| Producción/omit-dev del propietario |0 vulnerabilidades detectadas |
+
+No se equiparan esas ejecuciones ni se inventa la causa de sus diferencias.
+Las cinco entradas altas corresponden a **tar y cuatro dependientes**:
+firebase-tools15.37.0 → tar7.5.21, y firebase-tools → superstatic10.0.0 →
+re2 1.27.2 → node-gyp13.1.0 → tar7.5.21. No son cinco defectos independientes.
+El pin7.5.21 **ya no está exento** frente a los nuevos avisos de extracción,
+enlaces, metadatos y agotamiento; las afirmaciones antiguas de exención de abajo
+solo reflejan lo conocido entonces.
+
+La revisión previa consideró razonable **exclusivamente** publicar los13 archivos
+estáticos propios aprobados, con CLI instalado y configuración exacta, sin hooks,
+frameworks/SSR, reconstrucción nativa ni entrada de archivos ajenos. Esa ruta usa
+lectura/gzip del uploader y no extracción tar/node-gyp. Esto acota la exposición;
+no corrige las vulnerabilidades ni se extiende a otros despliegues, CI genérico o
+datos externos. El propietario autorizó y publicó solo Hosting, no el backend.
+
+No se aplicó ninguna actualización. La revisión consultó CLI15.38.1, que aún
+usaba tar7, y tar7.5.24, que no resolvía todo el conjunto. Tar8.1.5 cambia extract
+a Promise, incompatible con el stream esperado por node-gyp13.1.0; no forzar un
+override global ni un downgrade como solución. **Actualización compatible de
+herramientas pendiente**, además de OpenTelemetry/glob/minimatch y el pin temporal.
+Cero en omit-dev no certifica todo el artefacto, vendor/ o seguridad operacional.
+
+[Ensayo16/16, autorización y límites](COMMERCIAL_REAL_AUTH_EMAIL_ACCEPTANCE.md).
+Sin nueva auditoría, dependencias/locks modificados ni operaciones reales de Codex
+al registrar este cierre documental. Las referencias PR45 y posteriores de abajo
+se conservan como evidencia histórica.
+
 Referencia observada posterior, PR51: **remotev1-00014-vog**, mismo código cerrado
 corregido ad46e174. [Identidad completa y cierre comunicado por el propietario](COMMERCIAL_ASYNC_SAVE.md).
 Sin nueva auditoría ni cambio de dependencias o lockfiles: continúan pendientes

@@ -1,3 +1,13 @@
+> Aceptación posterior de Auth/correos PR54: propietario16/16 sobrebc90202,
+> ambos correos recibidos y espacio local conservado; Hosting publicado por el
+> propietario, sin abrir el backend. [Resultados reales y límites](COMMERCIAL_REAL_AUTH_EMAIL_ACCEPTANCE.md).
+> No convierte la aceptación visual parcial de PR53 en aprobación de sus tareas aplazadas.
+
+> PR53 fusionada en main d8823c8. El cierre y las aceptaciones siguientes se
+> conservan como evidencia histórica, con mejoras aplazadas. El ensayo actual de
+> correos sigue [COMMERCIAL_REAL_AUTH_EMAIL_ACCEPTANCE.md](COMMERCIAL_REAL_AUTH_EMAIL_ACCEPTANCE.md),
+> sin activar el backend ni reabrir el trabajo visual.
+
 # Primera experiencia comercial de Fullhouse · PR53
 
 Base185fc5ddbf23361ba52c348473aba5b07a69d3e6; rama
@@ -270,6 +280,11 @@ node scripts/serve-commercial-onboarding.cjs /tmp/fullhouse-onboarding-review
 ```
 
 ## Configuración manual futura de correos
+
+El ensayo posterior a la fusión de PR53 se prepara en
+[la guía de aceptación real](COMMERCIAL_REAL_AUTH_EMAIL_ACCEPTANCE.md): proveedor
+integrado y controlador nativo, previa inspección de la URL actual. Las opciones
+históricas de manejador propio siguientes no autorizan cambiarlo en este ensayo.
 
 **No se modificó Firebase ni se enviaron correos reales.** Después de revisar y
 autorizar por separado la publicación del cliente:

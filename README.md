@@ -12,7 +12,12 @@ existentes. Staging sigue local por cuenta; la variante remota conserva controle
 cerrados y necesita autorización independiente. No activa pagos ni usuarios externos.
 El propietario acepta continuar con **8/15** comprobaciones sobre03b4dc6 y mejoras
 visuales aplazadas; el parpadeo de «Metas con dirección» sigue pendiente. PR53
-permanece en borrador para su revisión/fusión, sin activar servicios.
+fue fusionada en d8823c8, sin activar servicios.
+La [aceptación real de Auth y correos](docs/COMMERCIAL_REAL_AUTH_EMAIL_ACCEPTANCE.md)
+fue aceptada **16/16 por el propietario** en Staging sobrebc90202: verificación
+y recuperación recibidas, contraseña anterior rechazada/nueva aceptada y meta local
+conservada. Hosting publicado por el propietario; backend remoto cerrado. No acredita
+sincronización remota ni apertura comercial; personalización avanzada y tooling pendientes.
 [Demostración local, capturas y aceptación](examples/onboarding/README.md) ·
 [Implementación, pruebas y configuración de correos](docs/COMMERCIAL_ONBOARDING.md).
 

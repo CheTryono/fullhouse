@@ -1,3 +1,17 @@
+> Cierre posterior PR54 sobrebc90202: el propietario confirmó **16/16**, recepción
+> real de verificación/recuperación, contraseña nueva y espacio local conservado.
+> Hosting publicado con autorización y HTML byte a byte verificado. Proveedor y
+> controlador nativos, español y remitente Fullhouse; asuntos/cuerpos no editables.
+> [Evidencia y límites](COMMERCIAL_REAL_AUTH_EMAIL_ACCEPTANCE.md). No se repite el
+> ensayo ni se elimina MAIL-1; backend00014 cerrado y sin nuevas admisiones.
+
+> Ensayo actual sobre main d8823c8: seguir
+> [COMMERCIAL_REAL_AUTH_EMAIL_ACCEPTANCE.md](COMMERCIAL_REAL_AUTH_EMAIL_ACCEPTANCE.md).
+> Se conserva el proveedor integrado y el controlador **nativo**. La propuesta
+> histórica de URL propia del paso3 inferior no debe aplicarse a este ensayo;
+> primero inspeccionar el destino actual en Console y revisar cualquier diferencia.
+> No se han ejecutado envíos ni consultas Firebase reales en esta preparación.
+
 > Actualización de experiencia comercial desde185fc5d: el constructor usa
 > `commercial/index.html` y formularios compartidos de `auth/experience.ts`.
 > Conserva SDK, sesión por pestaña y separación local, sin conectar el backend.
