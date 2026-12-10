@@ -1,49 +1,62 @@
 # Fullhouse · suscripciones simuladas
 
-## ZIP actual: permisos y presentación
+## ZIP de revisión: estabilidad y reapertura
 
 [Descargar Fullhouse-Subscriptions-v1.zip](Fullhouse-Subscriptions-v1.zip)
-· [Archivo SHA-256](Fullhouse-Subscriptions-v1.zip.sha256)
+· [SHA-256](Fullhouse-Subscriptions-v1.zip.sha256)
+· [Investigación de seguridad y estabilidad](../../docs/COMMERCIAL_SUBSCRIPTION_STABILITY.md)
 
-**SHA-256:** `22026c80592296ae14462b56f85277d1dd951ec699b3bba28852690e528f5300`.
-365295 bytes,20 archivos. Incluye `serve.cjs`, lanzador Windows y LEEME.
+**SHA-256:** `7a9535c65917150cfb2db41c661604a5a5a66d16212c9f45e6be94009606b072`.
+368359 bytes,20 archivos, con `serve.cjs`, lanzador Windows y LEEME.
 
-El propietario accedió en Windows y comunicó17/17 favorables sobre e8d8dea, con
-observaciones y permisos obsoletos del Planner. **No es aceptación final.** Este
-ZIP nuevo corrige ese fallo y añade recuperación explícita; requiere nueva revisión.
+**El ZIP anterior de594dad0 (huella22026c80…5300) fue señalado por Defender y
+queda retirado de la aceptación. No ejecutarlo, restaurarlo ni añadir excepciones.**
+La investigación comprobó correspondencia con las fuentes; no hay un dictamen
+antivirus ni un falso positivo confirmado. El archivo nuevo incorpora correcciones
+funcionales; no se alteró para eludir detecciones. Ante cualquier alerta nueva,
+detenerse y conservar el registro, sin desactivar protecciones.
 
-1. Exportar trabajo del servidor anterior antes de detenerlo. No borrar datos del
-   navegador ni copias anteriores. El servidor de la demo conserva datos en RAM.
-2. Descargar y **extraer todo** en una carpeta nueva; no abrirlo dentro del ZIP.
-3. Con Node22/24 instalado, ejecutar **Iniciar Fullhouse.cmd**. Alternativa: abrir
-   PowerShell en la carpeta que contiene `serve.cjs` y ejecutar `node .\serve.cjs`.
+El propietario aprobó cinco aspectos visuales de catorce comprobaciones; nueve
+quedaron sin comprobar. Conservamos ese diseño. Este ZIP requiere aceptación
+nueva de estabilidad y revisión de la alerta, sin declarar aceptación definitiva.
+
+En Windows, una vez revisada la descarga sin permitir alertas:
+
+1. Exportar el trabajo del servidor anterior antes de detenerlo: sus datos son
+   RAM. No borrar datos del navegador ni copias anteriores.
+2. Conservar el ZIP y verificar su huella en PowerShell:
+
+   ```powershell
+   Get-FileHash .\Fullhouse-Subscriptions-v1.zip -Algorithm SHA256
+   ```
+
+3. Extraer **todo** en una carpeta nueva y abrir **Iniciar Fullhouse.cmd**, con
+   Node22/24 instalado. Alternativa: PowerShell en la carpeta con `serve.cjs`:
+
+   ```powershell
+   node .\serve.cjs
+   ```
+
 4. Abrir `http://127.0.0.1:5173`. Mantener la consola abierta; Ctrl+C detiene.
-5. Entrar con `a@example.test` y una clave inventada. No registrarse antes: la
-   verificación es automática y no se envía correo. No usar credenciales reales.
-6. En el Planner, **Mi cuenta → Suscripciones → Obtener Premium**. La ventana nueva
-   es una simulación, sin tarjetas o dinero. El ensayo plegable permite renovar,
-   reembolsar o terminar el período y probar la bienvenida sin cambiar preferencias.
+   Usar `a@example.test` y contraseña inventada. No registrarse ni verificar
+   correo: es automático y no se envía nada. No usar credenciales reales.
+5. Seguir el [recorrido de aceptación](../../docs/COMMERCIAL_SUBSCRIPTION_STABILITY.md#aceptación-local-breve).
+   Premium debe conservar su nombre durante consultas; un fallo marca el último
+   plan como antiguo y no concede permisos. Las esperas técnicas se recuperan,
+   sin repetir pagos o cancelaciones. El guardado confirmado es independiente.
 
-Comprobar el ZIP en PowerShell antes de extraer:
+Si el servidor fue reiniciado y falta la base del candidato: exportar paquete y
+originales. **Usar versión del servidor** exige consentimiento y archiva toda la
+secuencia anterior; no importa ni borra automáticamente las copias. Puede abrir
+un espacio vacío del servidor nuevo, sin declarar que el candidato esté vacío.
 
-```powershell
-Get-FileHash .\Fullhouse-Subscriptions-v1.zip -Algorithm SHA256
-```
+Informes seguros separan errores de consultas, almacén y copias; no incluyen UID,
+correo, contenido o tokens. La demo necesita un servidor local: no es nube ni
+Stripe Sandbox. Usar perfiles descartables y datos ficticios; el reloj financiero
+2030 es compartido, los límites técnicos usan tiempo real transcurrido. El ZIP no
+requiere npm, Python o Internet después de descargar. No crear excepciones antivirus.
 
-Al terminar Premium, Mi cuenta y nuevas fotos deben cambiar sin recargar. Las
-fotos anteriores se conservan. Esperar confirmación de servidor, sin confundirla
-con una foto visible o una copia local. **Guardado y recuperación** permite
-exportar originales/secuencia y preparar, con consentimiento, una copia nueva
-para texto y fotos confirmadas; nunca modifica el candidato rechazado.
-[Recorrido breve y resultados](../../docs/COMMERCIAL_SUBSCRIPTIONS.md).
-
-Si no carga, usar **Reintentar apertura** o **Descargar diagnóstico de acceso**;
-no borrar datos para forzar el inicio. Los informes seguros no contienen UID,
-correo, contenido o tokens. El servidor reiniciado no importa/reconcilia
-pendientes automáticamente. Usar únicamente perfiles descartables y datos nuevos
-ficticios. El reloj2030 es compartido entre sus cuentas simuladas.
-
-## Capturas de esta entrega
+## Capturas del diseño conservado
 
 - [Mi cuenta ·1440px ·Medianoche completo](account-desktop.png)
 - [Mi cuenta ·390px](account-mobile.png)
@@ -51,12 +64,14 @@ ficticios. El reloj2030 es compartido entre sus cuentas simuladas.
 - [Contratación ·escritorio](checkout-desktop.png) · [móvil](checkout-mobile.png)
 - [Administración ·escritorio](portal-desktop.png) · [móvil](portal-mobile.png)
 
-Chromium156/Linux sobre el ZIP exacto entregado. Matriz comprobada de cinco
+Capturas de la revisión visual anterior, Chromium156/Linux. Matriz de cinco
 paletas y dos superficies,1440/390, además de permisos y recuperación real contra
 el servidor local. Sin Firebase o Stripe remoto. No son capturas de Windows/Chrome
 ni teléfono físico; esa aceptación nueva permanece pendiente del propietario.
 
 ## Evidencia histórica conservada
+
+- ZIP22026c80…5300 de594dad0: retirado por la alerta comunicada. No ejecutar.
 
 - ZIP67980817…: bloqueo por rutas de Windows, antes de e8d8dea.
 - ZIP8a5ddfa9… (357202 bytes): acceso Windows corregido y17/17 favorables del

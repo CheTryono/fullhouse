@@ -1,3 +1,34 @@
+# Comercial · PR55: estabilidad de consultas y reapertura, investigación del ZIP
+
+- Propietario:5/14 comprobaciones favorables, nueve sin comprobar; se conservan
+  los cinco aspectos visuales aprobados.17/17 anteriores con observaciones
+  permanecen históricos, sin aceptación final. Alerta grave de Defender sobre
+  ZIP594dad0: cotejo estático con Git/fuentes y dependencias SRI, sin anomalía
+  inexplicada; sin antivirus ni falso positivo confirmado. No ejecutar ese ZIP,
+  crear excepciones o eludir detecciones. Guía de seguridad y manifiesto nuevos.
+- Causa reproducida desde fuentes revisadas: consultas21/241 de pagos/datos
+  bloqueadas aún después de65 s reales por el reloj financiero detenido. Reloj
+  operativo monotónico separado para límites/leases/idempotencia; financiero
+  solo para períodos/derechos. Sin subir o eliminar límites, resetear datos ni
+  cambiar contratos. Puertos opcionales con defaults compatibles en fuentes
+  compartidas; no se modifica el backend desplegado ni sus identidades.
+- Foco/visibilidad/consulta periódica consolidados, espera progresiva y timeout;
+  último plan visible y marcado antiguo, sin autorizar fotos con esa información.
+  Autorización fresca del almacén y apertura íntegra de datos independientes de
+  disponibilidad financiera. Recuperación automática solo de consultas; recibos
+  y candidatos intactos, reintento de escritura explícito tras rechazo.
+- Reinicio de servidor: explicación de base ausente, exportación y apertura
+  consentida de versión disponible con secuencia archivada exacta, sin importar
+  o borrar automáticamente. Diagnósticos distinguen consultas, ámbito local,
+  permisos y candidatos; lectura fallida no se muestra como cero datos. Carrera
+  de apartados plegables al reabrir corregida sin rediseño.
+- 49/49 focalizadas por Node22/24, TypeScript, Chromium de sesión prolongada real,
+  cuotas/recuperación/reapertura/reinicio y regresiones afectadas. ZIP nuevo de
+  revisión con lanzador y SHA-256, inspección20/20; aceptación Windows/Defender
+  pendiente. No hay prueba nueva de Firebase o Stripe real, cobros ni auditoría
+  histórica. BUG05/seis TODO y pendientes comerciales/tooling/custodia conservados.
+  docs/COMMERCIAL_SUBSCRIPTION_STABILITY.md.
+
 # Comercial · PR55: permisos coherentes y recuperación de fotos pendientes
 
 - Propietario: acceso Windows corregido y17/17 comprobaciones favorables con

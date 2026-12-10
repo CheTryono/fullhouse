@@ -1,0 +1,236 @@
+{
+  "kind": "Codex local execution; not owner acceptance or remote services",
+  "baseCommit": "594dad0e0620d5491c9b7a5906523ef4a4e8ac68",
+  "archiveHash": "7a9535c65917150cfb2db41c661604a5a5a66d16212c9f45e6be94009606b072",
+  "archiveBytes": 368359,
+  "node24": {
+    "version": "24.22.1",
+    "tests": 49,
+    "pass": 49,
+    "fail": 0
+  },
+  "node22": {
+    "version": "22.23.5",
+    "tests": 49,
+    "pass": 49,
+    "fail": 0
+  },
+  "typeChecks": [
+    "billing",
+    "auth",
+    "remote-client"
+  ],
+  "browser": "Chromium156/Linux, headless",
+  "completeRunnerExit": 0,
+  "observations": [
+    {
+      "phase": "prolonged",
+      "elapsedRealMs": 252,
+      "counts": {
+        "billing": 4,
+        "storage": 11
+      }
+    },
+    {
+      "phase": "prolonged",
+      "elapsedRealMs": 31049,
+      "counts": {
+        "billing": 7,
+        "storage": 14
+      }
+    },
+    {
+      "phase": "prolonged",
+      "elapsedRealMs": 62033,
+      "counts": {
+        "billing": 10,
+        "storage": 17
+      }
+    },
+    {
+      "phase": "prolonged",
+      "elapsedRealMs": 92951,
+      "counts": {
+        "billing": 14,
+        "storage": 20
+      }
+    },
+    {
+      "phase": "prolonged",
+      "elapsedRealMs": 123808,
+      "counts": {
+        "billing": 16,
+        "storage": 23
+      }
+    },
+    {
+      "phase": "prolonged",
+      "elapsedRealMs": 154795,
+      "counts": {
+        "billing": 20,
+        "storage": 27
+      }
+    },
+    {
+      "phase": "prolonged-passed",
+      "elapsedRealMs": 263702,
+      "counts": {
+        "billing": 30,
+        "storage": 44
+      },
+      "transientRecovered": true,
+      "paidPeriodNotAdvancedDuringMinutes": true,
+      "photoConfirmed": true,
+      "administration": true,
+      "reloadDuringFinancialOutage": true,
+      "bothLimitsRecovered": true,
+      "pendingIdentityPreserved": true,
+      "expiryWithoutReload": true,
+      "isolation": true
+    },
+    {
+      "phase": "restart-passed",
+      "oldCandidateArchivedExactly": true,
+      "cancelWithoutMutation": true,
+      "emptyServerOpenedOnlyWithConsent": true,
+      "realServices": false
+    }
+  ],
+  "startupArchiveNode22": {
+    "cases": 10,
+    "passed": 10,
+    "windowsPathSemanticsSimulated": true,
+    "physicalWindows": false
+  },
+  "focusedBrowserRegressions": {
+    "photoPermissionsAndRecovery": true,
+    "paletteAndSurfaceCombinations": 20,
+    "billingViewportFlows": 2,
+    "withoutSubscriptionsWidths": [
+      1440,
+      390
+    ]
+  },
+  "beforeCorrection": {
+    "sourceBuildNotReportedArchiveExecution": true,
+    "billingRequest21": "resource-exhausted",
+    "dataRequest241": "resource-exhausted",
+    "realWaitMs": 65001,
+    "bothStillLimited": true
+  },
+  "archiveInspection": {
+    "format": "fullhouse-subscription-archive-inspection",
+    "archiveHash": "7a9535c65917150cfb2db41c661604a5a5a66d16212c9f45e6be94009606b072",
+    "files": [
+      {
+        "file": "Iniciar Fullhouse.cmd",
+        "exact": true,
+        "temporaryModuleLabelsOnly": false
+      },
+      {
+        "file": "LEEME.txt",
+        "exact": true,
+        "temporaryModuleLabelsOnly": false
+      },
+      {
+        "file": "LICENSE-Stripe.txt",
+        "exact": true,
+        "temporaryModuleLabelsOnly": false
+      },
+      {
+        "file": "app.js",
+        "exact": true,
+        "temporaryModuleLabelsOnly": false
+      },
+      {
+        "file": "commercial.css",
+        "exact": true,
+        "temporaryModuleLabelsOnly": false
+      },
+      {
+        "file": "demo-bootstrap.js",
+        "exact": true,
+        "temporaryModuleLabelsOnly": false
+      },
+      {
+        "file": "demo-config.js",
+        "exact": true,
+        "temporaryModuleLabelsOnly": false
+      },
+      {
+        "file": "demo.js",
+        "exact": true,
+        "temporaryModuleLabelsOnly": false
+      },
+      {
+        "file": "index.html",
+        "exact": true,
+        "temporaryModuleLabelsOnly": false
+      },
+      {
+        "file": "legacy-fragment.js",
+        "exact": true,
+        "temporaryModuleLabelsOnly": false
+      },
+      {
+        "file": "logo.svg",
+        "exact": true,
+        "temporaryModuleLabelsOnly": false
+      },
+      {
+        "file": "payment.html",
+        "exact": true,
+        "temporaryModuleLabelsOnly": false
+      },
+      {
+        "file": "payment.js",
+        "exact": true,
+        "temporaryModuleLabelsOnly": false
+      },
+      {
+        "file": "planner.html",
+        "exact": true,
+        "temporaryModuleLabelsOnly": false
+      },
+      {
+        "file": "serve.cjs",
+        "exact": true,
+        "temporaryModuleLabelsOnly": false
+      },
+      {
+        "file": "styles.css",
+        "exact": true,
+        "temporaryModuleLabelsOnly": false
+      },
+      {
+        "file": "subscription.css",
+        "exact": true,
+        "temporaryModuleLabelsOnly": false
+      },
+      {
+        "file": "vendor/LICENCIA-Y-ATRIBUCION.txt",
+        "exact": true,
+        "temporaryModuleLabelsOnly": false
+      },
+      {
+        "file": "vendor/react.production.min.js",
+        "exact": true,
+        "temporaryModuleLabelsOnly": false
+      },
+      {
+        "file": "vendor/react-dom.production.min.js",
+        "exact": true,
+        "temporaryModuleLabelsOnly": false
+      }
+    ],
+    "contentsExecuted": false,
+    "antivirusVerdict": "not-performed"
+  },
+  "ownerAcceptance": {
+    "favorable": 5,
+    "unchecked": 9,
+    "final": false
+  },
+  "antivirusClearance": false,
+  "realServices": false
+}

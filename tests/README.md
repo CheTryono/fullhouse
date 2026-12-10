@@ -1,3 +1,42 @@
+## PR55 · estabilidad y reapertura tras594dad0
+
+Evidencia del propietario: **5/14 favorable**, nueve sin comprobar. No aceptación
+final. Alerta grave de Defender: ZIP22026c80…5300 solo inspeccionado estáticamente,
+no ejecutado; no hay antivirus ni falso positivo confirmado. Ver la
+[guía y límites](../docs/COMMERCIAL_SUBSCRIPTION_STABILITY.md). El helper de navegador
+rechaza ese archivo antes de extraerlo. Los ensayos nuevos usan fuentes revisadas.
+
+- 49/49 por Node24.22.1 y22.23.5:7 nuevos de estabilidad,3 de inspección estática,
+  más39 afectados de pagos/beta/permisos/artefacto. Validan espera, timeout,
+  eventos consolidados, visualización sin concesión, permisos de datos separados,
+  reloj monotónico, límites de ambos servicios, lease/ID y períodos pagados.
+- TypeScript Auth/remote-client/suscripciones aprobado.
+- Chromium: distribución nueva extraída y sesión de más de tres minutos reales,
+  >20 consultas acumuladas sin avance financiero, foco/visibilidad/inactividad,
+  foto confirmada, administración/cancelación, límite técnico y recuperación de
+  ventana, recarga con finanzas limitadas, candidato intacto y confirmación tras
+  reintento. Expiración sin recarga, aislamiento, reinicio independiente con copia
+  exportada/archivada exactamente, cancelar sin mutación y abrir vacío consentido.
+- Regresiones afectadas reutilizadas: permisos/recuperación y20 combinaciones
+  visuales, dos pagos, diez accesos y cuenta sin suscripciones1440/390. El acceso
+  sobre ZIP final también ejecutado con Node22 y rutas Windows simuladas.
+- ZIP7a9535c6…b072:368359 bytes,20 archivos, comparación estática con fuentes20/20.
+  Windows/Chrome físico, Firefox, WebKit, móviles físicos y antivirus no probados.
+
+```sh
+npm run test:subscriptions:stability
+node --test tests/subscription-archive.test.cjs tests/subscription-stability.test.cjs tests/subscription-permissions.test.cjs tests/billing.test.cjs tests/private-beta.test.cjs tests/billing-artifact.test.cjs tests/billing-demo-public.test.cjs
+FULLHOUSE_BILLING_ZIP=examples/subscriptions/Fullhouse-Subscriptions-v1.zip npm run test:subscriptions:stability:browser
+```
+
+El runner prolongado requiere varios minutos reales. `--restart-only` comprueba
+solo reinicio; no acredita lo anterior. No repetir suites generales o auditorías
+históricas. No confundir consultas recuperadas automáticamente con reenvío de
+pagos/cancelaciones ni con reintento de un guardado cuyo recibo debe inspeccionarse.
+Fuentes compartidas añaden puertos de reloj con defaults compatibles; no se
+despliega el backend. La evidencia siguiente es histórica. BUG05 y seis TODO
+conservados, sin cobros, servicios reales, cambios IAM o activaciones.
+
 ## PR55 · permisos, recuperación de fotos y presentación
 
 **Propietario:**17/17 favorables en Windows sobre e8d8dea, con observaciones y

@@ -4,7 +4,33 @@ Base: PR54 fusionada en `b406bdf2984e2b45ec1e9425ab8ffc01170ac65b`.
 Rama: `feat/commercial-subscriptions-v1`. **Simulación local con pruebas de Codex y observaciones del propietario;
 aceptación final de esta corrección y Stripe Sandbox pendientes.**
 
-## Permisos confirmados y refinamiento comercial tras e8d8dea
+## Revisión actual de estabilidad y seguridad
+
+**Propietario:5/14 comprobaciones focalizadas favorables; nueve sin comprobar.**
+Se conservan las cinco mejoras visuales aprobadas. La nueva entrega separa reloj
+financiero/operativo, limita y recupera consultas, conserva visualmente el último
+plan sin conceder permisos antiguos y permite abrir datos verificados aunque las
+consultas financieras fallen. Reapertura de candidato tras reinicio se trata de
+forma explícita, sin importación o eliminación automática.
+
+**ZIP594dad0 retirado de aceptación por alerta grave de Defender.** Su
+SHA-25622026c80…5300 coincide con Git y con las fuentes revisadas salvo etiquetas
+temporales; no hay antivirus disponible ni falso positivo confirmado. No ejecutar
+ese archivo ni añadir excepciones. Ante nueva alerta, detenerse y conservarla.
+[Investigación, resultados y aceptación actual](COMMERCIAL_SUBSCRIPTION_STABILITY.md).
+
+ZIP nuevo de revisión:368359 bytes,20 archivos, con SHA-256
+`7a9535c65917150cfb2db41c661604a5a5a66d16212c9f45e6be94009606b072`.
+[Distribución e instrucciones Windows](../examples/subscriptions/README.md).
+Pruebas nuevas focalizadas:49/49 por Node22/24 y TypeScript; Chromium prolongado
+con reloj real, límites/reapertura/recuperación, más regresiones afectadas. No
+acreditan ausencia de malware, Windows físico, Stripe Sandbox o Firebase real.
+
+Las secciones siguientes conservan la evidencia histórica de las revisiones
+anteriores. No sustituyen esta guía ni autorizan reutilizar el ZIP señalado o
+hashes/planes de otras releases.00014-vog y defaults reales cerrados, intactos.
+
+## Registro histórico: permisos y presentación tras e8d8dea
 
 **Evidencia del propietario, separada:** pudo acceder en Windows/Chrome con la
 corrección de rutas y comunicó **17/17 comprobaciones favorables**, con observaciones
@@ -166,40 +192,18 @@ En aquella corrección no cambiaron los módulos compartidos de sesión, almacé
 y Planner. La revisión posterior de permisos descrita arriba adapta el puente
 de interfaz de forma optativa, sin cambiar el protocolo de persistencia.
 
-### ZIP actual y nueva aceptación pendiente
+### Identidades históricas de ZIP conservadas
 
-[Descargar ZIP de la rama](../examples/subscriptions/Fullhouse-Subscriptions-v1.zip)
-· [SHA-256](../examples/subscriptions/Fullhouse-Subscriptions-v1.zip.sha256)
+- 594dad0:365295 bytes,20 archivos; SHA-256
+  `22026c80592296ae14462b56f85277d1dd951ec699b3bba28852690e528f5300`.
+  **Señalado por Defender, retirado de aceptación; no ejecutar.** Solo lectura
+  estática durante esta investigación, sin confirmarlo como falso positivo.
+- e8d8dea:357202 bytes; SHA-256
+  `8a5ddfa9fd3e04fe519814e273954252840de75f7c1b0a3ae6402ab54f3751d4`.
+  Acceso Windows corregido, antes del arreglo de permisos; evidencia histórica.
 
-- Archivo: `Fullhouse-Subscriptions-v1.zip`;20 archivos,365295 bytes.
-- SHA-256: `22026c80592296ae14462b56f85277d1dd951ec699b3bba28852690e528f5300`.
-- Anterior corregido para Windows, e8d8dea:357202 bytes, SHA-256
-  `8a5ddfa9fd3e04fe519814e273954252840de75f7c1b0a3ae6402ab54f3751d4`;
-  evidencia histórica conservada, sin las correcciones de permisos nuevas.
-- Incluye `serve.cjs`, `Iniciar Fullhouse.cmd`, LEEME y licencias; sin instalación
-  de paquetes, credenciales o conexión necesaria después de descargar.
-
-Windows: conservar las copias anteriores. Si ya se hicieron cambios en el servidor
-ficticio en memoria, exportarlos antes de detenerlo. Detener solo el servidor
-anterior de la demo, extraer el ZIP completo en una carpeta nueva e iniciar el
-lanzador. Alternativa en PowerShell: `node .\serve.cjs`. Abrir
-`http://127.0.0.1:5173`; no borrar datos del navegador ni otras carpetas de Fullhouse.
-
-1. En Chrome normal, entrar con `a@example.test` y una clave inventada. No registrar
-   previamente ni esperar un correo.
-2. Confirmar Planner visible a ventana completa y abrir Mi cuenta → Suscripciones.
-   Esperar Gratis y los controles de contratación simulada.
-3. Repetir el acceso en incógnito. No equivale a exigir persistencia de IndexedDB
-   después de cerrar todas las ventanas privadas.
-4. Continuar el recorrido de pago simulado de abajo. Comunicar acceso, Mi cuenta y
-   resultado del ensayo; si falla, descargar el diagnóstico de acceso sin enviar
-   respaldos, contraseñas o datos personales. El diagnóstico no exporta bases
-   inaccesibles ni acredita conservación permanente.
-
-**Chrome sobre Windows físico está pendiente de nueva aceptación del propietario.**
-No está disponible aquí. La evidencia nueva de Codex es Chromium156/Linux, perfiles
-normal y privado, comportamiento de rutas Windows reproducido y Node22/24; no se
-atribuye a una ejecución nativa de Windows.
+La descarga e instrucciones vigentes están en la guía nueva enlazada arriba.
+No atribuir las pruebas históricas siguientes al ZIP nuevo ni a Windows físico.
 
 ### Comprobaciones focalizadas de esta corrección
 
