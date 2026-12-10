@@ -117,7 +117,8 @@
     "check:billing": "tsc -p commercial/subscriptions.tsconfig.json && node --check billing/service.cjs && node --check billing/stripe-adapter.cjs && node --check billing/gateway.cjs",
     "build:billing-demo": "node scripts/build-subscription-demo.cjs",
     "test:billing:browser": "node tests/browser/billing.cjs",
-    "plan:billing": "node scripts/plan-subscriptions.cjs"
+    "plan:billing": "node scripts/plan-subscriptions.cjs",
+    "test:billing:startup:browser": "node tests/browser/billing-startup.cjs"
   },
   "engines": {
     "node": ">=24.15.0 <25"

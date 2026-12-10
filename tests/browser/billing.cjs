@@ -2,14 +2,14 @@
 const {chromium}=require('playwright'),assert=require('node:assert/strict'),fs=require('node:fs'),os=require('node:os'),path=require('node:path'),{spawn}=require('node:child_process');
 const ROOT=path.resolve(__dirname,'../..'),tmp=fs.mkdtempSync(path.join(os.tmpdir(),'fullhouse-billing-browser-')),shots=process.env.FULLHOUSE_BILLING_SCREENSHOTS||path.join(tmp,'screenshots');let server,browser,stage='build';
 (async()=>{try{
- const {out}=await require('../../scripts/build-subscription-demo.cjs').buildDemo({out:path.join(tmp,'demo')});fs.mkdirSync(shots,{recursive:true});
+ const {out}=await require('../helpers/subscription-zip.cjs').distribution(tmp);fs.mkdirSync(shots,{recursive:true});
  const port=Number(process.env.FULLHOUSE_BILLING_PORT||5189),origin='http://127.0.0.1:'+port;
  server=spawn(process.execPath,[path.join(out,'serve.cjs')],{env:{...process.env,FULLHOUSE_DEMO_PORT:String(port)},stdio:['ignore','pipe','pipe']});await new Promise((resolve,reject)=>{server.stdout.once('data',resolve);server.once('exit',code=>reject(Error('Servidor '+code)));});
  browser=await chromium.launch({executablePath:'/usr/bin/chromium',headless:true,args:['--no-sandbox']});
  for(const width of [1440,390]){
   stage='access '+width;const ctx=await browser.newContext({viewport:{width,height:width===390?844:960},reducedMotion:'reduce'}),p=await ctx.newPage(),errors=[],external=[];p.setDefaultTimeout(10000);p.on('pageerror',e=>errors.push(e.message));await ctx.route('**/*',r=>{if(new URL(r.request().url()).origin===origin)return r.continue();external.push(r.request().url());return r.abort();});
-  await p.addInitScript(()=>localStorage.setItem('fullhouse-v01','ORIGINAL LOCAL'));await p.goto(origin);await p.locator('#email').fill('browser'+width+'@example.test');await p.locator('#password').fill('synthetic-only');await p.locator('#login').evaluate(e=>e.requestSubmit());
-  const frame=p.frameLocator('iframe');await frame.locator('.app-shell').waitFor();stage='account '+width;
+  await p.addInitScript(()=>localStorage.setItem('fullhouse-v01','ORIGINAL LOCAL'));await p.goto(origin);await p.locator('#email').fill('browser'+width+'@example.test');await p.locator('#password').fill('synthetic-only');await p.locator('#login').getByRole('button',{name:'Iniciar sesión',exact:true}).click();
+  const frame=p.frameLocator('iframe');await frame.locator('.app-shell').waitFor();await p.locator('body.workspace-open').waitFor();assert(!await p.locator('#presentation').isVisible());assert(await p.locator('#workspace').isVisible());stage='account '+width;
   const welcome=frame.getByRole('dialog',{name:'Tu espacio, completo',exact:true});if(await welcome.count())await welcome.getByRole('button',{name:'Comenzar la guía',exact:true}).click();
   const skip=frame.getByRole('button',{name:'Omitir por ahora',exact:true});if(await skip.count())await skip.click();
   // Reach Mi cuenta through the actual Planner entry point, keeping all guards.

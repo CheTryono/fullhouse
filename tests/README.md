@@ -1,3 +1,31 @@
+## PR55 · acceso a la distribución ZIP y corrección de rutas Windows
+
+El propietario reportó bloqueo del Planner en Windows sobrebb97516. La evidencia
+previa22/22 de pagos no cubría este problema de distribución y no lo descarta.
+Codex reprodujo el ZIP anterior intacto con separadores Windows y observó los404
+de React/ReactDOM. Se preserva su hash y la atribución en la guía.
+
+- `node --test tests/billing-demo-public.test.cjs tests/billing-artifact.test.cjs`:
+  **4/4** con Node24.22.1 y22.23.5. Lista pública portable, recursos privados
+  denegados, aislamiento y artefacto sin secretos/endpoints reales.
+- `npm run check:billing`: aprobado. Sin cambios de dependencias/locks.
+- `FULLHOUSE_BILLING_ZIP=examples/subscriptions/Fullhouse-Subscriptions-v1.zip npm run test:billing:startup:browser`:
+  **10 escenarios** sobre el ZIP entregado: botón normal, Planner/Mi cuenta visibles,
+  perfiles normal/privado, rutas Windows simuladas, desktop/móvil, cierre protegido,
+  IndexedDB ausente/denegado/bloqueado/cuota y reintento, espera/cambio de cuenta,
+  recursos404/reintento del iframe correcto. fullhouse-v01 y copia de otro UID
+  conservadas; diagnóstico sin datos. Errores intencionales separados de positivos.
+- `FULLHOUSE_BILLING_ZIP=examples/subscriptions/Fullhouse-Subscriptions-v1.zip npm run test:billing:browser`:
+  dos recorridos de pago1440/390 repetidos con clic normal, desde ZIP extraído.
+- Arranque Node22 sobre el ZIP exacto con rutas Windows: recursos200 y privados404.
+  La política de pagos y las46+13 regresiones previas no se repitieron; no cambió
+  ese código. Sin suites generales, infraestructura, emuladores u operaciones reales.
+
+Los runners nuevos requieren Python3 para ZIP y Chromium en el entorno de pruebas.
+El ZIP final para Windows solo necesita Node22/24; no necesita Python/npm/red.
+El entorno de Codex es Linux: **Chrome/Windows físico pendiente de aceptación**.
+Backend00014-vog sin cambios, PR en borrador; no se autoriza despliegue o cobro.
+
 ## Suscripciones v1 · pruebas locales focalizadas
 
 Requiere instalación adicional aislada: `npm ci --prefix billing --ignore-scripts

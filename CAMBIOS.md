@@ -1,3 +1,23 @@
+# Comercial · PR55: corrección del acceso al ZIP en Windows
+
+- Propietario sobrebb97516: lanzador/servidor/cuenta ficticia correctos, pero Planner
+  bloqueado. No se acreditó el ensayo de suscripciones ni su aceptación final.
+- Codex reprodujo el ZIP original intacto con separadores Windows: la lista de
+  recursos esperaba vendor/react, pero path.relative devolvía vendor\react.
+  React/ReactDOM404 y «React is not defined» impedían registrar el Planner.
+  Corregida normalización y lista exacta; privacidad/CSP/Host/origen conservados.
+- Demo con verificación automática explícita y sin registro previo necesario;
+  apertura del almacén/Planner diferenciada de guardado, aviso viejo retirado,
+  diagnóstico sin datos y reintento seguro por cuenta. IndexedDB inaccesible no se
+  interpreta como vacío. No se relajan cierre, copia durable o recuperación.
+- ZIP nuevo con lanzador/serve.cjs y SHA-256 en examples/subscriptions. Codex4/4
+  focalizadas en Node22/24, TS,10 escenarios de acceso/recuperación y dos recorridos
+  de pagos sobre el ZIP exacto. ChromiumLinux normal/privado y rutas Windows
+  simuladas; aceptación nativa del propietario todavía pendiente.
+- Finanzas, backend real, contratos compartidos, dependencias/locks, IAM y
+  admisiones sin cambios. Observación cerrada00014-vog y pendientes conservados.
+  Guía: docs/COMMERCIAL_SUBSCRIPTIONS.md.
+
 # Comercial · suscripciones v1 en simulación, pendiente de revisión
 
 - Base PR54/b406bdf. Nuevo módulo de pagos servidor aislado, SDK Stripe23.3.0/API

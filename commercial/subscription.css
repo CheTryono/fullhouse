@@ -5,3 +5,8 @@
 #subscription-account>.billing-simulation{margin-top:1rem;border-top:1px solid var(--line);padding-top:.8rem;max-width:none}
 .billing-simulation summary{cursor:pointer;font-weight:650}.billing-simulation p{margin:.8rem 0;max-width:65ch}.billing-simulation button{margin:.25rem;white-space:normal}
 @media(max-width:600px){#subscription-account>button{flex:1 1 100%}}
+
+.billing-startup{max-width:65ch;margin:1rem auto;padding:1.2rem;border:1px solid var(--line);border-radius:16px;background:var(--card);color:var(--ink)}
+.billing-startup p{line-height:1.65;margin:.6rem 0}.billing-startup button{margin:.4rem .5rem 0 0;white-space:normal}
+.billing-startup[aria-busy=true] strong:before{content:'◌ ';color:var(--accent)}
+#subscription-demo-help{font-size:1rem;line-height:1.65;color:var(--muted)}

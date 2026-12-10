@@ -4,6 +4,120 @@ Base: PR54 fusionada en `b406bdf2984e2b45ec1e9425ab8ffc01170ac65b`.
 Rama: `feat/commercial-subscriptions-v1`. **Solo simulación local aceptada por
 pruebas de Codex; Stripe Sandbox y aceptación del propietario pendientes.**
 
+## Corrección de la demostración descargable tras bb97516
+
+El propietario confirmó que el lanzador, servidor y acceso ficticio funcionaban
+con Windows/Chrome, pero el Planner no aparecía y quedaba el aviso de invitación.
+**No completó la aceptación de suscripciones.** Esta observación es distinta de
+las pruebas automatizadas anteriores, que no cubrían las rutas nativas de Windows.
+
+Codex conservó y extrajo el ZIP anterior, SHA-256
+`679808176b9051665e70cb407e453524f2d305ae8d9a7ecb8da25bffcfc71656`.
+Con clic normal, Chromium/Linux lo abrió en perfil normal y privado. Al ejecutar
+**ese mismo ZIP intacto** con los separadores que produce Windows en
+`path.relative`, se reprodujo exactamente el bloqueo: datos comprobados y «Todo
+guardado», iframe cargado sin aplicación, aviso antiguo y ausencia de
+`workspace-open`. React y ReactDOM recibían404; después aparecía `React is not
+defined`. IndexedDB estaba disponible. No fue un fallo de verificación del correo,
+cuota, CSP permisiva o de los servicios reales.
+
+La causa es la validación estática del servidor local: esperaba
+`vendor/react…` y Windows devuelve `vendor\react…`. La corrección normaliza ambos
+separadores y usa una lista **exacta** de recursos públicos. Se conservan la
+barrera del directorio, MIME, CSP, origen/Host, límites y autenticación. No se
+sirven `serve.cjs`, configuración ni scripts vendor ajenos.
+
+La demo ahora explica en el formulario que no hace falta registrar las cuentas
+`@example.test`, que la verificación es automática y que no se envían correos.
+Distingue apertura del almacén, comprobación de datos y carga del Planner. Retira
+el aviso de invitación obsoleto y no muestra «Todo guardado» como sustituto de una
+interfaz que no inició. Conserva las guardas de cierre: se quitó el aviso estático
+redundante que provocaba cambios de presentación durante el vaciado de borradores;
+no se ignora ningún fallo de copia local.
+
+Ante IndexedDB ausente, denegado, bloqueado o sin capacidad: mensaje comprensible,
+ningún fallback que sustituya datos, diagnóstico descargable sin UID/correos/tokens
+y reintento en el mismo ámbito. Una apertura aún pendiente no se duplica. Si faltan
+recursos, se permite recargar únicamente el iframe de la cuenta activa antes de
+que haya un Planner registrado. Si ya inició parcialmente, se dirige a recuperación
+en lugar de sustituirlo. Cambio de sesión invalida los mensajes y reintentos viejos.
+Los módulos compartidos de sesión, almacén y Planner permanecen intactos.
+
+### ZIP corregido y aceptación pendiente
+
+[Descargar ZIP de la rama](../examples/subscriptions/Fullhouse-Subscriptions-v1.zip)
+· [SHA-256](../examples/subscriptions/Fullhouse-Subscriptions-v1.zip.sha256)
+
+- Archivo: `Fullhouse-Subscriptions-v1.zip`;20 archivos,357202 bytes.
+- SHA-256: `8a5ddfa9fd3e04fe519814e273954252840de75f7c1b0a3ae6402ab54f3751d4`.
+- Incluye `serve.cjs`, `Iniciar Fullhouse.cmd`, LEEME y licencias; sin instalación
+  de paquetes, credenciales o conexión necesaria después de descargar.
+
+Windows: conservar las copias anteriores. Si ya se hicieron cambios en el servidor
+ficticio en memoria, exportarlos antes de detenerlo. Detener solo el servidor
+anterior de la demo, extraer el ZIP completo en una carpeta nueva e iniciar el
+lanzador. Alternativa en PowerShell: `node .\serve.cjs`. Abrir
+`http://127.0.0.1:5173`; no borrar datos del navegador ni otras carpetas de Fullhouse.
+
+1. En Chrome normal, entrar con `a@example.test` y una clave inventada. No registrar
+   previamente ni esperar un correo.
+2. Confirmar Planner visible a ventana completa y abrir Mi cuenta → Tu suscripción.
+   Esperar Gratis y los controles de contratación simulada.
+3. Repetir el acceso en incógnito. No equivale a exigir persistencia de IndexedDB
+   después de cerrar todas las ventanas privadas.
+4. Continuar el recorrido de pago simulado de abajo. Comunicar acceso, Mi cuenta y
+   resultado del ensayo; si falla, descargar el diagnóstico de acceso sin enviar
+   respaldos, contraseñas o datos personales. El diagnóstico no exporta bases
+   inaccesibles ni acredita conservación permanente.
+
+**Chrome sobre Windows físico está pendiente de nueva aceptación del propietario.**
+No está disponible aquí. La evidencia nueva de Codex es Chromium156/Linux, perfiles
+normal y privado, comportamiento de rutas Windows reproducido y Node22/24; no se
+atribuye a una ejecución nativa de Windows.
+
+### Comprobaciones focalizadas de esta corrección
+
+- 4/4 Node24.22.1 y22.23.5: recursos con rutas POSIX/Windows, denegaciones,
+  aislamiento del artefacto/almacén y ausencia de secretos/servicios reales.
+- TypeScript de la demo aprobado y ZIP compilado, empaquetado y extraído.
+- 10 escenarios Chromium **sobre el ZIP entregado**: acceso mediante botón normal,
+  Planner visible/Mi cuenta/cierre, perfiles persistentes/privados,1920/1440/390px,
+  rutas Windows simuladas, IndexedDB ausente/denegado/bloqueado/cuota, espera sin
+  doble apertura/cambio de cuenta y fallo de recursos con reintento. También se
+  comprobó reintentar para otra cuenta sin recargar el iframe antiguo. Copias de
+  otra cuenta y `fullhouse-v01` intactas. Errores de recursos intencionales se
+  distinguen de los recorridos positivos, que no tuvieron errores JS ni red externa.
+- Dos recorridos de pago Chromium1440/390 repetidos desde ese mismo ZIP: rechazo,
+  pendiente/continuación, Premium, Portal, cancelación, fin y comprobación segura.
+- Node22: arranque de ese ZIP con rutas Windows simuladas, React/ReactDOM200 y
+  archivos privados/ajenos404. No se debilitaron guardas para hacer pasar el cierre.
+
+Las22 pruebas de negocio de pagos,46 regresiones Auth/onboarding/beta y13 de
+remote-client de bb97516 se conservan como evidencia previa, **no se repitieron**:
+sus componentes no cambiaron. No se ejecutaron suites generales, emuladores,
+auditorías, Firebase/Stripe reales, deploy, IAM o admisiones.
+
+Reproducir con Node24, Python3 y Chromium disponibles en el entorno de pruebas:
+
+```bash
+npm run check:billing
+node --test tests/billing-demo-public.test.cjs tests/billing-artifact.test.cjs
+FULLHOUSE_BILLING_ZIP=examples/subscriptions/Fullhouse-Subscriptions-v1.zip npm run test:billing:startup:browser
+FULLHOUSE_BILLING_ZIP=examples/subscriptions/Fullhouse-Subscriptions-v1.zip npm run test:billing:browser
+```
+
+Sin `FULLHOUSE_BILLING_ZIP`, ambos runners compilan, empaquetan y extraen un ZIP
+nuevo antes de ejecutarlo. Para generar otro archivo revisable, elegir salidas nuevas:
+
+```bash
+npm run build:billing-demo -- --out dist-subscriptions-access-review
+python3 scripts/package-subscription-demo.py dist-subscriptions-access-review Fullhouse-Subscriptions-review.zip
+```
+
+Python solo se usa para empaquetado/pruebas, no es requisito del ZIP de Windows.
+No hay nuevos paquetes npm. Una distribución modificada requiere su propio hash
+y aceptación; no se reutiliza el ZIP defectuoso ni autorizaciones de despliegue.
+
 ## Qué puede probarse ahora
 
 Mi cuenta permite consultar Gratis/Premium, precio experimental de **99 MXN/mes**,
@@ -186,11 +300,12 @@ npm run build:billing-demo -- --out dist-subscriptions-review
 node dist-subscriptions-review/serve.cjs
 ```
 
-Distribución de revisión: `Fullhouse-Subscriptions-v1-review.zip`,358440 bytes,
+Distribución anterior retirada de la aceptación: `Fullhouse-Subscriptions-v1-review.zip`,358440 bytes,
 SHA-256 `679808176b9051665e70cb407e453524f2d305ae8d9a7ecb8da25bffcfc71656`.
 Arranque de la distribución y rechazo HTTP de archivos servidor/configuración
 comprobados con Node22.23.5 en Linux. El lanzador reutiliza el de PR53; Windows
-físico no se ejecutó de nuevo en esta entrega.
+físico no se ejecutó de nuevo en aquella preparación; el propietario reportó
+después el bloqueo de entrada corregido al inicio de esta guía. Usar el ZIP nuevo.
 
 La carpeta de salida debe ser nueva. No se lee configuración privada, no se hace
 login de CLI ni hay una opción `--run`/deploy en el plan. `planHash` se regenera

@@ -2,6 +2,7 @@
 // Downloadable loopback server. No Firebase/Stripe network client or credentials.
 const http=require('node:http'),fs=require('node:fs'),path=require('node:path'),crypto=require('node:crypto'),Stripe=require('stripe');
 const P=require('fullhouse-demo-beta'),{memoryPorts}=require('../tests/helpers/remote.cjs'),{createBilling}=require('./service.cjs'),{createGateway}=require('./gateway.cjs'),{simulatedProvider,ident}=require('./simulated-provider.cjs'),{hash,fail,fields}=require('../remote/contract.cjs');
+const {publicRelative}=require('./demo-public.cjs');
 function demoServer({root=__dirname,port=5173}={}){
  if(!Number.isInteger(port)||port<1024||port>65535)throw Error('Puerto local inválido.');
  const origin='http://127.0.0.1:'+port,ports=memoryPorts(),beta=structuredClone(require('../beta/settings.json'));beta.remoteEnabled=true;beta.policyApproved=true;
@@ -29,7 +30,7 @@ function demoServer({root=__dirname,port=5173}={}){
   if(req.method!=='GET')fail('permission-denied','Método no permitido.');
   let file;if(/^\/(checkout|portal)\/[A-Za-z0-9_]+$/.test(url.pathname))file=path.join(root,'payment.html');else file=path.resolve(root,'.'+(url.pathname==='/'?'/index.html':decodeURIComponent(url.pathname)));
   // serve.cjs contains server code only: never expose it or arbitrary source files over HTTP.
-  const allowed=new Set(['index.html','payment.html','demo.js','payment.js','demo-config.js','demo-bootstrap.js','planner.html','legacy-fragment.js','app.js','styles.css','commercial.css','subscription.css','logo.svg']);const rel=path.relative(root,file);if(!file.startsWith(root+path.sep)||!allowed.has(rel)&&!/^vendor\/[A-Za-z0-9.-]+\.js$/.test(rel)||!fs.existsSync(file))return json(res,{error:'Archivo no público.'},404);
+  const rel=path.relative(root,file);if(!file.startsWith(root+path.sep)||!publicRelative(rel)||!fs.existsSync(file))return json(res,{error:'Archivo no público.'},404);
   const types={'.html':'text/html; charset=utf-8','.js':'text/javascript; charset=utf-8','.css':'text/css; charset=utf-8','.svg':'image/svg+xml'};res.writeHead(200,{'content-type':types[path.extname(file)],'cache-control':'no-store','referrer-policy':'no-referrer','x-content-type-options':'nosniff','content-security-policy':"default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; connect-src 'self'; frame-src 'self'; base-uri 'none'; form-action 'none'"});res.end(fs.readFileSync(file));
  }catch(e){json(res,{error:{code:e.code||'failed-precondition',message:e.code?e.message:'La demostración no pudo confirmar esta operación. Conserva tu trabajo.'}},400);}});
  return server;
