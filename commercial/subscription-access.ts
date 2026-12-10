@@ -13,7 +13,7 @@ export function subscriptionAccess(ports:{billing:(reconcile:boolean)=>Promise<a
  }
  async function authorizePhotos(){
   if(!active())return false;const ticket=version;
-  try{const d=await ports.status();if(!active())return false;if(ticket!==version)return false;
+  try{const d=await ports.status();if(!active())return false;if(ticket!==version){const next=await refresh();return active()&&next.data.tier==='premium';}
    if(!snapshot||d.tier!==snapshot.billing.plan){invalidate();const next=await refresh();return active()&&next.data.tier==='premium';}
    validate(snapshot.billing,d);snapshot={billing:snapshot.billing,data:d};until=now()+15000;error='';emit();return d.tier==='premium';
   }catch{if(active()){invalidate();error='No pudimos comprobar el permiso de fotografías. Conserva el original y reintenta con conexión.';emit();}return false;}

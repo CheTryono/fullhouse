@@ -118,7 +118,10 @@
     "build:billing-demo": "node scripts/build-subscription-demo.cjs",
     "test:billing:browser": "node tests/browser/billing.cjs",
     "plan:billing": "node scripts/plan-subscriptions.cjs",
-    "test:billing:startup:browser": "node tests/browser/billing-startup.cjs"
+    "test:billing:startup:browser": "node tests/browser/billing-startup.cjs",
+    "test:subscriptions:permissions": "node --test tests/subscription-permissions.test.cjs",
+    "test:subscriptions:permissions:browser": "node tests/browser/subscription-permissions.cjs",
+    "test:account-sections:browser": "node tests/browser/account-sections.cjs"
   },
   "engines": {
     "node": ">=24.15.0 <25"

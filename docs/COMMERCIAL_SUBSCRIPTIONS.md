@@ -1,26 +1,129 @@
 # Suscripciones v1 · integración simulada y preparación de Sandbox
 
 Base: PR54 fusionada en `b406bdf2984e2b45ec1e9425ab8ffc01170ac65b`.
-Rama: `feat/commercial-subscriptions-v1`. **Solo simulación local aceptada por
-pruebas de Codex; Stripe Sandbox y aceptación del propietario pendientes.**
+Rama: `feat/commercial-subscriptions-v1`. **Simulación local con pruebas de Codex y observaciones del propietario;
+aceptación final de esta corrección y Stripe Sandbox pendientes.**
 
-## Revisión de permisos y presentación posterior a e8d8dea — en curso
+## Permisos confirmados y refinamiento comercial tras e8d8dea
 
-El propietario comunicó17/17 comprobaciones favorables en Windows, con
-observaciones visuales y un fallo bloqueante de permisos. No es aceptación final.
-La evidencia anterior de rutas Windows se conserva abajo.
+**Evidencia del propietario, separada:** pudo acceder en Windows/Chrome con la
+corrección de rutas y comunicó **17/17 comprobaciones favorables**, con observaciones
+y un fallo de permisos. Mi cuenta pasaba a Gratis, pero el Planner permitía añadir
+fotos hasta recargar; aparecía trabajo pendiente y se podía seguir editando.
+**No constituye aceptación definitiva.** No tenemos una inspección del servidor
+original del propietario para afirmar qué fotos suyas llegaron a confirmarse.
 
-Codex reprodujo sobre el ZIP de e8d8dea: Mi cuenta Gratis tras finalizar Premium,
-dos fotos visibles, pero solo una confirmada. El servidor simulado rechazó el
-nuevo guardado con permission-denied; cabeza/huella y foto anterior intactas. Esto
-verifica la reproducción local, no inspecciona los datos originales del propietario.
+**Reproducción de Codex antes de corregir:** sobre el ZIP exacto de e8d8dea, una
+foto confirmada y una nueva después de terminar Premium: dos visibles, una en el
+servidor. Este rechazó el segundo guardado con `permission-denied`; cabeza, huella
+y foto anterior permanecieron idénticas. La interfaz quedó en `attention`.
+La causa comprobada: `refresh()` de suscripciones actualizaba el panel, pero no
+el caché independiente de permisos que consultaba el Planner. No era concesión
+válida del servidor ni evidencia de que «Todo guardado» cubriera la foto nueva.
 
-Checkpoint de implementación: vista única de permisos confirmados, consultas
-antes y después de preparar imágenes, recuperación consentida en copia independiente
-y cambios de presentación.7/7 regresiones locales de permisos/recuperación y dos
-recorridos de pago Chromium1440/390 aprobados. La nueva matriz de fotos, pestañas,
-visualización y ZIP final se está completando; el ZIP publicado anteriormente no
-contiene este checkpoint. Sin operaciones reales ni apertura del backend.
+### Una vista de permisos y comprobaciones sensibles
+
+- Un controlador por sesión publica conjuntamente plan de pagos y permisos del
+  almacén, obtenidos del servidor simulado. Si difieren, fallan o pertenecen a una
+  sesión anterior, no concede beneficios. Las respuestas invalidadas se descartan;
+  solo hay una actualización de esa pareja en vuelo. No se cambian las reglas
+  del backend ni el formato de derechos.
+- Pago, cancelación, simulador y **Comprobar pago y plan** usan esa misma vista.
+  Premium se conserva hasta el fin pagado después de cancelar la renovación;
+  fin efectivo, reembolso o revocación bloquean fotos nuevas sin recargar.
+- Cada foto consulta permisos antes de empezar, después de proteger el original
+  y después de su lectura/procesamiento asíncrono, antes de añadirla. El guardado
+  sigue validándose en servidor: una revocación posterior a la última consulta
+  puede rechazar el candidato; no se transforma ese rechazo en éxito.
+- Otras pestañas reciben únicamente una notificación para consultar sus propios
+  permisos; ningún plan ni identidad enviados por el canal concede derechos.
+  También se comprueba al recuperar foco/visibilidad y cada 15 segundos mientras
+  la pestaña está visible. Otro perfil no comparte BroadcastChannel: depende de
+  estas consultas y de las comprobaciones sensibles. No se promete actualización
+  visual instantánea en una pestaña suspendida o sin red.
+- La prueba detectó además una inconsistencia del reloj **solo del simulador**:
+  renovar después de reembolsar debía avanzar al fin del período del proveedor,
+  no al fin del derecho ya recortado. Se corrigió ese reloj, conservando las
+  validaciones de pago y el límite técnico de consultas.
+
+### Recuperar texto sin modificar el candidato rechazado
+
+Fotografía visible en el Planner, original en IndexedDB, candidato protegido y
+revisión confirmada son estados distintos. El informe seguro compara sus cantidades y
+huellas; la recuperación consulta el recibo antes de separar el trabajo. El
+informe no contiene imágenes, correo, UID o tokens. Los originales no
+se eliminan al revocar Premium y las fotos anteriores siguen consultables.
+
+Si un candidato con foto nueva ya quedó rechazado, los cambios siguientes siguen
+protegidos detrás de ese candidato. No se vuelve a enviar otro contenido con su
+ID/base/hash. En **Mi cuenta → Guardado y recuperación**:
+
+1. Exportar la secuencia pendiente y los originales. Mantener abierto el servidor.
+2. Pulsar **Preparar copia de texto y fotos confirmadas**. Se comprueba que no
+   exista un recibo de la operación y que la base revisada siga siendo la actual.
+3. Revisar cuántas referencias de fotos no están en esa revisión confirmada.
+   Cancelar deja intacta la secuencia. **Crear y sincronizar copia** archiva primero
+   toda la secuencia anterior y crea un candidato nuevo, con ID nuevo, para los
+   cambios de texto y las fotos que sí están en la revisión confirmada actual.
+4. Comprobar confirmación o atender el error. La secuencia original archivada y
+   los originales siguen disponibles para exportación; no se declara su envío.
+
+La selección es conservadora: no añade fotos que solo estén en otra revisión
+histórica ni cambia su propietario. Base modificada, cuenta distinta, recibo
+existente o candidato cambiado bloquean esta recuperación. Si cambia la cabeza
+justo durante la operación, se conserva el archivo previo y se detiene la nueva
+publicación; no se fusiona automáticamente. El botón exige estar fuera de un
+formulario sin enviar y de cualquier otra operación protegida.
+
+### Mi cuenta, pagos y bienvenida
+
+Mi cuenta presenta identidad/plan y apartados plegables de Suscripciones, Acceso
+y seguridad, Preferencias, Guardado y recuperación y Cerrar sesión. Se trasladan
+los controles existentes con sus handlers y guardas; las superficies de seguridad
+son uniformes. La regresión sin suscripciones detectó y corrigió la búsqueda del
+botón de cierre después de separar su contenedor del documento. Las experiencias
+sin pagos conservan seguridad, preferencias, recuperación y cierre protegido.
+
+Suscripciones destaca Gratis/Premium, 99 MXN mensual experimental, límites 3/5/10
+o 50/50/100 y fotos privadas. Las cuotas comerciales de guardados no aparecen en
+la presentación; la política y la protección técnica siguen en el contrato.
+Cancelación muestra su fecha de fin; Checkout y Portal locales tienen composición
+adaptable, cinco paletas y ambos modos de superficies. Cancelar exige confirmar
+la fecha pagada. Son simulaciones: las páginas reales posteriores serán de Stripe.
+No hay un formulario propio de tarjetas ni un pago real.
+
+**Ensayo de pagos → Probar primera bienvenida** permite ver la introducción de
+la demo sin reescribir las preferencias existentes ni reproducirla en cada acceso.
+No altera el Auth real de PR54. Las demás tareas visuales aplazadas se conservan.
+
+### Evidencia nueva de Codex y límites
+
+- 7/7 regresiones nuevas de permisos/recuperación, Node24.22.1 y22.23.5; junto a
+  las cuatro del artefacto/lista pública: **11/11 por versión**.21 regresiones de
+  onboarding aprobadas con Node24, incluida compilación Staging de13 archivos.
+  TypeScript de Auth, remote-client y suscripciones aprobado.
+- ZIP final extraído: Chromium con foto realmente confirmada en el servidor
+  local; cancelación sin pérdida anticipada, expiración sin recarga, permisos
+  retirados durante FileReader y durante una petición de guardado retenida;
+  rechazo sin recibo/cambio de cabeza, original y candidato inmutables, texto en
+  cola, cancelación y confirmación de recuperación con ID nuevo y archivo exacto
+  del paquete anterior. Tres originales conservados, una foto confirmada y texto
+  posterior confirmado. Dos pestañas de una cuenta y otra cuenta aislada.
+- 20 combinaciones (cinco paletas × dos superficies × escritorio1440/móvil390)
+  en Mi cuenta y Portal, Checkout en ambos anchos; informe seguro verificado y
+  bienvenida de prueba sin modificar preferencias. Sin errores JS ni overflow
+  horizontal. Dos recorridos de pago y diez escenarios de acceso del ZIP
+  conservan las guardas anteriores, incluidos separadores Windows simulados.
+- Componente compartido sin suscripciones: Chromium1440/390, seguridad,
+  preferencias, recuperación, formulario sin enviar protegido, cierre y datos
+  locales anteriores intactos. No equivale a Chrome/Windows o teléfono físico.
+
+No se repitieron emuladores, auditorías de infraestructura, suites generales o
+ensayos reales. El servicio de pagos, gateway, adaptador Stripe, backend de datos,
+reglas, dependencias y locks no cambian en esta revisión. Las actualizaciones del
+cliente y presentación invalidan futuras aprobaciones de artefactos/planes;
+**no reutilizar hashes o autorizaciones de otras releases**. El backend observado
+`remotev1-00014-vog`, sus pines históricos y los defaults cerrados siguen intactos.
 
 ## Corrección de la demostración descargable tras bb97516
 
@@ -59,15 +162,20 @@ y reintento en el mismo ámbito. Una apertura aún pendiente no se duplica. Si f
 recursos, se permite recargar únicamente el iframe de la cuenta activa antes de
 que haya un Planner registrado. Si ya inició parcialmente, se dirige a recuperación
 en lugar de sustituirlo. Cambio de sesión invalida los mensajes y reintentos viejos.
-Los módulos compartidos de sesión, almacén y Planner permanecen intactos.
+En aquella corrección no cambiaron los módulos compartidos de sesión, almacén
+y Planner. La revisión posterior de permisos descrita arriba adapta el puente
+de interfaz de forma optativa, sin cambiar el protocolo de persistencia.
 
-### ZIP corregido y aceptación pendiente
+### ZIP actual y nueva aceptación pendiente
 
 [Descargar ZIP de la rama](../examples/subscriptions/Fullhouse-Subscriptions-v1.zip)
 · [SHA-256](../examples/subscriptions/Fullhouse-Subscriptions-v1.zip.sha256)
 
-- Archivo: `Fullhouse-Subscriptions-v1.zip`;20 archivos,357202 bytes.
-- SHA-256: `8a5ddfa9fd3e04fe519814e273954252840de75f7c1b0a3ae6402ab54f3751d4`.
+- Archivo: `Fullhouse-Subscriptions-v1.zip`;20 archivos,365295 bytes.
+- SHA-256: `22026c80592296ae14462b56f85277d1dd951ec699b3bba28852690e528f5300`.
+- Anterior corregido para Windows, e8d8dea:357202 bytes, SHA-256
+  `8a5ddfa9fd3e04fe519814e273954252840de75f7c1b0a3ae6402ab54f3751d4`;
+  evidencia histórica conservada, sin las correcciones de permisos nuevas.
 - Incluye `serve.cjs`, `Iniciar Fullhouse.cmd`, LEEME y licencias; sin instalación
   de paquetes, credenciales o conexión necesaria después de descargar.
 
@@ -79,7 +187,7 @@ lanzador. Alternativa en PowerShell: `node .\serve.cjs`. Abrir
 
 1. En Chrome normal, entrar con `a@example.test` y una clave inventada. No registrar
    previamente ni esperar un correo.
-2. Confirmar Planner visible a ventana completa y abrir Mi cuenta → Tu suscripción.
+2. Confirmar Planner visible a ventana completa y abrir Mi cuenta → Suscripciones.
    Esperar Gratis y los controles de contratación simulada.
 3. Repetir el acceso en incógnito. No equivale a exigir persistencia de IndexedDB
    después de cerrar todas las ventanas privadas.
@@ -110,9 +218,10 @@ atribuye a una ejecución nativa de Windows.
 - Node22: arranque de ese ZIP con rutas Windows simuladas, React/ReactDOM200 y
   archivos privados/ajenos404. No se debilitaron guardas para hacer pasar el cierre.
 
-Las22 pruebas de negocio de pagos,46 regresiones Auth/onboarding/beta y13 de
-remote-client de bb97516 se conservan como evidencia previa, **no se repitieron**:
-sus componentes no cambiaron. No se ejecutaron suites generales, emuladores,
+En la corrección e8d8dea se conservaron sin repetir las22 pruebas de negocio,
+46 regresiones Auth/onboarding/beta y13 de remote-client de bb97516. La revisión
+actual repite las21 de onboarding afectadas por la presentación; no atribuye
+nuevas ejecuciones al resto de aquella evidencia. No se ejecutaron suites generales, emuladores,
 auditorías, Firebase/Stripe reales, deploy, IAM o admisiones.
 
 Reproducir con Node24, Python3 y Chromium disponibles en el entorno de pruebas:
@@ -343,11 +452,35 @@ reiniciado automáticamente. Exportar antes de detenerlo. Usar solo datos fictic
 perfiles descartables y correos `@example.test`; las claves inventadas no se envían
 al servidor. El reloj de facturación simulado es compartido y comienza en 2030.
 
+### Nueva aceptación breve: permisos y presentación
+
+Conservar/exportar trabajo de la versión anterior antes de detener su servidor en
+RAM. Extraer el ZIP nuevo en otra carpeta, iniciar el lanzador y usar datos nuevos
+completamente ficticios. No reutilizar el servidor anterior con otro contenido.
+No borrar datos del navegador para resolver un conflicto: exportarlos primero.
+
+| Hacer | Dónde mirar | Resultado a comunicar, sin datos personales |
+| --- | --- | --- |
+| Entrar, abrir Mi cuenta y obtener Premium con pago simulado | Suscripciones; ventana Checkout | Plan,99MXN experimental, tarjetas50/50/100, fondo completo y controles claros. No hay cobro |
+| Crear una actividad y una foto pequeña; esperar confirmación y descargar comprobación segura | Planner → Mi cuenta → Guardado y recuperación | saved/sin pendiente, serverBytesVerified:true, hashes confirmado/servidor iguales y una referencia en servidor; no basta verla en pantalla |
+| Administrar → cancelar; probar primero Conservar, después Confirmar cancelación | Portal y Suscripciones | Fecha de finalización exacta, Premium aún vigente, foto anterior conservada |
+| Ensayo de pagos → Avanzar al final del período; volver al Planner sin recargar | Suscripciones y actividad | Gratis, nueva foto no disponible; foto anterior sigue visible. Editar texto y esperar confirmación |
+| En otra pestaña, entrar en la misma cuenta; renovar y terminar período desde la primera | Suscripciones en ambas pestañas; Comprobar pago y plan | Beneficios restituidos/retirados después de la respuesta del servidor, sin recarga. La notificación no sustituye esa respuesta |
+| En perfil distinto, entrar con b@example.test | Mi cuenta/Planner | Plan y datos propios; ninguna importación de A |
+| Revisar apartados, cinco paletas/superficies, móvil y Probar primera bienvenida | Mi cuenta, Ajustes y ventanas de pago | Controles accesibles, cierre protegido, guía de prueba sin reiniciar preferencias |
+
+La carrera exacta de foto en curso/revocación está automatizada con FileReader y
+red retenidos; no es necesario forzarla manualmente. Si aparecen fotos pendientes,
+usar el procedimiento consentido de recuperación anterior y comunicar solo
+cantidades/estados/hashes del informe seguro, nunca exportaciones o fotos reales.
+No se acredita una foto enviada por su apariencia ni una copia local como
+confirmación remota. Esta aceptación sigue siendo local, sin Stripe Sandbox.
+
 ### Recorrido breve de aceptación local
 
 | Hacer | Dónde mirar | Resultado y evidencia a comunicar |
 | --- | --- | --- |
-| Entrar como `a@example.test`, clave inventada >=8 caracteres | Mi cuenta → Tu suscripción | Gratis, 3/5/10; precio experimental99MXN, sin cobro |
+| Entrar como `a@example.test`, clave inventada >=8 caracteres | Mi cuenta → Suscripciones | Gratis, 3/5/10; precio experimental99MXN, sin cobro |
 | Contratar y rechazar/dejar pendiente en la ventana nueva; volver y comprobar | Mi cuenta | No Premium; pendiente exige resolver esa misma sesión, no crear otra |
 | Usar Continuar pago pendiente si quedó abierta y confirmar pago simulado; comprobar | Mi cuenta | Premium,50/50/100, fecha conocida y nuevas fotos sujetas a reglas existentes |
 | Crear meta/rutina/actividad sintéticas, guardar y recargar; volver a entrar | Planner/guardado | Mismos datos del servidor local; candidato/recibo existentes protegen el trabajo |
@@ -358,7 +491,8 @@ al servidor. El reloj de facturación simulado es compartido y comienza en 2030.
 | Cerrar backend simulado y descargar comprobación segura | Mi cuenta → Guardado/recuperación | No nuevos enlaces ni acceso a datos; pagar nunca abre controles. Informe sin UID ni contenido |
 
 Las [capturas](../examples/subscriptions/README.md) proceden de Chromium local.
-No se atribuye esta aceptación al propietario todavía.
+El propietario comunicó17/17 favorables sobre e8d8dea, con el fallo y
+observaciones documentados arriba. La aceptación de este ZIP nuevo está pendiente.
 
 ## Pasos posteriores para Stripe Sandbox, todavía no autorizados
 
@@ -418,11 +552,12 @@ Se conserva la observación cerrada **remotev1-00014-vog**, releasead46e174…, 
 revalidarla remotamente ni cambiar pines históricos. PR54 aceptada16/16 por el
 propietario permanece evidencia anterior, no aceptación de pagos.
 
-Pendientes: aceptación visual/funcional del propietario, Sandbox real, transporte
+Pendientes: nueva aceptación visual/funcional del propietario de esta corrección, Sandbox real, transporte
 y pruebas de endpoints reales, entrega/reintentos del proveedor, custodia y baja
 comercial, financiación/impuestos, documentación legal/privacidad/soporte, tooling
 vulnerable/pin temporal tar, BUG05 y seis TODO históricos. Las siete mejoras de
 PR53 permanecen: entrada/carga del Planner; tipografías; tonalidades y superficies
 sólidas del modo completo; mención final de Mi cuenta; diseño de Mi cuenta;
 retirada de iconos de ajustes preservando recuperación; parpadeo de «Metas con
-dirección». No se declara resuelto ninguno.
+dirección». La reorganización acotada de Mi cuenta en PR55 no cierra el rediseño general
+aplazado ni las otras seis tareas.

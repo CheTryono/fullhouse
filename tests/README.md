@@ -1,4 +1,63 @@
+## PR55 · permisos, recuperación de fotos y presentación
+
+**Propietario:**17/17 favorables en Windows sobre e8d8dea, con observaciones y
+fallo de permisos; no aceptación final. **Codex antes de corregir:** sobre su ZIP
+exacto, segunda foto visible tras fin de Premium rechazada por servidor simulado;
+primera foto y cabeza intactas. No se inspeccionó el servidor del propietario.
+
+```sh
+npm run check:billing
+npm run check:auth
+npm run check:remote-client
+node --test tests/subscription-permissions.test.cjs tests/billing-demo-public.test.cjs tests/billing-artifact.test.cjs
+FULLHOUSE_BILLING_ZIP=examples/subscriptions/Fullhouse-Subscriptions-v1.zip npm run test:subscriptions:permissions:browser
+FULLHOUSE_BILLING_ZIP=examples/subscriptions/Fullhouse-Subscriptions-v1.zip npm run test:billing:startup:browser
+FULLHOUSE_BILLING_ZIP=examples/subscriptions/Fullhouse-Subscriptions-v1.zip npm run test:billing:browser
+npm run test:account-sections:browser
+```
+
+Codex:11/11 focalizadas por Node24.22.1 y22.23.5;7 son nuevas de controlador y
+recuperación: respuesta invalidada/tier contradictorio/offline/cuenta antigua,
+recibo conocido/base/candidato cambiado, falta de consentimiento y carrera de
+cabeza. No se cambia el paquete enviado; el ID de la copia nueva es distinto,
+archivo anterior exacto, texto más reciente confirmado y originales intactos.
+21 regresiones de onboarding con Node24 aprobadas (32/32 junto a las11), incluida
+compilación Staging habitual de13 archivos. TypeScript aprobado.
+
+Chromium sobre el ZIP final extraído: foto confirmada; cancelación con fecha y
+Premium conservado; fin sin recarga; revocación durante FileReader y durante la
+petición retenida; servidor rechaza sin recibo/cambio de cabeza; cola/candidato
+inmutables y originales conservados; cancelación y aplicación explícita de copia
+permitida. Dos pestañas, otra cuenta aislada, informe seguro con hashes/cantidades
+verificados;20 combinaciones en Mi cuenta/Portal (cinco paletas × dos superficies
+× dos anchos1440/390) y Checkout en ambos anchos; bienvenida de prueba no escribe
+preferencias. Los diez escenarios de acceso ZIP y dos pagos se repitieron por
+los cambios compartidos; acceso ZIP también ejecutado con Node22. Sin errores JS
+inesperados, solicitudes externas o desbordamiento en sus verificaciones.
+
+`account-sections.cjs` usa la demo de onboarding **sin suscripciones** en1440/390:
+seguridad, preferencias, recuperación, cierre, formulario protegido y fullhouse-v01
+intacto. Encontró la búsqueda del botón de cierre cuando su contenedor ya estaba
+separado del documento; se captura antes de moverlo, conservando handler/guardas.
+No equivale a Windows/Chrome físico, Firefox, WebKit o teléfono físico.
+
+ZIP actual:365295 bytes,20 archivos; SHA-256
+`22026c80592296ae14462b56f85277d1dd951ec699b3bba28852690e528f5300`.
+Runners aceptan el ZIP exacto mediante FULLHOUSE_BILLING_ZIP y nunca consultan
+Firebase/Stripe reales. Sin esa variable, construyen/empaquetan/extraen en carpeta
+nueva; no sustituyen la evidencia de los bytes entregados. Python3 solo para tests;
+la distribución final necesita únicamente Node22/24.
+
+No se repitieron suites generales, emuladores o auditorías históricas. No se
+actualizaron dependencias, backend de datos/pagos, reglas o precondiciones de
+infraestructura. Cambios de presentación requieren planes/artefactos nuevos antes
+de cualquier despliegue futuro. Backend observado00014-vog y defaults cerrados.
+La evidencia anterior siguiente permanece histórica; la aceptación de permisos
+y presentación de este ZIP está pendiente del propietario.
+
 ## PR55 · acceso a la distribución ZIP y corrección de rutas Windows
+
+Registro histórico de e8d8dea. La evidencia y el ZIP nuevos se describen arriba.
 
 El propietario reportó bloqueo del Planner en Windows sobrebb97516. La evidencia
 previa22/22 de pagos no cubría este problema de distribución y no lo descarta.

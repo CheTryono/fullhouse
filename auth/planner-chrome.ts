@@ -15,8 +15,9 @@ export function mountPlannerChrome(planner:any,frame:HTMLIFrameElement,active:()
  if((window as any).FULLHOUSE_ONBOARDING_DEMO){const note=document.createElement('p');note.textContent='Esta demostración conserva tus cambios solo en memoria. Al recargar se pierden; no se envían a Firebase.';data.append(note);}
  const nestedRecovery=document.getElementById('commercial-recovery') as HTMLDetailsElement|null,nestedWasOpen=nestedRecovery?.open;
  const moved:Array<{node:HTMLElement;mark:Comment}>=[];function move(node:HTMLElement,target:HTMLElement){const mark=document.createComment('account-control-position');node.before(mark);moved.push({node,mark});target.append(node);}
+ const logout=document.getElementById('logout');
  for(const id of ['access','account-note','account-summary','auth-status','beta-tools','subscription-account']){const node=document.getElementById(id);if(node)move(node,id==='access'?security:id==='subscription-account'?subscriptions!:data);}
- const logout=document.getElementById('logout');if(logout){const note=document.createElement('p');note.textContent='Los cambios protegidos seguirán asociados a esta cuenta. Revisa lo pendiente antes de salir.';session.append(note);move(logout,session);}
+ if(logout){const note=document.createElement('p');note.textContent='Los cambios protegidos seguirán asociados a esta cuenta. Revisa lo pendiente antes de salir.';session.append(note);move(logout,session);}
  const demo=document.querySelector<HTMLElement>('.demo-toolbar');if(demo)move(demo,section('Demostración · solo datos ficticios','demo','account-demo-section'));
  function openSection(key:string){const detail=groups.get(key);if(detail)detail.open=true;if(key==='recovery'&&nestedRecovery)nestedRecovery.open=true;}
  openSection(subscriptions?'subscriptions':'security');

@@ -1,3 +1,30 @@
+# Comercial · PR55: permisos coherentes y recuperación de fotos pendientes
+
+- Propietario: acceso Windows corregido y17/17 comprobaciones favorables con
+  observaciones, sin aceptación final por permisos obsoletos. Codex reprodujo en
+  el ZIP anterior: foto visible nueva rechazada por servidor, cabeza/foto previa
+  intactas. La vista de suscripción y el caché del Planner divergían.
+- Vista única de permisos confirmados, revalidación de fotos antes/después de
+  originales y procesamiento, invalidación entre pestañas y por foco. Revocación
+  y fin bloquean fotos sin recarga; cancelación conserva el período pagado.
+- Recuperación explícita a un candidato nuevo para texto y fotos confirmadas:
+  candidato/cola anteriores archivados sin cambios, originales conservados,
+  recibo/base/cuenta comprobados; carreras bloqueadas, sin merge ni reintento con
+  otro contenido bajo el mismo ID. Informe seguro distingue las cuatro copias.
+- Mi cuenta reorganizada con controles y handlers existentes; suscripciones,
+  beneficios y cancelación más claros. Checkout/Portal simulados adaptables a
+  cinco paletas y superficies; bienvenida de prueba sin cambiar preferencias.
+  Corregido solo el reloj de renovación tras reembolso en la demo RAM.
+- Codex:11/11 focalizadas por Node22/24 (7 nuevas),21 onboarding Node24, TS;
+  ZIP final con permisos/fotos/recuperación/dos pestañas,20 combinaciones visuales,
+  dos flujos de pagos y diez escenarios de acceso. Cuenta sin suscripciones
+  comprobada en escritorio/móvil, incluido cierre y protección de formularios.
+  Guía y ZIP/SHA nuevos en examples/subscriptions. Nueva aceptación del propietario
+  pendiente; no se extrapola a Windows físico, Stripe Sandbox o Firebase real.
+- Sin cambios de contratos remotos, backend desplegado, reglas, dependencias,
+  locks, IAM/admisiones.00014-vog y defaults cerrados; pendientes financieros,
+  legales, tooling/tar, custodia, BUG05 y seis TODO conservados.
+
 # Comercial · PR55: corrección del acceso al ZIP en Windows
 
 - Propietario sobrebb97516: lanzador/servidor/cuenta ficticia correctos, pero Planner

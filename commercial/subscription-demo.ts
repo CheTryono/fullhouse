@@ -38,7 +38,7 @@ startPlannerWorkspace(Promise.resolve(port),{authManaged:true,commercial:true,co
  $('refresh-plan').onclick=()=>{void panel?.refresh();};
  const channel=typeof BroadcastChannel==='function'?new BroadcastChannel('fullhouse-subscriptions-demo-invalidations'):null;let lastFocus=0;
  const refresh=()=>{if(!ctx.active())return;access.invalidate();void access.refresh().catch(()=>{});};
- if(channel)channel.onmessage=e=>{if(e.data?.type==='refresh'&&Object.keys(e.data).length===1&&Date.now()-lastFocus>300){lastFocus=Date.now();refresh();}};
+ if(channel)channel.onmessage=e=>{if(e.data?.type==='refresh'&&Object.keys(e.data).length===1){lastFocus=Date.now();refresh();}};
  const focus=()=>{if(ctx.active()&&Date.now()-lastFocus>2000){lastFocus=Date.now();refresh();}},visible=()=>{if(!document.hidden)focus();};window.addEventListener('focus',focus);document.addEventListener('visibilitychange',visible);
  const interval=setInterval(()=>{if(ctx.active()&&!document.hidden)refresh();},15000);
  const stopView=access.subscribe(()=>{if(ctx.active())ctx.planner.setState({});});
