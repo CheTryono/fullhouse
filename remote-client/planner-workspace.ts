@@ -8,12 +8,14 @@ import {requestOwnDeletion,reconfirmOwnDeletion,type ExportDecision} from './acc
 import {downloadSegment,segmentReport,type SegmentCursor} from './history-segments';
 import {historyArchive,type HistoryArchive} from './history-archive';
 import type {Revision} from './session';
+import {newPhotoCount} from './photo-recovery';
 import {plannerPort} from './planner-port';
 import {DurableWorkStore,type DraftRow,type PhotoRow} from './durable-store';
 import {DraftCheckpoints} from './drafts';
 export interface WorkspaceOptions {
  authManaged?:boolean; // Optional account presentation owns login; logout guard stays here.
  commercial?:boolean;
+ authorizeImages?:(session:RemoteSession)=>Promise<boolean>;
  requestDeletion?:(session:RemoteSession,input:any)=>Promise<any>;
  segment?:(session:RemoteSession,input:any)=>Promise<any>;
  archive?:(session:RemoteSession)=>Promise<HistoryArchive>;
@@ -24,7 +26,7 @@ export interface WorkspaceOptions {
  create:(uid:string,current:()=>any)=>Promise<{session:RemoteSession;store:DurableWorkStore;active:()=>boolean}>;
  images?:(session:RemoteSession)=>boolean;
  onSession?:(context:{session:RemoteSession;store:DurableWorkStore;active:()=>boolean;hasPlanner:()=>boolean})=>void;
- onPlanner?:(context:{planner:any;session:RemoteSession;store:DurableWorkStore;frame:HTMLIFrameElement;active:()=>boolean;busy:()=>boolean;confirm:(title:string,text:string,label:string)=>Promise<boolean>;reload:()=>void})=>void;
+ onPlanner?:(context:{planner:any;session:RemoteSession;store:DurableWorkStore;frame:HTMLIFrameElement;active:()=>boolean;busy:()=>boolean;confirm:(title:string,text:string,label:string)=>Promise<boolean>;reload:()=>void;exclusive:<T>(run:()=>Promise<T>)=>Promise<T>})=>void;
 }
 export function startPlannerWorkspace(access:Promise<AuthPort>,options:WorkspaceOptions){
 const root=document.getElementById('workspace')!,status=document.getElementById('remote-status')!,login=document.getElementById('login') as HTMLFormElement;
@@ -185,18 +187,24 @@ function render(){
         const original=planner[name]?.bind(planner);if(original)planner[name]=(...args:any[])=>{if(lease.session.hasPending||lease.session.busy){planner.notice('Espera a la confirmación remota o resuelve la recuperación antes de restaurar o eliminar. Tus cambios se conservan.');return;}return original(...args);};
       }
     }
-    const photo=planner.saveEvidence;planner.saveEvidence=async(e:any,date:string,stepId:string,file:File)=>{
+    const photo=planner.saveEvidence,wait=planner.waitForWorkspaceSession?.bind(planner);let photoChecks=0,photoDenied=false;
+    if(options.authorizeImages){
+      planner.waitForWorkspaceSession=async()=>{await wait?.();if(photoChecks&&(!valid(lease)||!await options.authorizeImages!(lease.session))){photoDenied=true;throw Error('El permiso de fotografía cambió durante el procesamiento.');}};
+      const section=planner.evidenceSection.bind(planner),react=(lease.frame.contentWindow as any).React;
+      planner.evidenceSection=(...args:any[])=>{const view=section(...args);if(options.images?.(lease.session))return view;const children=react.Children.toArray(view.props.children);return react.cloneElement(view,{},react.createElement('p',{className:'caption','data-photo-access':'blocked'},'Las nuevas fotografías requieren Premium. Tus fotos anteriores se conservan.'),...children.slice(1));};
+    }
+    planner.saveEvidence=async(e:any,date:string,stepId:string,file:File)=>{
       if(!valid(lease)||lease.session.blocked()||legacyBlocked(lease))return;
-      if(options.connected&&!options.images?.(lease.session)){if(options.commercial)planner.notice('Las nuevas fotografías en la nube requieren Premium. Las fotografías guardadas siguen disponibles.');else await photo(e,date,stepId,file);return;}
-      const id=crypto.randomUUID(),context={eventId:e.id,date,stepId,baseRevision:lease.session.confirmed?.revisionId||null};lease.volatile.set(id,{file,context});lease.tasks++;render();
-      try{await lease.store.savePhoto(id,context,file);lease.volatile.delete(id);await copies(lease);if(!valid(lease))await new Promise<void>(resolve=>lease.resolvers.push(resolve));await photo(e,date,stepId,file);}
+      if(options.connected&&!(options.authorizeImages?await options.authorizeImages(lease.session):options.images?.(lease.session))){if(options.commercial)planner.notice('Las nuevas fotografías en la nube requieren Premium. Las fotografías guardadas siguen disponibles.');else await photo(e,date,stepId,file);return;}
+      if(!valid(lease))return;const id=crypto.randomUUID(),context={eventId:e.id,date,stepId,baseRevision:lease.session.confirmed?.revisionId||null};lease.volatile.set(id,{file,context});lease.tasks++;render();
+      try{await lease.store.savePhoto(id,context,file);lease.volatile.delete(id);await copies(lease);if(!valid(lease))await new Promise<void>(resolve=>lease.resolvers.push(resolve));if(!valid(lease))return;if(options.authorizeImages&&!await options.authorizeImages(lease.session)){planner.notice('Premium ya no permite esta foto. El original quedó en este dispositivo, disponible en Guardado y recuperación.');return;}photoChecks++;photoDenied=false;try{await photo(e,date,stepId,file);}finally{photoChecks--;}if(photoDenied)planner.notice('El permiso cambió mientras preparábamos la foto. Conservamos el original en este dispositivo; no se añadió una fotografía nueva.');}
       catch{message.textContent='No se completó la foto. Conserva o descarga el original desde recuperación; no afirmamos que esté adjunta.';}
       finally{lease.tasks--;render();}
     };
-    options.onPlanner?.({planner,session:lease.session,store:lease.store,frame:lease.frame,active:()=>valid(lease),busy:()=>lease.tasks>0,confirm:(title,text,label)=>confirm(lease,title,text,label),reload:()=>refreshPlanner(lease)});
+    options.onPlanner?.({planner,session:lease.session,store:lease.store,frame:lease.frame,active:()=>valid(lease),busy:()=>lease.tasks>0,confirm:(title,text,label)=>confirm(lease,title,text,label),reload:()=>refreshPlanner(lease),exclusive:async<T>(run:()=>Promise<T>)=>{if(!valid(lease)||lease.tasks||lease.session.busy||lease.planner.hasUnsavedChanges())throw Error('Espera a que terminen las operaciones y conserva los formularios sin enviar.');lease.session.pauseScheduledSync();lease.tasks++;render();try{return await run();}finally{lease.tasks--;render();}}});
     void copies(lease).catch(()=>{message.textContent='No pudimos consultar las copias locales.';});render();
   },()=>valid(lease)?Promise.resolve():new Promise<void>(resolve=>lease.resolvers.push(resolve)));
-  return {...workspace,storage:{...workspace.storage,setItem:(name:string,value:string)=>{if(name==='fullhouse-v01'&&legacyBlocked(lease))throw Error(legacyBlocked(lease));workspace.storage.setItem(name,value);}},persistence:{...workspace.persistence,blocked:()=>legacyBlocked(lease)||workspace.persistence.blocked()}};
+  return {...workspace,storage:{...workspace.storage,setItem:(name:string,value:string)=>{if(name==='fullhouse-v01'&&legacyBlocked(lease))throw Error(legacyBlocked(lease));if(name==='fullhouse-v01'&&options.authorizeImages&&newPhotoCount(value,lease.session.workingRaw)&&!options.images?.(lease.session))throw Error('El permiso de fotografías cambió. Conserva el original y revisa la recuperación; no se enviará una foto nueva sin autorización.');workspace.storage.setItem(name,value);}},persistence:{...workspace.persistence,blocked:()=>legacyBlocked(lease)||workspace.persistence.blocked()}};
 };
 if(!options.authManaged)login.onsubmit=event=>{event.preventDefault();const email=(document.getElementById('email') as HTMLInputElement).value,password=(document.getElementById('password') as HTMLInputElement).value;void act(async()=>{try{const auth=await access;await auth.login(email,password);}catch(e){throw Error(authError(e));}finally{(document.getElementById('password') as HTMLInputElement).value='';}});};
 document.getElementById('logout')!.onclick=()=>{void act(async()=>{

@@ -25,13 +25,14 @@ export function welcomePreference(raw:string|null,newAccount:boolean){
 const leases=new WeakMap<HTMLElement,()=>void>();
 export function closeWelcome(root:HTMLElement){leases.get(root)?.();leases.delete(root);}
 export function welcomeKey(project:string,uid:string){if(!project||!uid)throw Error('Cuenta no comprobada.');return 'fullhouse-account-local-v1:'+encodeURIComponent(project)+':'+encodeURIComponent(uid)+':'+encodeURIComponent('fullhouse-commercial-welcome-v1');}
-export function mountWelcome(root:HTMLElement,project:string,uid:string,source:Pick<Storage,'getItem'|'setItem'>,active:()=>boolean,planner:any,newAccount=false,frame?:HTMLIFrameElement){
+export function mountWelcome(root:HTMLElement,project:string,uid:string,source:Pick<Storage,'getItem'|'setItem'>,active:()=>boolean,planner:any,newAccount=false,frame?:HTMLIFrameElement,options:{preview?:boolean}={}){
  closeWelcome(root);if(!frame?.contentDocument||!active())return{dispose:()=>{},existingPreference:false};
  const storage=accountStorage(source,project,uid,active),child=frame.contentDocument,win=frame.contentWindow as any,reactDOM=win.ReactDOM,chrome=mountPlannerChrome(planner,frame,active);
  let pref;try{pref=welcomePreference(storage.getItem('fullhouse-commercial-welcome-v1'),newAccount);}catch{pref={step:0,open:false,intro:false,completed:false,stored:false,warning:true};}
+ if(options.preview)pref={step:0,open:true,intro:true,completed:false,stored:false,warning:false};
  let step=pref.step,open=pref.open,intro=pref.intro,completed=pref.completed,disposed=false,warning=pref.warning?'No pudimos recuperar tu preferencia de guía. Tus actividades no cambiaron.':'',mode:'guide'|'context'='guide',contextHost:HTMLElement|null=null,target:HTMLElement|null=null,origin:HTMLElement|null=null,raf=0;
  const originalGuide=planner.openGuide,originalHelp=planner.openHelp,panel=child.createElement('aside'),contextDialog=child.createElement('dialog'),introDialog=child.createElement('dialog');panel.className='commercial-tour';panel.id='commercial-welcome';panel.setAttribute('aria-label','Guía de bienvenida');panel.setAttribute('role','region');contextDialog.className='commercial-context-dialog';contextDialog.setAttribute('aria-label','Ayuda específica');introDialog.className='commercial-welcome-intro';introDialog.setAttribute('aria-labelledby','first-welcome-title');child.body.append(panel,contextDialog,introDialog);root.hidden=true;
- function save(){if(!active())return;try{storage.setItem('fullhouse-commercial-welcome-v1',JSON.stringify({version:1,tourVersion:2,step,stepId:TOUR_STEPS[step].id,open,completed,welcomed:true}));warning='';}catch{warning='La preferencia no quedó guardada. Puedes reabrir la guía.';}}
+ function save(){if(options.preview||!active())return;try{storage.setItem('fullhouse-commercial-welcome-v1',JSON.stringify({version:1,tourVersion:2,step,stepId:TOUR_STEPS[step].id,open,completed,welcomed:true}));warning='';}catch{warning='La preferencia no quedó guardada. Puedes reabrir la guía.';}}
  function unhighlight(){target?.classList.remove('commercial-tour-target');target=null;}
  function clear(){if(contextHost)reactDOM?.unmountComponentAtNode(contextHost);contextHost=null;unhighlight();}
  function undock(){if(contextDialog.open)contextDialog.close();if(panel.parentElement===contextDialog)child.body.append(panel);}

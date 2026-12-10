@@ -4,6 +4,24 @@ Base: PR54 fusionada en `b406bdf2984e2b45ec1e9425ab8ffc01170ac65b`.
 Rama: `feat/commercial-subscriptions-v1`. **Solo simulación local aceptada por
 pruebas de Codex; Stripe Sandbox y aceptación del propietario pendientes.**
 
+## Revisión de permisos y presentación posterior a e8d8dea — en curso
+
+El propietario comunicó17/17 comprobaciones favorables en Windows, con
+observaciones visuales y un fallo bloqueante de permisos. No es aceptación final.
+La evidencia anterior de rutas Windows se conserva abajo.
+
+Codex reprodujo sobre el ZIP de e8d8dea: Mi cuenta Gratis tras finalizar Premium,
+dos fotos visibles, pero solo una confirmada. El servidor simulado rechazó el
+nuevo guardado con permission-denied; cabeza/huella y foto anterior intactas. Esto
+verifica la reproducción local, no inspecciona los datos originales del propietario.
+
+Checkpoint de implementación: vista única de permisos confirmados, consultas
+antes y después de preparar imágenes, recuperación consentida en copia independiente
+y cambios de presentación.7/7 regresiones locales de permisos/recuperación y dos
+recorridos de pago Chromium1440/390 aprobados. La nueva matriz de fotos, pestañas,
+visualización y ZIP final se está completando; el ZIP publicado anteriormente no
+contiene este checkpoint. Sin operaciones reales ni apertura del backend.
+
 ## Corrección de la demostración descargable tras bb97516
 
 El propietario confirmó que el lanzador, servidor y acceso ficticio funcionaban
