@@ -30,3 +30,8 @@ export function privateBetaScope(c:StagingConfig,origin:string):Scope {
  stagingScope(c,origin);
  const scope=Object.freeze({project:STAGING_PROJECT,database:'fullhouse-private-beta-v1',prefix:'fullhouse-private-beta:v1:',preferencePrefix:'fullhouse-private-beta-pref:v1:'});known.add(scope);return scope;
 }
+// Isolated downloadable payment demo: never adopts lab, staging or prior account journals.
+export function subscriptionDemoScope(origin:string):Scope {
+ if(!/^http:\/\/127\.0\.0\.1:\d+$/.test(origin))throw Error('La demostración de pagos solo admite loopback.');
+ const scope=Object.freeze({project:DEMO_PROJECT,database:'fullhouse-lab-billing-v1',prefix:'fullhouse-billing-demo:v1:',preferencePrefix:'fullhouse-billing-demo-pref:v1:'});known.add(scope);return scope;
+}

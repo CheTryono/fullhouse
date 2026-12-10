@@ -39,7 +39,9 @@ No es un compromiso de fechas ni autorización de despliegue.
 | 🔄 | Revisión precomercial de dependencias — actualización compatible pendiente | Resultados históricos de PR45 conservados. Revisión focalizada previa a Hosting PR54: propietario17 entradas (12 moderadas/5 altas), posterior Codex19 (14/5); producción propietario0. Tar7.5.21 y cuatro dependientes heredan avisos altos; el pin ya no está exento. Excepción solo para publicación estática propia/configuración/herramientas revisadas, no otros despliegues. Sin cambios de dependencias/locks ni nueva auditoría en el cierre. OpenTelemetry/glob/minimatch, pin tar y migración compatible de tooling pendientes. docs/COMMERCIAL_DEPENDENCY_REVIEW.md |
 | ⬜ | Activación remota y revisión de capacidad/privacidad | Autorizar servicios/costes/IAM; verificar runtime, cola local y suite completa antes de conectar usuarios |
 | ⬜ | UX antes del lanzamiento: avisos de protección histórica | Explicar antes del rechazo qué fecha/registro impide reprogramar y cómo continuar con copia; conservar borradores. No cambiar motor en PR 2 |
-| ⬜ | Suscripciones, información pública y validación de lanzamiento | Condicionado a aislamiento, recuperación y decisiones comerciales |
+| ✅ | Suscripciones v1 · implementación simulada aceptada funcionalmente; PR55 lista para revisión del propietario | Sobre8f2341c: propietario14/15 Windows/Chrome, bienvenida opcional sin comprobar. Fases17/17 inicial con observaciones y5/14 con bloqueos conservadas por separado. Foto/guardado según su comprobación, sin atribuir hashes/recibos/informes técnicos. Administración desde Gratis y bienvenida aplazadas para avanzar. Seguridad comunicada: excepción retirada, protección/antivirus actualizados, examen completo sin pendientes; VirusTotal≈60 motores/0 no verificado, examen offline omitido, clasificación Microsoft pendiente; no certificado de falso positivo o ausencia absoluta. ZIP594dad0 sigue retirado.49/49 Node22/24, TS/Chromium son pruebas previas de Codex, sin repetir. Cierre solo documental;00014-vog/defaults cerrados. Sandbox, endpoints reales, política financiera/impuestos, custodia/baja, privacidad/soporte/tooling/UX/BUG05/seis TODO pendientes. docs/COMMERCIAL_SUBSCRIPTION_STABILITY.md |
+| ⬜ | Gestiones de suscripción al volver a Gratis | Observación de PR55 aplazada por el propietario: distinguir administración activa, historial financiero y resolución de pagos sin impedir gestiones legítimas; sin modificar el comportamiento en el cierre |
+| ⬜ | Aceptación manual de bienvenida opcional | PR55: ausencia observada, comprobación15 sin realizar; no aprobada ni corregida en este cierre. El propietario acepta avanzar y aplazar su revisión |
 
 B.3c.1 permanece pausada en feature/history-scoped-events-shift-v2, commit 773c2d2.
 No se utiliza como base comercial y no se autoriza B.3c.2/B.4/4C.
@@ -58,7 +60,7 @@ activaciones o usuarios externos.
 | ⬜ | Mejorar los tamaños y las familias tipográficas. |
 | ⬜ | Utilizar las tonalidades actuales del modo completo como modalidad predeterminada y aplicar fondos de colores sólidos al activar «Aplicar a toda la interfaz». |
 | ⬜ | Mencionar Mi cuenta al final de la guía introductoria. |
-| ⬜ | Rediseñar visualmente Mi cuenta. |
+| 🔄 | Rediseñar visualmente Mi cuenta. PR55 reorganiza apartados y superficies dentro del alcance de suscripciones; diseño general pendiente; aceptación visual acotada de PR55 comunicada por el propietario. |
 | ⬜ | Retirar los accesos mediante iconos de ajustes dentro de las ventanas de edición, preservando las protecciones y las vías necesarias de recuperación. |
 | ⬜ | Corregir la desaparición momentánea de la tarjeta «Metas con dirección» durante el desplazamiento rápido. |
 

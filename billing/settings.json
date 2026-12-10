@@ -1,0 +1,20 @@
+{
+  "version": 1,
+  "enabled": false,
+  "clientEnabled": false,
+  "mode": "test",
+  "projectId": "fullhouse-staging",
+  "appId": "1:664973716762:web:c8407ddc2d0dc3ef8090a3",
+  "apiVersion": "2026-11-18.endive",
+  "monthlyAmount": 9900,
+  "currency": "mxn",
+  "interval": "month",
+  "productId": null,
+  "priceId": null,
+  "portalConfigurationId": null,
+  "stripeAccountId": null,
+  "returnOrigin": "https://fullhouse-staging.web.app",
+  "leaseMs": 180000,
+  "requestLimitMinute": 20,
+  "idempotencyMaxMs": 82800000
+}

@@ -1,3 +1,131 @@
+# Comercial · PR55: cierre documental de aceptación funcional de la simulación
+
+- Propietario sobre8f2341c43a4454dbcccc22eadc5aaf4f673f243a: **14/15**
+  satisfactorias en Windows/Chrome; bienvenida opcional sin comprobar. Acceso,
+  Premium, cinco minutos/pestañas, foto y guardado según su comprobación,
+  recarga, administración/cancelación/período pagado, Gratis sin recarga,
+  restricción de fotos nuevas, conservación de anteriores y edición/guardado
+  posteriores aceptados. Sin atribuir hashes/recibos/informes o verificaciones
+  de almacenamiento no comunicados. Implementación simulada aceptada funcionalmente.
+- Fases del propietario separadas:17/17 iniciales con observaciones;5/14
+  focalizadas con bloqueos y nueve sin comprobar;14/15 finales. Pruebas previas
+  de Codex conservadas, sin repetirlas ni sumarlas a la aceptación manual.
+- Aplazadas por decisión del propietario: administración disponible al volver
+  a Gratis (distinguir suscripción activa, historial financiero y resolución de
+  pagos sin impedir gestiones legítimas) y bienvenida opcional sin aceptación
+  manual definitiva. Se acepta avanzar sin otra iteración por esos detalles.
+- Seguridad comunicada por el propietario: amenaza retirada de permitidas,
+  protección en tiempo real activa, antivirus actualizado, examen completo sin
+  amenazas pendientes; VirusTotal≈60 motores/0 detecciones no verificado por
+  Codex. Examen offline omitido por decisión del propietario; clasificación
+  oficial Microsoft pendiente. No se certifica falso positivo ni ausencia
+  absoluta de malware; investigación estática previa intacta y ZIP594dad0
+  retirado, sin recomendar excepciones ni desactivar protecciones.
+- Solo documentación/PR; sin código, dependencias, locks, ZIP, pruebas,
+  compilaciones, escaneos, despliegues u operaciones reales.00014-vog y controles
+  cerrados intactos. Sandbox/endpoints, política financiera/impuestos,
+  custodia/baja, privacidad/soporte/tooling/UX/BUG05/seis TODO conservados.
+  docs/COMMERCIAL_SUBSCRIPTION_STABILITY.md.
+
+# Comercial · PR55: estabilidad de consultas y reapertura, investigación del ZIP
+
+- Propietario:5/14 comprobaciones favorables, nueve sin comprobar; se conservan
+  los cinco aspectos visuales aprobados.17/17 anteriores con observaciones
+  permanecen históricos, sin aceptación final. Alerta grave de Defender sobre
+  ZIP594dad0: cotejo estático con Git/fuentes y dependencias SRI, sin anomalía
+  inexplicada; sin antivirus ni falso positivo confirmado. No ejecutar ese ZIP,
+  crear excepciones o eludir detecciones. Guía de seguridad y manifiesto nuevos.
+- Causa reproducida desde fuentes revisadas: consultas21/241 de pagos/datos
+  bloqueadas aún después de65 s reales por el reloj financiero detenido. Reloj
+  operativo monotónico separado para límites/leases/idempotencia; financiero
+  solo para períodos/derechos. Sin subir o eliminar límites, resetear datos ni
+  cambiar contratos. Puertos opcionales con defaults compatibles en fuentes
+  compartidas; no se modifica el backend desplegado ni sus identidades.
+- Foco/visibilidad/consulta periódica consolidados, espera progresiva y timeout;
+  último plan visible y marcado antiguo, sin autorizar fotos con esa información.
+  Autorización fresca del almacén y apertura íntegra de datos independientes de
+  disponibilidad financiera. Recuperación automática solo de consultas; recibos
+  y candidatos intactos, reintento de escritura explícito tras rechazo.
+- Reinicio de servidor: explicación de base ausente, exportación y apertura
+  consentida de versión disponible con secuencia archivada exacta, sin importar
+  o borrar automáticamente. Diagnósticos distinguen consultas, ámbito local,
+  permisos y candidatos; lectura fallida no se muestra como cero datos. Carrera
+  de apartados plegables al reabrir corregida sin rediseño.
+- 49/49 focalizadas por Node22/24, TypeScript, Chromium de sesión prolongada real,
+  cuotas/recuperación/reapertura/reinicio y regresiones afectadas. ZIP nuevo de
+  revisión con lanzador y SHA-256, inspección20/20; aceptación Windows/Defender
+  pendiente. No hay prueba nueva de Firebase o Stripe real, cobros ni auditoría
+  histórica. BUG05/seis TODO y pendientes comerciales/tooling/custodia conservados.
+  docs/COMMERCIAL_SUBSCRIPTION_STABILITY.md.
+
+# Comercial · PR55: permisos coherentes y recuperación de fotos pendientes
+
+- Propietario: acceso Windows corregido y17/17 comprobaciones favorables con
+  observaciones, sin aceptación final por permisos obsoletos. Codex reprodujo en
+  el ZIP anterior: foto visible nueva rechazada por servidor, cabeza/foto previa
+  intactas. La vista de suscripción y el caché del Planner divergían.
+- Vista única de permisos confirmados, revalidación de fotos antes/después de
+  originales y procesamiento, invalidación entre pestañas y por foco. Revocación
+  y fin bloquean fotos sin recarga; cancelación conserva el período pagado.
+- Recuperación explícita a un candidato nuevo para texto y fotos confirmadas:
+  candidato/cola anteriores archivados sin cambios, originales conservados,
+  recibo/base/cuenta comprobados; carreras bloqueadas, sin merge ni reintento con
+  otro contenido bajo el mismo ID. Informe seguro distingue las cuatro copias.
+- Mi cuenta reorganizada con controles y handlers existentes; suscripciones,
+  beneficios y cancelación más claros. Checkout/Portal simulados adaptables a
+  cinco paletas y superficies; bienvenida de prueba sin cambiar preferencias.
+  Corregido solo el reloj de renovación tras reembolso en la demo RAM.
+- Codex:11/11 focalizadas por Node22/24 (7 nuevas),21 onboarding Node24, TS;
+  ZIP final con permisos/fotos/recuperación/dos pestañas,20 combinaciones visuales,
+  dos flujos de pagos y diez escenarios de acceso. Cuenta sin suscripciones
+  comprobada en escritorio/móvil, incluido cierre y protección de formularios.
+  Guía y ZIP/SHA nuevos en examples/subscriptions. Nueva aceptación del propietario
+  pendiente; no se extrapola a Windows físico, Stripe Sandbox o Firebase real.
+- Sin cambios de contratos remotos, backend desplegado, reglas, dependencias,
+  locks, IAM/admisiones.00014-vog y defaults cerrados; pendientes financieros,
+  legales, tooling/tar, custodia, BUG05 y seis TODO conservados.
+
+# Comercial · PR55: corrección del acceso al ZIP en Windows
+
+- Propietario sobrebb97516: lanzador/servidor/cuenta ficticia correctos, pero Planner
+  bloqueado. No se acreditó el ensayo de suscripciones ni su aceptación final.
+- Codex reprodujo el ZIP original intacto con separadores Windows: la lista de
+  recursos esperaba vendor/react, pero path.relative devolvía vendor\react.
+  React/ReactDOM404 y «React is not defined» impedían registrar el Planner.
+  Corregida normalización y lista exacta; privacidad/CSP/Host/origen conservados.
+- Demo con verificación automática explícita y sin registro previo necesario;
+  apertura del almacén/Planner diferenciada de guardado, aviso viejo retirado,
+  diagnóstico sin datos y reintento seguro por cuenta. IndexedDB inaccesible no se
+  interpreta como vacío. No se relajan cierre, copia durable o recuperación.
+- ZIP nuevo con lanzador/serve.cjs y SHA-256 en examples/subscriptions. Codex4/4
+  focalizadas en Node22/24, TS,10 escenarios de acceso/recuperación y dos recorridos
+  de pagos sobre el ZIP exacto. ChromiumLinux normal/privado y rutas Windows
+  simuladas; aceptación nativa del propietario todavía pendiente.
+- Finanzas, backend real, contratos compartidos, dependencias/locks, IAM y
+  admisiones sin cambios. Observación cerrada00014-vog y pendientes conservados.
+  Guía: docs/COMMERCIAL_SUBSCRIPTIONS.md.
+
+# Comercial · suscripciones v1 en simulación, pendiente de revisión
+
+- Base PR54/b406bdf. Nuevo módulo de pagos servidor aislado, SDK Stripe23.3.0/API
+  2026-11-18.endive en paquete/lock propios; raíz/remote sin actualización de
+  dependencias. Precio experimental99MXN mensual fijado por servidor, sin trials,
+  descuentos o anualidad. No se conecta ni despliega en el cliente habitual.
+- Cliente propio, Checkout/Portal, firma raw-body, conciliación canónica, leases,
+  claves estables y recibos; derechos `payments-backend` en el formato existente.
+  Pago nunca abre admisiones/backend. Cancelación/fin/impago/reembolso/disputa
+  conservan datos, fotos, recibos y presupuestos; política pendiente de aprobación.
+- Mi cuenta opcional y demo descargable loopback con Planner real/guardado durable,
+  cuotas existentes y simulador en RAM. Base/prefijos separados; lanzador Windows.
+- Codex:22/22 pagos Node22/24,46 regresiones Auth/onboarding/beta y13 de adaptador,
+  TypeScript/compilaciones y Chromium1440/390 aprobados. Sin Firebase/Stripe real,
+  emuladores ni aceptación del propietario en esta entrega. Auditoría del nuevo
+  paquete Stripe0; no se extrapola a tooling pendiente de PR54.
+- Backend cerrado observado00014-vog y pines históricos intactos; defaults pagos
+  falsos. Sandbox, transporte de nuevos endpoints, bajas/custodia comercial,
+  impuestos/soporte/legal y siete mejoras PR53 pendientes; BUG05/seis TODO siguen.
+  Guía: docs/COMMERCIAL_SUBSCRIPTIONS.md.
+
 # Comercial · PR54: aceptación real de Auth y correos, cierre documental
 
 - Propietario sobre `bc902022b56dc4a1307a1d7c11d18df5d1515ca7`: **16/16**, sin observaciones

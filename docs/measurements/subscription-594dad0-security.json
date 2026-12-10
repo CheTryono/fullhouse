@@ -1,0 +1,143 @@
+{
+  "scope": "Static investigation of the archive published at 594dad0; never executed during this investigation",
+  "ownerReportedDetection": {
+    "severity": "Severe",
+    "category": "Trojan",
+    "specificName": "not provided",
+    "memberFile": "not identified",
+    "windowsSampleAvailable": false,
+    "falsePositiveConfirmed": false
+  },
+  "publishedArchiveSHA256": "22026c80592296ae14462b56f85277d1dd951ec699b3bba28852690e528f5300",
+  "publishedBytesMatchGitBlob": true,
+  "archiveVsRebuiltSources": [
+    {
+      "file": "Iniciar Fullhouse.cmd",
+      "exact": true,
+      "onlyEphemeralSourcePath": false
+    },
+    {
+      "file": "LEEME.txt",
+      "exact": true,
+      "onlyEphemeralSourcePath": false
+    },
+    {
+      "file": "LICENSE-Stripe.txt",
+      "exact": true,
+      "onlyEphemeralSourcePath": false
+    },
+    {
+      "file": "app.js",
+      "exact": true,
+      "onlyEphemeralSourcePath": false
+    },
+    {
+      "file": "commercial.css",
+      "exact": true,
+      "onlyEphemeralSourcePath": false
+    },
+    {
+      "file": "demo-bootstrap.js",
+      "exact": true,
+      "onlyEphemeralSourcePath": false
+    },
+    {
+      "file": "demo-config.js",
+      "exact": true,
+      "onlyEphemeralSourcePath": false
+    },
+    {
+      "file": "demo.js",
+      "exact": true,
+      "onlyEphemeralSourcePath": false
+    },
+    {
+      "file": "index.html",
+      "exact": true,
+      "onlyEphemeralSourcePath": false
+    },
+    {
+      "file": "legacy-fragment.js",
+      "exact": true,
+      "onlyEphemeralSourcePath": false
+    },
+    {
+      "file": "logo.svg",
+      "exact": true,
+      "onlyEphemeralSourcePath": false
+    },
+    {
+      "file": "payment.html",
+      "exact": true,
+      "onlyEphemeralSourcePath": false
+    },
+    {
+      "file": "payment.js",
+      "exact": true,
+      "onlyEphemeralSourcePath": false
+    },
+    {
+      "file": "planner.html",
+      "exact": true,
+      "onlyEphemeralSourcePath": false
+    },
+    {
+      "file": "serve.cjs",
+      "exact": false,
+      "onlyEphemeralSourcePath": true
+    },
+    {
+      "file": "styles.css",
+      "exact": true,
+      "onlyEphemeralSourcePath": false
+    },
+    {
+      "file": "subscription.css",
+      "exact": true,
+      "onlyEphemeralSourcePath": false
+    },
+    {
+      "file": "vendor/LICENCIA-Y-ATRIBUCION.txt",
+      "exact": true,
+      "onlyEphemeralSourcePath": false
+    },
+    {
+      "file": "vendor/react.production.min.js",
+      "exact": true,
+      "onlyEphemeralSourcePath": false
+    },
+    {
+      "file": "vendor/react-dom.production.min.js",
+      "exact": true,
+      "onlyEphemeralSourcePath": false
+    }
+  ],
+  "registryDependencies": [
+    {
+      "package": "esbuild",
+      "version": "0.28.2",
+      "tarballSRI": true,
+      "filesChecked": 7,
+      "mismatches": [],
+      "extraFiles": []
+    },
+    {
+      "package": "@esbuild/linux-x64",
+      "version": "0.28.2",
+      "tarballSRI": true,
+      "filesChecked": 3,
+      "mismatches": [],
+      "extraFiles": []
+    },
+    {
+      "package": "stripe",
+      "version": "23.3.0",
+      "tarballSRI": true,
+      "filesChecked": 1646,
+      "mismatches": [],
+      "extraFiles": []
+    }
+  ],
+  "availableAntivirusScan": "not performed; no scanner available",
+  "conclusion": "No unexplained source mismatch found. Not an antivirus clearance or a false-positive determination."
+}

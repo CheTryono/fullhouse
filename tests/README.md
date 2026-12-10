@@ -1,3 +1,176 @@
+## PR55 · cierre documental y aceptación del propietario14/15
+
+Commit funcional ensayado:8f2341c43a4454dbcccc22eadc5aaf4f673f243a.
+El propietario confirmó14/15 satisfactorias en Windows/Chrome; bienvenida opcional
+sin comprobar. Foto y guardado según su comprobación, sin atribuir hashes, recibos,
+informes técnicos o controles de almacenamiento no comunicados. Administración
+al volver a Gratis y ausencia de bienvenida quedan como observaciones aplazadas.
+
+Fases del propietario separadas:17/17 iniciales con observaciones;5/14 focalizadas
+con bloqueos y nueve sin comprobar;14/15 finales. Las49/49 Node22/24 y los ensayos
+Chromium siguientes son **ejecuciones previas de Codex**, no pruebas del propietario
+ni nuevas ejecuciones de este cierre. No se repitieron suites, builds o escaneos.
+
+Seguridad comunicada por el propietario: excepción retirada, protección en tiempo
+real activa, antivirus actualizado y examen completo sin amenazas pendientes;
+VirusTotal≈60 motores/0 detecciones no verificado independientemente, examen
+sin conexión omitido y clasificación Microsoft pendiente. No se certifica falso
+positivo ni ausencia absoluta de malware. ZIP594dad0 retirado; investigación
+estática y sus límites conservados.00014-vog y controles reales cerrados intactos.
+[Detalle y resultados](../docs/COMMERCIAL_SUBSCRIPTION_STABILITY.md).
+
+## PR55 · estabilidad y reapertura tras594dad0 (preparación histórica)
+
+Evidencia del propietario en aquella fase: **5/14 favorable**, nueve sin comprobar. No aceptación
+final. Alerta grave de Defender: ZIP22026c80…5300 solo inspeccionado estáticamente,
+no ejecutado; no hay antivirus ni falso positivo confirmado. Ver la
+[guía y límites](../docs/COMMERCIAL_SUBSCRIPTION_STABILITY.md). El helper de navegador
+rechaza ese archivo antes de extraerlo. Los ensayos nuevos usan fuentes revisadas.
+
+- 49/49 por Node24.22.1 y22.23.5:7 nuevos de estabilidad,3 de inspección estática,
+  más39 afectados de pagos/beta/permisos/artefacto. Validan espera, timeout,
+  eventos consolidados, visualización sin concesión, permisos de datos separados,
+  reloj monotónico, límites de ambos servicios, lease/ID y períodos pagados.
+- TypeScript Auth/remote-client/suscripciones aprobado.
+- Chromium: distribución nueva extraída y sesión de más de tres minutos reales,
+  >20 consultas acumuladas sin avance financiero, foco/visibilidad/inactividad,
+  foto confirmada, administración/cancelación, límite técnico y recuperación de
+  ventana, recarga con finanzas limitadas, candidato intacto y confirmación tras
+  reintento. Expiración sin recarga, aislamiento, reinicio independiente con copia
+  exportada/archivada exactamente, cancelar sin mutación y abrir vacío consentido.
+- Regresiones afectadas reutilizadas: permisos/recuperación y20 combinaciones
+  visuales, dos pagos, diez accesos y cuenta sin suscripciones1440/390. El acceso
+  sobre ZIP final también ejecutado con Node22 y rutas Windows simuladas.
+- ZIP7a9535c6…b072:368359 bytes,20 archivos, comparación estática con fuentes20/20.
+  Windows/Chrome físico, Firefox, WebKit, móviles físicos y antivirus no probados.
+
+```sh
+npm run test:subscriptions:stability
+node --test tests/subscription-archive.test.cjs tests/subscription-stability.test.cjs tests/subscription-permissions.test.cjs tests/billing.test.cjs tests/private-beta.test.cjs tests/billing-artifact.test.cjs tests/billing-demo-public.test.cjs
+FULLHOUSE_BILLING_ZIP=examples/subscriptions/Fullhouse-Subscriptions-v1.zip npm run test:subscriptions:stability:browser
+```
+
+El runner prolongado requiere varios minutos reales. `--restart-only` comprueba
+solo reinicio; no acredita lo anterior. No repetir suites generales o auditorías
+históricas. No confundir consultas recuperadas automáticamente con reenvío de
+pagos/cancelaciones ni con reintento de un guardado cuyo recibo debe inspeccionarse.
+Fuentes compartidas añaden puertos de reloj con defaults compatibles; no se
+despliega el backend. La evidencia siguiente es histórica. BUG05 y seis TODO
+conservados, sin cobros, servicios reales, cambios IAM o activaciones.
+
+## PR55 · permisos, recuperación de fotos y presentación
+
+**Propietario:**17/17 favorables en Windows sobre e8d8dea, con observaciones y
+fallo de permisos; no aceptación final. **Codex antes de corregir:** sobre su ZIP
+exacto, segunda foto visible tras fin de Premium rechazada por servidor simulado;
+primera foto y cabeza intactas. No se inspeccionó el servidor del propietario.
+
+```sh
+npm run check:billing
+npm run check:auth
+npm run check:remote-client
+node --test tests/subscription-permissions.test.cjs tests/billing-demo-public.test.cjs tests/billing-artifact.test.cjs
+FULLHOUSE_BILLING_ZIP=examples/subscriptions/Fullhouse-Subscriptions-v1.zip npm run test:subscriptions:permissions:browser
+FULLHOUSE_BILLING_ZIP=examples/subscriptions/Fullhouse-Subscriptions-v1.zip npm run test:billing:startup:browser
+FULLHOUSE_BILLING_ZIP=examples/subscriptions/Fullhouse-Subscriptions-v1.zip npm run test:billing:browser
+npm run test:account-sections:browser
+```
+
+Codex:11/11 focalizadas por Node24.22.1 y22.23.5;7 son nuevas de controlador y
+recuperación: respuesta invalidada/tier contradictorio/offline/cuenta antigua,
+recibo conocido/base/candidato cambiado, falta de consentimiento y carrera de
+cabeza. No se cambia el paquete enviado; el ID de la copia nueva es distinto,
+archivo anterior exacto, texto más reciente confirmado y originales intactos.
+21 regresiones de onboarding con Node24 aprobadas (32/32 junto a las11), incluida
+compilación Staging habitual de13 archivos. TypeScript aprobado.
+
+Chromium sobre el ZIP final extraído: foto confirmada; cancelación con fecha y
+Premium conservado; fin sin recarga; revocación durante FileReader y durante la
+petición retenida; servidor rechaza sin recibo/cambio de cabeza; cola/candidato
+inmutables y originales conservados; cancelación y aplicación explícita de copia
+permitida. Dos pestañas, otra cuenta aislada, informe seguro con hashes/cantidades
+verificados;20 combinaciones en Mi cuenta/Portal (cinco paletas × dos superficies
+× dos anchos1440/390) y Checkout en ambos anchos; bienvenida de prueba no escribe
+preferencias. Los diez escenarios de acceso ZIP y dos pagos se repitieron por
+los cambios compartidos; acceso ZIP también ejecutado con Node22. Sin errores JS
+inesperados, solicitudes externas o desbordamiento en sus verificaciones.
+
+`account-sections.cjs` usa la demo de onboarding **sin suscripciones** en1440/390:
+seguridad, preferencias, recuperación, cierre, formulario protegido y fullhouse-v01
+intacto. Encontró la búsqueda del botón de cierre cuando su contenedor ya estaba
+separado del documento; se captura antes de moverlo, conservando handler/guardas.
+No equivale a Windows/Chrome físico, Firefox, WebKit o teléfono físico.
+
+ZIP actual:365295 bytes,20 archivos; SHA-256
+`22026c80592296ae14462b56f85277d1dd951ec699b3bba28852690e528f5300`.
+Runners aceptan el ZIP exacto mediante FULLHOUSE_BILLING_ZIP y nunca consultan
+Firebase/Stripe reales. Sin esa variable, construyen/empaquetan/extraen en carpeta
+nueva; no sustituyen la evidencia de los bytes entregados. Python3 solo para tests;
+la distribución final necesita únicamente Node22/24.
+
+No se repitieron suites generales, emuladores o auditorías históricas. No se
+actualizaron dependencias, backend de datos/pagos, reglas o precondiciones de
+infraestructura. Cambios de presentación requieren planes/artefactos nuevos antes
+de cualquier despliegue futuro. Backend observado00014-vog y defaults cerrados.
+La evidencia anterior siguiente permanece histórica; la aceptación de permisos
+y presentación de este ZIP está pendiente del propietario.
+
+## PR55 · acceso a la distribución ZIP y corrección de rutas Windows
+
+Registro histórico de e8d8dea. La evidencia y el ZIP nuevos se describen arriba.
+
+El propietario reportó bloqueo del Planner en Windows sobrebb97516. La evidencia
+previa22/22 de pagos no cubría este problema de distribución y no lo descarta.
+Codex reprodujo el ZIP anterior intacto con separadores Windows y observó los404
+de React/ReactDOM. Se preserva su hash y la atribución en la guía.
+
+- `node --test tests/billing-demo-public.test.cjs tests/billing-artifact.test.cjs`:
+  **4/4** con Node24.22.1 y22.23.5. Lista pública portable, recursos privados
+  denegados, aislamiento y artefacto sin secretos/endpoints reales.
+- `npm run check:billing`: aprobado. Sin cambios de dependencias/locks.
+- `FULLHOUSE_BILLING_ZIP=examples/subscriptions/Fullhouse-Subscriptions-v1.zip npm run test:billing:startup:browser`:
+  **10 escenarios** sobre el ZIP entregado: botón normal, Planner/Mi cuenta visibles,
+  perfiles normal/privado, rutas Windows simuladas, desktop/móvil, cierre protegido,
+  IndexedDB ausente/denegado/bloqueado/cuota y reintento, espera/cambio de cuenta,
+  recursos404/reintento del iframe correcto. fullhouse-v01 y copia de otro UID
+  conservadas; diagnóstico sin datos. Errores intencionales separados de positivos.
+- `FULLHOUSE_BILLING_ZIP=examples/subscriptions/Fullhouse-Subscriptions-v1.zip npm run test:billing:browser`:
+  dos recorridos de pago1440/390 repetidos con clic normal, desde ZIP extraído.
+- Arranque Node22 sobre el ZIP exacto con rutas Windows: recursos200 y privados404.
+  La política de pagos y las46+13 regresiones previas no se repitieron; no cambió
+  ese código. Sin suites generales, infraestructura, emuladores u operaciones reales.
+
+Los runners nuevos requieren Python3 para ZIP y Chromium en el entorno de pruebas.
+El ZIP final para Windows solo necesita Node22/24; no necesita Python/npm/red.
+El entorno de Codex es Linux: **Chrome/Windows físico pendiente de aceptación**.
+Backend00014-vog sin cambios, PR en borrador; no se autoriza despliegue o cobro.
+
+## Suscripciones v1 · pruebas locales focalizadas
+
+Requiere instalación adicional aislada: `npm ci --prefix billing --ignore-scripts
+--engine-strict` (Node22/24). No modifica locks raíz ni remote.
+
+- `npm run test:billing`:22/22 Codex en Node24.22.1 y22.23.5. Servicio con puertos
+  en memoria, política de datos real, SDK Stripe para firma y serialización HTTP
+  interceptada. Pago/pendiente/impago/renovación/cancelación/fin/reembolso/disputa,
+  IDs estables, eventos repetidos/desordenados, dos cuentas, cierre y cuotas,
+  fotos/revisiones/notas conservadas; artefacto sin secretos ni endpoints reales.
+- `npm run check:billing`, `check:auth`, `check:remote-client`: aprobados.
+- `npm run test:billing:browser`: Chromium escritorio1440 y móvil390, Checkout y
+  Portal simulados, cancelación, expiración, descarga y fullhouse-v01 intacto;
+  sin errores JS, desbordamiento horizontal o solicitudes externas. No equivale
+  a teléfono físico. Capturas en examples/subscriptions.
+- Regresiones afectadas repetidas:46/46 (`auth-*`, commercial-onboarding,
+  private-beta) y13/13 remote-client, Node24.22.1. Incluyen compilación Staging
+  habitual de13 archivos. No se repitieron suites de infraestructura, emuladores
+  ni ensayo real; no se declaran resultados nuevos de BUG05 o seis TODO.
+- `npm run plan:billing`: plan offline; no permiso de ejecución. Nuevo paquete
+  Stripe23.3.0 auditado sin avisos. Auditorías previas de tooling permanecen abiertas.
+
+No es evidencia de Stripe Sandbox, cobro real, recepción remota de webhooks ni
+concurrencia de Firestore real. Aceptación del propietario todavía pendiente.
+Ver docs/COMMERCIAL_SUBSCRIPTIONS.md para Windows y pruebas posteriores.
+
 ## Auth y correos · PR54 aceptada16/16 por el propietario
 
 Cierre sobrebc90202: el propietario confirmó16/16 reales, sin observaciones.
