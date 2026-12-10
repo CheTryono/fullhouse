@@ -11,14 +11,23 @@
 
 **El ZIP anterior de594dad0 (huella22026c80…5300) fue señalado por Defender y
 queda retirado de la aceptación. No ejecutarlo, restaurarlo ni añadir excepciones.**
-La investigación comprobó correspondencia con las fuentes; no hay un dictamen
-antivirus ni un falso positivo confirmado. El archivo nuevo incorpora correcciones
+La investigación estática de Codex comprobó correspondencia con las fuentes;
+no incluyó un análisis antivirus ni confirmó un falso positivo. El archivo nuevo incorpora correcciones
 funcionales; no se alteró para eludir detecciones. Ante cualquier alerta nueva,
 detenerse y conservar el registro, sin desactivar protecciones.
 
-El propietario aprobó cinco aspectos visuales de catorce comprobaciones; nueve
-quedaron sin comprobar. Conservamos ese diseño. Este ZIP requiere aceptación
-nueva de estabilidad y revisión de la alerta, sin declarar aceptación definitiva.
+El propietario aceptó funcionalmente esta simulación **14/15** en Windows/Chrome
+sobre8f2341c. La bienvenida opcional sigue sin comprobar; la administración
+cuando ya se está en Gratis queda para revisar, sin impedir gestiones legítimas.
+Las fases previas17/17 con observaciones y5/14 con bloqueos permanecen históricas.
+No se le atribuyen verificaciones técnicas no comunicadas.
+
+Seguimiento de seguridad **comunicado por el propietario**: amenaza retirada de
+permitidas, protección en tiempo real activa, antivirus actualizado y examen
+completo sin amenazas pendientes. VirusTotal≈60 motores/0 detecciones comunicado,
+no verificado por Codex. Examen sin conexión omitido; clasificación Microsoft
+pendiente. No es un certificado de falso positivo o de ausencia absoluta de malware.
+Este cierre no modifica ni reconstruye el ZIP.
 
 En Windows, una vez revisada la descarga sin permitir alertas:
 
@@ -40,7 +49,8 @@ En Windows, una vez revisada la descarga sin permitir alertas:
 4. Abrir `http://127.0.0.1:5173`. Mantener la consola abierta; Ctrl+C detiene.
    Usar `a@example.test` y contraseña inventada. No registrarse ni verificar
    correo: es automático y no se envía nada. No usar credenciales reales.
-5. Seguir el [recorrido de aceptación](../../docs/COMMERCIAL_SUBSCRIPTION_STABILITY.md#aceptación-local-breve).
+5. El [recorrido de referencia](../../docs/COMMERCIAL_SUBSCRIPTION_STABILITY.md#recorrido-local-de-referencia-sin-solicitud-de-repetición)
+   se conserva sin solicitar repetir la aceptación ya comunicada.
    Premium debe conservar su nombre durante consultas; un fallo marca el último
    plan como antiguo y no concede permisos. Las esperas técnicas se recuperan,
    sin repetir pagos o cancelaciones. El guardado confirmado es independiente.
@@ -67,7 +77,8 @@ requiere npm, Python o Internet después de descargar. No crear excepciones anti
 Capturas de la revisión visual anterior, Chromium156/Linux. Matriz de cinco
 paletas y dos superficies,1440/390, además de permisos y recuperación real contra
 el servidor local. Sin Firebase o Stripe remoto. No son capturas de Windows/Chrome
-ni teléfono físico; esa aceptación nueva permanece pendiente del propietario.
+ni teléfono físico. La aceptación Windows/Chrome14/15 del propietario está
+registrada aparte; no convierte las capturas en evidencia de su equipo.
 
 ## Evidencia histórica conservada
 

@@ -1,6 +1,27 @@
-## PR55 · estabilidad y reapertura tras594dad0
+## PR55 · cierre documental y aceptación del propietario14/15
 
-Evidencia del propietario: **5/14 favorable**, nueve sin comprobar. No aceptación
+Commit funcional ensayado:8f2341c43a4454dbcccc22eadc5aaf4f673f243a.
+El propietario confirmó14/15 satisfactorias en Windows/Chrome; bienvenida opcional
+sin comprobar. Foto y guardado según su comprobación, sin atribuir hashes, recibos,
+informes técnicos o controles de almacenamiento no comunicados. Administración
+al volver a Gratis y ausencia de bienvenida quedan como observaciones aplazadas.
+
+Fases del propietario separadas:17/17 iniciales con observaciones;5/14 focalizadas
+con bloqueos y nueve sin comprobar;14/15 finales. Las49/49 Node22/24 y los ensayos
+Chromium siguientes son **ejecuciones previas de Codex**, no pruebas del propietario
+ni nuevas ejecuciones de este cierre. No se repitieron suites, builds o escaneos.
+
+Seguridad comunicada por el propietario: excepción retirada, protección en tiempo
+real activa, antivirus actualizado y examen completo sin amenazas pendientes;
+VirusTotal≈60 motores/0 detecciones no verificado independientemente, examen
+sin conexión omitido y clasificación Microsoft pendiente. No se certifica falso
+positivo ni ausencia absoluta de malware. ZIP594dad0 retirado; investigación
+estática y sus límites conservados.00014-vog y controles reales cerrados intactos.
+[Detalle y resultados](../docs/COMMERCIAL_SUBSCRIPTION_STABILITY.md).
+
+## PR55 · estabilidad y reapertura tras594dad0 (preparación histórica)
+
+Evidencia del propietario en aquella fase: **5/14 favorable**, nueve sin comprobar. No aceptación
 final. Alerta grave de Defender: ZIP22026c80…5300 solo inspeccionado estáticamente,
 no ejecutado; no hay antivirus ni falso positivo confirmado. Ver la
 [guía y límites](../docs/COMMERCIAL_SUBSCRIPTION_STABILITY.md). El helper de navegador

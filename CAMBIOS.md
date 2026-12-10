@@ -1,3 +1,32 @@
+# Comercial · PR55: cierre documental de aceptación funcional de la simulación
+
+- Propietario sobre8f2341c43a4454dbcccc22eadc5aaf4f673f243a: **14/15**
+  satisfactorias en Windows/Chrome; bienvenida opcional sin comprobar. Acceso,
+  Premium, cinco minutos/pestañas, foto y guardado según su comprobación,
+  recarga, administración/cancelación/período pagado, Gratis sin recarga,
+  restricción de fotos nuevas, conservación de anteriores y edición/guardado
+  posteriores aceptados. Sin atribuir hashes/recibos/informes o verificaciones
+  de almacenamiento no comunicados. Implementación simulada aceptada funcionalmente.
+- Fases del propietario separadas:17/17 iniciales con observaciones;5/14
+  focalizadas con bloqueos y nueve sin comprobar;14/15 finales. Pruebas previas
+  de Codex conservadas, sin repetirlas ni sumarlas a la aceptación manual.
+- Aplazadas por decisión del propietario: administración disponible al volver
+  a Gratis (distinguir suscripción activa, historial financiero y resolución de
+  pagos sin impedir gestiones legítimas) y bienvenida opcional sin aceptación
+  manual definitiva. Se acepta avanzar sin otra iteración por esos detalles.
+- Seguridad comunicada por el propietario: amenaza retirada de permitidas,
+  protección en tiempo real activa, antivirus actualizado, examen completo sin
+  amenazas pendientes; VirusTotal≈60 motores/0 detecciones no verificado por
+  Codex. Examen offline omitido por decisión del propietario; clasificación
+  oficial Microsoft pendiente. No se certifica falso positivo ni ausencia
+  absoluta de malware; investigación estática previa intacta y ZIP594dad0
+  retirado, sin recomendar excepciones ni desactivar protecciones.
+- Solo documentación/PR; sin código, dependencias, locks, ZIP, pruebas,
+  compilaciones, escaneos, despliegues u operaciones reales.00014-vog y controles
+  cerrados intactos. Sandbox/endpoints, política financiera/impuestos,
+  custodia/baja, privacidad/soporte/tooling/UX/BUG05/seis TODO conservados.
+  docs/COMMERCIAL_SUBSCRIPTION_STABILITY.md.
+
 # Comercial · PR55: estabilidad de consultas y reapertura, investigación del ZIP
 
 - Propietario:5/14 comprobaciones favorables, nueve sin comprobar; se conservan

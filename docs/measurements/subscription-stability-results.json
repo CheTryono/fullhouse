@@ -227,10 +227,109 @@
     "antivirusVerdict": "not-performed"
   },
   "ownerAcceptance": {
-    "favorable": 5,
-    "unchecked": 9,
-    "final": false
+    "phase": "final-stability",
+    "source": "owner report; not independently re-executed by Codex",
+    "testedCommit": "8f2341c43a4454dbcccc22eadc5aaf4f673f243a",
+    "platform": "Windows/Chrome",
+    "favorable": 14,
+    "unchecked": 1,
+    "final": true,
+    "scope": "functional acceptance of the simulated demo only",
+    "uncheckedCase": "Optional welcome",
+    "checks": [
+      "Acceso normal al Planner.",
+      "Contratación simulada de Premium.",
+      "Estabilidad después de cinco minutos de uso.",
+      "Cambios de pestaña sin desaparición del plan.",
+      "Fotografía añadida y guardado confirmado según la comprobación del propietario.",
+      "Recarga y nuevo acceso correctos.",
+      "Administración de suscripción disponible.",
+      "Explicación contextual de cancelación.",
+      "Conservación de Premium durante el período pagado.",
+      "Regreso a Gratis sin recargar.",
+      "Bloqueo inmediato de nuevas fotografías.",
+      "Conservación de fotografías anteriores.",
+      "Edición y guardado posteriores correctos.",
+      "Mejora visual de administración."
+    ],
+    "technicalLimits": "No additional owner hash, receipt, technical-report or storage verification was communicated."
   },
   "antivirusClearance": false,
-  "realServices": false
+  "realServices": false,
+  "ownerAcceptancePhases": [
+    {
+      "phase": "initial",
+      "source": "owner report",
+      "favorable": 17,
+      "total": 17,
+      "final": false,
+      "notes": "Favorable with observations; later permission defect. Not final stability acceptance."
+    },
+    {
+      "favorable": 5,
+      "unchecked": 9,
+      "final": false,
+      "phase": "focused-with-blockers",
+      "source": "owner report",
+      "functionalAcceptance": false
+    },
+    {
+      "phase": "final-stability",
+      "source": "owner report; not independently re-executed by Codex",
+      "testedCommit": "8f2341c43a4454dbcccc22eadc5aaf4f673f243a",
+      "platform": "Windows/Chrome",
+      "favorable": 14,
+      "unchecked": 1,
+      "final": true,
+      "scope": "functional acceptance of the simulated demo only",
+      "uncheckedCase": "Optional welcome",
+      "checks": [
+        "Acceso normal al Planner.",
+        "Contratación simulada de Premium.",
+        "Estabilidad después de cinco minutos de uso.",
+        "Cambios de pestaña sin desaparición del plan.",
+        "Fotografía añadida y guardado confirmado según la comprobación del propietario.",
+        "Recarga y nuevo acceso correctos.",
+        "Administración de suscripción disponible.",
+        "Explicación contextual de cancelación.",
+        "Conservación de Premium durante el período pagado.",
+        "Regreso a Gratis sin recargar.",
+        "Bloqueo inmediato de nuevas fotografías.",
+        "Conservación de fotografías anteriores.",
+        "Edición y guardado posteriores correctos.",
+        "Mejora visual de administración."
+      ],
+      "technicalLimits": "No additional owner hash, receipt, technical-report or storage verification was communicated."
+    }
+  ],
+  "ownerDeferredObservations": [
+    "Administration remains available after returning to Free: review active-subscription management versus financial history and payment resolution without preventing legitimate actions.",
+    "Welcome absence observed; optional welcome remains without definitive manual acceptance."
+  ],
+  "ownerSecurityFollowUp": {
+    "source": "owner report; not independently verified by Codex",
+    "threatRemovedFromAllowed": true,
+    "realTimeProtectionActive": true,
+    "antivirusUpdated": true,
+    "fullScanNoPendingThreatsReported": true,
+    "virusTotal": {
+      "approximateEngines": 60,
+      "detectionsReported": 0,
+      "independentlyVerified": false
+    },
+    "offlineScan": "omitted by owner decision",
+    "microsoftOfficialClassification": "pending",
+    "falsePositiveCertified": false,
+    "absoluteMalwareAbsenceEstablished": false,
+    "reported594dad0ArchiveRemainsWithdrawn": true
+  },
+  "documentaryClosure": {
+    "testedFunctionalCommit": "8f2341c43a4454dbcccc22eadc5aaf4f673f243a",
+    "implementationStatus": "simulated implementation functionally accepted by owner with deferred observations",
+    "newTestsOrRuntimeOperationsExecuted": false,
+    "artifactsRebuilt": false,
+    "realControlsRemainClosed": true,
+    "observedClosedRevision": "remotev1-00014-vog",
+    "productionOrFinancialActivationAuthorized": false
+  }
 }

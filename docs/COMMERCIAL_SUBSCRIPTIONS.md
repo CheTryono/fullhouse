@@ -1,30 +1,45 @@
 # Suscripciones v1 · integración simulada y preparación de Sandbox
 
 Base: PR54 fusionada en `b406bdf2984e2b45ec1e9425ab8ffc01170ac65b`.
-Rama: `feat/commercial-subscriptions-v1`. **Simulación local con pruebas de Codex y observaciones del propietario;
-aceptación final de esta corrección y Stripe Sandbox pendientes.**
+Rama: `feat/commercial-subscriptions-v1`. **Implementación simulada aceptada funcionalmente por el propietario14/15
+sobre8f2341c; bienvenida opcional y Stripe Sandbox pendientes.**
 
-## Revisión actual de estabilidad y seguridad
+## Cierre funcional de PR55
 
-**Propietario:5/14 comprobaciones focalizadas favorables; nueve sin comprobar.**
-Se conservan las cinco mejoras visuales aprobadas. La nueva entrega separa reloj
-financiero/operativo, limita y recupera consultas, conserva visualmente el último
-plan sin conceder permisos antiguos y permite abrir datos verificados aunque las
-consultas financieras fallen. Reapertura de candidato tras reinicio se trata de
-forma explícita, sin importación o eliminación automática.
+El propietario comunicó **14/15 comprobaciones satisfactorias en Windows/Chrome**
+sobre `8f2341c43a4454dbcccc22eadc5aaf4f673f243a`. Acceso, Premium simulado,
+cinco minutos de estabilidad, pestañas, foto/guardado según su comprobación,
+recarga, administración/cancelación, período pagado, regreso a Gratis sin recarga,
+bloqueo de fotos nuevas, conservación de anteriores, edición/guardado y mejora
+visual de administración aceptados. **Bienvenida opcional sin comprobar.**
 
-**ZIP594dad0 retirado de aceptación por alerta grave de Defender.** Su
-SHA-25622026c80…5300 coincide con Git y con las fuentes revisadas salvo etiquetas
-temporales; no hay antivirus disponible ni falso positivo confirmado. No ejecutar
-ese archivo ni añadir excepciones. Ante nueva alerta, detenerse y conservarla.
-[Investigación, resultados y aceptación actual](COMMERCIAL_SUBSCRIPTION_STABILITY.md).
+Fases separadas del propietario:17/17 iniciales con observaciones;5/14 focalizadas
+con bloqueos y nueve sin comprobar;14/15 finales de estabilidad. Ninguna fase
+se suma a las pruebas automatizadas de Codex. No se atribuyen al propietario
+hashes, recibos, informes o comprobaciones de almacenamiento no comunicados.
 
-ZIP nuevo de revisión:368359 bytes,20 archivos, con SHA-256
+El propietario acepta avanzar con dos observaciones aplazadas: revisar el acceso
+a administración después de volver a Gratis (suscripción activa, historial
+financiero y resolución de pagos, sin impedir gestiones legítimas); ausencia de
+bienvenida observada, cuya opción sigue sin aceptación manual definitiva.
+
+Seguridad comunicada por el propietario: amenaza retirada de las permitidas,
+protección en tiempo real activa, antivirus actualizado y examen completo sin
+amenazas pendientes. VirusTotal: aproximadamente60 motores y cero detecciones,
+**sin verificación independiente**. Examen sin conexión omitido por decisión del
+propietario; clasificación oficial de Microsoft pendiente. No se certifica falso
+positivo ni ausencia absoluta de malware. La investigación estática de Codex
+permanece histórica y no se repite. El ZIP594dad0 sigue retirado; sin excepciones
+ni desactivación de protecciones.
+
+[Detalle de aceptación, seguimiento de seguridad y resultados](COMMERCIAL_SUBSCRIPTION_STABILITY.md).
+ZIP ensayado sin reconstrucción:368359 bytes,20 archivos, SHA-256 histórico
 `7a9535c65917150cfb2db41c661604a5a5a66d16212c9f45e6be94009606b072`.
-[Distribución e instrucciones Windows](../examples/subscriptions/README.md).
-Pruebas nuevas focalizadas:49/49 por Node22/24 y TypeScript; Chromium prolongado
-con reloj real, límites/reapertura/recuperación, más regresiones afectadas. No
-acreditan ausencia de malware, Windows físico, Stripe Sandbox o Firebase real.
+[Distribución e instrucciones conservadas](../examples/subscriptions/README.md).
+Las49/49 por Node22/24, TypeScript y Chromium prolongado son evidencia previa de
+Codex; no se repitieron. La aceptación del propietario acredita uso de la demo en
+Windows/Chrome, no Stripe Sandbox, endpoints reales, cobros o apertura comercial.
+Backend observado `remotev1-00014-vog` y controles reales cerrados, intactos.
 
 Las secciones siguientes conservan la evidencia histórica de las revisiones
 anteriores. No sustituyen esta guía ni autorizan reutilizar el ZIP señalado o
@@ -496,7 +511,8 @@ confirmación remota. Esta aceptación sigue siendo local, sin Stripe Sandbox.
 
 Las [capturas](../examples/subscriptions/README.md) proceden de Chromium local.
 El propietario comunicó17/17 favorables sobre e8d8dea, con el fallo y
-observaciones documentados arriba. La aceptación de este ZIP nuevo está pendiente.
+observaciones documentados arriba. En aquella fase la aceptación del ZIP nuevo
+estaba pendiente; la aceptación posterior14/15 se registra separadamente arriba.
 
 ## Pasos posteriores para Stripe Sandbox, todavía no autorizados
 
@@ -556,7 +572,8 @@ Se conserva la observación cerrada **remotev1-00014-vog**, releasead46e174…, 
 revalidarla remotamente ni cambiar pines históricos. PR54 aceptada16/16 por el
 propietario permanece evidencia anterior, no aceptación de pagos.
 
-Pendientes: nueva aceptación visual/funcional del propietario de esta corrección, Sandbox real, transporte
+Pendientes: bienvenida opcional, revisión de administración/historial/resolución
+al volver a Gratis y clasificación oficial de Microsoft; Sandbox real, transporte
 y pruebas de endpoints reales, entrega/reintentos del proveedor, custodia y baja
 comercial, financiación/impuestos, documentación legal/privacidad/soporte, tooling
 vulnerable/pin temporal tar, BUG05 y seis TODO históricos. Las siete mejoras de

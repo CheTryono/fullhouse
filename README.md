@@ -7,8 +7,13 @@
 [Integración de pagos v1](docs/COMMERCIAL_SUBSCRIPTIONS.md): Checkout, Billing y
 Portal simulados desde Mi cuenta, reutilizando Planner, derechos y recuperación.
 Precio experimental99MXN mensual; sin credenciales ni dinero real. Incluye
-lanzador Windows. El cliente publicado y el backend siguen cerrados a pagos;
-Stripe Sandbox, decisiones comerciales y activación requieren revisión separada.
+lanzador Windows. El propietario aceptó funcionalmente la simulación **14/15**
+en Windows/Chrome sobre8f2341c: bienvenida opcional sin comprobar y revisión de
+administración al regresar a Gratis aplazada. [Aceptación y límites de seguridad](docs/COMMERCIAL_SUBSCRIPTION_STABILITY.md):
+ZIP594dad0 retirado; clasificación oficial de Microsoft pendiente, sin certificado
+de falso positivo. El cliente publicado y el backend siguen cerrados a pagos;
+Stripe Sandbox, endpoints reales, decisiones comerciales y activación requieren
+revisión separada.
 
 ## Primera experiencia comercial en revisión
 

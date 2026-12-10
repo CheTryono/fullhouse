@@ -4,29 +4,81 @@ Base: `594dad0e0620d5491c9b7a5906523ef4a4e8ac68`.
 Solo demostración local; backend observado `remotev1-00014-vog`, admisiones,
 cliente real y pagos permanecen cerrados. No se ejecutaron operaciones reales.
 
-## Evidencia del propietario
+## Cierre funcional comunicado por el propietario
 
-Aceptación focalizada **5/14 favorable**; las nueve restantes **sin comprobar**.
-Se conservan las cinco mejoras aprobadas: presentación de Suscripciones,
-retirada de textos de guardado innecesarios, organización de Mi cuenta,
-superficies de Acceso y seguridad y diseño de contratación. No es aceptación
-final. Las17/17 favorables anteriores con observaciones son evidencia histórica,
-no acreditan la estabilidad que faltaba.
+Commit ensayado: `8f2341c43a4454dbcccc22eadc5aaf4f673f243a`.
+**Implementación simulada aceptada funcionalmente: 14/15 satisfactorias en
+Windows/Chrome.** La bienvenida opcional permanece sin comprobar; no se presenta
+como15/15 ni como aceptación manual definitiva de esa función. El propietario
+acepta avanzar sin otra iteración por las observaciones aplazadas.
 
-El propietario informó desaparición temporal de Premium al cambiar ventanas,
-plan en comprobación después de añadir una foto, administración no disponible y
-reapertura bloqueada. El caso anterior de candidato cuya base no existe después
-de reiniciar el servidor se investiga por separado.
+| Fase del propietario | Resultado comunicado | Alcance y límites |
+| --- | --- | --- |
+| Inicial |17/17 con observaciones | Evidencia histórica; surgieron fallos de permisos. No fue aceptación final de estabilidad |
+| Focalizada posterior |5/14 favorables, nueve sin comprobar | Bloqueos de consultas y reapertura; cinco aspectos visuales aprobados |
+| Final de estabilidad sobre8f2341c |14/15 satisfactorias | Windows/Chrome; bienvenida opcional sin comprobar. Cierre funcional de la simulación |
+
+Comprobaciones finales comunicadas por el propietario:
+
+1. Acceso normal al Planner.
+2. Contratación simulada de Premium.
+3. Estabilidad después de cinco minutos de uso.
+4. Cambios de pestaña sin desaparición del plan.
+5. Fotografía añadida y guardado confirmado según la comprobación del propietario.
+6. Recarga y nuevo acceso correctos.
+7. Administración de suscripción disponible.
+8. Explicación contextual de cancelación.
+9. Conservación de Premium durante el período pagado.
+10. Regreso a Gratis sin recargar.
+11. Bloqueo inmediato de nuevas fotografías.
+12. Conservación de fotografías anteriores.
+13. Edición y guardado posteriores correctos.
+14. Mejora visual de administración.
+
+La foto y el guardado se registran **según la comprobación del propietario**.
+No comunicó comprobaciones adicionales de hashes, recibos, informes técnicos,
+identidad de candidatos o almacenamiento: no se le atribuyen. Esas garantías
+solo mantienen la evidencia automatizada previa de Codex, con su alcance local.
+No se han repetido pruebas, compilaciones, escaneos ni operaciones en este cierre.
+
+Observaciones aplazadas por decisión del propietario:
+
+- Administración disponible al regresar a Gratis: revisar posteriormente la
+  distinción entre administración de una suscripción activa, historial financiero
+  y resolución de pagos, preservando las gestiones legítimas. No se cambia ni
+  restringe el comportamiento en este cierre.
+- Ausencia de bienvenida observada: la bienvenida opcional queda sin aceptación
+  manual definitiva. No se registra como comprobada ni se implementa otra iteración.
 
 ## Investigación de seguridad, sin ejecutar el archivo señalado
+
+### Seguimiento de seguridad comunicado por el propietario
+
+Evidencia posterior del propietario, **sin verificación independiente por Codex**:
+
+- Amenaza retirada de las permitidas.
+- Protección en tiempo real activa y antivirus actualizado.
+- Examen completo sin amenazas pendientes.
+- Análisis comunicado de VirusTotal con aproximadamente60 motores y cero
+  detecciones; no verificado independientemente.
+- Examen sin conexión omitido por decisión del propietario.
+- Clasificación oficial de Microsoft pendiente.
+
+Estos resultados no certifican un falso positivo ni ausencia absoluta de malware.
+No sustituyen o amplían la investigación estática anterior. El ZIP de594dad0
+permanece retirado; no se recomienda restaurarlo, crear excepciones o desactivar
+protecciones. No se realizó un análisis nuevo de seguridad en este cierre.
+
+### Investigación estática previa de Codex, conservada
 
 Defender informó alerta grave/caballo de Troya sobre el ZIP de594dad0. El registro
 comunicado no identifica familia ni archivo interno. El propietario informó una
 comprobación en línea no concluyente y que llegó a ejecutar la demo; también una
 excepción de permiso. Eso no demuestra un falso positivo ni una infección.
 No se aconseja restaurar el archivo, permitirlo ni desactivar protecciones.
-Conservar el registro y retirar la excepción; su clasificación por Microsoft
-continúa pendiente. No volver a ejecutar ese ZIP durante la investigación.
+La retirada posterior de la excepción fue comunicada por el propietario, según
+el seguimiento anterior; su clasificación por Microsoft continúa pendiente.
+No volver a ejecutar ese ZIP durante la investigación.
 
 Codex descargó **solo para lectura** el ZIP publicado en ese commit y verificó
 SHA-256 `22026c80592296ae14462b56f85277d1dd951ec699b3bba28852690e528f5300`,
@@ -50,8 +102,8 @@ binario específico de plataforma se cotejó con ese mismo paquete. No se
 actualizaron dependencias ni locks. No es una auditoría completa de la cadena
 de herramientas; sus avisos de vulnerabilidad previos siguen pendientes.
 
-No hay clamscan, YARA o Defender/mdatp disponibles; **no se hizo un análisis
-antivirus ni se confirmó un falso positivo**. La ausencia de anomalías de
+En la investigación previa no había clamscan, YARA o Defender/mdatp disponibles;
+**Codex no hizo un análisis antivirus ni confirmó un falso positivo**. La ausencia de anomalías de
 empaquetado no es una certificación de inocuidad. Si cualquier nueva descarga
 produce una alerta, detenerse y conservarla para revisión, sin excepciones.
 No se modificaron los archivos con el objetivo de eludir detecciones.
@@ -135,7 +187,9 @@ El archivo anterior señalado solo se conserva como evidencia histórica, sin
 volver a ejecutarlo. La compilación nueva no es una aprobación antivirus.
 
 [Resultado seguro de Codex](measurements/subscription-stability-results.json),
-separado de las5/14 del propietario. Runner completo final: salida0;263.702 ms
+separado de las fases17/17,5/14 y14/15 del propietario; resultados previos
+conservados sin repetirlos en este cierre documental. Runner completo final
+de aquella preparación: salida0;263.702 ms
 reales,30 consultas de pagos y44 de datos observadas en la página (además de las
 peticiones directas del ensayo de límites), seguido de reinicio/recuperación.
 No se avanzó el período financiero durante la fase prolongada.
@@ -194,7 +248,11 @@ revisadas de **la misma versión**. El checker no reconstruye, ejecuta, escanea
 malware ni aprueba permisos. Diferencias fuera de etiquetas temporales acotadas,
 archivos ajenos, duplicados, cifrado o SHA distinto se rechazan.
 
-## Aceptación local breve
+## Recorrido local de referencia (sin solicitud de repetición)
+
+La aceptación funcional final14/15 consta arriba. Este recorrido se conserva como
+referencia; no atribuye al propietario todos los controles técnicos de la tabla
+ni solicita volver a ejecutar el ensayo. La bienvenida opcional sigue pendiente.
 
 No usar el ZIP anterior alertado ni permitir nuevas alertas. Mantener protecciones;
 la investigación de Defender sigue pendiente de clasificación. Antes de detener un
@@ -221,8 +279,11 @@ consultas financieras. No enviar respaldos, fotos, contraseñas o tokens.
 
 ## Pendientes
 
-Nueva aceptación del propietario y clasificación de Defender; sin permiso para
-restaurar/permitir archivos señalados. Sin suites generales, auditorías históricas,
+Implementación simulada aceptada funcionalmente por el propietario14/15, con
+las dos observaciones anteriores aplazadas. Pendientes bienvenida opcional y
+clasificación oficial de Microsoft; sin permiso para restaurar/permitir archivos
+señalados. La PR queda preparada para revisión y fusión por el propietario; este
+cierre no la fusiona ni abre servicios. Sin suites generales, auditorías históricas,
 servicios reales o cobros. Se mantienen Sandbox, política financiera/fiscal,
 privacidad, custodia, soporte, tooling/tar, mejoras amplias de UX, BUG05 y los seis
 TODO históricos. Un futuro despliegue necesita release/plan nuevos y autorización
