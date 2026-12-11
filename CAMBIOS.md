@@ -1,3 +1,25 @@
+# Comercial · PR56: inspección Sandbox cerrada y siguiente integración propuesta
+
+- Propietario sobre94426d4/plan807f2f37: dos diagnósticos autenticados solo GET;
+  primera lectura con métodos adicionales, desactivados manualmente en Dashboard;
+  segunda read-only-checks-confirmed, writes:false. Cuenta/producto/precio inclusivo
+  válidos, evento8/8, Portal11/11 y métodos8/8, solo tarjeta.
+- Conciliación reconciled-default-MXN-tax-projection: Product y doble comparación
+  MXN coincidentes; diferencias netas exclusivamente tax_behavior raíz y MXN.
+  Original incierto/plan/journal conservados con sus SHA-256. Sin GET históricos,
+  no se reconstruye por completo la causa del rechazo ni se demuestra ausencia
+  de otros escritores. Claves temporales expiradas según el propietario.
+- Propuesta operativa para dos cuentas sintéticas nuevas FIN-1/FIN-2: claves por
+  responsabilidad, secretos/IAM mínimo, despliegue financiero, Auth/App Check,
+  Checkout/Portal/derechos, conexión Mi cuenta y cierre. Distingue lo implementado
+  de build/runner/separación de claves/UI todavía pendientes, requisitos legales,
+  avisos/entrega y dependencia de admisión/almacenamiento expresamente autorizados.
+- Solo documentación y revisión estática de defaults; no nuevas pruebas, planes,
+  API autenticada, secretos, IAM, despliegues, admisiones o pagos. PR56 en borrador
+  para revisión del propietario, backend observado00014-vog intacto. Se conservan
+  UX aplazada, tooling/tar, privacidad/custodia/baja, impuestos/soporte, BUG05 y
+  seis TODO. docs/COMMERCIAL_FINANCIAL_STAGING_PLAN.md.
+
 # Comercial · PR56: diagnóstico fiscal de solo lectura y evidencia incierta conservada
 
 - Propietario sobre c826576/aa07eaac/operación89264103: intento fiscal terminó

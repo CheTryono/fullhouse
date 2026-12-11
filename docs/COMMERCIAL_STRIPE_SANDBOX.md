@@ -1,8 +1,10 @@
 # Stripe Sandbox · preparación comercial v1
 
 Base: PR55 fusionada, `8ebec2cf045eb3424b7531cb9c9b99a3c36e435b`.
-Rama: `feat/commercial-stripe-sandbox-v1`. Desarrollo y pruebas locales únicamente.
-**No hay integración real aceptada ni autorización de despliegue o de cobros.**
+Rama: `feat/commercial-stripe-sandbox-v1`. Preparación local más inspecciones de
+configuración reales comunicadas por el propietario sobre `94426d4`.
+**Inspección de configuración aceptada; integración financiera y despliegue todavía
+no autorizados.** No hubo ejecución autenticada de Codex.
 
 La aceptación del propietario14/15 de PR55 corresponde a la simulación anterior.
 No se suma a las pruebas de esta entrega. `remotev1-00014-vog` sigue siendo la
@@ -11,7 +13,11 @@ plan histórico. A/B/C/D/MAIL-1 y las copias, reservas y candidatos existentes s
 conservan; E no se recrea. El ZIP594dad0 continúa retirado, sin ejecutarlo ni
 reconstruir una distribución descargable en esta tarea.
 
-Resultados locales: [informe focalizado y límites](COMMERCIAL_STRIPE_SANDBOX_RESULTS.md).
+Resultados: [pruebas previas de Codex y aceptación real del propietario](COMMERCIAL_STRIPE_SANDBOX_RESULTS.md).
+El propietario confirmó conciliación fiscal neta, precio inclusivo, Portal y solo
+tarjeta; conserva la incertidumbre original sin reconstrucción histórica completa.
+[Siguiente ensayo integrado propuesto](COMMERCIAL_FINANCIAL_STAGING_PLAN.md):
+secretos/IAM, endpoints, Mi cuenta y dos cuentas nuevas; ninguna activación implícita.
 
 ## Qué está implementado
 
@@ -56,7 +62,7 @@ inseguros. El preparador **solo produce artefactos cerrados**, sin comando deplo
 Una release habilitada necesita revisión y autorización independientes, con nuevo
 manifiesto completo; este hash no la autoriza.
 
-## Recursos facilitados por el propietario; todavía sin verificar por API
+## Recursos verificados por la lectura comunicada por el propietario
 
 | Dato del servidor | Valor |
 | --- | --- |
@@ -66,9 +72,11 @@ manifiesto completo; este hash no la autoriza.
 | Portal | `bpc_1UlHJ7JZxBh02Pkh2ukoe1ie` |
 | Precio comercial aprobado | 9900 unidades menores, MXN, mensual, una unidad |
 | Retorno | `https://fullhouse-staging.web.app/` |
-| Account ID | **Pendiente de confirmación del propietario y API** |
+| Account ID | `acct_1Ukyj3JZxBh02Pkh`, confirmado y válido en la lectura del propietario |
 
-Estos identificadores están en configuración del servidor, no en el bundle Web.
+Producto/precio/Portal están en configuración del servidor, no en el bundle Web.
+Account ID permanece en configuración local ignorada; el default versionado sigue
+en `null`. La aceptación no lo inserta en una configuración habilitada.
 No son credenciales. El cliente no puede indicar precio, moneda, UID, suscripción,
 Customer o derecho Premium. Solo se admiten claves `sk_test_` o `rk_test_` en RAM;
 `sk_live_`/`rk_live_` y objetos live se rechazan.
@@ -83,9 +91,16 @@ Actualización posterior autorizada por el propietario sobre c826576: POST fisca
 intentado, resultado incierto por huellas; Workbench mostró inclusive y datos
 principales correctos, sin probar toda la expansión. [Diagnóstico de conciliación,
 Portal y métodos en una lectura](COMMERCIAL_STRIPE_TAX_RECONCILIATION.md) preparado
-por separado. Causa aún no atribuida; ningún POST adicional está autorizado.
+por separado y ejecutado después por el propietario con el plan807f2f37: primera
+lectura con métodos adicionales, corrección manual en Dashboard y segunda lectura
+aprobada. Conciliación MXN específica; causa histórica sin reconstrucción completa.
+Claves temporales expiradas según el propietario; ningún POST adicional autorizado.
 
-### Comprobaciones necesarias en Dashboard y primera lectura
+### Contrato de configuración y requisitos pendientes
+
+Los puntos 1–3 fueron verificados por el propietario durante la lectura final;
+se conserva el contrato para impedir diferencias futuras. Los puntos 4–5 siguen
+pendientes y no quedan acreditados por esa lectura.
 
 1. Confirmar el **Account ID exacto del Sandbox** seleccionado. No dar por
    equivalente el nombre visual del entorno o el ID de otra cuenta.
@@ -134,7 +149,9 @@ Referencias oficiales para la revisión del propietario:
 `docs.stripe.com` devolvió403 al acceso de este entorno; no se presenta como
 lectura confirmada de esas páginas ni verificación actual del Dashboard. Sí se
 consultó el repositorio oficial y los contratos del SDK fijado. La configuración
-real y la disponibilidad de cada opción continúan pendientes de la lectura autorizada.
+de cuenta/producto/precio/Portal/métodos quedó verificada por el propietario en
+la lectura final. Los requisitos legales y la configuración/entrega de correos
+no se deducen de esa aceptación.
 
 ## Contrato financiero y separación de permisos
 
@@ -243,8 +260,11 @@ Auth. Un error de cliente no permite inyectar propietario o privilegios.
   Preferir clave restringida test con permisos de lectura para la inspección;
   para el runtime, lectura Account/Product/Price/Portal/PaymentMethodConfigurations,
   Customers, Subscriptions, Invoices/InvoicePayments, PaymentIntents, Charges,
-  Refunds y Disputes, más creación Customer/Checkout/Portal. Si la interfaz de
-  Stripe no permite esa granularidad, revisar expresamente; no pedir acceso live
+  Refunds y Disputes, más creación Customer/Checkout/Portal. Esta es la propuesta
+  compartida existente; la [fase siguiente](COMMERCIAL_FINANCIAL_STAGING_PLAN.md)
+  propone separar la clave de usuario de la clave de conciliación solo lectura,
+  con un cambio focalizado previo y permisos específicos para cada una. Si la
+  interfaz de Stripe no permite esa granularidad, revisar expresamente; no pedir acceso live
   ni elevar a clave amplia como solución automática. Nunca permiso de reembolso
   o cancelación por API para este ejecutor.
 - Desplegador: actAs sobre cada nueva SA y los permisos de despliegue ya revisados
@@ -292,14 +312,19 @@ npm run test:billing:sandbox:startup
 Framework solo se conecta a loopback y prueba los **dos endpoints empaquetados
 cerrados**, sin `GCLOUD_PROJECT`, usando el `FIREBASE_CONFIG` de staging y sin
 credenciales. Emulación de Auth/Firestore/Storage real, navegador, Windows,
-Stripe Sandbox, recepción de correos y aceptación financiera real **no probados
-en esta entrega**. No se repiten ensayos de infraestructura o UX anteriores.
+recepción de correos y suscripción financiera integrada **no probados por Codex
+en esta entrega**. Las lecturas reales posteriores del propietario se registran
+por separado; no se ejecutó Checkout o webhook real. No se repiten ensayos de
+infraestructura o UX anteriores.
 
-## Primera conexión futura: lectura solamente, autorización independiente
+## Primera lectura: procedimiento histórico ya ejecutado por el propietario
 
 Procedimiento exacto de Cloud Shell, clave restringida, carga oculta y retirada:
 [COMMERCIAL_STRIPE_FIRST_READ.md](COMMERCIAL_STRIPE_FIRST_READ.md). El propietario
-confirmó el Account ID para el archivo local y el plan; la lectura API sigue sin autorizar.
+confirmó el Account ID y ejecutó las lecturas con autorización independiente.
+Los comandos siguientes se conservan como referencia histórica; no repetirlos
+para el cierre ni reutilizar sus planes o claves. La aceptación final está en
+el informe de resultados.
 
 1. Propietario confirma Account ID. Preparar localmente el archivo ignorado
    `billing/sandbox.local.json` con **solo** `{"stripeAccountId":"acct_ID_CONFIRMADO"}`.
@@ -332,39 +357,14 @@ confirmó el Account ID para el archivo local y el plan; la lectura API sigue si
    configuración concreta por el propietario sin publicar la respuesta sensible;
    no modificar automáticamente producto/precio/portal o permisos.
 
-## Ensayo posterior de endpoints: lista breve que requiere nueva aprobación
+## Siguiente etapa: propuesta agrupada, sin autorización de ejecución
 
-Después de la lectura anterior, no antes:
-1. Aprobar decisiones fiscales/legales para el ensayo, condiciones/soporte y
-   configuración/entrega de avisos. Confirmar dos cuentas sintéticas **nuevas**
-   y sus admisiones expresas; no ejecutar acciones en cuentas históricas.
-2. Autorizar separadamente creación de SAs/secretos, diff IAM mínimo y su
-   retirada. Preparar candidatos de fuente con testUIDs/acct/config exactos,
-   controles financieros deshabilitados y un manifiesto/hash nuevo. El build de
-   esta PR solo crea cerrados: no editar a mano su bundle ni usar su plan como
-   autorización de una variante abierta.
-3. Revisar despliegue independiente de billingV1/billingWebhookV1, selección de
-   builder/runtime/repo/fuentes explícita y secrets versionados aprobados. Nueva
-   aprobación para cada deploy; no tocar remoteV1 ni Hosting habitual. El secreto
-   de webhook de Stripe solo existe después de registrar el endpoint aprobado;
-   ese registro necesita autorización separada y API/endpoints exactos. No usar
-   un secreto de Stripe CLI/debug como aceptación del webhook de Dashboard.
-4. Autorizar montaje de secretos y activación solo de esos UID/control de
-   Sandbox; mantener defaults del repositorio cerrados. La UI se conectará al
-   puerto financiero independiente con consentimiento expreso visible. No abrir
-   almacenamiento global ni readmitir cuentas por recibir dinero.
-5. Comprobar: Free inicial, negativa de otro UID/Auth/AppCheck; consentimiento,
-   Checkout tarjeta9900MXN, pago pendiente/rechazado/confirmado, consulta y recibo
-   firmado; duplicado y respuesta perdida con mismos IDs; Portal/cancelación,
-   renovación/impago; parciales acumulados/total y disputas por período mediante
-   herramientas de prueba autorizadas, no dinero real. Ninguna prueba monetaria
-   o mutación del proveedor está autorizada por este documento.
-6. Verificar: Premium proviene del servidor, no del retorno del navegador; no
-   cambian datos/uso/admisiones; gestión financiera legítima sigue disponible con
-   datos pausados. Comprobar entrega real de avisos en buzón controlado y límites
-   fiscales/legales antes de abrir comercialmente. Evidencia segura: IDs de
-   prueba/operación, booleanos/estados y hashes, nunca correo, tarjeta, tokens,
-   enlaces de sesión, secretos o payloads de webhook.
+La inspección de configuración ya está aceptada. El
+[plan financiero de Staging](COMMERCIAL_FINANCIAL_STAGING_PLAN.md) distingue el
+código reutilizable de las adaptaciones pendientes y agrupa secretos/IAM,
+despliegue, ensayo integrado y cierre. Conserva autorizaciones independientes,
+dos cuentas nuevas, admisión de datos separada y defaults cerrados. Este cierre
+no genera un candidato desplegable ni reutiliza planes anteriores.
 
 ## Cierre, conciliación y reversión
 

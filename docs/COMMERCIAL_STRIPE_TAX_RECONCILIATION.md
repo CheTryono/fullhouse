@@ -1,9 +1,29 @@
 # PR56 · diagnóstico y conciliación fiscal de solo lectura
 
-Base funcional: `c8265769edb89ec47c1c45d36db869dd2befb1b2`.
-**Solo preparación local y pruebas. No hay autorización de solicitudes a Stripe.**
+## Estado al cierre de PR56
 
-## Evidencia real comunicada por el propietario
+El propietario completó dos lecturas con el plan
+`807f2f37373c8f022d5c1c9ad0b278353e8326cdb78db9e9357b0e80353b79cc`.
+La primera detectó métodos adicionales; tras desactivarlos manualmente en
+Dashboard, la segunda confirmó `read-only-checks-confirmed`, `writes:false`,
+evento 8/8, Portal 11/11 y métodos 8/8. Precio inclusivo y solo tarjeta verificados.
+
+Conciliación aceptada: `reconciled-default-MXN-tax-projection`; Product y ambas
+comparaciones de la proyección MXN coincidentes, diferencias netas limitadas a
+`tax_behavior` y `currency_options.mxn.tax_behavior`. Sin GET históricos, la causa
+exacta del rechazo original no está reconstruida ni se demuestra ausencia de
+otros escritores. Plan/journal originales e incertidumbre conservados. Claves
+temporales expiradas según el propietario. [Evidencia completa, hashes y límites](COMMERCIAL_STRIPE_SANDBOX_RESULTS.md#cierre-real-comunicado-por-el-propietario-sobre-94426d4).
+
+El procedimiento que sigue documenta la preparación y ejecución histórica; no se
+debe repetir para este cierre ni reutilizar sus autorizaciones. Codex no ejecutó
+las lecturas reales. La siguiente fase requiere planes y permisos propios.
+
+Base funcional: `c8265769edb89ec47c1c45d36db869dd2befb1b2`.
+**Alcance original: preparación local y pruebas. Las lecturas posteriores del
+propietario tuvieron autorización independiente; esta guía no autoriza otra ejecución.**
+
+## Evidencia inicial comunicada por el propietario
 
 Operación `89264103-723f-4bc7-8cca-b0b32cfbcdb1`, plan aprobado
 `aa07eaacec9bfc8b5fc12597994c370758f021e9e028d64807c7830d4a09b130`:
@@ -22,10 +42,11 @@ livemode:false coincidían. No es una consulta autenticada de Codex.
 Esto acredita evidencia del cambio fiscal y de los parámetros principales
 observados; **no prueba igualdad de todos los atributos expandidos**. No se informó
 si previous_attributes contenía otras claves, versión renderizada del evento o
-idempotency key. El nuevo diagnóstico los comprobará, sin inventarlos.
+idempotency key. El diagnóstico se preparó para comprobarlos, sin inventarlos;
+su resultado posterior queda separado en el cierre al inicio de esta guía.
 El resultado original permanece incierto; no se marca el journal como completado.
-No consta en este mensaje la retirada de la clave de escritura: confirmar su
-expiración/retirada antes de sustituirla por una nueva clave solo Read.
+En el informe inicial no constaba la retirada de la clave de escritura. La
+expiración de las claves de escritura y diagnóstico se confirmó en el cierre posterior.
 
 ## Qué falló y qué todavía no sabemos
 
@@ -87,11 +108,11 @@ Reglas de conciliación preparadas, vinculadas al plan nuevo:
    evento no vinculado, hashes incompletos o evidencia contradictoria impide la
    conciliación. No se normalizan importes, fechas, strings o metadata.
 
-`reconciled-default-MXN-tax-projection` sería una **conciliación nueva del resultado
-neto observado**, con esa equivalencia limitada y pruebas completas. No afirma que
-se haya observado ya en Stripe ni demuestra ausencia de actores externos o cambios
-transitorios. La causa del rechazo histórico solo se reconstruye con respuestas
-GET históricas comparables; sin ellas permanece desconocida aunque el estado neto
+`reconciled-default-MXN-tax-projection` es una **conciliación nueva del resultado
+neto observado**, con esa equivalencia limitada y comprobaciones completas. Su
+observación posterior fue comunicada por el propietario, no por Codex; no demuestra
+ausencia de actores externos o cambios transitorios. La causa del rechazo histórico
+solo se reconstruye con respuestas GET históricas comparables; sin ellas permanece desconocida aunque el estado neto
 se concilie. El éxito de la configuración comercial actual, por sí solo, nunca
 marca la actualización como conciliada.
 
@@ -187,7 +208,7 @@ un hash para una evidencia ficticia. El hash definitivo debe generarse en Cloud
 Shell y comunicarse para aprobación, sin compartir el journal o los cuerpos.
 Si aparece original-evidence-required, no continuar ni fabricar el archivo ausente.
 
-## 2. Autorización y clave nueva: pendientes
+## 2. Autorización y clave nueva: procedimiento histórico, ejecución cerrada
 
 Aprobar independientemente **los64 caracteres del nuevo hash** y las lecturas
 especificadas. Ninguno de los planes17d882bc/aa07eaac autoriza este diagnóstico.

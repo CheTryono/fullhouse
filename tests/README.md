@@ -1,13 +1,27 @@
-## PR55 · cierre documental y aceptación del propietario14/15
+## PR56 · cierre de inspección real, evidencia del propietario
 
-## Conciliación fiscal · diagnóstico preparado
+Sobre94426d411f752d19af98aec81cc08a9a01c1b0b9, el propietario ejecutó dos
+lecturas con el plan807f2f37: primera con métodos adicionales; tras su corrección
+manual en Dashboard, segunda read-only-checks-confirmed/writes:false. Evento8/8,
+Portal11/11 y métodos8/8; cuenta/producto/precio inclusivo y solo tarjeta válidos.
+Conciliación neta MXN aprobada, original incierto y sus archivos conservados; sin
+GET históricos ni ausencia de otros escritores demostrada. Claves expiradas según
+el propietario. [Evidencia completa y límites](../docs/COMMERCIAL_STRIPE_SANDBOX_RESULTS.md).
+
+Esto no es una ejecución autenticada de Codex ni una prueba de suscripción,
+webhook, Auth/App Check financiero, derechos o entrega de correos. Se mantienen
+los resultados locales anteriores, sin repetir pruebas, builds o auditorías en
+este cierre. [Siguiente ensayo, pendiente de autorización](../docs/COMMERCIAL_FINANCIAL_STAGING_PLAN.md).
+
+## Conciliación fiscal · pruebas locales previas
 
 `node --test tests/stripe-tax-diagnostic.test.cjs`: Codex15/15 por Node24.22.1 y
 Node22.23.5, sin fallos/omisiones/TODO. Solo simulaciones y SDK interceptado:
 seis GET, cero POST; anclas originales, regla limitada, precio/producto/both,
 logs incompletos, evento, casos negativos y resultados independientes Portal/PM.
 No se repiten las14 pruebas del escritor o suites generales. Resultado real del
-propietario sobre c826576 sigue incierto; no se convierte en prueba de Codex.
+propietario sobre c826576 se conserva incierto; el diagnóstico posterior aprobó
+el estado neto sin sobrescribir ese resultado. No es una prueba de Codex.
 [Guía/plan nuevo y límites](../docs/COMMERCIAL_STRIPE_TAX_RECONCILIATION.md).
 
 
@@ -36,6 +50,8 @@ prueba nueva de IAM/correos/navegador. BUG05/seis TODO conservados. Resultados y
 límites: [COMMERCIAL_STRIPE_SANDBOX_RESULTS.md](../docs/COMMERCIAL_STRIPE_SANDBOX_RESULTS.md);
 [procedimiento y autorizaciones](../docs/COMMERCIAL_STRIPE_SANDBOX.md).
 
+
+## PR55 · cierre documental y aceptación del propietario14/15
 
 Commit funcional ensayado:8f2341c43a4454dbcccc22eadc5aaf4f673f243a.
 El propietario confirmó14/15 satisfactorias en Windows/Chrome; bienvenida opcional

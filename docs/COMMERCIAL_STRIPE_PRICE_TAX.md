@@ -1,5 +1,15 @@
 # PR56 · tratamiento inclusivo del precio Sandbox
 
+## Cierre posterior, sin repetir la escritura
+
+El propietario completó el diagnóstico de solo lectura: estado neto conciliado
+con la proyección limitada del MXN predeterminado, precio inclusivo, Portal y
+métodos aprobados. El resultado original incierto y sus archivos permanecen
+intactos; no hay reconstrucción histórica completa de la causa original. Las
+claves temporales de escritura y diagnóstico expiraron según su confirmación.
+[Evidencia y límites](COMMERCIAL_STRIPE_SANDBOX_RESULTS.md#cierre-real-comunicado-por-el-propietario-sobre-94426d4).
+Los comandos posteriores son historia del procedimiento; no autorizan otro POST.
+
 Preparación local posterior a `ea29224c017dd8eca1548bd25c87fb3070e0beff`.
 **Ninguna escritura o lectura autenticada está autorizada por publicar esta guía.**
 El backend/cliente siguen cerrados; no modifica Firebase, Stripe Tax, reglas,

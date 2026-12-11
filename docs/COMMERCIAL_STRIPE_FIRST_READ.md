@@ -1,5 +1,13 @@
 # PR56 · primera lectura de Stripe Sandbox desde Cloud Shell
 
+## Estado posterior
+
+La primera lectura se conserva como evidencia parcial histórica. El propietario
+completó después la conciliación fiscal y la inspección de Portal/métodos con
+otro plan independiente; [resultados al cierre de PR56](COMMERCIAL_STRIPE_SANDBOX_RESULTS.md#cierre-real-comunicado-por-el-propietario-sobre-94426d4).
+No repetir esta primera lectura ni reutilizar su clave o aprobación. La entrega
+de avisos y el ensayo financiero integrado siguen pendientes.
+
 Guía histórica del primer ensayo, ejecutado por el propietario sobre ea29224.
 El resultado y sus límites figuran más abajo; para la operación fiscal nueva usar
 [el procedimiento separado](COMMERCIAL_STRIPE_PRICE_TAX.md), sin reutilizar su aprobación.

@@ -1,8 +1,73 @@
 # Stripe Sandbox v1 · resultados de preparación
 
-Base8ebec2cf045eb3424b7531cb9c9b99a3c36e435b, tras PR55. Rama
-`feat/commercial-stripe-sandbox-v1`. Pruebas ejecutadas por Codex en este entorno;
-**no hay ejecución nueva del propietario, Firebase real ni Stripe autenticado**.
+## Cierre real comunicado por el propietario sobre 94426d4
+
+Evidencia ejecutada por el propietario en Cloud Shell sobre
+`94426d411f752d19af98aec81cc08a9a01c1b0b9`; **no son solicitudes autenticadas de
+Codex**. Se ejecutaron dos diagnósticos exclusivamente de lectura con el plan
+`807f2f37373c8f022d5c1c9ad0b278353e8326cdb78db9e9357b0e80353b79cc`.
+
+La primera ejecución confirmó la conciliación fiscal y el Portal, pero informó
+`otherMethodsOff:false`. Después, el propietario desactivó manualmente en Stripe
+Dashboard los métodos adicionales y conservó únicamente Cards. Este cambio manual
+es independiente de los diagnósticos: sus resultados `writes:false` no significan
+que no hubiera una modificación de Dashboard entre las dos lecturas.
+
+La segunda ejecución informó:
+
+| Comprobación | Resultado comunicado |
+| --- | --- |
+| Resultado general | `read-only-checks-confirmed`, `writes:false` |
+| Cuenta, producto y precio actuales | `account.status`, `currentProduct.status`, `currentPrice.status`: `valid` |
+| Precio inclusivo y ámbito | `inclusive:true`, `scopeVerified:true`, `defaultCurrencyTaxCompatible:true` |
+| Evento original | `event.status:valid`; ocho comprobaciones, todas `true` |
+| Portal | `portal.status:valid`; once comprobaciones, todas `true` |
+| Métodos | `methods.status:valid`; ocho comprobaciones, todas `true` |
+| Selección de métodos | `inventoryComplete:true`, `uniqueSelection:true` |
+| Solo tarjeta | `cardAvailable:true`, `cardOn:true`, `otherMethodsOff:true` |
+| Conciliación | `reconciled-default-MXN-tax-projection`, `reconciled:true` |
+| Comparaciones específicas | `productMatches:true`, `mxnMirrorBeforeStableMatches:true`, `mxnMirrorBeforeFullMatches:true` |
+
+Las únicas diferencias netas aceptadas son `tax_behavior` y
+`currency_options.mxn.tax_behavior`. La conciliación acredita esa equivalencia
+específica frente a las huellas originales; no una excepción general a las
+comparaciones ni una autorización para modificar nuevamente el precio.
+
+### Evidencia original conservada y límites
+
+- `originalUncertaintyPreserved:true` y `originalFilesUnchanged:true`.
+- `causalAbsenceOfOtherWritersProven:false`: no se demuestra ausencia causal de
+  otros escritores ni de cambios transitorios.
+- SHA-256 **del archivo del plan original**:
+  `d16f2ee5a009383ac82edb9facd4f701611b41fd3e5198919aa603f149df3b11`.
+  Es distinto del hash de aprobación de la operación fiscal `aa07eaac…`.
+- SHA-256 del journal original:
+  `58071e10b62033553d7ae82856e39de1617bda5842f27e2b4a7e0bf4e48bbbb6`.
+- Informe final privado conservado por el propietario en Cloud Shell:
+  `dist-stripe-sandbox/price-tax-diagnostic-807f2f37373c8f022d5c1c9ad0b278353e8326cdb78db9e9357b0e80353b79cc.report-72b4ed81-e611-445d-9447-46b391159634.json`.
+  Se registra su ubicación, sin publicar su contenido ni copiar archivos privados.
+- No se aportaron GET históricos. La causa exacta del rechazo original sigue sin
+  reconstrucción histórica completa, aunque el estado neto actual quedó
+  conciliado. El resultado original `tax-update-uncertain` permanece intacto;
+  no se ha convertido su journal en una operación completada.
+- El propietario confirmó la expiración de las claves temporales de diagnóstico
+  y escritura. No es una verificación adicional por API de Codex.
+
+Se cierra la inspección de configuración, **no una suscripción integrada**.
+No acredita despliegue financiero, webhook real, Auth/App Check en los nuevos
+endpoints, Checkout, cobros, derechos reales, entrega de avisos ni cumplimiento
+legal/fiscal. La lectura de configuración de Stripe tampoco prueba recepción de
+correos. Las pruebas locales anteriores de Codex se conservan por separado.
+
+Este cierre solo revisa documentación y defaults en el repositorio: sin nuevas
+pruebas, compilaciones, planes, inspecciones autenticadas o cambios de servicios.
+Siguiente propuesta, todavía no autorizada:
+[ensayo financiero integrado en Staging](COMMERCIAL_FINANCIAL_STAGING_PLAN.md).
+
+Registro acumulado desde la base `8ebec2cf045eb3424b7531cb9c9b99a3c36e435b`,
+tras PR55. Rama `feat/commercial-stripe-sandbox-v1`. El cierre documental sobre
+`94426d4` separa la aceptación real del propietario de las pruebas locales previas
+de Codex. No se repite ninguna ejecución en este cierre.
 
 ## Resultados finales de Codex
 
@@ -52,9 +117,10 @@ en emuladores**; las reglas deny-all existentes no se modificaron ni repitieron.
 
 ## Hechos del propietario e historia conservada
 
-El propietario proporcionó los IDs de producto/precio/portal,99MXN mensual y las
-políticas comerciales. Todavía no confirmó el Account ID exacto mediante la API;
-no se presupone configuración fiscal, Portal o entrega de avisos correctas.
+Al iniciar la preparación, el propietario proporcionó los IDs de producto/precio/
+portal, 99 MXN mensual y las políticas comerciales; la verificación API todavía no
+se había ejecutado. La aceptación posterior de configuración está registrada al
+inicio de este documento. La entrega de avisos sigue sin probarse.
 
 PR55: aceptación final **14/15** Windows/Chrome, bienvenida opcional sin comprobar;
 17/17 iniciales con observaciones y5/14 focalizadas con bloqueos siguen separadas.
@@ -67,17 +133,19 @@ no se produjo otro ni se certificó falso positivo o ausencia absoluta de malwar
 
 ## Límites y siguiente aceptación
 
-No se ejecutaron: SDK con credenciales reales, API de Stripe autenticada,
+Durante las pruebas locales de Codex no se ejecutaron: SDK con credenciales reales,
+API de Stripe autenticada,
 Functions en GCP, Auth/App Check real nuevo, webhook de Dashboard, secretos/IAM,
 correos, emuladores, Chromium/Windows, nuevas admisiones, cobros/refunds/cancelaciones,
 Hosting o auditorías de infraestructura/dependencias. No se repitieron suites
 generales; BUG05 y seis TODO históricos siguen pendientes.
 
 La UI pública no se conecta a estos endpoints. Falta integrar el puerto financiero
-y el consentimiento visible antes de habilitar el ensayo; primero confirmar
-Account ID y autorizar **solo la lectura de configuración** con plan privado
-fijado. Luego se revisarán secrets/IAM, candidato desplegable, webhook, UI y
-activación con dos cuentas sintéticas nuevas y consentimientos independientes.
+y el consentimiento visible antes de habilitar el ensayo. La lectura de
+configuración ya fue aceptada por el propietario; faltan secretos/IAM, candidato
+desplegable, webhook, UI y activación con dos cuentas sintéticas nuevas y
+consentimientos independientes. La propuesta agrupada está en
+[COMMERCIAL_FINANCIAL_STAGING_PLAN.md](COMMERCIAL_FINANCIAL_STAGING_PLAN.md).
 Guía y comandos: [COMMERCIAL_STRIPE_SANDBOX.md](COMMERCIAL_STRIPE_SANDBOX.md).
 
 Quedan avisos7d/entrega y confirmación inmediata, obligaciones mexicanas/fiscalidad,
@@ -137,8 +205,9 @@ Workbench comunicado por el propietario: evento evt_1UlKPBJZxBh02PkhXOxjELZM,
 solicitud/estado posterior inclusive. Price/Product esperados, active:true,
 unit_amount9900, mxn, month/count1, per_unit/licensed, recurring y livemode:false.
 Coincidencia de parámetros principales, **no de todos los atributos expandidos**.
-Evidencia del propietario, no consulta autenticada de Codex. No consta aquí
-retirada de la clave de escritura; debe confirmarse antes de sustituirla por Read.
+Evidencia del propietario, no consulta autenticada de Codex. En esa fase no
+constaba retirada de la clave de escritura; el propietario confirmó posteriormente
+su expiración, registrada en el cierre al inicio de este documento.
 
 Codex revisó el OR final del escritor: no distingue precio/producto/both y no
 almacena cuerpos posteriores; la causa sigue sin probar. Preparó otro ejecutor
@@ -146,5 +215,6 @@ solo GET con evento, preimágenes exactas, testigo GET privado opcional y result
 independientes de catálogo/conciliación/portal/métodos. No altera el plan o journal.
 15/15 pruebas nuevas por Node22/24, SDK interceptado sin POST ni red real.
 El journal real está en Cloud Shell; no se fabricó uno ni un hash real de lectura
-en el checkout de Codex. Plan/consentimiento nuevos pendientes, sin repetir suites.
+en el checkout de Codex. En esa fase estaban pendientes plan/consentimiento nuevos;
+su ejecución posterior por el propietario figura en el cierre, sin repetir suites.
 Guía: [COMMERCIAL_STRIPE_TAX_RECONCILIATION.md](COMMERCIAL_STRIPE_TAX_RECONCILIATION.md).

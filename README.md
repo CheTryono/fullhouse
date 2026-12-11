@@ -21,11 +21,14 @@ La PR55 está fusionada. La [integración Sandbox](docs/COMMERCIAL_STRIPE_SANDBO
 reutiliza su motor con políticas por factura/período, endpoints separados de
 usuario/webhook, consentimiento y gestión financiera independiente del almacén.
 Precio aprobado:99MXN mensuales; validación fiscal/legal y conexión real pendientes.
-Cliente y backend permanecen desactivados. El propietario realizó una lectura
-parcial y una actualización fiscal Sandbox: Workbench muestra inclusive, pero
-la verificación de huellas quedó incierta. El [diagnóstico de solo lectura](docs/COMMERCIAL_STRIPE_TAX_RECONCILIATION.md)
-está preparado, sin ejecutarse por Codex. No hay claves en Git, nueva admisión
-ni pagos en el cliente publicado.
+Cliente y backend financieros permanecen desactivados. El propietario completó
+la [inspección de configuración](docs/COMMERCIAL_STRIPE_SANDBOX_RESULTS.md): precio
+inclusivo, Portal y solo tarjeta válidos; conciliación neta limitada a los dos
+campos fiscales previstos, sin reconstruir por completo el rechazo original.
+Evidencia real del propietario, separada de las pruebas locales de Codex.
+La [siguiente integración en Staging](docs/COMMERCIAL_FINANCIAL_STAGING_PLAN.md)
+requiere secretos/IAM, candidato y UI revisados, cuentas nuevas y autorizaciones
+independientes. No hay claves en Git, nueva admisión ni pagos en el cliente publicado.
 
 ## Primera experiencia comercial en revisión
 
