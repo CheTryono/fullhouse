@@ -15,6 +15,21 @@ de falso positivo. El cliente publicado y el backend siguen cerrados a pagos;
 Stripe Sandbox, endpoints reales, decisiones comerciales y activación requieren
 revisión separada.
 
+## Stripe Sandbox · preparación cerrada
+
+La PR55 está fusionada. La [integración Sandbox](docs/COMMERCIAL_STRIPE_SANDBOX.md)
+reutiliza su motor con políticas por factura/período, endpoints separados de
+usuario/webhook, consentimiento y gestión financiera independiente del almacén.
+Precio aprobado:99MXN mensuales; validación fiscal/legal y conexión real pendientes.
+Cliente y backend financieros permanecen desactivados. El propietario completó
+la [inspección de configuración](docs/COMMERCIAL_STRIPE_SANDBOX_RESULTS.md): precio
+inclusivo, Portal y solo tarjeta válidos; conciliación neta limitada a los dos
+campos fiscales previstos, sin reconstruir por completo el rechazo original.
+Evidencia real del propietario, separada de las pruebas locales de Codex.
+La [siguiente integración en Staging](docs/COMMERCIAL_FINANCIAL_STAGING_PLAN.md)
+requiere secretos/IAM, candidato y UI revisados, cuentas nuevas y autorizaciones
+independientes. No hay claves en Git, nueva admisión ni pagos en el cliente publicado.
+
 ## Primera experiencia comercial en revisión
 
 Presentación y acceso en español; bienvenida central tras registro nuevo y guía

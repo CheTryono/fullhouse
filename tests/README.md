@@ -1,3 +1,56 @@
+## PR56 · cierre de inspección real, evidencia del propietario
+
+Sobre94426d411f752d19af98aec81cc08a9a01c1b0b9, el propietario ejecutó dos
+lecturas con el plan807f2f37: primera con métodos adicionales; tras su corrección
+manual en Dashboard, segunda read-only-checks-confirmed/writes:false. Evento8/8,
+Portal11/11 y métodos8/8; cuenta/producto/precio inclusivo y solo tarjeta válidos.
+Conciliación neta MXN aprobada, original incierto y sus archivos conservados; sin
+GET históricos ni ausencia de otros escritores demostrada. Claves expiradas según
+el propietario. [Evidencia completa y límites](../docs/COMMERCIAL_STRIPE_SANDBOX_RESULTS.md).
+
+Esto no es una ejecución autenticada de Codex ni una prueba de suscripción,
+webhook, Auth/App Check financiero, derechos o entrega de correos. Se mantienen
+los resultados locales anteriores, sin repetir pruebas, builds o auditorías en
+este cierre. [Siguiente ensayo, pendiente de autorización](../docs/COMMERCIAL_FINANCIAL_STAGING_PLAN.md).
+
+## Conciliación fiscal · pruebas locales previas
+
+`node --test tests/stripe-tax-diagnostic.test.cjs`: Codex15/15 por Node24.22.1 y
+Node22.23.5, sin fallos/omisiones/TODO. Solo simulaciones y SDK interceptado:
+seis GET, cero POST; anclas originales, regla limitada, precio/producto/both,
+logs incompletos, evento, casos negativos y resultados independientes Portal/PM.
+No se repiten las14 pruebas del escritor o suites generales. Resultado real del
+propietario sobre c826576 se conserva incierto; el diagnóstico posterior aprobó
+el estado neto sin sobrescribir ese resultado. No es una prueba de Codex.
+[Guía/plan nuevo y límites](../docs/COMMERCIAL_STRIPE_TAX_RECONCILIATION.md).
+
+
+## Precio Sandbox · operación fiscal preparada
+
+`node --test tests/stripe-price-tax.test.cjs`: Codex14/14 nuevas por Node24.22.1 y
+Node22.23.5, sin fallos/omisiones/TODO. SDK real con transporte interceptado,
+registros locales sintéticos; sin Stripe autenticado. Cubre transición exacta,
+no-op/bloqueos, alcance, carreras, huellas, durabilidad, incertidumbre y recuperación
+sin POST. No repite ni amplía la aceptación histórica de infraestructura o PR55.
+[Plan, permisos y consentimientos](../docs/COMMERCIAL_STRIPE_PRICE_TAX.md).
+
+
+## Stripe Sandbox v1 · preparación cerrada
+
+Codex:46/46 en Node24.22.1 y48/48 en Node22.23.5 (los46 anteriores más2
+arranques de endpoints empaquetados con Functions Framework/loopback). TypeScript,
+bundle cerrado, plan offline y guardas de código/cuenta/hash aprobados.
+`npm run test:billing:sandbox`; con Node22, añadir
+`npm run test:billing:sandbox:startup`.
+
+SDK23.3.0/API2026-11-18.endive con respuestas interceptadas y firmas locales;
+Firestore en memoria, sin emuladores ni Stripe/Firebase real. No repetir por esta
+entrega las auditorías o ensayos anteriores. No es aceptación monetaria real ni
+prueba nueva de IAM/correos/navegador. BUG05/seis TODO conservados. Resultados y
+límites: [COMMERCIAL_STRIPE_SANDBOX_RESULTS.md](../docs/COMMERCIAL_STRIPE_SANDBOX_RESULTS.md);
+[procedimiento y autorizaciones](../docs/COMMERCIAL_STRIPE_SANDBOX.md).
+
+
 ## PR55 · cierre documental y aceptación del propietario14/15
 
 Commit funcional ensayado:8f2341c43a4454dbcccc22eadc5aaf4f673f243a.

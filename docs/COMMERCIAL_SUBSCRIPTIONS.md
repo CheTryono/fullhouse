@@ -4,6 +4,14 @@ Base: PR54 fusionada en `b406bdf2984e2b45ec1e9425ab8ffc01170ac65b`.
 Rama: `feat/commercial-subscriptions-v1`. **Implementación simulada aceptada funcionalmente por el propietario14/15
 sobre8f2341c; bienvenida opcional y Stripe Sandbox pendientes.**
 
+## Continuación tras fusión
+
+PR55 fue fusionada en8ebec2c. La preparación actual de conexión con Stripe se
+encuentra en [Stripe Sandbox v1](COMMERCIAL_STRIPE_SANDBOX.md): precio99MXN
+aprobado, política financiera por período, endpoints/secretos/IAM preparados y
+cerrados. Su evidencia local y limitaciones son independientes de esta aceptación
+simulada histórica. La UI publicada y el backend de datos no se activan.
+
 ## Cierre funcional de PR55
 
 El propietario comunicó **14/15 comprobaciones satisfactorias en Windows/Chrome**

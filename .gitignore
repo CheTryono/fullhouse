@@ -36,3 +36,4 @@ dist-onboarding*/
 # Payments remain isolated; generated demo and private Sandbox config are never published.
 dist-subscriptions*/
 billing/*.local.json
+dist-stripe-sandbox/

@@ -1,3 +1,107 @@
+# Comercial · PR56: inspección Sandbox cerrada y siguiente integración propuesta
+
+- Propietario sobre94426d4/plan807f2f37: dos diagnósticos autenticados solo GET;
+  primera lectura con métodos adicionales, desactivados manualmente en Dashboard;
+  segunda read-only-checks-confirmed, writes:false. Cuenta/producto/precio inclusivo
+  válidos, evento8/8, Portal11/11 y métodos8/8, solo tarjeta.
+- Conciliación reconciled-default-MXN-tax-projection: Product y doble comparación
+  MXN coincidentes; diferencias netas exclusivamente tax_behavior raíz y MXN.
+  Original incierto/plan/journal conservados con sus SHA-256. Sin GET históricos,
+  no se reconstruye por completo la causa del rechazo ni se demuestra ausencia
+  de otros escritores. Claves temporales expiradas según el propietario.
+- Propuesta operativa para dos cuentas sintéticas nuevas FIN-1/FIN-2: claves por
+  responsabilidad, secretos/IAM mínimo, despliegue financiero, Auth/App Check,
+  Checkout/Portal/derechos, conexión Mi cuenta y cierre. Distingue lo implementado
+  de build/runner/separación de claves/UI todavía pendientes, requisitos legales,
+  avisos/entrega y dependencia de admisión/almacenamiento expresamente autorizados.
+- Solo documentación y revisión estática de defaults; no nuevas pruebas, planes,
+  API autenticada, secretos, IAM, despliegues, admisiones o pagos. PR56 en borrador
+  para revisión del propietario, backend observado00014-vog intacto. Se conservan
+  UX aplazada, tooling/tar, privacidad/custodia/baja, impuestos/soporte, BUG05 y
+  seis TODO. docs/COMMERCIAL_FINANCIAL_STAGING_PLAN.md.
+
+# Comercial · PR56: diagnóstico fiscal de solo lectura y evidencia incierta conservada
+
+- Propietario sobre c826576/aa07eaac/operación89264103: intento fiscal terminó
+  other-parameters-changed, writes:null y recuperación requerida. Workbench del
+  propietario mostró unspecified→inclusive y parámetros comerciales principales
+  previstos, evento evt_1UlKPBJZxBh02PkhXOxjELZM/11dic03:21:56UTC. No se declara
+  igualdad de atributos expandidos, causa concreta o rollback.
+- Ejecutor nuevo exclusivamente GET: compara precio/producto por separado, exige
+  hashes originales/evento para conciliación limitada y no confunde catálogo
+  válido con resultado conciliado. Verifica Portal y métodos independientemente;
+  respuesta403, datos faltantes o diferencias no previstas conservan bloqueo.
+- GET históricos privados opcionales deben reproducir API/expansión/huellas;
+  sin ellos la causa exacta histórica puede seguir desconocida. Regla solo para
+  raíz/MXN tax unspec→incl, con doble huella previa y Product íntegro, sin ignorar
+  metadata, otras monedas o timestamps. Informe separado, journal intacto.
+- Codex15/15 nuevas por Node22/24 y SDK interceptado seis GET/cero POST; sin red
+  autenticada, escrituras, nuevas claves, Firebase, IAM, despliegues o activaciones.
+  Nuevo plan debe generarse con journal real en Cloud Shell; no se fabrica aquí.
+  Escritor, inspector, contratos/locks y00014 histórico intactos; PR56 borrador,
+  pendientes comerciales/BUG05/seis TODO conservados. docs/COMMERCIAL_STRIPE_TAX_RECONCILIATION.md.
+
+# Comercial · PR56: tratamiento fiscal inclusivo Sandbox preparado, sin ejecutar
+
+- Evidencia del propietario sobre ea29224/plan17d882bc: cuenta/producto y precio
+  previo superados; bloqueo fiscal writes:false. Portal/métodos no verificados;
+  clave temporal expirada y cinco permisos Read comunicados. No se infiere el
+  valor exacto actual de tax_behavior ni se atribuye esa ejecución a Codex.
+- Ejecutor de operador independiente: sólo unspecified→inclusive sobre cuenta,
+  producto/precio/9900MXN/mes exactos; inclusive no escribe, exclusive/valores
+  desconocidos bloquean. SDK23.3/API fijados, plan/hash/consentimiento específicos,
+  clave restringida nueva, un POST posible y sin reintentos automáticos.
+- Huellas antes/después de lecturas comparables, registro local durable antes de
+  escribir, respuesta perdida/incongruencia conserva incertidumbre; recuperación
+  únicamente de lectura. Sin CAS de Stripe o promesa de reversión de la clasificación.
+- Codex14/14 nuevas por Node22/24, SDK interceptado y archivos sintéticos; sin
+  repetir suites generales/infraestructura. Sólo preparación, sin Stripe/Firebase
+  real, precios modificados, Tax, IAM, despliegues, claves nuevas o admisiones.
+  Inspector fiscal, backend00014 histórico y defaults cerrados intactos; BUG05,
+  seis TODO y pendientes comerciales conservados. docs/COMMERCIAL_STRIPE_PRICE_TAX.md.
+
+# Comercial · PR56: primera lectura de Sandbox preparada, sin autorización de API
+
+- Propietario confirmó el Account ID exacto; configuración local ignorada y plan
+  privado generados por Codex, sin claves ni solicitudes autenticadas. Código
+  funcional2fa4162 y artefacto cerrado32150090 conservados. Plan17d882bc pendiente
+  de aprobación completa y consentimiento independiente para leer Stripe.
+- Guía operativa Cloud Shell: checkout limpio, configuración sin sobrescritura,
+  permisos de lectura mínimos por recurso, carga oculta de rk_test_ en subshell,
+  limpieza de variables y revocación separada en Dashboard. No se afirman etiquetas
+  de permisos no observadas ni revocación por unset. Un precio unspecified mantiene
+  el bloqueo; no cambia precios o validadores. Configuración de avisos no es entrega.
+- Solo documentación/planes locales; sin cambios de código, locks, dependencias,
+  Firebase/IAM/secretos, datos, activaciones o despliegues. Pruebas anteriores
+  conservadas sin repetir; PR56 en borrador,00014-vog histórico y defaults cerrados.
+  docs/COMMERCIAL_STRIPE_FIRST_READ.md.
+
+# Comercial · Stripe Sandbox v1: integración preparada, desactivada
+
+- Base PR55 fusionada8ebec2c; precio aprobado99MXN/mes y límites Gratis3/5/10,
+  Premium50/50/100. Sin nuevas cuotas de guardados, dependencias o locks.
+- Reutiliza motor/SDK fijado23.3.0/API2026-11-18.endive: reembolsos parciales
+  acumulados por factura/cargo, total del período, disputas vigentes/antiguas,
+  crédito previo e información incierta. No hay reembolsos/cancelaciones
+  automáticas de dinero ni eliminación de datos. Decisiones fiscales/legales pendientes.
+- Prepara dos endpoints HTTP Node22, Auth/revocación/App Check/origen y webhook
+  firmado con rawBody; recibos/leases/fencing previos conservados. Admisión/datos,
+  derechos y gestión financiera separados; pagar no abre el backend ni readmite.
+- Checkout Sandbox con vencimiento estable1h y consulta canónica posterior:
+  evita el mínimo30min consumido por latencia y conserva el ID tras lectura fallida.
+- Consentimiento versionado e información mínima de avisos, sin confundir eventos
+  con entrega. Portal/métodos/precio/test requieren lectura real posterior.
+  Puerto financiero independiente preparado, sin conectar Hosting o Mi cuenta.
+- Artefacto cerrado/plan offline e inspector de solo lectura con Account ID/código
+  fijados por hash y autorización posterior independiente. Secretos/IAM propuestos,
+  sin crear cuentas, secretos, recursos o cambiar permisos. Valores públicos de
+  producto/precio/portal solo servidor; Account ID aún pendiente.
+- Resultados focalizados de Codex y procedimiento en docs/COMMERCIAL_STRIPE_SANDBOX.md
+  y docs/COMMERCIAL_STRIPE_SANDBOX_RESULTS.md. Sin ensayos reales ni repetición de
+  auditorías históricas. Observación00014-vog y defaults cerrados; ZIP594dad0 sigue
+  retirado. Tooling/tar, custodia/baja, privacidad/soporte, UX, BUG05 y seis TODO
+  conservados; no apertura comercial ni cumplimiento legal definitivo.
+
 # Comercial · PR55: cierre documental de aceptación funcional de la simulación
 
 - Propietario sobre8f2341c43a4454dbcccc22eadc5aaf4f673f243a: **14/15**
