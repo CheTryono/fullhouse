@@ -184,7 +184,7 @@ Nunca reutilizar A/B/C/D/MAIL-1 ni recrear E.
 
 El ledger reciente acotado a24 entradas guarda contratación/pago, cambios de
 beneficios, pago pendiente, cancelación, reembolso y evento de próxima factura.
-Los recibos inmutables de webhook conservan separadamente la evidencia asociada
+Los recibos de webhook con identidad/hash estables y estado de procesamiento conservan separadamente la evidencia asociada
 al evento; incluyen hashes/IDs y estados mínimos, no el payload original con PII.
 La operación de Checkout conserva el consentimiento. El ledger reciente no es
 un archivo financiero integral ni prueba de notificación.
@@ -357,6 +357,11 @@ canónico y conciliar con cuenta/mode/propietario verificados; no crear otra
 suscripción ni hacer un reembolso especulativo. Una operación fuera de la ventana
 idempotente23h o una lease incierta requiere revisión; las mutaciones no se
 repiten automáticamente ni se fabrican IDs para saltar un bloqueo.
+Checkout Sandbox usa vencimiento estable de1h desde su preparación, con margen
+sobre el mínimo oficial de30min. Tras recibir un ID se conserva y consulta su
+estado canónico antes de entregar el enlace, incluso ante respuestas cacheadas de
+idempotencia o errores de lectura. La ventana técnica23h no alarga Checkout;
+una sesión ya terminada exige conciliación y un nuevo intento explícito.
 
 Cerrar primero nuevas contrataciones (`checkoutEnabled:false`). Las suscripciones
 ya existentes, renovaciones, sesiones Checkout/Portal emitidas y obligaciones

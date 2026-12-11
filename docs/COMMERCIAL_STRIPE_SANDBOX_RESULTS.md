@@ -8,23 +8,23 @@ Base8ebec2cf045eb3424b7531cb9c9b99a3c36e435b, tras PR55. Rama
 
 | Comprobación | Resultado |
 | --- | --- |
-| Node24.22.1: `npm run test:billing:sandbox` |45/45,0 fallos,0 omitidas,0 TODO |
-| Node22.23.5: los mismos archivos y `tests/runtime/billing-startup.test.cjs` |47/47,0 fallos,0 omitidas,0 TODO |
+| Node24.22.1: `npm run test:billing:sandbox` |46/46,0 fallos,0 omitidas,0 TODO |
+| Node22.23.5: los mismos archivos y `tests/runtime/billing-startup.test.cjs` |48/48,0 fallos,0 omitidas,0 TODO |
 | `npm run check:billing` | TypeScript del área comercial y sintaxis aprobados |
 | `npm run build:billing:sandbox` | Bundle cerrado Node22, licencia Stripe, package y lock del backend sin cambios:4 archivos |
 | `npm run inspect:billing:sandbox` sin argumentos | PLAN_ONLY, network:false,writes:false; sin leer credenciales |
 | Repetición determinista, alteración de plan/fuentes/Account ID | Hash estable y sustituciones rechazadas en pruebas |
 | `git diff --check` | Aprobado |
 
-Los45 casos incluyen15 regresiones del motor,5 del adaptador,18 focalizadas de
-Sandbox y7 de estabilidad. Node22 repite esos45 y añade2 arranques reales de
-Functions Framework **en loopback**, no en Google Cloud. No son92 casos distintos.
+Los46 casos incluyen15 regresiones del motor,5 del adaptador,19 focalizadas de
+Sandbox y7 de estabilidad. Node22 repite esos46 y añade2 arranques reales de
+Functions Framework **en loopback**, no en Google Cloud. No son94 casos distintos.
 La prueba de arranque usa el bundle cerrado y `FIREBASE_CONFIG` explícito sin
 `GCLOUD_PROJECT`; ambos endpoints responden503 sin inicializar credenciales o
 proveedores. La necesidad de Node22 se conserva; Node24 es para tooling/TypeScript.
 
 Plan cerrado offline generado con estos archivos:
-`c899e2bb575d047dae830223789f6f249900217357ee04a47964f996649cbed5`.
+`321500900fea1a2e9ebcd33d3a5359887dca6a568f062b5f0b2c0ab376e9ad11`.
 Es evidencia local, **no una autorización** ni el hash de remoteV1. Regenerarlo
 si cambia código/configuración/SDK/lock. La futura inspección autenticada tiene
 otro plan que incluye el Account ID confirmado y necesita consentimiento propio.
@@ -39,7 +39,8 @@ Las respuestas del SDK se controlaron en RAM. Se usa Stripe23.3.0 real para
 serialización de API/idempotencia y firmas con claves **sintéticas efímeras**;
 HTTP sustituido por transporte local, sin salir a Stripe. Se comprobaron cuenta,
 producto, precio, modo, moneda, portal/tarjeta, paginación, identidades de pagos,
-reembolsos y disputa a través de InvoicePayments; live y destinos ajenos rechazados.
+reembolsos y disputa a través de InvoicePayments; margen de vencimiento de Checkout,
+lectura canónica de sesiones y recuperación de su ID ante respuesta perdida; live y destinos ajenos rechazados.
 
 Auth/App Check inyectados: rechazo independiente, revocación solicitada, proyecto,
 UID y origen verificados. Cliente: respuesta de sesión anterior descartada, timeout

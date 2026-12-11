@@ -2,7 +2,7 @@
 
 ## Stripe Sandbox v1 · preparación cerrada
 
-Codex:45/45 en Node24.22.1 y47/47 en Node22.23.5 (los45 anteriores más2
+Codex:46/46 en Node24.22.1 y48/48 en Node22.23.5 (los46 anteriores más2
 arranques de endpoints empaquetados con Functions Framework/loopback). TypeScript,
 bundle cerrado, plan offline y guardas de código/cuenta/hash aprobados.
 `npm run test:billing:sandbox`; con Node22, añadir

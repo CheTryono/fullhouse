@@ -70,10 +70,11 @@ function createBilling({db,provider,settings=DEFAULTS,clock=Date.now,operational
    const snap=await provider.snapshot(s.customerId,s.disputes||[]);if(snap.subscriptions.some(x=>!['canceled','incomplete_expired'].includes(x.status)))fail('failed-precondition','Ya existe una suscripción. Utiliza Administrar o espera su resolución.');
    if(!s.checkout||s.checkout.sessionId){s.checkout={operationId:input.operationId,atMs:operationalClock(),sessionId:null};await commit([],(_,v,set)=>{v.checkout=s.checkout;set(account(uid),v);});}
    if(operationalClock()-s.checkout.atMs>settings.idempotencyMaxMs)fail('failed-precondition','Resultado de Checkout incierto; requiere conciliación, no otra suscripción.');
-   const checkout=await provider.createCheckout({customerId:s.customerId,binding:s.binding,operationId:hash(s.binding+':'+s.checkout.operationId),expiresAt:Math.floor(s.checkout.atMs/1000)+1800});
+   const checkout=await provider.createCheckout({customerId:s.customerId,binding:s.binding,operationId:hash(s.binding+':'+s.checkout.operationId),expiresAt:Math.floor(s.checkout.atMs/1000)+(sandbox?3600:1800)});
    if(checkout.customerId!==s.customerId||!policy.id(checkout.id,'cs')||!['open','complete','expired'].includes(checkout.status))fail('data-loss','Sesión de pago de otra cuenta o estado incompatible.');
    await commit([],(_,v,set)=>{const a=authorize(_,uid,method);if(!a.open||!a.writes)fail('unavailable','El backend cambió; no se entrega una sesión nueva.');v.checkout={...s.checkout,sessionId:checkout.id};set(account(uid),v);});
-   if(checkout.status!=='open')fail('failed-precondition','La sesión ya terminó; concilia antes de preparar otro intento.');return{url:checkout.url,mode:simulation?'simulated':'test'};
+   const latest=await provider.checkout(checkout.id);if(latest.id!==checkout.id||latest.customerId!==s.customerId)fail('data-loss','La consulta de Checkout pertenece a otra sesión o cuenta.');
+   if(latest.status!=='open')fail('failed-precondition','La sesión ya terminó; concilia antes de preparar otro intento.');return{url:latest.url,mode:simulation?'simulated':'test'};
   },method);
  }
  async function callStatus(uid){return transaction(refs(uid),rows=>policy.view(state(rows[0],uid),rows[1],settings,clock(),authorize(rows,uid,'reconcile')));}

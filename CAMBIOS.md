@@ -9,6 +9,8 @@
 - Prepara dos endpoints HTTP Node22, Auth/revocación/App Check/origen y webhook
   firmado con rawBody; recibos/leases/fencing previos conservados. Admisión/datos,
   derechos y gestión financiera separados; pagar no abre el backend ni readmite.
+- Checkout Sandbox con vencimiento estable1h y consulta canónica posterior:
+  evita el mínimo30min consumido por latencia y conserva el ID tras lectura fallida.
 - Consentimiento versionado e información mínima de avisos, sin confundir eventos
   con entrega. Portal/métodos/precio/test requieren lectura real posterior.
   Puerto financiero independiente preparado, sin conectar Hosting o Mi cuenta.
