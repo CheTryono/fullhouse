@@ -1,5 +1,15 @@
 ## PR55 · cierre documental y aceptación del propietario14/15
 
+## Precio Sandbox · operación fiscal preparada
+
+`node --test tests/stripe-price-tax.test.cjs`: Codex14/14 nuevas por Node24.22.1 y
+Node22.23.5, sin fallos/omisiones/TODO. SDK real con transporte interceptado,
+registros locales sintéticos; sin Stripe autenticado. Cubre transición exacta,
+no-op/bloqueos, alcance, carreras, huellas, durabilidad, incertidumbre y recuperación
+sin POST. No repite ni amplía la aceptación histórica de infraestructura o PR55.
+[Plan, permisos y consentimientos](../docs/COMMERCIAL_STRIPE_PRICE_TAX.md).
+
+
 ## Stripe Sandbox v1 · preparación cerrada
 
 Codex:46/46 en Node24.22.1 y48/48 en Node22.23.5 (los46 anteriores más2

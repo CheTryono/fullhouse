@@ -1,3 +1,22 @@
+# Comercial · PR56: tratamiento fiscal inclusivo Sandbox preparado, sin ejecutar
+
+- Evidencia del propietario sobre ea29224/plan17d882bc: cuenta/producto y precio
+  previo superados; bloqueo fiscal writes:false. Portal/métodos no verificados;
+  clave temporal expirada y cinco permisos Read comunicados. No se infiere el
+  valor exacto actual de tax_behavior ni se atribuye esa ejecución a Codex.
+- Ejecutor de operador independiente: sólo unspecified→inclusive sobre cuenta,
+  producto/precio/9900MXN/mes exactos; inclusive no escribe, exclusive/valores
+  desconocidos bloquean. SDK23.3/API fijados, plan/hash/consentimiento específicos,
+  clave restringida nueva, un POST posible y sin reintentos automáticos.
+- Huellas antes/después de lecturas comparables, registro local durable antes de
+  escribir, respuesta perdida/incongruencia conserva incertidumbre; recuperación
+  únicamente de lectura. Sin CAS de Stripe o promesa de reversión de la clasificación.
+- Codex14/14 nuevas por Node22/24, SDK interceptado y archivos sintéticos; sin
+  repetir suites generales/infraestructura. Sólo preparación, sin Stripe/Firebase
+  real, precios modificados, Tax, IAM, despliegues, claves nuevas o admisiones.
+  Inspector fiscal, backend00014 histórico y defaults cerrados intactos; BUG05,
+  seis TODO y pendientes comerciales conservados. docs/COMMERCIAL_STRIPE_PRICE_TAX.md.
+
 # Comercial · PR56: primera lectura de Sandbox preparada, sin autorización de API
 
 - Propietario confirmó el Account ID exacto; configuración local ignorada y plan

@@ -127,7 +127,9 @@
     "build:billing:sandbox": "node scripts/prepare-stripe-sandbox.cjs",
     "inspect:billing:sandbox": "node scripts/inspect-stripe-sandbox.cjs",
     "test:billing:sandbox": "node --test tests/stripe-sandbox.test.cjs tests/subscription-stability.test.cjs",
-    "test:billing:sandbox:startup": "node --test tests/runtime/billing-startup.test.cjs"
+    "test:billing:sandbox:startup": "node --test tests/runtime/billing-startup.test.cjs",
+    "plan:billing:price-tax": "node scripts/stripe-sandbox-price-tax.cjs --plan",
+    "test:billing:price-tax": "node --test tests/stripe-price-tax.test.cjs"
   },
   "engines": {
     "node": ">=24.15.0 <25"

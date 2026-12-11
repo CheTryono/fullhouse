@@ -103,3 +103,23 @@ inventan casillas ni se amplían permisos. Guía Cloud Shell y caso tax_behavior
 unspecified en [COMMERCIAL_STRIPE_FIRST_READ.md](COMMERCIAL_STRIPE_FIRST_READ.md).
 Pruebas46/48 anteriores conservadas; no se repiten suites o auditorías. Se revisan
 solo documentación, sintaxis Bash del procedimiento y planes locales.
+
+## Primera lectura real: evidencia del propietario sobre ea29224
+
+El propietario comunicó el resultado inspection-stopped, motivo «El precio final
+requiere confirmar tratamiento fiscal inclusivo antes de abrir Checkout.», writes:false,
+con el plan17d882bc786cce534a39ab9bdf94921ad17d9d23a105ed915c4728a40402392b aprobado.
+Informó cuenta/producto y comprobaciones previas del precio superadas; **Portal
+y métodos de pago no verificados** porque el proceso se detuvo antes. El valor
+exacto de tax_behavior todavía debe leerse: no se infiere unspecified del mensaje.
+
+Confirmó expiración de la clave temporal y los permisos Accounts, Customer Portal,
+Payment Method Configurations, Prices y Products, todos Read. Los permisos
+configurados no prueban acceso a las lecturas posteriores no ejecutadas. No se
+realizó por Codex ni se atribuye una comprobación adicional de expiración por API.
+
+La preparación posterior de actualización fiscal es independiente, en
+[COMMERCIAL_STRIPE_PRICE_TAX.md](COMMERCIAL_STRIPE_PRICE_TAX.md). Codex probó14/14
+casos nuevos por Node22/24 con datos simulados y SDK interceptado; sin solicitudes
+autenticadas, modificación real de precios o cambio del inspector. Plan/operación
+propios, sin reutilizar la aprobación de primera lectura.

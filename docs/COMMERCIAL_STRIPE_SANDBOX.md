@@ -73,6 +73,12 @@ No son credenciales. El cliente no puede indicar precio, moneda, UID, suscripci�
 Customer o derecho Premium. Solo se admiten claves `sk_test_` o `rk_test_` en RAM;
 `sk_live_`/`rk_live_` y objetos live se rechazan.
 
+El propietario informó primera lectura sobre ea29224: cuenta/producto y precio
+previo superados; bloqueo fiscal sin escribir, Portal/métodos aún no verificados.
+La clave temporal expiró según su informe. [Actualización condicional de
+tax_behavior preparada por separado](COMMERCIAL_STRIPE_PRICE_TAX.md), con plan
+y consentimiento nuevos; no relaja este inspector ni habilita Checkout.
+
 ### Comprobaciones necesarias en Dashboard y primera lectura
 
 1. Confirmar el **Account ID exacto del Sandbox** seleccionado. No dar por

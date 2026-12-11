@@ -1,5 +1,9 @@
 # PR56 · primera lectura de Stripe Sandbox desde Cloud Shell
 
+Guía histórica del primer ensayo, ejecutado por el propietario sobre ea29224.
+El resultado y sus límites figuran más abajo; para la operación fiscal nueva usar
+[el procedimiento separado](COMMERCIAL_STRIPE_PRICE_TAX.md), sin reutilizar su aprobación.
+
 Preparación sobre el commit funcional
 `2fa416263e1b86aa5bbb58a63b51c3e68cbb8ec5`, rama
 `feat/commercial-stripe-sandbox-v1`. Los commits posteriores de este procedimiento
@@ -26,7 +30,18 @@ con su checkout y aprobar expresamente **los64 caracteres del plan de inspecció
 Una diferencia exige revisión; nunca editar el hash para obtener coincidencia.
 Las pruebas anteriores46/46 en Node24 y48/48 en Node22 se conservan, sin repetirlas.
 
-## 1. Comprobar checkout y dependencias: permitido ahora
+## Resultado posterior comunicado por el propietario
+
+Primera lectura ejecutada sobre ea29224 con aprobación del plan17d882bc: cuenta,
+producto y condiciones previas del precio superadas, parada fiscal writes:false.
+**Portal/métodos no verificados**; clave temporal expirada según el propietario.
+Casillas informadas: Accounts, Customer Portal, Payment Method Configurations,
+Prices y Products, todas Read. No son ejecuciones nuevas de Codex.
+La comprobación de checkout siguiente es histórica; el ejecutor fiscal nuevo
+requiere su propio código/plan y autorización. No reutilizar el consentimiento
+anterior: [procedimiento de precio inclusivo](COMMERCIAL_STRIPE_PRICE_TAX.md).
+
+## 1. Comprobar checkout y dependencias: preparación histórica
 
 En Cloud Shell, sin claves cargadas:
 
