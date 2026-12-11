@@ -285,6 +285,10 @@ en esta entrega**. No se repiten ensayos de infraestructura o UX anteriores.
 
 ## Primera conexión futura: lectura solamente, autorización independiente
 
+Procedimiento exacto de Cloud Shell, clave restringida, carga oculta y retirada:
+[COMMERCIAL_STRIPE_FIRST_READ.md](COMMERCIAL_STRIPE_FIRST_READ.md). El propietario
+confirmó el Account ID para el archivo local y el plan; la lectura API sigue sin autorizar.
+
 1. Propietario confirma Account ID. Preparar localmente el archivo ignorado
    `billing/sandbox.local.json` con **solo** `{"stripeAccountId":"acct_ID_CONFIRMADO"}`.
    No incluir claves, contraseñas, UIDs o tokens; no subirlo a Git.

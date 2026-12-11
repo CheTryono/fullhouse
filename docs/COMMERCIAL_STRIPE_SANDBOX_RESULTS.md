@@ -84,3 +84,22 @@ Quedan avisos7d/entrega y confirmación inmediata, obligaciones mexicanas/fiscal
 privacidad/custodia/baja, soporte, tooling/tar, UX y demás pendientes comerciales.
 Los límites min0/max1/concurrencia/tiempos y por UID no garantizan gasto máximo.
 Cerrar Fullhouse tampoco cancela renovaciones o sesiones ya emitidas por Stripe.
+
+## Preparación operativa de la primera lectura (sin API)
+
+El propietario confirmó el Account ID exacto. Codex verificó rama/commit2fa4162
+y árbol limpio, preparó la configuración ignorada sin clave, regeneró el artefacto
+cerrado321500900fea1a2e9ebcd33d3a5359887dca6a568f062b5f0b2c0ab376e9ad11
+y el plan privado17d882bc786cce534a39ab9bdf94921ad17d9d23a105ed915c4728a40402392b.
+Configuración local/plan con permisos600; fuentes y configuración de servicios sin
+modificaciones. Solo se añadió el archivo local ignorado.
+Ninguna clave leída, solicitud autenticada o recurso modificado. La confirmación
+del identificador no es verificación de cuenta por API ni autorización de lectura.
+
+Rutas GET contrastadas con OpenAPI público oficial; etiquetas exactas y
+granularidad de permisos de claves restringidas pendientes de la interfaz del
+propietario. Documentación pública de claves devolvió403 en este entorno; no se
+inventan casillas ni se amplían permisos. Guía Cloud Shell y caso tax_behavior
+unspecified en [COMMERCIAL_STRIPE_FIRST_READ.md](COMMERCIAL_STRIPE_FIRST_READ.md).
+Pruebas46/48 anteriores conservadas; no se repiten suites o auditorías. Se revisan
+solo documentación, sintaxis Bash del procedimiento y planes locales.

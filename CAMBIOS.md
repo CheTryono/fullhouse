@@ -1,3 +1,19 @@
+# Comercial · PR56: primera lectura de Sandbox preparada, sin autorización de API
+
+- Propietario confirmó el Account ID exacto; configuración local ignorada y plan
+  privado generados por Codex, sin claves ni solicitudes autenticadas. Código
+  funcional2fa4162 y artefacto cerrado32150090 conservados. Plan17d882bc pendiente
+  de aprobación completa y consentimiento independiente para leer Stripe.
+- Guía operativa Cloud Shell: checkout limpio, configuración sin sobrescritura,
+  permisos de lectura mínimos por recurso, carga oculta de rk_test_ en subshell,
+  limpieza de variables y revocación separada en Dashboard. No se afirman etiquetas
+  de permisos no observadas ni revocación por unset. Un precio unspecified mantiene
+  el bloqueo; no cambia precios o validadores. Configuración de avisos no es entrega.
+- Solo documentación/planes locales; sin cambios de código, locks, dependencias,
+  Firebase/IAM/secretos, datos, activaciones o despliegues. Pruebas anteriores
+  conservadas sin repetir; PR56 en borrador,00014-vog histórico y defaults cerrados.
+  docs/COMMERCIAL_STRIPE_FIRST_READ.md.
+
 # Comercial · Stripe Sandbox v1: integración preparada, desactivada
 
 - Base PR55 fusionada8ebec2c; precio aprobado99MXN/mes y límites Gratis3/5/10,
