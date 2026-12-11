@@ -1,3 +1,27 @@
+# Comercial · Stripe Sandbox v1: integración preparada, desactivada
+
+- Base PR55 fusionada8ebec2c; precio aprobado99MXN/mes y límites Gratis3/5/10,
+  Premium50/50/100. Sin nuevas cuotas de guardados, dependencias o locks.
+- Reutiliza motor/SDK fijado23.3.0/API2026-11-18.endive: reembolsos parciales
+  acumulados por factura/cargo, total del período, disputas vigentes/antiguas,
+  crédito previo e información incierta. No hay reembolsos/cancelaciones
+  automáticas de dinero ni eliminación de datos. Decisiones fiscales/legales pendientes.
+- Prepara dos endpoints HTTP Node22, Auth/revocación/App Check/origen y webhook
+  firmado con rawBody; recibos/leases/fencing previos conservados. Admisión/datos,
+  derechos y gestión financiera separados; pagar no abre el backend ni readmite.
+- Consentimiento versionado e información mínima de avisos, sin confundir eventos
+  con entrega. Portal/métodos/precio/test requieren lectura real posterior.
+  Puerto financiero independiente preparado, sin conectar Hosting o Mi cuenta.
+- Artefacto cerrado/plan offline e inspector de solo lectura con Account ID/código
+  fijados por hash y autorización posterior independiente. Secretos/IAM propuestos,
+  sin crear cuentas, secretos, recursos o cambiar permisos. Valores públicos de
+  producto/precio/portal solo servidor; Account ID aún pendiente.
+- Resultados focalizados de Codex y procedimiento en docs/COMMERCIAL_STRIPE_SANDBOX.md
+  y docs/COMMERCIAL_STRIPE_SANDBOX_RESULTS.md. Sin ensayos reales ni repetición de
+  auditorías históricas. Observación00014-vog y defaults cerrados; ZIP594dad0 sigue
+  retirado. Tooling/tar, custodia/baja, privacidad/soporte, UX, BUG05 y seis TODO
+  conservados; no apertura comercial ni cumplimiento legal definitivo.
+
 # Comercial · PR55: cierre documental de aceptación funcional de la simulación
 
 - Propietario sobre8f2341c43a4454dbcccc22eadc5aaf4f673f243a: **14/15**

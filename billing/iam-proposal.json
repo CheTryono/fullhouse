@@ -1,0 +1,27 @@
+{
+  "proposalOnly": true,
+  "project": "fullhouse-staging",
+  "identitiesNotCreated": [
+    "fullhouse-billing-user@fullhouse-staging.iam.gserviceaccount.com",
+    "fullhouse-billing-webhook@fullhouse-staging.iam.gserviceaccount.com"
+  ],
+  "customFirestorePermissionsForEachRuntime": [
+    "datastore.databases.get",
+    "datastore.entities.get",
+    "datastore.entities.create",
+    "datastore.entities.update"
+  ],
+  "additionalUserRuntimePermission": "firebaseauth.users.get",
+  "userRuntimeSecretAccessOnly": ["FULLHOUSE_STRIPE_SANDBOX_KEY"],
+  "webhookRuntimeSecretAccessOnly": ["FULLHOUSE_STRIPE_SANDBOX_KEY", "FULLHOUSE_STRIPE_SANDBOX_WEBHOOK"],
+  "secretRole": "roles/secretmanager.secretAccessor",
+  "secretBindingScope": "each individual secret; never project-wide",
+  "operatorActAsOnly": [
+    "fullhouse-billing-user@fullhouse-staging.iam.gserviceaccount.com",
+    "fullhouse-billing-webhook@fullhouse-staging.iam.gserviceaccount.com"
+  ],
+  "noStorageOrDeleteOrAuthWrite": true,
+  "noOwnerEditorTokenCreatorOrServiceAccountKeys": true,
+  "firestoreIAMDoesNotRestrictCollections": true,
+  "clientRulesRemainDenyAllForFinancialDocuments": true
+}

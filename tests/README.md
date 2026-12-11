@@ -1,5 +1,21 @@
 ## PR55 · cierre documental y aceptación del propietario14/15
 
+## Stripe Sandbox v1 · preparación cerrada
+
+Codex:45/45 en Node24.22.1 y47/47 en Node22.23.5 (los45 anteriores más2
+arranques de endpoints empaquetados con Functions Framework/loopback). TypeScript,
+bundle cerrado, plan offline y guardas de código/cuenta/hash aprobados.
+`npm run test:billing:sandbox`; con Node22, añadir
+`npm run test:billing:sandbox:startup`.
+
+SDK23.3.0/API2026-11-18.endive con respuestas interceptadas y firmas locales;
+Firestore en memoria, sin emuladores ni Stripe/Firebase real. No repetir por esta
+entrega las auditorías o ensayos anteriores. No es aceptación monetaria real ni
+prueba nueva de IAM/correos/navegador. BUG05/seis TODO conservados. Resultados y
+límites: [COMMERCIAL_STRIPE_SANDBOX_RESULTS.md](../docs/COMMERCIAL_STRIPE_SANDBOX_RESULTS.md);
+[procedimiento y autorizaciones](../docs/COMMERCIAL_STRIPE_SANDBOX.md).
+
+
 Commit funcional ensayado:8f2341c43a4454dbcccc22eadc5aaf4f673f243a.
 El propietario confirmó14/15 satisfactorias en Windows/Chrome; bienvenida opcional
 sin comprobar. Foto y guardado según su comprobación, sin atribuir hashes, recibos,

@@ -1,0 +1,395 @@
+# Stripe Sandbox · preparación comercial v1
+
+Base: PR55 fusionada, `8ebec2cf045eb3424b7531cb9c9b99a3c36e435b`.
+Rama: `feat/commercial-stripe-sandbox-v1`. Desarrollo y pruebas locales únicamente.
+**No hay integración real aceptada ni autorización de despliegue o de cobros.**
+
+La aceptación del propietario14/15 de PR55 corresponde a la simulación anterior.
+No se suma a las pruebas de esta entrega. `remotev1-00014-vog` sigue siendo la
+observación histórica cerrada; no se ha vuelto a inspeccionar ni repinado ningún
+plan histórico. A/B/C/D/MAIL-1 y las copias, reservas y candidatos existentes se
+conservan; E no se recrea. El ZIP594dad0 continúa retirado, sin ejecutarlo ni
+reconstruir una distribución descargable en esta tarea.
+
+Resultados locales: [informe focalizado y límites](COMMERCIAL_STRIPE_SANDBOX_RESULTS.md).
+
+## Qué está implementado
+
+Se reutiliza `billing/service.cjs`, su adaptador oficial, identidad por UID,
+relación Customer, operaciones idempotentes, lease con epoch y derecho compartido
+`billingEntitlements`. No se incorpora otro motor, historial v2 ni un proveedor de
+correo. Tampoco se cambia el runtime o almacenamiento del Planner.
+
+- `billing/index.cjs`: dos Functions v2 HTTP independientes preparadas:
+  `billingV1` y `billingWebhookV1`. Node22, `us-central1`, CPU `gcf_gen1`,
+  512MiB, min0/max1 **por función**, concurrencia1, timeout120s. Son nombres y
+  cuentas propuestas, **no recursos existentes comprobados**.
+- Usuario: `POST {data:{method,input}}`, respuesta `{result}` o error saneado.
+  Métodos `status`, `checkout`, `portal`, `reconcile`. Origen único
+  `https://fullhouse-staging.web.app`, Auth verificado por Admin con comprobación
+  de revocación, proyecto/emisor/UID y correo verificado; App Check del appId
+  fijado. Límite16KiB. CORS no sustituye la autenticación. OPTIONS no opera datos.
+- Webhook: POST independiente, sin Auth/App Check de navegador; requiere firma
+  Stripe del **Buffer original**, tolerancia300s, límite256KiB, API exacta,
+  `livemode:false` y sin cuenta Connect. Configuración/Customer canónicos,
+  recibo por eventId/hash, rechazo de cuerpo diferente, duplicados y conciliación
+  de estado actual ante eventos desordenados. Errores no publican respuestas del
+  proveedor, cabeceras, firmas ni secretos. No hay reintentos automáticos de
+  comandos del cliente; Stripe puede repetir una entrega fallida con el mismo ID.
+- `commercial/subscription-sandbox.ts`: puerto financiero aislado, credenciales
+  en RAM, comprobación de cuenta antes/después de obtener credenciales y responder,
+  timeout30s, sin redirects/cache ni dependencia del Planner/IndexedDB. **No está
+  importado por Hosting ni conectado aún al panel de Mi cuenta**. La futura
+  conexión deberá presentar el consentimiento aprobado; no se activa la UI
+  simulada como si fuera Stripe real.
+- El preparador genera un artefacto cerrado autocontenido con la licencia del SDK: Stripe23.3.0 incluido
+  desde su paquete ya fijado; Admin14.5.1/Functions7.4.0 conservan **exactamente**
+  `remote/package.json` y su lock de Node22. No cambia ninguna dependencia/lock.
+  El artefacto está ignorado por Git y fuera de Hosting.
+
+`deploymentAuthorized:false`, `secretMountAuthorized:false`, `enabled:false`,
+`clientEnabled:false`, allowlist vacía. No se montan secretos al arrancar cerrado;
+no se inicializa Admin ni Stripe al rechazar la solicitud cerrada. El arranque
+acepta `FIREBASE_CONFIG` explícito sin presumir `GCLOUD_PROJECT`; rechaza proyecto
+contradictorio, emuladores, debug App Check, TLS desactivado y loaders/inspectores
+inseguros. El preparador **solo produce artefactos cerrados**, sin comando deploy.
+Una release habilitada necesita revisión y autorización independientes, con nuevo
+manifiesto completo; este hash no la autoriza.
+
+## Recursos facilitados por el propietario; todavía sin verificar por API
+
+| Dato del servidor | Valor |
+| --- | --- |
+| Entorno | Fullhouse sandbox |
+| Producto | `prod_VmqjeSaj3zZ9iI` |
+| Precio | `price_1UlH2DJZxBh02Pkh8B1zKm9x` |
+| Portal | `bpc_1UlHJ7JZxBh02Pkh2ukoe1ie` |
+| Precio comercial aprobado | 9900 unidades menores, MXN, mensual, una unidad |
+| Retorno | `https://fullhouse-staging.web.app/` |
+| Account ID | **Pendiente de confirmación del propietario y API** |
+
+Estos identificadores están en configuración del servidor, no en el bundle Web.
+No son credenciales. El cliente no puede indicar precio, moneda, UID, suscripción,
+Customer o derecho Premium. Solo se admiten claves `sk_test_` o `rk_test_` en RAM;
+`sk_live_`/`rk_live_` y objetos live se rechazan.
+
+### Comprobaciones necesarias en Dashboard y primera lectura
+
+1. Confirmar el **Account ID exacto del Sandbox** seleccionado. No dar por
+   equivalente el nombre visual del entorno o el ID de otra cuenta.
+2. Producto activo; precio recurrente fijo mensual/licensed/per_unit,9900MXN,
+   sin descuentos/trial/cantidades alternativas. La intención aprobada es precio
+   final con impuestos aplicables incluidos, **sin validación fiscal definitiva**.
+   El verificador de nuevas ventas exige `tax_behavior:inclusive`. Si el precio
+   actual tiene `unspecified`/`exclusive`, se detiene: decisión fiscal y revisión
+   de la configuración/recurso del precio, sin modificarlo automáticamente ni
+   cambiar el ID por otro desde el navegador. Checkout no activa Automatic Tax.
+   Esta configuración por sí sola no calcula, declara ni acredita obligaciones fiscales.
+3. Portal activo, test y del ID exacto: cancelación `at_period_end`, prorrateo
+   `none`; cambio de método de pago e historial de facturas habilitados; cambio
+   de suscripción, pausa y datos del Customer deshabilitados. Retorno por defecto
+   exactamente el aprobado. Verificar su configuración de métodos: tarjeta
+   habilitada; otros métodos deshabilitados (Apple/Google Pay pueden representar
+   tarjetas). Si usa configuración predeterminada, debe ser única y verificable.
+   Configuración ausente/ambigua queda bloqueada; no se inventa un ID adicional.
+4. Información empresarial, soporte, privacidad y **URL pública de condiciones**
+   aprobadas antes de Checkout. Se solicita el checkbox alojado de términos de
+   Stripe, además del consentimiento registrado por Fullhouse. No se presume
+   que exista ya una URL legal válida ni que el checkbox pruebe cumplimiento legal.
+5. Revisar en Billing/Emails/Subscriptions, según la interfaz disponible: recibos
+   de pago, aviso de renovación **7 días antes**, fallos y confirmación de
+   cancelación. La lectura de producto/precio/portal **no verifica esas opciones
+   ni entrega de correos**. Confirmar compatibilidad y recepción en buzón controlado
+   antes de prometerlas. Si Stripe no cubre un aviso obligatorio en este entorno,
+   queda pendiente un emisor/scheduler propio revisado; no se contrata otro aquí.
+
+Se conservan SDK **23.3.0** y API **2026-11-18.endive**; la versión se contrastó
+con `stripe-node/v23.3.0/src/apiVersion.ts` oficial y los tipos distribuidos del
+SDK. Las pruebas usan el SDK real con transporte interceptado, sin salir a Stripe.
+Los tipos acreditan `InvoicePayments`, sus filtros, Refund/Dispute,
+PaymentMethodConfigurations y Portal/Checkout. Charge no tiene un campo invoice
+utilizable en esta API: se resuelve Charge → PaymentIntent → InvoicePayments →
+Invoice. No se usa una relación supuesta del formato antiguo.
+
+Referencias oficiales para la revisión del propietario:
+[versión fijada](https://github.com/stripe/stripe-node/blob/v23.3.0/src/apiVersion.ts),
+[webhooks](https://docs.stripe.com/webhooks/signature),
+[Checkout](https://docs.stripe.com/payments/checkout/build-subscriptions),
+[Portal](https://docs.stripe.com/customer-management),
+[InvoicePayments](https://docs.stripe.com/api/invoice-payment/list),
+[refunds](https://docs.stripe.com/refunds),
+[notificaciones](https://docs.stripe.com/billing/revenue-recovery/customer-emails).
+`docs.stripe.com` devolvió403 al acceso de este entorno; no se presenta como
+lectura confirmada de esas páginas ni verificación actual del Dashboard. Sí se
+consultó el repositorio oficial y los contratos del SDK fijado. La configuración
+real y la disponibilidad de cada opción continúan pendientes de la lectura autorizada.
+
+## Contrato financiero y separación de permisos
+
+`billing/commercial-policy.cjs` fija99MXN mensuales, Gratis3 metas/5 rutinas/10
+pasos y Premium50/50/100. No agrega cuotas comerciales de guardados. Fotografías,
+ventanas de historial, exportación y recuperación mantienen su política vigente.
+
+Cada Checkout Sandbox exige `{operationId,consent:{accepted:true,policyHash}}`.
+El hash debe corresponder al contrato comercial del servidor; se registra versión,
+importe, moneda, periodicidad, fecha del servidor y binding pseudónimo por cuenta
+junto a la operación. Rechaza consentimientos viejos, precio enviado por cliente
+u operación con otro comando. No se guarda IP, tarjeta, contraseña ni email en
+este registro. El binding es **pseudónimo, no anónimo**. La demostración histórica
+conserva su protocolo; los fingerprints de comandos previos no se modifican.
+
+| Evidencia canónica | Decisión |
+| --- | --- |
+| Pago pendiente/rechazado | No concede ni amplía Premium |
+| Factura pagada íntegra del precio aprobado | Acredita solo su intervalo; llegada del navegador desde Checkout no es prueba de pago |
+| Cancelación de renovación | Conserva beneficios ya pagados hasta su fin; portal permite cancelar sin penalización. No equivale a resolver la terminación inmediata legal |
+| Reembolsos parciales exitosos | Suma por cargo/factura; conserva servicio contratado mientras no equivalgan al total |
+| Total acumulado del período acreditado | Finaliza esos beneficios; marca revisión y resolución expresa de futuras renovaciones. **No cancela/reembolsa dinero automáticamente** |
+| Reembolso de período anterior | No retira automáticamente un período posterior correctamente pagado |
+| Disputa de factura acreditada vigente | Suspensión temporal/revisión; resolución favorable solo restaura tiempo todavía acreditado |
+| Disputa histórica | Revisión individual; no suspensión global de otros períodos pagados |
+| Información pendiente, incoherente o inventario incompleto | Revisión/bloqueo sin nueva ampliación; conserva solo crédito anterior verificable, nunca resucita una suspensión por falta de evidencia |
+| Impago de factura siguiente | No extiende el período anterior. Se reconsulta también la factura anteriormente acreditada, incluidos sus reembolsos/disputas |
+
+Las listas están acotadas:20 suscripciones,20 reembolsos por cargo,20 disputas y5
+facturas por suscripción para conciliar los períodos pertinentes. Si el proveedor
+indica más páginas, no se acepta un inventario parcial: requiere revisión. No es
+un diseño para historiales financieros ilimitados. No hay `refunds.create`,
+`subscriptions.cancel` o actualización monetaria automática.
+
+`billingControl/sandbox` exige version1, mode:test y booleanos `enabled`,
+`checkoutEnabled`, `managementEnabled`, `webhookEnabled`. Ausente/falso bloquea.
+`billingAccess/{uid}` exige version1, enabled:true, synthetic:true y UID en la
+allowlist de servidor, máximo dos **cuentas nuevas para el futuro ensayo**.
+Nunca reutilizar A/B/C/D/MAIL-1 ni recrear E.
+
+- Checkout exige además admisión y escritura de datos autorizadas; no las concede.
+- Portal/status/reconcile de una relación propia existente pueden seguir
+  disponibles con almacenamiento pausado/cerrado o miembro de datos deshabilitado,
+  si la gestión financiera se autoriza expresamente. Portal no crea un Customer
+  para fabricar esa relación. La cuenta ajena no puede administrarla.
+- Verificar una nueva venta valida producto/precio/portal. Gestionar el portal
+  no exige que el precio siga disponible para nuevas ventas; conciliar/webhooks
+  no dependen de disponibilidad del Portal. Siempre se comprueba cuenta/mode y
+  evidencia canónica de la suscripción. Un cierre financiero real sí bloquea.
+- El webhook de cuenta conocida puede actualizar el derecho sin readmitir ni
+  modificar controles, reservas, uso, datos, fotografías, revisiones o candidatos.
+  Un derecho previo ajeno a esta relación requiere handoff explícito, no sobrescritura.
+- Pausar el servicio de datos no implica una suspensión administrativa financiera.
+  Desactivar también `billingAccess` debe ser decisión expresa, para no impedir
+  cancelar o resolver legítimamente obligaciones. La custodia/baja comercial
+  completa y las obligaciones después de eliminar una cuenta siguen pendientes.
+
+## Avisos: contrato preparado, sin envío real
+
+El ledger reciente acotado a24 entradas guarda contratación/pago, cambios de
+beneficios, pago pendiente, cancelación, reembolso y evento de próxima factura.
+Los recibos inmutables de webhook conservan separadamente la evidencia asociada
+al evento; incluyen hashes/IDs y estados mínimos, no el payload original con PII.
+La operación de Checkout conserva el consentimiento. El ledger reciente no es
+un archivo financiero integral ni prueba de notificación.
+
+Todas las entradas tienen `delivery:not-confirmed`. `invoice.upcoming` es un
+**evento del proveedor**, no prueba de programación exactamente7d ni entrega.
+Stripe Checkout/Portal gestionan pantallas de pago/cancelación; Checkout puede recoger el correo de facturación y asignarlo al Customer si faltaba, según el contrato del SDK. No se usa ese correo como identidad Fullhouse ni se copia a los recibos; debe comprobarse el buzón de ensayo elegido por el propietario.
+ las opciones de
+correo del proveedor y sus efectos se deben verificar. Reembolsos, cambios de
+beneficios y terminación inmediata necesitan comunicación explícita si el
+proveedor no los cubre. No se ejecuta scheduler, envío propio o correo real aquí.
+Pendientes: aviso verificable7d, confirmación inmediata de cancelación/contratación,
+fallo, beneficios/reembolso, evidencia de entrega y plazos/custodia legal.
+
+## Documentos privados, IAM y secretos propuestos
+
+Las reglas actuales ya niegan al cliente todas las colecciones financieras;
+no se añade un permiso Web. Admin accede por IAM y el gateway deriva el UID de
+Auth. Un error de cliente no permite inyectar propietario o privilegios.
+
+| Colección | Uso privado |
+| --- | --- |
+| billingAccounts/{uid} | Binding/Customer, lease/epoch, estado canónico, ledger reciente |
+| billingAccounts/{uid}/operations/{operationId} | Comando, fingerprint, consentimiento/fecha del servidor |
+| billingCustomers/{customerId} | Relación única a UID/binding |
+| billingEntitlements/{uid} | Formato compartido existente; actualiza solo la relación propia |
+| billingWebhookReceipts/{eventId} | Hash, estado y evidencia mínima de aviso; sin payload/PII |
+| billingControl/sandbox y billingAccess/{uid} | Cierres financieros y admisión sintética financiera, exclusivamente servidor |
+
+`billing/iam-proposal.json` es **propuesta, no comando aplicado**:
+- Dos SAs dedicadas propuestas: `fullhouse-billing-user` y
+  `fullhouse-billing-webhook` en fullhouse-staging. Ambas necesitan
+  `datastore.databases.get`, `datastore.entities.get/create/update`.
+  Sin list/query/delete; rutas deterministas. Estos permisos no aíslan
+  colecciones: el alcance IAM de Firestore es más amplio que estos documentos.
+  Mantener reglas Web deny-all y código confiable con rutas cerradas. Revisar
+  asignación mínima en el proyecto/base autorizada antes del ensayo.
+- Solo la SA de usuario necesita además **`firebaseauth.users.get`** para la
+  comprobación de revocación de Admin Auth. App Check se verifica con las claves
+  del servicio; no se usa consumo/replay de tokens ni un rol amplio de App Check.
+- Secret Manager: `FULLHOUSE_STRIPE_SANDBOX_KEY` para ambas SAs;
+  `FULLHOUSE_STRIPE_SANDBOX_WEBHOOK` **solo** para webhook. Accessor en cada secreto,
+  nunca global; sin crear, listar, exportar o subir claves al repositorio.
+  Preferir clave restringida test con permisos de lectura para la inspección;
+  para el runtime, lectura Account/Product/Price/Portal/PaymentMethodConfigurations,
+  Customers, Subscriptions, Invoices/InvoicePayments, PaymentIntents, Charges,
+  Refunds y Disputes, más creación Customer/Checkout/Portal. Si la interfaz de
+  Stripe no permite esa granularidad, revisar expresamente; no pedir acceso live
+  ni elevar a clave amplia como solución automática. Nunca permiso de reembolso
+  o cancelación por API para este ejecutor.
+- Desplegador: actAs sobre cada nueva SA y los permisos de despliegue ya revisados
+  para Functions v2, Run y builder dedicado; no Token Creator, Owner/Editor,
+  Storage de usuarios o Auth write. No se toca IAM del runtime de datos.
+  Reutilización **propuesta**, no comprobación nueva: builder
+  `fullhouse-remote-build@fullhouse-staging.iam.gserviceaccount.com`, repositorio
+  `fullhouse-remote-functions` us-central1, fuentes
+  `fullhouse-staging-build-sources-664973716762`. Mantener selección explícita;
+  no permitir el ejecutor Compute/Editor. No se incluye un runner deploy nuevo.
+
+Los secretos no existen por obra de esta entrega ni se solicitan al propietario.
+La futura creación, acceso temporal para inspección y montaje requieren cada uno
+consentimiento. No montar secretos en una función cerrada; el proveedor puede
+acceder a secretos declarados durante el arranque aunque el código no los lea.
+Las identidades administradas de Build/Run/Functions conservan sus roles previos;
+no se conceden permisos nuevos por suposición.
+
+## Comandos que sí se pueden ejecutar ahora: solo local/offline
+
+Con dependencias ya instaladas y Node24 para TypeScript:
+
+```sh
+npm run check:billing
+npm run test:billing:sandbox
+npm run build:billing:sandbox
+npm run inspect:billing:sandbox
+```
+
+El último comando **sin argumentos** no lee credenciales ni hace red.
+El build crea `dist-stripe-sandbox/functions` y `plan.json`; el hash no autoriza
+ninguna operación. Para una instalación nueva: usar Node24 para `npm ci
+--ignore-scripts`; `npm ci --prefix billing --ignore-scripts` conserva el SDK
+fijado. Backend: Node22 para `npm ci --prefix remote --ignore-scripts
+--engine-strict`. No aprobar scripts de instalación indiscriminadamente ni
+usar audit-fix. Los avisos y compatibilidad de tooling permanecen pendientes.
+
+Con Node22 (root instalado previamente con Node24):
+
+```sh
+node --test tests/stripe-sandbox.test.cjs tests/subscription-stability.test.cjs
+npm run test:billing:sandbox:startup
+```
+
+Framework solo se conecta a loopback y prueba los **dos endpoints empaquetados
+cerrados**, sin `GCLOUD_PROJECT`, usando el `FIREBASE_CONFIG` de staging y sin
+credenciales. Emulación de Auth/Firestore/Storage real, navegador, Windows,
+Stripe Sandbox, recepción de correos y aceptación financiera real **no probados
+en esta entrega**. No se repiten ensayos de infraestructura o UX anteriores.
+
+## Primera conexión futura: lectura solamente, autorización independiente
+
+1. Propietario confirma Account ID. Preparar localmente el archivo ignorado
+   `billing/sandbox.local.json` con **solo** `{"stripeAccountId":"acct_ID_CONFIRMADO"}`.
+   No incluir claves, contraseñas, UIDs o tokens; no subirlo a Git.
+2. Regenerar build y plan desde el commit revisado. Generar el plan privado de
+   lectura que vincula **Account ID y hash del artefacto/configuración**:
+
+   ```sh
+   npm run build:billing:sandbox
+   npm run inspect:billing:sandbox -- --plan
+   ```
+
+3. Revisar `dist-stripe-sandbox/inspection-plan.json` y aprobar su hash completo.
+   Cualquier cambio de cuenta/configuración exige plan y aprobación nuevos.
+4. **Solo tras autorización para la lectura autenticada y acceso al secreto**:
+   cargar una clave test restringida en RAM mediante el mecanismo privado
+   aprobado; no pasarla en argumentos/historial, pegarla en ChatGPT, registrarla
+   ni escribirla en archivos. El ejecutor no acepta claves de producción.
+   Con la variable `FULLHOUSE_STRIPE_INSPECTION_KEY` ya cargada privadamente:
+
+   ```sh
+   FULLHOUSE_AUTHORIZE_STRIPE_INSPECTION=fullhouse-staging \
+     npm run inspect:billing:sandbox -- --run --approved-plan HASH_COMPLETO_DEL_PLAN_DE_LECTURA
+   unset FULLHOUSE_STRIPE_INSPECTION_KEY FULLHOUSE_AUTHORIZE_STRIPE_INSPECTION
+   ```
+
+   No ejecutar ahora. Solo retrieve/list de configuración; ninguna escritura
+   Stripe o Firebase. El informe publica booleanos, no respuestas con PII ni
+   secretos. No configura Dashboard ni verifica correos. Si se detiene, revisar
+   configuración concreta por el propietario sin publicar la respuesta sensible;
+   no modificar automáticamente producto/precio/portal o permisos.
+
+## Ensayo posterior de endpoints: lista breve que requiere nueva aprobación
+
+Después de la lectura anterior, no antes:
+1. Aprobar decisiones fiscales/legales para el ensayo, condiciones/soporte y
+   configuración/entrega de avisos. Confirmar dos cuentas sintéticas **nuevas**
+   y sus admisiones expresas; no ejecutar acciones en cuentas históricas.
+2. Autorizar separadamente creación de SAs/secretos, diff IAM mínimo y su
+   retirada. Preparar candidatos de fuente con testUIDs/acct/config exactos,
+   controles financieros deshabilitados y un manifiesto/hash nuevo. El build de
+   esta PR solo crea cerrados: no editar a mano su bundle ni usar su plan como
+   autorización de una variante abierta.
+3. Revisar despliegue independiente de billingV1/billingWebhookV1, selección de
+   builder/runtime/repo/fuentes explícita y secrets versionados aprobados. Nueva
+   aprobación para cada deploy; no tocar remoteV1 ni Hosting habitual. El secreto
+   de webhook de Stripe solo existe después de registrar el endpoint aprobado;
+   ese registro necesita autorización separada y API/endpoints exactos. No usar
+   un secreto de Stripe CLI/debug como aceptación del webhook de Dashboard.
+4. Autorizar montaje de secretos y activación solo de esos UID/control de
+   Sandbox; mantener defaults del repositorio cerrados. La UI se conectará al
+   puerto financiero independiente con consentimiento expreso visible. No abrir
+   almacenamiento global ni readmitir cuentas por recibir dinero.
+5. Comprobar: Free inicial, negativa de otro UID/Auth/AppCheck; consentimiento,
+   Checkout tarjeta9900MXN, pago pendiente/rechazado/confirmado, consulta y recibo
+   firmado; duplicado y respuesta perdida con mismos IDs; Portal/cancelación,
+   renovación/impago; parciales acumulados/total y disputas por período mediante
+   herramientas de prueba autorizadas, no dinero real. Ninguna prueba monetaria
+   o mutación del proveedor está autorizada por este documento.
+6. Verificar: Premium proviene del servidor, no del retorno del navegador; no
+   cambian datos/uso/admisiones; gestión financiera legítima sigue disponible con
+   datos pausados. Comprobar entrega real de avisos en buzón controlado y límites
+   fiscales/legales antes de abrir comercialmente. Evidencia segura: IDs de
+   prueba/operación, booleanos/estados y hashes, nunca correo, tarjeta, tokens,
+   enlaces de sesión, secretos o payloads de webhook.
+
+## Cierre, conciliación y reversión
+
+Ante resultado incierto: conservar operationId/eventId/recibo, consultar estado
+canónico y conciliar con cuenta/mode/propietario verificados; no crear otra
+suscripción ni hacer un reembolso especulativo. Una operación fuera de la ventana
+idempotente23h o una lease incierta requiere revisión; las mutaciones no se
+repiten automáticamente ni se fabrican IDs para saltar un bloqueo.
+
+Cerrar primero nuevas contrataciones (`checkoutEnabled:false`). Las suscripciones
+ya existentes, renovaciones, sesiones Checkout/Portal emitidas y obligaciones
+financieras **no cesan por cerrar Fullhouse**: requieren revisión individual en
+Stripe y consentimiento para cancelar/reembolsar. Conservar temporalmente gestión
+y conciliación/webhooks si se autorizan y son necesarios. Después de resolver el
+estado financiero, cerrar los demás controles y el cliente, retirar IAM temporal,
+retirar/mantener versiones de secretos según la política de recuperación, y
+verificar cierres sin borrar evidencia. Un webhook no entregado necesita posterior
+conciliación; cerrar su endpoint puede dejar derechos antiguos hasta su vencimiento.
+
+Rollback: release **cerrada de billing por su propio manifiesto nuevo**, sin
+reutilizar el hash o artefacto de remoteV1. No borrar cuentas, historial o derechos
+para ocultar una discrepancia. No tocar observación00014-vog ni cambiar sus hashes.
+No se crean secretos, permisos o recursos por publicar esta PR. El cierre/reversión
+real requerirá autorización y comprobación independiente del propietario.
+
+## Costes y bloqueos para apertura comercial
+
+Dos funciones max1/min0 no significan límite monetario: son hasta dos instancias,
+incluso con llamadas no autorizadas; considerar invocaciones/CPU/RAM, salida a
+Stripe/JWKS, consultas y transacciones Firestore, logs, Secret Manager, builds e
+imágenes de Artifact Registry. Stripe Billing/tarifas de pago y fiscalidad se
+confirman en la cuenta/país antes de live; Sandbox no mueve dinero real pero GCP
+puede facturar su ejecución. No se promete coste cero ni se extiende el presupuesto
+de staging sin autorización.20 peticiones/min/UID, payloads acotados, tiempo límite,
+max1 y recibos reducen abuso, **no son un tope de gasto**; no hay polling nuevo ni
+una cuota de guardados comerciales. Una transacción de estado lee4 o6 documentos;
+Checkout/conciliación añade varias TX y lecturas Stripe, no una única llamada.
+
+Pendientes indispensables: Account ID/API, configuración portal/métodos/tax y
+condiciones, correo/renovación7d/entrega, secretos/IAM, release/activación autorizada,
+conexión UI consentida y aceptación real de pagos Sandbox. No se afirma validez
+fiscal/legal mexicana final. Custodia/baja y evidencias financieras, privacidad,
+soporte, tooling/tar, UX aplazada PR53/55, BUG05 y seis TODO históricos continúan.
+No hay admisión comercial externa, live, impuestos automatizados o eliminación de datos.

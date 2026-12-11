@@ -123,7 +123,11 @@
     "test:subscriptions:permissions:browser": "node tests/browser/subscription-permissions.cjs",
     "test:account-sections:browser": "node tests/browser/account-sections.cjs",
     "test:subscriptions:stability": "node --test tests/subscription-stability.test.cjs tests/subscription-archive.test.cjs",
-    "test:subscriptions:stability:browser": "node tests/browser/subscription-stability.cjs"
+    "test:subscriptions:stability:browser": "node tests/browser/subscription-stability.cjs",
+    "build:billing:sandbox": "node scripts/prepare-stripe-sandbox.cjs",
+    "inspect:billing:sandbox": "node scripts/inspect-stripe-sandbox.cjs",
+    "test:billing:sandbox": "node --test tests/stripe-sandbox.test.cjs tests/subscription-stability.test.cjs",
+    "test:billing:sandbox:startup": "node --test tests/runtime/billing-startup.test.cjs"
   },
   "engines": {
     "node": ">=24.15.0 <25"
