@@ -123,3 +123,28 @@ La preparación posterior de actualización fiscal es independiente, en
 casos nuevos por Node22/24 con datos simulados y SDK interceptado; sin solicitudes
 autenticadas, modificación real de precios o cambio del inspector. Plan/operación
 propios, sin reutilizar la aprobación de primera lectura.
+
+## Actualización autorizada: evidencia del propietario sobre c826576
+
+Plan aprobado aa07eaacec9bfc8b5fc12597994c370758f021e9e028d64807c7830d4a09b130,
+operación89264103-723f-4bc7-8cca-b0b32cfbcdb1: tax-update-uncertain,
+other-parameters-changed, verified:false, writes:null, writeAttempted:true,
+priceMayHaveChanged:true y requiresReadOnlyRecovery:true. No es rollback ni
+ausencia de escritura. El journal y el resultado original no se corrigen.
+
+Workbench comunicado por el propietario: evento evt_1UlKPBJZxBh02PkhXOxjELZM,
+11 diciembre2026 03:21:56UTC; previous_attributes.tax_behavior unspecified,
+solicitud/estado posterior inclusive. Price/Product esperados, active:true,
+unit_amount9900, mxn, month/count1, per_unit/licensed, recurring y livemode:false.
+Coincidencia de parámetros principales, **no de todos los atributos expandidos**.
+Evidencia del propietario, no consulta autenticada de Codex. No consta aquí
+retirada de la clave de escritura; debe confirmarse antes de sustituirla por Read.
+
+Codex revisó el OR final del escritor: no distingue precio/producto/both y no
+almacena cuerpos posteriores; la causa sigue sin probar. Preparó otro ejecutor
+solo GET con evento, preimágenes exactas, testigo GET privado opcional y resultados
+independientes de catálogo/conciliación/portal/métodos. No altera el plan o journal.
+15/15 pruebas nuevas por Node22/24, SDK interceptado sin POST ni red real.
+El journal real está en Cloud Shell; no se fabricó uno ni un hash real de lectura
+en el checkout de Codex. Plan/consentimiento nuevos pendientes, sin repetir suites.
+Guía: [COMMERCIAL_STRIPE_TAX_RECONCILIATION.md](COMMERCIAL_STRIPE_TAX_RECONCILIATION.md).

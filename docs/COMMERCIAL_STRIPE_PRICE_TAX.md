@@ -5,6 +5,14 @@ Preparación local posterior a `ea29224c017dd8eca1548bd25c87fb3070e0beff`.
 El backend/cliente siguen cerrados; no modifica Firebase, Stripe Tax, reglas,
 IAM, admisiones, facturación global o datos de cuentas de Fullhouse.
 
+## Resultado posterior comunicado por el propietario
+
+Sobre c826576, la operación autorizada aa07eaac intentó el POST y terminó con
+other-parameters-changed, writes:null y recuperación requerida. Workbench mostró
+unspecified→inclusive y parámetros principales correctos según el propietario;
+no prueba la igualdad expandida. No repetir --run ni usar --verify para modificar
+el registro original: [nuevo diagnóstico solo lectura](COMMERCIAL_STRIPE_TAX_RECONCILIATION.md).
+
 ## Evidencia recibida y alcance
 
 El propietario ejecutó la primera inspección de configuración en Cloud Shell sobre

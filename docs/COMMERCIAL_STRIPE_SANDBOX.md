@@ -79,6 +79,12 @@ La clave temporal expiró según su informe. [Actualización condicional de
 tax_behavior preparada por separado](COMMERCIAL_STRIPE_PRICE_TAX.md), con plan
 y consentimiento nuevos; no relaja este inspector ni habilita Checkout.
 
+Actualización posterior autorizada por el propietario sobre c826576: POST fiscal
+intentado, resultado incierto por huellas; Workbench mostró inclusive y datos
+principales correctos, sin probar toda la expansión. [Diagnóstico de conciliación,
+Portal y métodos en una lectura](COMMERCIAL_STRIPE_TAX_RECONCILIATION.md) preparado
+por separado. Causa aún no atribuida; ningún POST adicional está autorizado.
+
 ### Comprobaciones necesarias en Dashboard y primera lectura
 
 1. Confirmar el **Account ID exacto del Sandbox** seleccionado. No dar por

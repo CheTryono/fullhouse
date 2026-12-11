@@ -1,3 +1,24 @@
+# Comercial · PR56: diagnóstico fiscal de solo lectura y evidencia incierta conservada
+
+- Propietario sobre c826576/aa07eaac/operación89264103: intento fiscal terminó
+  other-parameters-changed, writes:null y recuperación requerida. Workbench del
+  propietario mostró unspecified→inclusive y parámetros comerciales principales
+  previstos, evento evt_1UlKPBJZxBh02PkhXOxjELZM/11dic03:21:56UTC. No se declara
+  igualdad de atributos expandidos, causa concreta o rollback.
+- Ejecutor nuevo exclusivamente GET: compara precio/producto por separado, exige
+  hashes originales/evento para conciliación limitada y no confunde catálogo
+  válido con resultado conciliado. Verifica Portal y métodos independientemente;
+  respuesta403, datos faltantes o diferencias no previstas conservan bloqueo.
+- GET históricos privados opcionales deben reproducir API/expansión/huellas;
+  sin ellos la causa exacta histórica puede seguir desconocida. Regla solo para
+  raíz/MXN tax unspec→incl, con doble huella previa y Product íntegro, sin ignorar
+  metadata, otras monedas o timestamps. Informe separado, journal intacto.
+- Codex15/15 nuevas por Node22/24 y SDK interceptado seis GET/cero POST; sin red
+  autenticada, escrituras, nuevas claves, Firebase, IAM, despliegues o activaciones.
+  Nuevo plan debe generarse con journal real en Cloud Shell; no se fabrica aquí.
+  Escritor, inspector, contratos/locks y00014 histórico intactos; PR56 borrador,
+  pendientes comerciales/BUG05/seis TODO conservados. docs/COMMERCIAL_STRIPE_TAX_RECONCILIATION.md.
+
 # Comercial · PR56: tratamiento fiscal inclusivo Sandbox preparado, sin ejecutar
 
 - Evidencia del propietario sobre ea29224/plan17d882bc: cuenta/producto y precio

@@ -1,5 +1,16 @@
 ## PR55 · cierre documental y aceptación del propietario14/15
 
+## Conciliación fiscal · diagnóstico preparado
+
+`node --test tests/stripe-tax-diagnostic.test.cjs`: Codex15/15 por Node24.22.1 y
+Node22.23.5, sin fallos/omisiones/TODO. Solo simulaciones y SDK interceptado:
+seis GET, cero POST; anclas originales, regla limitada, precio/producto/both,
+logs incompletos, evento, casos negativos y resultados independientes Portal/PM.
+No se repiten las14 pruebas del escritor o suites generales. Resultado real del
+propietario sobre c826576 sigue incierto; no se convierte en prueba de Codex.
+[Guía/plan nuevo y límites](../docs/COMMERCIAL_STRIPE_TAX_RECONCILIATION.md).
+
+
 ## Precio Sandbox · operación fiscal preparada
 
 `node --test tests/stripe-price-tax.test.cjs`: Codex14/14 nuevas por Node24.22.1 y
