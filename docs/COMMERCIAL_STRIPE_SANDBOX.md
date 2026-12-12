@@ -1,5 +1,10 @@
 # Stripe Sandbox · preparación comercial v1
 
+> Referencia histórica de PR56. El candidato funcional posterior de PR57 está
+> implementado y se documenta en [COMMERCIAL_FINANCIAL_STAGING.md](COMMERCIAL_FINANCIAL_STAGING.md),
+> con [resultados y pendientes](COMMERCIAL_FINANCIAL_STAGING_RESULTS.md).
+> Las propuestas y el estado inicial que siguen no son una autorización vigente.
+
 Base: PR55 fusionada, `8ebec2cf045eb3424b7531cb9c9b99a3c36e435b`.
 Rama: `feat/commercial-stripe-sandbox-v1`. Preparación local más inspecciones de
 configuración reales comunicadas por el propietario sobre `94426d4`.

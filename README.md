@@ -30,6 +30,19 @@ La [siguiente integración en Staging](docs/COMMERCIAL_FINANCIAL_STAGING_PLAN.md
 requiere secretos/IAM, candidato y UI revisados, cuentas nuevas y autorizaciones
 independientes. No hay claves en Git, nueva admisión ni pagos en el cliente publicado.
 
+## Integración financiera de Staging · candidato aislado
+
+[PR57 / procedimiento](docs/COMMERCIAL_FINANCIAL_STAGING.md): Mi cuenta reutiliza
+el puerto real con Auth/App Check, consentimiento y comandos durables por UID;
+prepara billingV1/webhook, claves separadas, condiciones en borrador y recuperación
+cerrada. Defaults cerrados, sin nueva admisión o pago. Solo FIN-1/FIN-2 nuevas tras
+autorización; no conecta el Hosting habitual ni altera las cuentas históricas.
+[Resultados y límites](docs/COMMERCIAL_FINANCIAL_STAGING_RESULTS.md): pruebas
+locales/simuladas aprobadas; tres emuladores pendientes por descarga bloqueada.
+Demo local: `npm run build:financial-demo`, luego
+`node dist-financial-staging-demo/serve.cjs` y abrir `http://127.0.0.1:5173`.
+Solo a@example.test/b@example.test y contraseñas inventadas; no es Stripe real.
+
 ## Primera experiencia comercial en revisión
 
 Presentación y acceso en español; bienvenida central tras registro nuevo y guía

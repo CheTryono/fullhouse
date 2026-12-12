@@ -1,3 +1,31 @@
+# Comercial · PR57: candidato financiero de Staging aislado
+
+- Recuperado/publicado checkpoint a275ab9 desde main d8ff752, sin descartar cambios.
+  Tres credenciales separadas, runtime/SDK webhook sin creación de sesiones o
+  clientes; planes reproducibles, fuente/commit/lock/identidades/versiones fijadas,
+  gcloud por función y recuperación sin secretos. Consentimientos independientes,
+  inspección estricta y CAS/recibos administrativos, sin IAM o deploy automáticos.
+- Mi cuenta usa el puerto financiero real solo en el candidato: consulta separada
+  del almacén, comandos durables y mismo ID después de respuesta perdida/recarga,
+  términos versionados, Checkout/Portal y permisos confirmados por servidor.
+  Sin IndexedDB no inicia un comando; conserva consulta/exportación y no inventa
+  confirmaciones. Enlaces legales visibles también en Premium; transición Auth
+  sobre la misma instancia de User corregida, sin exigir montaje del Planner.
+- Cinco páginas comerciales en borrador, HTML escapado y aprobación de textos y
+  responsable exigida en servidor antes de Checkout. Dos cuentas nuevas FIN-1/FIN-2,
+  plan/apertura de datos separados con base00014 y allowlist efectiva, sin resets.
+- Node24 focal53/53 y Node22 focal/Framework57/57 previos conservados; módulo
+  final16/16 en ambos (hay solapamiento), checks aprobados y general final
+  1076/1082,0 fallos,6 TODO. Se corrigieron dos fixtures detectadas por la general,
+  conservando los hashes/validadores fiscales y las identidades históricas reales.
+  Chromium1440/390 y escenario Auth sin Planner aprobados con servicios simulados;
+  no son pruebas de Windows, móviles físicos o aceptación Stripe/Firebase real.
+- Emuladores nuevos: tres casos preparados, pendientes por descarga Firestore403.
+  Sin eludir red, operaciones reales, claves, recursos/IAM, admisiones, pagos,
+  despliegues o merge. Defaults y backend observado00014-vog cerrados, sin tocar
+  dependencias/locks. Legal/fiscal, soporte, tooling/tar, UX, BUG05 y seis TODO
+  permanecen pendientes. docs/COMMERCIAL_FINANCIAL_STAGING.md.
+
 # Comercial · PR56: inspección Sandbox cerrada y siguiente integración propuesta
 
 - Propietario sobre94426d4/plan807f2f37: dos diagnósticos autenticados solo GET;
