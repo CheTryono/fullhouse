@@ -6,14 +6,14 @@ import {startPlannerWorkspace} from '../remote-client/planner-workspace';
 import {subscriptionAccess,type SubscriptionAccess} from './subscription-access';
 import {photoRecoveryPanel} from './subscription-photo-recovery';
 import {digest,RemoteSession} from '../remote-client/session';
-import {subscriptionDemoScope} from '../remote-client/environment';
+import {subscriptionDemoScope,financialDemoScope} from '../remote-client/environment';
 import {DurableWorkStore} from '../remote-client/durable-store';
 import {subscriptionStartup} from './subscription-startup';
 import {financialAccess} from './subscription-financial';
 import {financialCommands} from './subscription-commands';
 import {subscriptionPanel} from './subscription-panel';
 if(location.hostname!=='127.0.0.1'||(window as any).FULLHOUSE_BILLING_DEMO!==true)throw Error('Solo demostración local.');
-const $=(id:string)=>document.getElementById(id)!,project='demo-fullhouse-remote',scope=subscriptionDemoScope(location.origin);
+const $=(id:string)=>document.getElementById(id)!,project='demo-fullhouse-remote',scope=(window as any).FULLHOUSE_FINANCIAL_DEMO===true?financialDemoScope(location.origin):subscriptionDemoScope(location.origin);
 let user:any=null,token='',generation=0,panel:ReturnType<typeof subscriptionPanel>|null=null;const observers=new Set<(u:any)=>void>(),views=new WeakMap<RemoteSession,{access:SubscriptionAccess;api:any}>();let stopAccount=()=>{},stopSession=()=>{};
 async function request(kind:string,data:any={},sessionToken=token){const controller=new AbortController(),timer=setTimeout(()=>controller.abort(),10000);try{const response=await fetch('/api',{method:'POST',signal:controller.signal,headers:{'content-type':'application/json','x-fullhouse-demo':sessionToken},body:JSON.stringify({kind,...data})}),value=await response.json();if(value?.error)throw Object.assign(Error(value.error.message),{code:value.error.code,area:value.error.area});return value;}catch(e){if(controller.signal.aborted)throw Object.assign(Error('El servidor local tardó demasiado. Conserva el trabajo; si se envió un guardado, su recibo debe inspeccionarse.'),{code:'deadline-exceeded',area:kind==='workspace'?'storage':'billing'});throw e;}finally{clearTimeout(timer);}}
 const publish=()=>{for(const fn of observers)fn(user);};

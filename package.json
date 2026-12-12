@@ -138,7 +138,7 @@
     "test:financial-staging": "node --test tests/financial-staging.test.cjs tests/stripe-sandbox.test.cjs",
     "test:financial-staging:startup": "node --test tests/runtime/financial-startup.test.cjs",
     "test:financial-staging:emulator": "node scripts/test-storage-trial-emulators.cjs --financial",
-    "test:financial-staging:browser": "node tests/browser/financial-staging.cjs",
+    "test:financial-staging:browser": "node tests/browser/financial-staging.cjs && node tests/browser/financial-auth-state.cjs",
     "build:financial-demo": "node scripts/build-financial-demo.cjs"
   },
   "engines": {

@@ -28,5 +28,24 @@
   "noStorageOrDeleteOrAuthWrite": true,
   "noOwnerEditorTokenCreatorOrServiceAccountKeys": true,
   "firestoreIAMDoesNotRestrictCollections": true,
-  "clientRulesRemainDenyAllForFinancialDocuments": true
+  "clientRulesRemainDenyAllForFinancialDocuments": true,
+  "runtimeFirestoreRoleId": "fullhouseBillingStateV1",
+  "runtimeFirestoreRole": {
+    "title": "Fullhouse billing state writer v1",
+    "stage": "BETA",
+    "includedPermissions": [
+      "datastore.databases.get",
+      "datastore.entities.get",
+      "datastore.entities.create",
+      "datastore.entities.update"
+    ]
+  },
+  "userAuthRoleId": "fullhouseBillingAuthReadV1",
+  "userAuthRole": {
+    "title": "Fullhouse billing revoked-session read v1",
+    "stage": "BETA",
+    "includedPermissions": [
+      "firebaseauth.users.get"
+    ]
+  }
 }

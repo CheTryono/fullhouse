@@ -35,3 +35,8 @@ export function subscriptionDemoScope(origin:string):Scope {
  if(!/^http:\/\/127\.0\.0\.1:\d+$/.test(origin))throw Error('La demostración de pagos solo admite loopback.');
  const scope=Object.freeze({project:DEMO_PROJECT,database:'fullhouse-lab-billing-v1',prefix:'fullhouse-billing-demo:v1:',preferencePrefix:'fullhouse-billing-demo-pref:v1:'});known.add(scope);return scope;
 }
+// New financial demo never adopts PR55's pending journals on the same loopback port.
+export function financialDemoScope(origin:string):Scope {
+ if(!/^http:\/\/127\.0\.0\.1:\d+$/.test(origin))throw Error('La demostración financiera solo admite loopback.');
+ const scope=Object.freeze({project:DEMO_PROJECT,database:'fullhouse-lab-financial-demo-v1',prefix:'fullhouse-financial-demo:v1:',preferencePrefix:'fullhouse-financial-demo-pref:v1:'});known.add(scope);return scope;
+}

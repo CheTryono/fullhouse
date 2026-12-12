@@ -31,7 +31,7 @@ async function act(action,r,{env=process.env,node=process.versions.node,execute=
   if(['open-management','open-checkout'].includes(action)){for(const n of ['billingV1','billingWebhookV1'])if(!(await inspect(token,r,n)).verified)throw Error('No abrir endpoints no verificados.');if(r.plan.variant!=='trial')throw Error('Variante cerrada.');}
   if(action==='open-checkout')require('../billing/legal.cjs').approval(r.plan.settings.legal);
   if(action==='initialize')await checkUsers(token,r.privateConfig);
-  const result=await C.transition(ports.db,r.privateConfig,command),after=await C.inspect(ports.db,r.privateConfig);if(after.protectedHash!==before.protectedHash)throw Error('Cuentas protegidas cambiaron durante la operación.');return{...result,protectedUnchanged:true};
+  const result=await C.transition(ports.db,r.privateConfig,command),after=await C.inspect(ports.db,r.privateConfig);if(after.protectedHash!==before.protectedHash)throw Error('Cuentas protegidas cambiaron durante la operación.');const matchesReceipt=after.stateHash===result.stateHash;return{...result,status:matchesReceipt?result.status:'financial-receipt-recovered-current-state-differs',verified:matchesReceipt,currentStateHash:after.stateHash,currentEnabled:after.state[0]?.enabled??false,currentCheckoutEnabled:after.state[0]?.checkoutEnabled??false,currentManagementEnabled:after.state[0]?.managementEnabled??false,currentWebhookEnabled:after.state[0]?.webhookEnabled??false,protectedUnchanged:true};
  }catch{throw Error('STOPPED: operación no confirmada; puede existir un deploy/recibo. Conservar plan/ID y consultar antes de reintentar. Sin rollback, borrado o cambios IAM automáticos.');}finally{await ports.close();}
 }
 module.exports={ACTIONS,gate,act,users};
