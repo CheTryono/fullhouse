@@ -37,3 +37,5 @@ dist-onboarding*/
 dist-subscriptions*/
 billing/*.local.json
 dist-stripe-sandbox/
+
+dist-financial-staging*/

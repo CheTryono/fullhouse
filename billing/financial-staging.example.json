@@ -1,0 +1,18 @@
+{
+  "version": 1,
+  "trialId": "GENERAR_UUID_V4",
+  "createdAtMs": 0,
+  "expiresAtMs": 0,
+  "stripeAccountId": "acct_1Ukyj3JZxBh02Pkh",
+  "testUIDs": ["UID_FIN_1_NUEVA", "UID_FIN_2_NUEVA"],
+  "protectedUIDs": ["UID_A", "UID_B", "UID_C", "UID_D", "UID_MAIL_1"],
+  "secretVersions": {
+    "FULLHOUSE_STRIPE_SANDBOX_USER_KEY": "1",
+    "FULLHOUSE_STRIPE_SANDBOX_RECONCILE_KEY": "1",
+    "FULLHOUSE_STRIPE_SANDBOX_WEBHOOK": "1"
+  },
+  "legal": {
+    "approved": false,
+    "details": {}
+  }
+}

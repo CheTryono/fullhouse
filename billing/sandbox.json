@@ -7,12 +7,13 @@
   "webhookFunction": "billingWebhookV1",
   "userServiceAccount": "fullhouse-billing-user@fullhouse-staging.iam.gserviceaccount.com",
   "webhookServiceAccount": "fullhouse-billing-webhook@fullhouse-staging.iam.gserviceaccount.com",
-  "stripeSecretName": "FULLHOUSE_STRIPE_SANDBOX_KEY",
   "webhookSecretName": "FULLHOUSE_STRIPE_SANDBOX_WEBHOOK",
   "testUIDs": [],
   "minInstances": 0,
   "maxInstances": 1,
   "concurrency": 1,
   "memory": "512MiB",
-  "timeoutSeconds": 120
+  "timeoutSeconds": 120,
+  "userSecretName": "FULLHOUSE_STRIPE_SANDBOX_USER_KEY",
+  "reconcileSecretName": "FULLHOUSE_STRIPE_SANDBOX_RECONCILE_KEY"
 }

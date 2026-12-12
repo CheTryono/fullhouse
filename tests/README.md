@@ -1,3 +1,33 @@
+## PR57 · candidato financiero de Staging
+
+Codex: Node24 focal53/53; Node22 focal más cuatro arranques Framework57/57,
+solo loopback. Tras dos guardas adicionales, módulo final16/16 en ambos (14 casos
+solapados con los anteriores). La general final ejecutó1082 casos:1076 aprobados,
+0 fallos,6 TODO.
+Chromium1440/390 aprobó Mi cuenta/consentimiento/pago simulado/Portal, pérdida de
+respuesta y recarga con el mismo ID, cinco paletas y conservación de fullhouse-v01.
+Escenario adicional Auth: mismo objeto verifica correo, sin Planner, backend de
+error simulado y logout aislado. No son Firebase/Stripe autenticados o Windows.
+
+Tres emuladores pendientes: descarga Firestore1.22.0 bloqueada HTTP403 antes de
+correr los casos; no se elude ni se usa el proyecto real. Cloud Shell, Node24.22.1:
+`npm run test:financial-staging:emulator`. No atribuir esta suite al propietario
+hasta recibir resultados. [Resultados completos](../docs/COMMERCIAL_FINANCIAL_STAGING_RESULTS.md).
+
+```sh
+npm run test:financial-staging
+# Node22.23.5 con dependencias raíz ya instaladas en Node24:
+npm run test:financial-staging:startup
+# Chromium de escritorio, servicios simulados:
+npm run test:financial-staging:browser
+```
+
+El test lifecycle ahora distingue base00012 e identidad histórica00010. La fixture
+fiscal positiva usa un ancla sintética solo en memoria y verifica que producción
+rechace un plan regenerado con fuentes nuevas; aa07 y los registros del propietario
+permanecen intactos. No se eliminaron o relajaron pruebas para aprobar la general.
+No repetir auditorías históricas o inspecciones autenticadas para este candidato.
+
 ## PR56 · cierre de inspección real, evidencia del propietario
 
 Sobre94426d411f752d19af98aec81cc08a9a01c1b0b9, el propietario ejecutó dos
