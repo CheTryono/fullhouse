@@ -146,6 +146,10 @@ lee servicios reales. No pedir secretos por chat ni reutilizar las claves expira
    nvm use 24.22.1
    npm ci --ignore-scripts
    npm ci --prefix billing --ignore-scripts
+   nvm install 22.23.5
+   nvm use 22.23.5
+   npm ci --prefix remote --ignore-scripts --engine-strict
+   nvm use 24.22.1
    npm run check:billing
    npm run check:remote-client
    npm run test:financial-staging:emulator
@@ -182,9 +186,7 @@ lee servicios reales. No pedir secretos por chat ni reutilizar las claves expira
 3. Con dependencias ya instaladas y los identificadores definidos, generar planes:
 
    ```sh
-   nvm install 22.23.5
    nvm use 22.23.5
-   npm ci --prefix remote --ignore-scripts --engine-strict
    npm run plan:financial-staging
    node scripts/financial-staging-ops.cjs --plan --closed
    npm run plan:financial-data
