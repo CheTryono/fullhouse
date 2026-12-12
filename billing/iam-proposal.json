@@ -12,8 +12,13 @@
     "datastore.entities.update"
   ],
   "additionalUserRuntimePermission": "firebaseauth.users.get",
-  "userRuntimeSecretAccessOnly": ["FULLHOUSE_STRIPE_SANDBOX_KEY"],
-  "webhookRuntimeSecretAccessOnly": ["FULLHOUSE_STRIPE_SANDBOX_KEY", "FULLHOUSE_STRIPE_SANDBOX_WEBHOOK"],
+  "userRuntimeSecretAccessOnly": [
+    "FULLHOUSE_STRIPE_SANDBOX_USER_KEY"
+  ],
+  "webhookRuntimeSecretAccessOnly": [
+    "FULLHOUSE_STRIPE_SANDBOX_RECONCILE_KEY",
+    "FULLHOUSE_STRIPE_SANDBOX_WEBHOOK"
+  ],
   "secretRole": "roles/secretmanager.secretAccessor",
   "secretBindingScope": "each individual secret; never project-wide",
   "operatorActAsOnly": [
