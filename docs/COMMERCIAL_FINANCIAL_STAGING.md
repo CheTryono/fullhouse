@@ -425,6 +425,12 @@ La custodia, expiración natural y obligaciones comerciales no se aceptan por in
    variante, release cerrada y `FULLHOUSE_AUTHORIZE_SECRET_MOUNTS=none`.
    La variante no monta secretos; inspeccionar ambos endpoints con `--closed`.
    No usar el hash ad46 de remoteV1 como artefacto financiero.
+Para la inspección cerrada7/7 se conserva el binding de transporte existente;
+retirarlo después requiere aprobación propia y hará responder403. No presentar
+ese estado posterior como la misma verificación7/7. No hay handoff automático
+de billingControl/sandbox a otra pareja/ensayo: conservar registros y revisar un
+nuevo alcance, sin borrar o reiniciar el control para repetir.
+
 5. Restaurar Hosting habitual por `firebase.staging.json` con autorización propia,
    comparar HTML y ausencia del candidato. Retirar solo IAM temporal aprobado.
    Revocar claves de ensayo y deshabilitar sus versiones tras conciliar; no destruir

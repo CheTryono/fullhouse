@@ -13,7 +13,7 @@ Premium: `a5b2104`; scopes/recibos: `1830317`; último ajuste de metadata Auth: 
 | `npm run check` | TypeScript y app.js sincronizados, sin escribir ni cambiar app.tsx/app.js |
 | `npm run check:billing`, `npm run check:remote-client` | TypeScript comercial/cliente remoto y sintaxis aprobados; comprobación posterior del cambio de estado Auth incluida |
 | Regresión general Node24.22.1, `npm test` |1082 casos:1076 aprobados,0 fallos,6 TODO históricos. No se declara BUG05 público resuelto |
-| Chromium Linux,1440×960 y390×844 | Acceso normal al Planner/Mi cuenta, consentimiento, pérdida de respuesta y recarga con el mismo comando/ID, Free hasta confirmación del servidor simulado, Premium, Portal/cancelación y conservación del período pagado; enlaces legales tras contratar, cinco paletas comprobadas en el panel, salida y fullhouse-v01 conservado. Cero errores JS o solicitudes externas en esos recorridos |
+| Chromium Linux,1440×960 y390×844 | Acceso normal al Planner/Mi cuenta, consentimiento, pérdida de respuesta y recarga con el mismo comando/ID, Free hasta confirmación del servidor simulado, Premium, Portal/cancelación y conservación del período pagado; enlaces legales tras contratar, visibilidad del panel con cinco valores de tema, salida y fullhouse-v01 conservado. Cero errores JS o solicitudes externas en esos recorridos |
 | Chromium, estado Auth aislado | Misma instancia de User pasa de no verificada a verificada: panel financiero aparece aun sin Planner y con respuesta remota de error simulada. Logout limpia el ámbito visible; cero solicitudes externas |
 | Preparación offline | Variantes trial/cerrada y cliente generados con UID/siteKey **sintéticos** y configuración Web pública oficial. Fuente/locks vinculados, recuperación sin secretos, scope de datos FIN-1/FIN-2 y base00014. Es muestra local, no un plan aprobado de recursos reales |
 | Emuladores Auth/Firestore/Storage | **Pendientes**: descarga de Firestore1.22.0 bloqueada por CONNECT HTTP403; los tres casos no llegaron a ejecutarse. Sin fallback al proyecto real ni elusión de red |
@@ -25,7 +25,8 @@ catálogo añadida. No se repitieron auditorías de infraestructura ni inspeccio
 reales de PR35/37/39/41/45/47/49/50/51/54/56.
 
 El ensayo Chromium usa servidor en memoria y SDK Stripe para firmas sintéticas,
-no Checkout/Customer Portal alojados por Stripe. La comprobación de estado Auth
+no Checkout/Customer Portal alojados por Stripe. La comprobación de paletas es de visibilidad, no una revisión exhaustiva de
+contraste o aceptación visual del propietario. La comprobación de estado Auth
 usa un puerto Auth y fetch interceptados: no acredita Fraud Defense o Firebase
 Auth reales en estos endpoints. Windows/Chrome, Firefox, WebKit y móviles físicos
 no se han probado para PR57;390px es emulación de tamaño, no rendimiento móvil.
