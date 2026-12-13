@@ -4,6 +4,28 @@ Base main `d8ff752784472fabc9b37de471aaceb93b83cfdb`, PR56 fusionada verificada.
 Checkpoint de recuperación publicado: `a275ab9`; corrección de enlaces legales
 Premium: `a5b2104`; scopes/recibos: `1830317`; último ajuste de metadata Auth: `4f22849`. Rama `feat/commercial-financial-staging-v1`, PR57 en borrador.
 
+## Aceptación refinada del propietario sobre19c43a3
+
+Cloud Shell sobre19c43a3018cea427161d21796bd846a549e94ca6, rama actualizada
+por fast-forward y Node24.22.1: check:billing y check:remote-client aprobados;
+Auth, Firestore1.22.0 y Storage1.1.3, solo demo-fullhouse-remote. Suite
+financial-staging:emulator **3/3**, cero fallos/omisiones, salida0,
+12337.355286ms y cierre correcto. Ejecución comunicada por el propietario,
+no una nueva ejecución de Codex.
+
+Aceptación personal de la versión refinada: **12/12**. Incluye modal,
+consentimiento/retorno de documentos, Checkout sin pago, sesión restaurada,
+Premium, cancelación/reactivación simulada, cinco documentos, aislamiento y
+paletas. El contenido y diseño de los cinco documentos fueron aceptados
+favorablemente; siguen siendo provisionales, sin aprobación jurídica definitiva.
+
+Se registran aparte las observaciones de refresco que interrumpe la oferta,
+consentimiento/botón, presentación del modal, destello durante restauración y
+mensajes de membresía/reactivación. La aceptación funcional no las da por resueltas
+ni acredita servicios integrados reales. La nueva revisión es solo cliente:
+backend y contrato emulado conservan la aceptación3/3 sobre19c43a3; los planes
+deberán regenerarse por cambios de fuente/commit, sin heredar autorizaciones.
+
 ## Aceptación del propietario sobre11b8b7a, previa al refinamiento
 
 Cloud Shell confirmó rama/commit, Node24.22.1/npm11.19.1 y

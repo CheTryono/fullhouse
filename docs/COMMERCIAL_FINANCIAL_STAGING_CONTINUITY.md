@@ -1,3 +1,19 @@
+## Fluidez y presentación: checkpoint provisional
+
+Continuación desde19c43a3. Propietario: emuladores finales3/3 sobre19c43a3,
+12337.355286ms/Node24,12/12 demo y aceptación favorable de documentos, con
+observaciones de UX separadas. Backend/contrato/documentos sin editar.
+
+Nuevo cliente: foco sin invalidación incondicional, oferta/modal independiente de
+la autorización vigente de envío, consentimiento conservado si no cambian textos,
+precio o cuenta; revisión comercial con beneficios y estado Membresía activa.
+Arranque HTML inicial y validación de sesión con recuperación explícita, sin nuevos
+recursos públicos del servidor o cambios de persistencia Firebase.
+
+Node24:12/12 focales iniciales y checks aprobados. **Pendiente**: Chromium de
+fluidez, estados de arranque, capturas/ZIP y cierre documental. Checkpoint de
+trabajo, no listo para despliegue. Sin operaciones reales ni nuevos permisos.
+
 # Continuidad · PR57, refinamiento comercial
 
 Rama `feat/commercial-financial-staging-v1`; PR57 abierta y en borrador.
