@@ -20,7 +20,7 @@ function evaluate(snapshot,old,s,ms){
  if(candidates.length>1)fail('failed-precondition','Hay varias suscripciones; requiere revisión antes de cambiar beneficios.');
  const sub=candidates[0]||snapshot.subscriptions[0],issues=snapshot.reviewIssues||[];
  const base={state:'free',subscriptionId:sub?.id||null,subscriptionStatus:sub?.status||null,paidFromMs:old.paidFromMs||0,paidUntilMs:old.paidUntilMs||0,invoiceId:old.invoiceId||null,cancelAtPeriodEnd:false,observedAtMs:ms,reason:null,benefitsAllowed:false,reviewRequired:issues.length>0,reviewIssues:issues,renewalResolutionRequired:old.renewalResolutionRequired===true};
- if(!sub)return old.subscriptionId&&old.invoiceId&&old.paidUntilMs>ms?{...base,state:'attention',reviewRequired:true,benefitsAllowed:old.benefitsAllowed!==false&&!['disputed','refunded','ended','expired'].includes(old.state),reason:'No se pudo acreditar de nuevo la suscripción conocida. Requiere revisión y no amplía el período.'}:base;
+ if(!sub)return old.subscriptionId?{...base,subscriptionId:old.subscriptionId,subscriptionStatus:old.subscriptionStatus||null,state:'attention',reviewRequired:true,benefitsAllowed:!!old.invoiceId&&old.paidUntilMs>ms&&old.benefitsAllowed!==false&&!['disputed','refunded','ended','expired'].includes(old.state),reason:'No se pudo acreditar de nuevo la suscripción conocida. Requiere revisión y no amplía el período.'}:base;
  if(!id(sub.id,'sub')||sub.customerId!==old.customerId||sub.livemode!==false)fail('data-loss','Suscripción de otra cuenta o modo.');
  if(sub.status==='canceled'||sub.status==='incomplete_expired')return{...base,state:sub.status==='canceled'?'ended':'expired',paidUntilMs:Math.min(base.paidUntilMs,sub.endedAtMs||ms)};
  priceCheck(sub.price,s);

@@ -64,9 +64,42 @@ Defaults de `billing/settings.json`, `billing/sandbox.json`, beta y cliente
 habitual cerrados; no se importa el puerto financiero en Hosting habitual.
 La variante de ensayo es otra compilación revisada, no un cambio a esos defaults.
 
+## Revisión de contratación y actualización del plan
+
+Mi cuenta no pide aceptar por adelantado. Obtener Premium (o Continuar contratación)
+abre una revisión nativa de Fullhouse con precio99MXN/mes inclusivo, beneficios,
+renovación, gestión y documentos. La casilla empieza vacía; abrir/cerrar, marcarla
+o consultar los textos no crea Customer, sesión Checkout o comando financiero.
+Solo Continuar al pago prepara el comando durable y realiza la petición.
+Privacidad está disponible separadamente del consentimiento contractual.
+
+Una consulta antigua nunca habilita pagos: se conserva el último plan visible,
+se indica actualización y se comprueba al volver al foco/visibilidad, cada30s
+mientras la pestaña es visible y ante invalidaciones del mismo UID/proyecto.
+Las peticiones se deduplican, con separación mínima5s en el ciclo automático y
+backoff60s ante error. Una respuesta anterior a una invalidación no reemplaza la
+última vista ni autoriza acciones. Otras cuentas no comparten el canal. No son
+sincronización en tiempo real ni garantía de propagación instantánea.
+
+El servidor diferencia Free inicial, Checkout abierto, suscripción pendiente,
+pagada/cancelación programada y suscripción terminada con historial. Un Customer
+por sí solo no muestra Administrar suscripción. Un Checkout abierto se recupera,
+no se duplica; una suscripción sin resolver abre gestión y evita otra contratación.
+El historial financiero sigue disponible al terminar cuando está acreditado.
+Los permisos de foto siguen dependiendo del almacén, nunca de esta caché.
+
+Reactivar renovación **abre el Portal existente**, sin un nuevo método monetario
+ni permisos Stripe adicionales. Solo se ofrece para un período pagado vigente
+con cancelación programada y sin bloqueos de revisión. La interfaz no declara
+reactivación hasta recibir el estado del servidor. El simulador conserva la misma
+suscripción, factura y fechas. La capacidad efectiva del Portal Sandbox requiere
+la futura aceptación; si no ofrece reactivación, detener ese paso y comunicarlo,
+sin cambiar configuración ni simular éxito.
+
 ## Condiciones y páginas
 
 Se generan `/terms/`, `/privacy/`, `/subscriptions/`, `/refunds/` y `/support/`.
+Versión sandbox-terms-v2, fecha12dic2026, índice navegable y secciones numeradas.
 Textos revisables en español en `commercial/legal-content.cjs`; HTML escapado,
 sin JavaScript o recursos externos propios. Son **borradores**, no certificación
 normativa ni condiciones comerciales definitivas.
@@ -84,6 +117,14 @@ período pagado; una terminación inmediata/legal se tramita por separado. Reemb
 parcial conserva servicio; total vigente obliga a resolver próximas renovaciones
 sin borrar avances. El servidor exige el hash de la política **y del conjunto de
 textos/datos legales**; borrador, consentimiento ausente o versión distinta bloquean.
+
+La nueva versión cambia la huella legal y los bytes del candidato. **Regenerar
+artefactos y planes** después del commit final, revisar sus hashes completos y
+obtener autorizaciones nuevas. Los planes/aceptaciones de11b8b7a quedan como
+historia, sin autorizar esta versión. Un intento pendiente conserva ID, base legal
+y contenido originales: si no coinciden con las condiciones nuevas, se bloquea
+su sustitución y requiere exportación/revisión explícita; no se reescribe.
+La base cerrada histórica ad46/00014-vog y sus locks no se recalculan.
 
 Publicar y revisar las páginas aprobadas antes de Checkout y configurar en Stripe
 sus URLs reales. Este código no modifica el perfil, precio, Portal o métodos ya
@@ -396,11 +437,12 @@ No falsear esos controles mientras remoteV1 está cerrado.
 | Hacer | Observar y comunicar, sin contenido privado |
 | --- | --- |
 | Acceder FIN-1/FIN-2 desde la interfaz habitual | Free inicial y espacios independientes; ninguna cuenta histórica abierta |
-| FIN-1 lee condiciones, marca consentimiento y abre Checkout |99MXN/mes, tarjeta **de prueba** y renovación clara; abrir/volver/cancelar Checkout no otorga Premium |
+| FIN-1 abre Obtener Premium, revisa el modal, consulta documentos >30s, vuelve y acepta Continuar al pago |99MXN/mes, tarjeta **de prueba** y renovación clara; abrir/volver/cancelar Checkout no otorga Premium |
 | Pago de prueba aprobado aparte; esperar webhook firmado | Mi cuenta confirma Premium por servidor; evento/recibo/derecho vinculados, sin aceptar el redirect como prueba |
 | Repetir el mismo evento y recuperar una respuesta perdida | Mismo ID de operación, sin segunda suscripción; ante incertidumbre usar la acción original o exportar su comando durable, nunca otro ID para eludirla |
 | Guardar foto nueva en FIN-1; intentar en FIN-2 | Guardado confirmado/lectura privada y Free rechazado sin perder el original; las cuentas permanecen aisladas |
 | Customer Portal de FIN-1: cancelar renovación | Premium permanece durante el período pagado. Gestión disponible si se pausan datos; no acceso a Customer de FIN-2 |
+| Portal: intentar reactivar antes del fin pagado, con autorización propia | Misma suscripción/fechas, sin cobro duplicado; opción real pendiente de comprobar. Si no existe, detener; no cambiar Portal |
 | Consultar recibos/avisos y buzón controlado | Separar configuración, evento y entrega efectiva; no afirmar expiración o recepción de avisos no observados |
 | Cerrar y recuperar | Informe de controles/operaciones y snapshots protegidos; datos, reservas, uso y recibos conservados |
 
@@ -463,7 +505,8 @@ siguen fuera del alcance. Resultados exactos: [informe](COMMERCIAL_FINANCIAL_STA
 
 ## Demostración local sin servicios reales
 
-Node24 para instalar/construir; Node22 o24 para ejecutar:
+Node24 para instalar/construir; Node22 o24 para ejecutar. El destino debe ser una
+carpeta nueva; si ya existe, preservarla y elegir otra ruta:
 
 ```sh
 npm run build:financial-demo
@@ -471,8 +514,9 @@ node dist-financial-staging-demo/serve.cjs
 ```
 
 Abrir `http://127.0.0.1:5173`, entrar con a@example.test y una contraseña
-inventada; b@example.test es la otra cuenta ficticia. No hay registro real ni
-envíos de correo. Mi cuenta permite aceptar condiciones sintéticas y confirmar
+inventada; la verificación ficticia es automática y no hace falta registrarse.
+b@example.test es la otra cuenta ficticia. No hay registro real ni
+envíos de correo. Mi cuenta abre la revisión de condiciones sintéticas y permite confirmar
 o rechazar el pago en la ventana local. Las páginas y la firma son simuladas,
 no Checkout alojado ni aceptación de Stripe Sandbox. El servidor guarda en RAM;
 detenerlo pierde su lado remoto simulado. Exportar pendientes antes de detenerlo.
@@ -480,3 +524,35 @@ La nueva base local financiera es distinta de PR55 y nunca adopta sus candidatos
 o preferencias; las copias anteriores se conservan, sin importar o borrar nada.
 El lanzador Windows existente se incluye, pero esta entrega solo se probó en
 Chromium Linux. No ejecutar el ZIP retirado594dad0 ni añadir excepciones antivirus.
+
+La sesión ficticia de PR57 se recuerda solo en sessionStorage de esa pestaña y
+se valida otra vez contra el servidor local al recargar. No guarda contraseñas
+ni tokens Firebase/Stripe y no adopta sesiones de PR55. Otro inicio de sesión no
+sustituye la cuenta de la primera pestaña. Logout revoca esa capacidad; cerrar la
+pestaña o reiniciar el servidor puede exigir acceder de nuevo, sin borrar IndexedDB.
+Una pestaña duplicada por el navegador puede heredar su sessionStorage: no se
+presenta como una frontera entre perfiles. Usa pestaña nueva/perfil independiente
+para comprobar aislamiento. La persistencia real de Firebase no cambia.
+
+### Aceptación local del refinamiento (sin servicios ni dinero)
+
+1. Abrir el demo nuevo en127.0.0.1:5173; acceso ficticio A, Mi cuenta. Verificar que
+   no hay casilla anticipada. Abrir/cancelar la revisión: ninguna contratación.
+2. Reabrir, leer cada documento (índice/secciones/contactos pendientes). Permanecer
+   más de30s y regresar. Esperar actualización automática; desmarcar/marcar y
+   comprobar Continuar al pago habilitado solo con condiciones válidas.
+3. Continuar y volver sin pagar: Gratis, Continuar contratación, sin Administrar
+   suscripción falso. Recargar la misma pestaña, sin nuevo login; recuperar el
+   mismo Checkout. Si hay una respuesta incierta, recuperar/exportar el comando,
+   nunca fabricar otro ID.
+4. Confirmar pago ficticio; regresar/esperar Premium. Cancelar en Portal, conservar
+   fecha y Premium; Reactivar renovación, leer y confirmar. Comprobar que vuelve
+   la renovación de la misma suscripción, no un nuevo período ni pago.
+5. Abrir B desde otra pestaña nueva: Gratis independiente. Recargar A y conservar
+   Premium. Documentos disponibles en ambas. Probar cinco paletas y390px.
+6. Cerrar sesión y recargar: no restaurar acceso. Si se reinició el servidor,
+   explicar la sesión perdida y conservar/exportar candidatos, sin limpiar el sitio.
+
+Comunicar paso/resultado y navegador, sin contraseñas, tokens, UID, enlaces de pago
+o respaldos. Son resultados del demo; FIN-1/FIN-2 y Stripe requieren la ventana
+independientemente autorizada de los bloques A/B/C, no este recorrido local.

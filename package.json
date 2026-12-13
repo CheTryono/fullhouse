@@ -135,10 +135,10 @@
     "plan:financial-staging": "node scripts/financial-staging-ops.cjs --plan",
     "build:financial-staging": "node scripts/build-financial-staging-page.cjs",
     "plan:financial-data": "node scripts/financial-data-release.cjs --plan",
-    "test:financial-staging": "node --test tests/financial-staging.test.cjs tests/stripe-sandbox.test.cjs",
+    "test:financial-staging": "node --test tests/financial-staging.test.cjs tests/stripe-sandbox.test.cjs tests/financial-experience.test.cjs",
     "test:financial-staging:startup": "node --test tests/runtime/financial-startup.test.cjs",
     "test:financial-staging:emulator": "node scripts/test-storage-trial-emulators.cjs --financial",
-    "test:financial-staging:browser": "node tests/browser/financial-staging.cjs && node tests/browser/financial-auth-state.cjs",
+    "test:financial-staging:browser": "node tests/browser/financial-staging.cjs && node tests/browser/financial-auth-state.cjs && node tests/browser/financial-refresh.cjs",
     "build:financial-demo": "node scripts/build-financial-demo.cjs"
   },
   "engines": {

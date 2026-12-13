@@ -1,3 +1,15 @@
+## Segundo checkpoint: documentos y contrato de presentación
+
+Primer refinamiento publicado75c16ca. Documentos ampliados sandbox-terms-v2:
+secciones/índice/ejemplos/campos pendientes, hash nuevo y bloqueo legal intacto.
+Regresiones nuevas7/7; focales Node24 62/62 y Node22 66/66 con4 Framework,
+general Node24 1083 aprobados/0 fallos/6 TODO (1089). El demo comparte consultas
+financieras y de presentación de permisos para reducir duplicaciones; Chromium
+completo aún en curso. Caso aislado del candidato pasó refresco periódico/foco,
+canal mismo UID y backoff con fetch sintético, sin Planner o servicio real.
+Pendiente: terminar Chromium, generar nueva distribución, cierre de documentación.
+No atribuir los3/3 del propietario sobre11b8b7a al contrato emulado modificado.
+
 ## Checkpoint de refinamiento en curso
 
 Se conserva la base11b8b7a y la evidencia del propietario3/3 y12/12, en RESULTS.
