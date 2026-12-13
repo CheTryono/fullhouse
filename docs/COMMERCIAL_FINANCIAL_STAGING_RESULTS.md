@@ -4,6 +4,31 @@ Base main `d8ff752784472fabc9b37de471aaceb93b83cfdb`, PR56 fusionada verificada.
 Checkpoint de recuperación publicado: `a275ab9`; corrección de enlaces legales
 Premium: `a5b2104`; scopes/recibos: `1830317`; último ajuste de metadata Auth: `4f22849`. Rama `feat/commercial-financial-staging-v1`, PR57 en borrador.
 
+## Aceptación del propietario sobre11b8b7a, previa al refinamiento
+
+Cloud Shell confirmó rama/commit, Node24.22.1/npm11.19.1 y
+Node22.23.5/npm10.9.9; instalación con locks, check:billing y
+check:remote-client aprobados. Auth, Firestore1.22.0 y Storage1.1.3,
+exclusivamente demo-fullhouse-remote: **3/3**, cero fallos/omisiones, salida0,
+5350.382864ms y cierre correcto. Casos: Auth emulado independiente de App Check
+sintético/inyección/controles; evento firmado duplicado y Premium con TX emuladas,
+fotografía privada/Free aislados; gestión con datos pausados y cierre idempotente
+con cabezas/uso/recibos conservados. Ejecución del propietario, no de Codex.
+
+Auditoría comunicada durante esa instalación: raíz15 (12 moderadas,3 altas),
+billing0 y remote0. Sin actualización de dependencias ni audit fix.
+
+Demo aceptado personalmente **12/12 recorridos**: acceso Free, presentación
+Premium, documentos, bloqueo sin consentimiento, pago simulado tras aceptar,
+regreso sin pagar/Free, pago/Premium, Premium tras recarga y nuevo acceso,
+fotografías ficticias persistentes, documentos con Premium, cancelación conservando
+período y segunda cuenta Free. Es aceptación funcional local, con incidencias
+posteriores de actualización, sesión y contratación; no acredita servicios reales.
+
+El refinamiento modifica el contrato de presentación financiera y los textos.
+La aceptación3/3 permanece vinculada a11b8b7a; la suite final deberá repetirse
+por el propietario en Cloud Shell. No se hereda su aprobación a código nuevo.
+
 ## Evidencia de Codex: solo local y sintética
 
 | Ejecución | Resultado / alcance |

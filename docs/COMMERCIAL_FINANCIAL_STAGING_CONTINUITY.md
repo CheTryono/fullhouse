@@ -1,3 +1,16 @@
+## Checkpoint de refinamiento en curso
+
+Se conserva la base11b8b7a y la evidencia del propietario3/3 y12/12, en RESULTS.
+Reproducidos en el demo anterior: tras31s/foco/checkbox, compra deshabilitada;
+recargar exige login. Implementados localmente refresco financiero compartido,
+estados de Checkout/suscripción/historial acreditados por servidor, sesión ficticia
+validada en la misma pestaña, revisión modal y reactivación simulada por Portal.
+Primeros controles: Node24 focal55/55 (antes del último ajuste de caché), nuevas
+regresiones5/5. **Checkpoint provisional: aún faltan documentos ampliados,
+Chromium/modal/recarga, Node22, general y aceptación final. No desplegable.**
+El commit exacto de este checkpoint se obtiene con git log; no hay secretos,
+configuraciones abiertas ni datos reales. Próxima acción: documentos y browser.
+
 # Continuidad · candidato financiero de Staging / PR57
 
 Rama `feat/commercial-financial-staging-v1`; base main

@@ -44,8 +44,10 @@ function createBilling({db,provider,settings=DEFAULTS,clock=Date.now,operational
  }
  async function reconcileLocked(uid,s,commit,eventReceipt=null,event=null){
   if(!s.customerId)return;
+  let checkout=null;if(s.checkout?.sessionId){checkout=await provider.checkout(s.checkout.sessionId);if(checkout.id!==s.checkout.sessionId||checkout.customerId!==s.customerId||!['open','complete','expired'].includes(checkout.status))fail('data-loss','Estado de Checkout ajeno o no verificable.');}
   const snapshot=await provider.snapshot(s.customerId,s.disputes||[],event,s.commercial||null),commercial=policy.evaluate(snapshot,{...s.commercial,customerId:s.customerId,binding:s.binding},settings,clock());
   await commit(eventReceipt?[eventReceipt.key]:[],(rows,v,set)=>{
+   if(checkout)v.checkout={...v.checkout,verifiedStatus:checkout.status,verifiedAtMs:clock()};
    const current=rows[1];if(current&&(current.source!=='payments-backend'||current.uid!==uid||!v.grantRevision||current.revision!==v.grantRevision))fail('failed-precondition','El derecho cambió fuera de esta relación de pagos. No se sobrescribe.');
    v.notices=notices(v.notices||[],v.commercial,commercial,event,clock());v.commercial=commercial;v.disputes=snapshot.disputeIds||[];
    if(commercial.state==='paid'&&commercial.paidUntilMs>clock()||current){const from=commercial.paidFromMs||current?.validFromMs||0,until=commercial.paidUntilMs||0,active=until>clock()&&commercial.benefitsAllowed===true;const revision=hash(JSON.stringify([v.epoch,commercial,from,until]));const right={version:1,uid,tier:'premium',source:'payments-backend',status:active?'active':'inactive',revision,validFromMs:from,validUntilMs:until};set(grant(uid),right);v.grantRevision=revision;}
@@ -60,7 +62,7 @@ function createBilling({db,provider,settings=DEFAULTS,clock=Date.now,operational
   await provider.verifyConfiguration(method);
   return locked(uid,async(s,commit)=>{
    if(method==='reconcile'){await reconcileLocked(uid,s,commit);return callStatus(uid);}
-   const operation=op(uid,input.operationId),fingerprint=hash(JSON.stringify([method,settings.priceId,settings.monthlyAmount,settings.portalConfigurationId,...(sandbox&&method==='checkout'?[commercialPolicy.policyHash]:[])]));
+   const operation=op(uid,input.operationId),fingerprint=hash(JSON.stringify([method,settings.priceId,settings.monthlyAmount,settings.portalConfigurationId,...(sandbox&&method==='checkout'?[commercialPolicy.policyHash,settings.legal.documentHash]:[])]));
    await commit([operation],(rows,v,set)=>{const previous=rows[offset];const a=authorize(rows,uid,method);if(!sandbox&&(!a.open||!a.writes))fail('unavailable','El backend está cerrado o pausado. No se abrirá un nuevo pago.');if(previous&&(previous.method!==method||previous.fingerprint!==fingerprint))fail('already-exists','El identificador pertenece a otro comando.');if(!previous)set(operation,{version:1,method,fingerprint,createdAtMs:operationalClock(),...(sandbox&&method==='checkout'?{consent:{...commercialPolicy.consent(input.consent,settings.legal),acceptedAtMs:clock(),amount:settings.monthlyAmount,currency:settings.currency,interval:settings.interval,binding:v.binding}}:{})});});
    if(method==='portal'&&!s.customerId)fail('failed-precondition','No hay una relación financiera que administrar.');
    await customer(uid,s,commit);
@@ -72,7 +74,7 @@ function createBilling({db,provider,settings=DEFAULTS,clock=Date.now,operational
    if(operationalClock()-s.checkout.atMs>settings.idempotencyMaxMs)fail('failed-precondition','Resultado de Checkout incierto; requiere conciliación, no otra suscripción.');
    const checkout=await provider.createCheckout({customerId:s.customerId,binding:s.binding,operationId:hash(s.binding+':'+s.checkout.operationId),expiresAt:Math.floor(s.checkout.atMs/1000)+(sandbox?3600:1800)});
    if(checkout.customerId!==s.customerId||!policy.id(checkout.id,'cs')||!['open','complete','expired'].includes(checkout.status))fail('data-loss','Sesión de pago de otra cuenta o estado incompatible.');
-   await commit([],(_,v,set)=>{const a=authorize(_,uid,method);if(!a.open||!a.writes)fail('unavailable','El backend cambió; no se entrega una sesión nueva.');v.checkout={...s.checkout,sessionId:checkout.id};set(account(uid),v);});
+   await commit([],(_,v,set)=>{const a=authorize(_,uid,method);if(!a.open||!a.writes)fail('unavailable','El backend cambió; no se entrega una sesión nueva.');v.checkout={...s.checkout,sessionId:checkout.id,verifiedStatus:checkout.status,verifiedAtMs:clock()};set(account(uid),v);});
    const latest=await provider.checkout(checkout.id);if(latest.id!==checkout.id||latest.customerId!==s.customerId)fail('data-loss','La consulta de Checkout pertenece a otra sesión o cuenta.');
    if(latest.status!=='open')fail('failed-precondition','La sesión ya terminó; concilia antes de preparar otro intento.');return{url:latest.url,mode:simulation?'simulated':'test'};
   },method);

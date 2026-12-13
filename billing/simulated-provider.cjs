@@ -14,6 +14,7 @@ function simulatedProvider(settings,clock){
   if(['pay','renew'].includes(kind)){if(!sub)fail('failed-precondition','Falta suscripción.');const from=kind==='renew'?Math.max(clock(),sub.periodEndMs):clock(),d=new Date(from),until=Date.UTC(d.getUTCFullYear(),d.getUTCMonth()+1,d.getUTCDate(),d.getUTCHours(),d.getUTCMinutes(),d.getUTCSeconds());sub.status='active';sub.periodEndMs=until;sub.cancelAtMs=null;sub.cancelAtPeriodEnd=false;sub.invoice={id:ident('in'),customerId,subscriptionId:sub.id,livemode:false,paid:true,currency:'mxn',amountPaid:settings.monthlyAmount,chargeVerified:true,fromMs:from,untilMs:until};return 'invoice.paid';}
   if(!sub)fail('failed-precondition','No hay suscripción simulada que modificar.');
   if(kind==='cancel'){sub.cancelAtPeriodEnd=true;sub.cancelAtMs=sub.periodEndMs;return 'customer.subscription.updated';}
+  if(kind==='resume'){if(sub.status!=='active'||!sub.cancelAtPeriodEnd||sub.periodEndMs<=clock()||state.disputeHold||sub.invoice?.refunded||sub.invoice?.paid!==true)fail('failed-precondition','Esta suscripción no admite reactivar la renovación.');sub.cancelAtPeriodEnd=false;sub.cancelAtMs=null;return 'customer.subscription.updated';}
   if(kind==='fail'){sub.invoice={paid:false};sub.status='past_due';return 'invoice.payment_failed';}
   if(kind==='refund'){sub.invoice.refunded=true;return 'charge.refunded';}
   if(kind==='dispute'||kind==='won'){state.disputeHold=kind==='dispute';state.disputeIds=['dp_simulated'];return 'charge.dispute.updated';}
