@@ -196,7 +196,8 @@ lee servicios reales. No pedir secretos por chat ni reutilizar las claves expira
    npm run test:financial-staging:emulator
    ```
 
-   **Pendiente de Cloud Shell:** tres casos, demo-fullhouse-remote solamente;
+   **Pendiente para el contrato refinado:** tres casos, demo-fullhouse-remote solamente;
+   propietario3/3 aprobado sobre11b8b7a conservado como evidencia anterior;
    no se declara aprobada esta suite en Codex (descarga bloqueada HTTP403).
    No eludir la red ni usar el proyecto real como sustituto.
 
@@ -509,8 +510,8 @@ Node24 para instalar/construir; Node22 o24 para ejecutar. El destino debe ser un
 carpeta nueva; si ya existe, preservarla y elegir otra ruta:
 
 ```sh
-npm run build:financial-demo
-node dist-financial-staging-demo/serve.cjs
+npm run build:financial-demo -- --out dist-financial-staging-demo-refinado
+node dist-financial-staging-demo-refinado/serve.cjs
 ```
 
 Abrir `http://127.0.0.1:5173`, entrar con a@example.test y una contraseña
@@ -556,3 +557,31 @@ para comprobar aislamiento. La persistencia real de Firebase no cambia.
 Comunicar paso/resultado y navegador, sin contraseñas, tokens, UID, enlaces de pago
 o respaldos. Son resultados del demo; FIN-1/FIN-2 y Stripe requieren la ventana
 independientemente autorizada de los bloques A/B/C, no este recorrido local.
+
+### ZIP local y Windows
+
+La entrega incluye Fullhouse-PR57-Refinado.zip con26 archivos, serve.cjs,
+Iniciar Fullhouse.cmd y cinco documentos. SHA-256:
+`4a291415f8e00af127a1f8ab4889d898a3199c91d9279540ab731086005d88a4`.
+Los archivos se comprobaron tras extraerlos; no es certificación antivirus.
+
+En Windows, extraer **todo** a una carpeta nueva (no ejecutar dentro del ZIP).
+Con Node22 o24 instalado, doble clic en Iniciar Fullhouse.cmd y abrir
+http://127.0.0.1:5173. Alternativa PowerShell desde la carpeta extraída:
+
+```powershell
+node --version
+node .\serve.cjs
+```
+
+Mantener la consola abierta; Ctrl+C termina el servidor RAM. No requiere npm ni
+Internet después de descargar. No usar datos reales, no borrar el sitio y no
+sobrescribir otras demos. Si aparece una alerta antivirus, detenerse y conservar
+el registro; no añadir excepciones. Para verificar el archivo descargado:
+
+```powershell
+Get-FileHash .\Fullhouse-PR57-Refinado.zip -Algorithm SHA256
+```
+
+La comprobación visual nueva de Windows sigue pendiente del propietario. El
+recorrido técnico y las capturas finales corresponden a Chromium Linux.

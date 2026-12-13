@@ -29,7 +29,7 @@ El refinamiento modifica el contrato de presentación financiera y los textos.
 La aceptación3/3 permanece vinculada a11b8b7a; la suite final deberá repetirse
 por el propietario en Cloud Shell. No se hereda su aprobación a código nuevo.
 
-## Evidencia de Codex: solo local y sintética
+## Evidencia previa de Codex, conservada (antes del refinamiento)
 
 | Ejecución | Resultado / alcance |
 | --- | --- |
@@ -95,7 +95,8 @@ La observación cerrada de datos sigue siendo `remotev1-00014-vog`, release
 `ad46e1745248ec5712b36182b1f84e4e852b4a5ab246ac520960e46336ffbe15`.
 No se reemplazan las identidades PR35/41/43/45/47/49/50/51 ni se afirma una nueva
 verificación operativa. FIN-1/FIN-2 no se crearon; A/B/C/D/MAIL-1 y E no se tocaron.
-No existe aceptación remota del propietario para PR57.
+No existe aceptación integrada de Stripe/Firebase reales del propietario para PR57.
+Los emuladores y el demo posteriores sobre11b8b7a se registran arriba por separado.
 
 ## Próxima comprobación y bloqueos indispensables
 
@@ -121,3 +122,73 @@ retención legal/financiera, privacidad/custodia/baja, soporte y revisión compa
 de tooling/tar. No se actualizaron dependencias o locks ni se ejecutó npm audit.
 Se conservan UX aplazada PR53/55, bienvenida opcional sin aceptación, BUG05/seis
 TODO y retirada del ZIP594dad0; ninguna distribución se certifica libre de malware.
+
+## Refinamiento posterior a la aceptación de11b8b7a
+
+Checkpoints publicados:75c16ca (caché/estados/modal/sesión ficticia),092dd0e
+(documentos v2, contrato y regresiones),b9694ee (guardas antes del envío, foco y
+aviso de sesión visible sin Planner tras reinicio). El commit final aparece en el historial
+de la rama y en la PR; los planes anteriores no autorizan los bytes nuevos.
+
+- Reproducción de Codex en la distribución anterior: compra inicialmente habilitada,
+  deshabilitada tras31s/foco/alternar casilla; recarga vuelve al acceso. No se
+  utilizó un servicio real para reproducirlo.
+- Caché financiera compartida por el ciclo de vida real/demo: foco, visibilidad,
+  comprobación periódica30s y canal UID/proyecto, mínimo5s automático y backoff60s.
+  No acepta una respuesta anterior a una invalidación. En el demo, las consultas
+  de presentación de permisos reutilizan esa vista para evitar duplicaciones;
+  el permiso efectivo de fotografías sigue siendo del almacén.
+- Estado de contratación acreditado por servidor: Customer sin suscripción no
+  presenta gestión; Checkout abierto se continúa; suscripción pendiente se gestiona;
+  historial terminado conserva gestión y permite contratar cuando procede.
+  Una suscripción conocida que desaparece de la consulta queda en atención.
+- Revisión modal sin casilla anticipada, consentimiento vacío y versionado; abrir,
+  cerrar, leer o marcar no prepara Customer/Checkout/comando. Se vuelve a verificar
+  vigencia, cuenta y condiciones tras proteger el comando, antes del envío. Un
+  intento incierto conserva ID/condiciones y no se sustituye al cambiar documentos.
+- Sesión ficticia PR57 validada en servidor RAM al recargar, separada de PR55 y de
+  otras cuentas. No contraseñas o credenciales Firebase/Stripe persistidas. Logout
+  revoca el acceso; reiniciar el servidor exige reautenticarse sin borrar IndexedDB.
+  sessionStorage puede heredarse al duplicar una pestaña; no equivale a otro perfil.
+  La política real de Firebase Auth no se cambió.
+- Reactivación simulada conserva suscripción, factura, período y fechas. El
+  candidato real únicamente abre el Portal existente y vuelve a consultar al
+  servidor: capacidad efectiva de reactivación Sandbox **pendiente**, sin cambios
+  de configuración, permisos o nuevos métodos monetarios.
+- Cinco borradores sandbox-terms-v2, actualizados12dic2026: introducción, resumen,
+  índice, secciones, ejemplos y decisiones del responsable. Contactos reales no
+  inventados; borrador o hash legal distinto sigue bloqueando Checkout en servidor.
+
+### Pruebas nuevas de Codex (locales y sintéticas)
+
+| Comprobación | Resultado y límite |
+| --- | --- |
+| Node24.22.1, `test:financial-staging` |62/62, cero fallos. Incluye7 regresiones nuevas; las cifras previas se solapan |
+| Node22.23.5, focalizadas y arranque empaquetado |66/66:62 casos más4 Functions Framework en loopback. Sin API autenticada |
+| General Node24, `npm test` |1089 casos,1083 aprobados,0 fallos,6 TODO históricos. Ajustes finales del demo/modal después de esta general cubiertos por checks, navegador y ZIP focalizados |
+| `check`, `check:billing`, `check:remote-client` | Aprobados; se conservan app.tsx/app.js, dependencias/locks y runtimes. package.json solo amplía comandos de pruebas |
+| Chromium Linux1440×960 y390×844, demo | Modal/lectura >31s y regreso/alternar aceptación/refresco automático; abrir/cancelar sin comandos, mismo ID tras pérdida de respuesta/recarga, misma sesión Checkout, Premium solo tras servidor, cancelar/reactivar, documentos con ambos planes, cinco paletas reales, otra cuenta y logout. Cero errores JS/solicitudes externas |
+| Candidato real con fetch/Auth/App Check sintéticos | Sin Planner: foco/periódico/canal de la misma cuenta, otra cuenta sin invalidación, backoff, plan visible pero no habilitado tras fallo. Misma instancia User verificada y logout conservados |
+| Carrera antes del envío | Pausa en protección del intento: estado antiguo, documentos distintos o cuenta cambiada impiden enviar; contenido pendiente sin reescribir. Suscripción pendiente e historial terminado presentan las acciones distintas |
+| ZIP final extraído, servidor Node22, Chromium1440/390 | Acceso normal, Planner, modal con foco inicial al título/teclado/cierre, cinco paletas y cinco documentos, recarga validada y reinicio RAM con aviso visible, bases locales presentes y fullhouse-v01 intacto. Read-back de26 archivos idénticos. Es Linux, no nueva aceptación Windows |
+| Emuladores del contrato modificado | Tres casos preparados con estados Checkout y cancelar/reactivar conservando suscripción/fecha. Pendientes de Cloud Shell;3/3 del propietario sobre11b8b7a no se atribuyen a esta versión |
+
+El recorrido intensivo encontró el límite técnico20 consultas/minuto antes de
+la reactivación. Se mantuvo el rechazo y el backoff; no se aumentó ni reinició la
+cuota. La suite deja pasar60s entre la fase de recuperación/recargas y el Portal.
+Los primeros intentos también detectaron sincronización de tests (esperar la
+navegación del popup y usar la acción Continuar contratación) y una comprobación
+de paleta que cambiaba el body en lugar de la paleta del Planner; se corrigieron
+los recorridos y se comprobó el color efectivo. No se relajaron las protecciones.
+
+La distribución final y capturas están enlazadas desde la entrega; su checksum
+solo acredita identidad de bytes, no certificación antivirus. ZIP594dad0 continúa
+retirado; no se recomiendan excepciones. Microsoft/clasificación y tooling siguen
+pendientes. Auditoría comunicada15/12moderadas/3altas, billing0/remote0 pertenece
+al propietario y a11b8b7a; Codex no repitió audit ni modificó las dependencias.
+
+No probados en esta revisión: Windows/Chrome físicos, Firefox/WebKit/teléfonos,
+Stripe/Firebase integrados, capacidades reales del Portal, entrega de avisos,
+configuración/secretos/IAM efectivos, costes de carga y obligaciones comerciales.
+Defaults y00014-vog cerrados. Sin nuevas cuentas reales, claves, solicitudes
+autenticadas, infraestructura, admisiones, pagos, despliegues o merge.

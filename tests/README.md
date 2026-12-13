@@ -1,3 +1,37 @@
+# Cloud Shell, Node24.22.1, tras instalar remote con Node22 como indica la guía:
+
+## PR57 · refinamiento de contratación
+
+Evidencia del propietario sobre11b8b7a:3/3 emuladores (Node24.22.1,
+5350.382864ms, salida0) y12/12 recorridos demo; no aceptación integrada real.
+Se conserva separada de las ejecuciones de Codex. El contrato refinado de
+estados/renovación modifica la suite emulada: tres casos finales aún pendientes.
+
+Codex: `test:financial-staging`62/62 Node24; mismos62 más4 arranques empaquetados
+Node22:66/66. General1089 casos,1083 pass/0 fail/6 TODO; ajustes finales de
+cliente/demo cubiertos después por checks, Chromium y ZIP focalizados.
+`test:financial-staging:browser`:1440/390, lectura31s/retorno, modal/consentimiento,
+recuperación mismo ID/sesión, Premium/cancelación/reactivación, cuentas, logout y
+cinco paletas. Caso de candidato sin Planner (fetch interceptado) y carreras antes
+del envío conservan las guardas. Cero solicitudes externas/errores JS en recorridos.
+La fase Portal espera60s tras la ráfaga de recuperación: límite20/min intacto,
+sin reset o bypass. ZIP final: read-back26 archivos, Node22/Chromium, foco inicial,
+teclado, documentos y reinicio RAM sin eliminar copias. No Windows nuevo.
+
+```sh
+npm run check:billing
+npm run check:remote-client
+npm run test:financial-staging
+npm run test:financial-staging:startup
+npm run test:financial-staging:browser
+npm run test:financial-staging:emulator
+```
+
+Los3/3 anteriores no se atribuyen al código modificado. No se repitieron Stripe
+inspecciones, IAM/infraestructura ni servicios reales. Documentación completa:
+[guía](../docs/COMMERCIAL_FINANCIAL_STAGING.md) y
+[resultados](../docs/COMMERCIAL_FINANCIAL_STAGING_RESULTS.md).
+
 ## PR57 · candidato financiero de Staging
 
 Codex: Node24 focal53/53; Node22 focal más cuatro arranques Framework57/57,

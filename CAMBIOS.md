@@ -1,3 +1,30 @@
+# Comercial · PR57: refinamiento tras aceptación del demo
+
+- Propietario sobre11b8b7a: checks y3/3 Auth/Firestore/Storage emulados aprobados,
+  solo demo-fullhouse-remote,5350.382864ms/salida0;12/12 recorridos locales, con
+  incidencias posteriores de foco, sesión y gestión registradas aparte. Auditoría
+  comunicada raíz15 (12 moderadas/3 altas), billing0/remote0; sin actualizar locks.
+- Mi cuenta: revisión modal antes de pago, consentimiento vacío y versionado,
+  documentos siempre accesibles, sin crear Customer/Checkout/comando al leer o
+  aceptar. Estado financiero actualizado con deduplicación/backoff y guardas de
+  sesión/antigüedad; revalidación tras proteger el comando, antes de enviarlo.
+- Servidor distingue Checkout abierto de suscripción y conserva gestión de
+  historial financiero. Demo restaura sesión ficticia por pestaña previa consulta
+  RAM, no importa PR55 ni credenciales reales; cierre/reinicio conserva copias.
+  Reactivación simulada conserva suscripción/factura/fechas; candidato abre el
+  Portal existente, capacidad efectiva Sandbox aún pendiente, sin nuevos permisos.
+- Cinco borradores comerciales v2 ampliados con navegación/ejemplos y campos
+  pendientes; nueva huella exige aprobación de textos/planes, sin reescribir
+  intentos inciertos o la base histórica cerrada ad46/00014-vog.
+- Codex:62/62 focal Node24 y66/66 Node22 con4 arranques; general1083 aprobados,
+  cero fallos/seis TODO. Chromium1440/390, candidato aislado/carreras de envío y
+  ZIP extraído Node22 comprobados; Windows y emuladores modificados pendientes.
+  Sin variar límite20/min: suite espera ventana después de recuperación intensiva.
+- Mismos defaults cerrados, cuentas históricas/almacén/uso intactos; no Stripe o
+  Firebase autenticados, secretos/IAM, admisiones, pagos, despliegues o merge.
+  Persisten legal/fiscal/privacidad/custodia/soporte, tooling/tar, UX PR53/55,
+  Microsoft/ZIP594dad0 retirado, BUG05 y seis TODO. Guía/results de PR57 actualizados.
+
 # Comercial · PR57: candidato financiero de Staging aislado
 
 - Recuperado/publicado checkpoint a275ab9 desde main d8ff752, sin descartar cambios.
