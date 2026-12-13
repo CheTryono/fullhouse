@@ -1,3 +1,34 @@
+# Comercial · PR57: fluidez y presentación tras aceptación19c43a3
+
+- Propietario: check:billing/check:remote-client,3/3 Auth/Firestore/Storage
+  emulados sobre19c43a3, Node24.22.1,12337.355286ms/salida0 y cierre correcto;
+  solo demo-fullhouse-remote.12/12 recorridos refinados y aceptación favorable
+  del contenido/diseño de documentos, sin aprobación jurídica definitiva.
+- Solo cliente: el foco no invalida información vigente. La oferta abre revisión
+  y conserva consentimiento idéntico; Checkout comprueba vigencia/cuenta/textos,
+  protege la operación y vuelve a validar antes de enviar. Mantiene TTL30s,
+  epochs/deduplicación/backoff60s y límites técnicos, sin nuevas consultas de foco
+  para datos recientes. Invalidaciones o incidencias reales continúan bloqueando.
+- Modal Premium positivo con precio99MXN/mes final, beneficios50/50/100,
+  fotografías privadas y ventana activa365 según condiciones. Nombre Obtener
+  Premium también con Checkout abierto; sin duplicación o sustitución de comandos.
+  Gestión general y reactivación diferenciadas; Membresía activa no implica un
+  pago nuevo. Portal simulado confirma reactivación solo tras respuesta canónica.
+- Carga con logo desde HTML; sin destello ni mínimo artificial, movimiento
+  reducido y recuperación acotada. Reutiliza recursos existentes sin ampliar
+  servidor. Conexión fallida conserva sesión ficticia/reintento; inválida solicita
+  acceso sin borrar bases/candidatos. Firebase Auth mantiene su política.
+- Codex12/12 Node22 y24; checks, Chromium1440/390, foco/consentimiento/guardas,
+  carga, sesiones, teclado/paletas, ZIP extraído Node22 y candidato offline aprobados.
+  Contrato/backend intactos:3/3 del propietario19c43a3 conservado, sin repetir
+  emuladores, general, Stripe o auditorías. Documentos v2 idénticos; planes/Hosting
+  necesitan hashes y aprobación nuevos por cambios de fuente/commit.
+- Todo real cerrado y00014-vog/ad46 histórico intacto. Sin credenciales, IAM,
+  recursos, despliegues, admisiones, pagos o merge. Persisten legal/fiscal/
+  privacidad/custodia/soporte, Portal real/FIN-1/FIN-2, costes, tooling/tar,
+  UX PR53/55, Microsoft/ZIP594dad0 retirado, BUG05 y seis TODO. Nueva presentación
+  pendiente de revisión breve del propietario; no usuarios externos autorizados.
+
 # Comercial · PR57: refinamiento tras aceptación del demo
 
 - Propietario sobre11b8b7a: checks y3/3 Auth/Firestore/Storage emulados aprobados,

@@ -39,10 +39,11 @@ cerrada. Defaults cerrados, sin nueva admisión o pago. Solo FIN-1/FIN-2 nuevas 
 autorización; no conecta el Hosting habitual ni altera las cuentas históricas.
 [Resultados y límites](docs/COMMERCIAL_FINANCIAL_STAGING_RESULTS.md): pruebas
 locales/simuladas y aceptación del propietario3/3 emuladores y12/12 demo
-sobre11b8b7a. Refinamiento posterior: modal, refresco, sesión y documentos v2;
-contrato emulado actualizado pendiente de Cloud Shell.
-Demo local nuevo: `npm run build:financial-demo -- --out dist-financial-staging-demo-refinado`, luego
-`node dist-financial-staging-demo-refinado/serve.cjs` y abrir `http://127.0.0.1:5173`.
+sobre11b8b7a y19c43a3, con las observaciones registradas por separado. Fluidez
+posterior: oferta estable, comprobación antes del envío, modal Premium y carga
+inicial sin destello. Backend y documentos v2 conservados, sin repetir emuladores.
+Demo local nuevo: `npm run build:financial-demo -- --out dist-financial-staging-demo-fluency`, luego
+`node dist-financial-staging-demo-fluency/serve.cjs` y abrir `http://127.0.0.1:5173`.
 Solo a@example.test/b@example.test y contraseñas inventadas; no es Stripe real.
 
 ## Primera experiencia comercial en revisión

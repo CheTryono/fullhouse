@@ -66,20 +66,34 @@ La variante de ensayo es otra compilación revisada, no un cambio a esos default
 
 ## Revisión de contratación y actualización del plan
 
-Mi cuenta no pide aceptar por adelantado. Obtener Premium (o Continuar contratación)
+Mi cuenta no pide aceptar por adelantado. Obtener Premium, también con un Checkout abierto,
 abre una revisión nativa de Fullhouse con precio99MXN/mes inclusivo, beneficios,
 renovación, gestión y documentos. La casilla empieza vacía; abrir/cerrar, marcarla
 o consultar los textos no crea Customer, sesión Checkout o comando financiero.
-Solo Continuar al pago prepara el comando durable y realiza la petición.
+Solo Continuar al pago comprueba el estado vigente, protege el comando durable
+y realiza la petición. Una ventana de preparación informa mientras se comprueba;
+si se cierra antes de enviar, no se inicia otro pago.
 Privacidad está disponible separadamente del consentimiento contractual.
 
-Una consulta antigua nunca habilita pagos: se conserva el último plan visible,
-se indica actualización y se comprueba al volver al foco/visibilidad, cada30s
-mientras la pestaña es visible y ante invalidaciones del mismo UID/proyecto.
-Las peticiones se deduplican, con separación mínima5s en el ciclo automático y
-backoff60s ante error. Una respuesta anterior a una invalidación no reemplaza la
-última vista ni autoriza acciones. Otras cuentas no comparten el canal. No son
-sincronización en tiempo real ni garantía de propagación instantánea.
+La presentación y la autorización de envío son distintas. Una oferta previamente
+validada permite abrir el modal aunque haya vencido su consulta. El mero foco o
+visibilidad no invalida esa presentación ni el consentimiento de los mismos
+textos/cuenta. La consulta ordinaria no cambia el estado canónico por un aviso
+persistente ni deshabilita la oferta. Solo una invalidación real, error,
+autorización perdida o condiciones distintas bloquea el paso correspondiente.
+
+Antes de enviar, se exige respuesta vigente, cuenta activa, precio/política/hash
+legal/permisos y consentimiento coincidentes. Se comprueba de nuevo tras proteger
+el intento durable; una carrera no envía ni sustituye su contenido. Si la respuesta
+cambia política o documentos, la casilla se desmarca y debe revisarse. Recuperar
+una consulta idéntica rehabilita la acción automáticamente, sin alternar la casilla.
+
+Siguen vigentes la expiración30s, deduplicación, epochs, separación automática
+mínima5s y backoff60s. Foco/visibilidad y el ciclo visible30s consultan solo cuando
+hace falta; un canal del mismo UID/proyecto invalida cambios pertinentes. Una
+respuesta anterior a una invalidación no autoriza. No hay consultas de otras
+cuentas, nuevas cuotas o sincronización en tiempo real. Los errores se explican
+también dentro del modal; no se presentan copias antiguas como pago confirmado.
 
 El servidor diferencia Free inicial, Checkout abierto, suscripción pendiente,
 pagada/cancelación programada y suscripción terminada con historial. Un Customer
@@ -95,6 +109,31 @@ reactivación hasta recibir el estado del servidor. El simulador conserva la mis
 suscripción, factura y fechas. La capacidad efectiva del Portal Sandbox requiere
 la futura aceptación; si no ofrece reactivación, detener ese paso y comunicarlo,
 sin cambiar configuración ni simular éxito.
+
+La gestión general del Portal es secundaria frente a Reactivar renovación cuando
+existe cancelación programada. Ambas rutas usan la misma relación y operación
+portal; no se añadió un método de escritura Stripe. Mi cuenta muestra **Membresía
+activa**, **Renovación cancelada** o **Membresía finalizada** según el servidor,
+sin llamar nuevo pago a una reactivación. El Portal simulado solo confirma la
+reactivación tras la respuesta y lectura canónica coincidente del mismo período.
+Un redirect o una apertura no prueban una acción: el candidato real conserva
+solo el estado canónico mientras no tenga evidencia causal suficiente.
+
+## Arranque financiero sin destello
+
+Solo el demo financiero y el candidato financiero real incluyen el logotipo y
+carga desde su HTML inicial. La CSS oculta la presentación mientras se resuelve
+el acceso y el Planner. El pequeño controlador se sirve en los archivos de
+configuración **ya existentes**, sin nuevas rutas públicas ni cambios del servidor.
+Se libera al resolver, sin duración mínima; la transición respeta movimiento
+reducido. A los10s ofrece recuperación explícita. Hay explicación sin JavaScript.
+
+Se distinguen sesión ausente, restaurada, inválida, conexión fallida y recuperación.
+El fallo de conexión conserva la capacidad ficticia y permite reintentar; una
+respuesta de sesión inválida retira solo esa capacidad, nunca las bases/candidatos.
+La persistencia de Firebase Auth sigue siendo browserSessionPersistence; el
+arranque equivalente del candidato fue preparado y compilado, sin sesión real
+nueva ni publicación. El laboratorio público y el Hosting habitual no cambian.
 
 ## Condiciones y páginas
 
@@ -118,10 +157,14 @@ parcial conserva servicio; total vigente obliga a resolver próximas renovacione
 sin borrar avances. El servidor exige el hash de la política **y del conjunto de
 textos/datos legales**; borrador, consentimiento ausente o versión distinta bloquean.
 
-La nueva versión cambia la huella legal y los bytes del candidato. **Regenerar
+El refinamiento19c43a3 introdujo los textos v2. Esta revisión de fluidez
+**conserva esos cinco documentos y su huella**, aceptados favorablemente por el
+propietario como borradores; no es aprobación jurídica definitiva. Cambian los
+bytes del cliente y la fuente/commit fijados en los planes. **Regenerar
 artefactos y planes** después del commit final, revisar sus hashes completos y
-obtener autorizaciones nuevas. Los planes/aceptaciones de11b8b7a quedan como
-historia, sin autorizar esta versión. Un intento pendiente conserva ID, base legal
+obtener autorizaciones nuevas. Los planes anteriores quedan como historia,
+sin autorizar esta versión. La aceptación3/3 del contrato backend sobre19c43a3
+se conserva porque no se editaron servidor, permisos o contrato emulado. Un intento pendiente conserva ID, base legal
 y contenido originales: si no coinciden con las condiciones nuevas, se bloquea
 su sustitución y requiere exportación/revisión explícita; no se reescribe.
 La base cerrada histórica ad46/00014-vog y sus locks no se recalculan.
@@ -193,13 +236,14 @@ lee servicios reales. No pedir secretos por chat ni reutilizar las claves expira
    nvm use 24.22.1
    npm run check:billing
    npm run check:remote-client
-   npm run test:financial-staging:emulator
+   npm run test:financial-fluency
    ```
 
-   **Pendiente para el contrato refinado:** tres casos, demo-fullhouse-remote solamente;
-   propietario3/3 aprobado sobre11b8b7a conservado como evidencia anterior;
-   no se declara aprobada esta suite en Codex (descarga bloqueada HTTP403).
-   No eludir la red ni usar el proyecto real como sustituto.
+   Backend ya aceptado por el propietario3/3 sobre19c43a3,12337.355286ms,
+   solo demo-fullhouse-remote. No repetir emuladores en esta revisión cliente.
+   Si los locks ya están instalados, no se requiere otra instalación por estos
+   cambios: solo se ampliaron comandos de pruebas. Mantener la evidencia anterior
+   y el bloqueo de cualquier operación real hasta su autorización independiente.
 
 2. Copiar el ejemplo **solo si no existe** la configuración privada:
 
@@ -510,8 +554,8 @@ Node24 para instalar/construir; Node22 o24 para ejecutar. El destino debe ser un
 carpeta nueva; si ya existe, preservarla y elegir otra ruta:
 
 ```sh
-npm run build:financial-demo -- --out dist-financial-staging-demo-refinado
-node dist-financial-staging-demo-refinado/serve.cjs
+npm run build:financial-demo -- --out dist-financial-staging-demo-fluency
+node dist-financial-staging-demo-fluency/serve.cjs
 ```
 
 Abrir `http://127.0.0.1:5173`, entrar con a@example.test y una contraseña
@@ -535,34 +579,34 @@ Una pestaña duplicada por el navegador puede heredar su sessionStorage: no se
 presenta como una frontera entre perfiles. Usa pestaña nueva/perfil independiente
 para comprobar aislamiento. La persistencia real de Firebase no cambia.
 
-### Aceptación local del refinamiento (sin servicios ni dinero)
+### Revisión breve de fluidez (solo demo local)
 
-1. Abrir el demo nuevo en127.0.0.1:5173; acceso ficticio A, Mi cuenta. Verificar que
-   no hay casilla anticipada. Abrir/cancelar la revisión: ninguna contratación.
-2. Reabrir, leer cada documento (índice/secciones/contactos pendientes). Permanecer
-   más de30s y regresar. Esperar actualización automática; desmarcar/marcar y
-   comprobar Continuar al pago habilitado solo con condiciones válidas.
-3. Continuar y volver sin pagar: Gratis, Continuar contratación, sin Administrar
-   suscripción falso. Recargar la misma pestaña, sin nuevo login; recuperar el
-   mismo Checkout. Si hay una respuesta incierta, recuperar/exportar el comando,
-   nunca fabricar otro ID.
-4. Confirmar pago ficticio; regresar/esperar Premium. Cancelar en Portal, conservar
-   fecha y Premium; Reactivar renovación, leer y confirmar. Comprobar que vuelve
-   la renovación de la misma suscripción, no un nuevo período ni pago.
-5. Abrir B desde otra pestaña nueva: Gratis independiente. Recargar A y conservar
-   Premium. Documentos disponibles en ambas. Probar cinco paletas y390px.
-6. Cerrar sesión y recargar: no restaurar acceso. Si se reinició el servidor,
-   explicar la sesión perdida y conservar/exportar candidatos, sin limpiar el sitio.
+La aceptación del propietario12/12 sobre19c43a3 y el contenido/diseño favorable
+de los cinco documentos se conservan. Revisar solo estos detalles nuevos:
+
+| Hacer | Dónde y resultado esperado | Comunicar |
+| --- | --- | --- |
+| Acceder y recargar la misma pestaña | Logotipo/carga y Planner; sin destello de presentación. No duración mínima forzada | Si se ve la presentación durante la restauración |
+| Alternar pestañas y volver a Mi cuenta | Obtener Premium permanece disponible durante comprobaciones normales; no aviso persistente por mero foco | Si hay deshabilitación o aviso sin un error real |
+| Abrir Obtener Premium | Revisión positiva,99MXN/mes final,50 metas/50 rutinas/100 pasos,365 días de ventana activa y fotografías con condiciones. Casilla inicialmente vacía | Legibilidad, scroll y paleta usada |
+| Aceptar, abrir un documento >30s y regresar | Misma casilla marcada; Continuar al pago disponible sin alternarla. Puede comprobar vigencia tras pulsarlo | Si hace falta desmarcar o si aparece una incidencia |
+| Volver sin pagar | Gratis y botón Obtener Premium; no nueva suscripción por regresar | Estado visible, sin enlaces de pago privados |
+| Reactivar en el simulador una renovación cancelada | Portal confirma sin pago nuevo; Mi cuenta muestra Membresía activa y conserva período/fecha | Mensaje observado, sin atribuir un nuevo cobro |
+
+No hace falta releer todos los documentos ni provocar cortes/reinicios: esas
+ramas están cubiertas por pruebas locales. Si hay trabajo pendiente, exportarlo
+antes de detener el servidor RAM. No limpiar datos del sitio para comenzar.
 
 Comunicar paso/resultado y navegador, sin contraseñas, tokens, UID, enlaces de pago
-o respaldos. Son resultados del demo; FIN-1/FIN-2 y Stripe requieren la ventana
-independientemente autorizada de los bloques A/B/C, no este recorrido local.
+o respaldos. Es revisión local; FIN-1/FIN-2, secretos, IAM, Hosting y cualquier
+pago Sandbox requieren las autorizaciones independientes de A/B/C. La capacidad
+real de reactivación del Portal continúa pendiente, sin cambios automáticos.
 
 ### ZIP local y Windows
 
-La entrega incluye Fullhouse-PR57-Refinado.zip con26 archivos, serve.cjs,
+La entrega incluye Fullhouse-PR57-Fluidez.zip con26 archivos, serve.cjs,
 Iniciar Fullhouse.cmd y cinco documentos. SHA-256:
-`4a291415f8e00af127a1f8ab4889d898a3199c91d9279540ab731086005d88a4`.
+`221aedf107137f5575858bf65659a780b7e854d5b6d795d4255aaa9066c4fedc`.
 Los archivos se comprobaron tras extraerlos; no es certificación antivirus.
 
 En Windows, extraer **todo** a una carpeta nueva (no ejecutar dentro del ZIP).
@@ -580,7 +624,7 @@ sobrescribir otras demos. Si aparece una alerta antivirus, detenerse y conservar
 el registro; no añadir excepciones. Para verificar el archivo descargado:
 
 ```powershell
-Get-FileHash .\Fullhouse-PR57-Refinado.zip -Algorithm SHA256
+Get-FileHash .\Fullhouse-PR57-Fluidez.zip -Algorithm SHA256
 ```
 
 La comprobación visual nueva de Windows sigue pendiente del propietario. El

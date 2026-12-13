@@ -120,7 +120,7 @@ verificación operativa. FIN-1/FIN-2 no se crearon; A/B/C/D/MAIL-1 y E no se toc
 No existe aceptación integrada de Stripe/Firebase reales del propietario para PR57.
 Los emuladores y el demo posteriores sobre11b8b7a se registran arriba por separado.
 
-## Próxima comprobación y bloqueos indispensables
+## Bloqueos registrados antes de la aceptación19c43a3 (historia)
 
 1. Revisar la implementación y borradores comerciales. Aportar responsable,
    contactos/fiscalidad/URLs y aprobarlos antes de habilitar Checkout. No hay
@@ -145,7 +145,7 @@ de tooling/tar. No se actualizaron dependencias o locks ni se ejecutó npm audit
 Se conservan UX aplazada PR53/55, bienvenida opcional sin aceptación, BUG05/seis
 TODO y retirada del ZIP594dad0; ninguna distribución se certifica libre de malware.
 
-## Refinamiento posterior a la aceptación de11b8b7a
+## Refinamiento de19c43a3 posterior a11b8b7a (evidencia histórica)
 
 Checkpoints publicados:75c16ca (caché/estados/modal/sesión ficticia),092dd0e
 (documentos v2, contrato y regresiones),b9694ee (guardas antes del envío, foco y
@@ -193,7 +193,7 @@ de la rama y en la PR; los planes anteriores no autorizan los bytes nuevos.
 | Candidato real con fetch/Auth/App Check sintéticos | Sin Planner: foco/periódico/canal de la misma cuenta, otra cuenta sin invalidación, backoff, plan visible pero no habilitado tras fallo. Misma instancia User verificada y logout conservados |
 | Carrera antes del envío | Pausa en protección del intento: estado antiguo, documentos distintos o cuenta cambiada impiden enviar; contenido pendiente sin reescribir. Suscripción pendiente e historial terminado presentan las acciones distintas |
 | ZIP final extraído, servidor Node22, Chromium1440/390 | Acceso normal, Planner, modal con foco inicial al título/teclado/cierre, cinco paletas y cinco documentos, recarga validada y reinicio RAM con aviso visible, bases locales presentes y fullhouse-v01 intacto. Read-back de26 archivos idénticos. Es Linux, no nueva aceptación Windows |
-| Emuladores del contrato modificado | Tres casos preparados con estados Checkout y cancelar/reactivar conservando suscripción/fecha. Pendientes de Cloud Shell;3/3 del propietario sobre11b8b7a no se atribuyen a esta versión |
+| Emuladores del contrato refinado19c43a3 | En ese checkpoint quedaron pendientes en Codex; el propietario los aprobó después3/3 sobre19c43a3, como se registra arriba. No se atribuye a Codex esa ejecución |
 
 El recorrido intensivo encontró el límite técnico20 consultas/minuto antes de
 la reactivación. Se mantuvo el rechazo y el backoff; no se aumentó ni reinició la
@@ -214,3 +214,71 @@ Stripe/Firebase integrados, capacidades reales del Portal, entrega de avisos,
 configuración/secretos/IAM efectivos, costes de carga y obligaciones comerciales.
 Defaults y00014-vog cerrados. Sin nuevas cuentas reales, claves, solicitudes
 autenticadas, infraestructura, admisiones, pagos, despliegues o merge.
+
+## Fluidez y presentación posterior a19c43a3 — solo cliente
+
+Checkpoint inicialf6973f1; validación funcional7b52ed0 y cierre de presentación4b4c7b2a7569c490307c981f91a2bc91a5627290.
+Se conserva la aceptación3/3/12/12 del propietario sobre19c43a3, con sus
+observaciones separadas; esta nueva presentación requiere su revisión breve.
+
+Reproducción local previa: al recuperar el foco una oferta reciente se
+invalidaba/deshabilitaba, igual que Continuar al pago con casilla marcada.
+En esa ejecución recuperó disponibilidad sin alternar la casilla: no se atribuye
+una causa no demostrada al bloqueo persistente comunicado. La corrección separa
+presentación y autorización y prueba explícitamente la recuperación automática.
+
+- Foco ordinario sin descartar la confirmación; expiry30s, epoch, deduplicación,
+  mínimo5s, backoff60s y límites20/min intactos. No aumenta consultas de datos
+  vigentes. La oferta abre revisión; Checkout espera una comprobación vigente
+  antes del comando durable y vuelve a validar al enviarlo. Cambios de cuenta,
+  precio/política/textos/permisos y carreras siguen bloqueando.
+- Casilla preservada si el contenido/cuenta no cambia; respuesta idéntica vuelve
+  a habilitar sin alternarla. Incidencia real se explica también dentro del modal.
+  Popup de preparación muestra comprobación, y cerrarlo antes del envío no
+  inicia otro pago. Comandos inciertos mantienen contenido e identidad.
+- Modal positivo, beneficios50/50/100, fotografías y ventana activa365 con
+  condiciones. Nombre Obtener Premium aun con Checkout abierto; se reutiliza
+  la misma sesión. Mi cuenta dice Membresía activa, no nuevo pago tras reactivar;
+  el simulador confirma esa acción solo con respuesta/lectura del mismo período.
+- Carga desde HTML, logotipo oficial, reducción de movimiento, sin mínimo
+  artificial y recuperación acotada. Reutiliza config/CSS públicas, no una nueva
+  ruta del servidor. Conexión fallida conserva sesión ficticia para reintento;
+  inválida no se presenta como desconexión ni borra candidatos. Política real de
+  Firebase Auth sin cambios. Candidato real preparado, sin ensayo real de su carga.
+
+| Prueba focalizada de Codex | Resultado / alcance |
+| --- | --- |
+| Node24.22.1 y Node22.23.5 |12/12 en cada uno, cero fallos/omisiones. Incluye7 casos conservados y5 de fluidez/carga; primera iteración fue11/11 antes del caso de inventario de fuente. No sumar como casos independientes |
+| check:billing y check:remote-client | Aprobados tras el cierre de cliente; dependencias/locks intactos |
+| Chromium, límites cliente sintéticos | Foco/visibilidad repetidos sin consultas extra mientras está vigente; oferta antigua abre revisión, pago explícito espera respuesta, sin comando previo. Invalidación real bloquea; contenido idéntico recupera disponibilidad sin alternar. Documentos/política/precio/cuenta/offline bloquean, backoff y recuperación automática conservados |
+| Chromium1440/390, demo completo | Documento31s y regreso sin alternar; modal/consentimiento, mismo ID y Checkout tras pérdida de respuesta/recarga, Premium, cancelación/reactivación, Membresía activa sin Pago confirmado, cuentas, logout y cinco paletas. Cero errores JS/solicitudes externas |
+| Chromium, arranque | HTML ocultó presentación antes del bundle y mientras se retenía la respuesta de sesión. Sesión restaurada, conexión fallida/reintento con la misma capacidad, reinicio RAM/inválida, bases presentes/fullhouse-v01 intacto, movimiento reducido y explicación sin JS |
+| Candidato financiero offline |19 archivos, carga en HTML y configuración existente, legalHash preservado, parámetros/UID/siteKey sintéticos. No es despliegue ni plan autorizado |
+| ZIP extraído, servidor Node22.23.5 |26 archivos leídos y comparados;1440/390, carga inicial sin destello, modal/foco/teclado/cierre, cinco temas/documentos, sesión, reinicio RAM, bases presentes y fullhouse-v01 intacto. Las cinco páginas son idénticas a las de19c43a3 |
+| Backend/emuladores | Sin archivos de servidor/contrato/reglas/permisos editados: se conserva3/3 del propietario sobre19c43a3. No se repiten emuladores, auditoría, Stripe o suite general |
+
+Los registros de Codex están en /tmp/fullhouse-pr57-fluency*. La suite de Portal
+mantiene su pausa de ventana tras la ráfaga de recuperación, sin resets. Se corrigió
+una comprobación visual para medir el fondo compuesto por gradiente en vez del
+color transparente; la explicación noscript se comprobó directamente porque el
+motor de búsqueda de texto del navegador de pruebas la omite. El caso de cierre
+espera que la ventana sea observada como cerrada antes de soltar la respuesta,
+sin esperas arbitrarias ni omitir la guarda. Al verificar sin JS y con movimiento
+reducido, el reset global impedía mostrar la recuperación temporizada: se limitó
+la excepción a un cambio de visibilidad de duración cero, sin movimiento y sin
+reactivar el giro. La rama se volvió a comprobar en Chromium. No se relajó ninguna
+validación financiera o de identidad.
+
+Sin nuevas solicitudes autenticadas, secretos, IAM, recursos, despliegues,
+admisiones, pagos o merge. Docs v2, backend, Firebase Auth y defaults no cambiaron.
+00014-vog/ad46 es observación histórica conservada, no una inspección nueva.
+La fuente/commit y el Hosting sí cambian: regenerar planes/hashes y obtener su
+aprobación antes de cualquier operación real. Aceptar los documentos como
+borradores no completa responsable/contactos/obligaciones jurídicas o fiscales.
+
+La nueva revisión visual del propietario, el Portal Sandbox real y la integración
+FIN-1/FIN-2 continúan pendientes. No Firefox/WebKit, Chrome Windows nuevo o móviles
+físicos de Codex. Se conservan las siete tareas amplias PR53 (el loader aquí es
+solo del candidato financiero), UX PR55, privacidad/custodia/baja, soporte/avisos,
+costes, tooling/tar/avisos npm previos, Microsoft/ZIP594dad0 retirado, BUG05 y seis TODO.
+El checksum identifica el ZIP, no certifica antivirus o ausencia absoluta de malware.

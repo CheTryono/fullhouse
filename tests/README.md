@@ -1,11 +1,47 @@
 # Cloud Shell, Node24.22.1, tras instalar remote con Node22 como indica la guía:
 
-## PR57 · refinamiento de contratación
+## PR57 · fluidez cliente posterior a19c43a3
+
+Propietario:3/3 emuladores sobre19c43a3,12337.355286ms/Node24.22.1,
+cero fallos/omisiones/salida0;12/12 demo y documentos favorables como borradores.
+El servidor/contrato emulado no cambian en esta revisión: aceptación conservada.
+
+Codex: `test:financial-fluency`12/12 en Node24.22.1 y Node22.23.5 (7 casos
+conservados más5 nuevos; no sumar ejecuciones como independientes). Checks
+billing/remote-client aprobados. Chromium1440/390 conserva consentimiento tras
+31s/documentos sin alternar, foco estable, mismo ID/Checkout, cancelación/
+reactivación/Membresía activa, documentos/cuentas/logout y cinco paletas.
+Fixture cliente verifica edad/invalidación/error, comprobación antes del comando,
+cuenta/precio/política/textos distintos, backoff y recuperación sin alternar.
+Arranque: HTML previo al bundle, sesión retenida/conexión/reintento/inválida,
+movimiento reducido, explicación sin JS y copias locales conservadas. ZIP leído
+26/26 y arrancado con Node22; candidato financiero offline19 archivos con loader
+sin nuevas rutas públicas. No Windows/servicio real nuevo de Codex.
+
+```sh
+npm run check:billing
+npm run check:remote-client
+npm run test:financial-fluency
+# Requiere Chromium Linux instalado en /usr/bin/chromium:
+npm run test:financial-fluency:browser
+# Recorrido completo del demo financiero y capturas, si cambia ese flujo:
+node tests/browser/financial-staging.cjs
+```
+
+No se repiten emuladores, general o infraestructura. La general previa1083/0/6
+es evidencia de la iteración anterior, no una ejecución nueva de esta revisión.
+Los seis TODO/BUG05 y los pendientes comerciales siguen identificados. Detalles:
+[guía](../docs/COMMERCIAL_FINANCIAL_STAGING.md) y
+[resultados](../docs/COMMERCIAL_FINANCIAL_STAGING_RESULTS.md).
+
+
+## PR57 · refinamiento19c43a3, evidencia histórica
 
 Evidencia del propietario sobre11b8b7a:3/3 emuladores (Node24.22.1,
 5350.382864ms, salida0) y12/12 recorridos demo; no aceptación integrada real.
 Se conserva separada de las ejecuciones de Codex. El contrato refinado de
-estados/renovación modifica la suite emulada: tres casos finales aún pendientes.
+estados/renovación fue aprobado después por el propietario3/3 sobre19c43a3.
+La revisión cliente posterior lo conserva sin nuevos cambios de servidor.
 
 Codex: `test:financial-staging`62/62 Node24; mismos62 más4 arranques empaquetados
 Node22:66/66. General1089 casos,1083 pass/0 fail/6 TODO; ajustes finales de
