@@ -10,8 +10,9 @@ precio o cuenta; revisión comercial con beneficios y estado Membresía activa.
 Arranque HTML inicial y validación de sesión con recuperación explícita, sin nuevos
 recursos públicos del servidor o cambios de persistencia Firebase.
 
-Node24:12/12 focales iniciales y checks aprobados. **Pendiente**: Chromium de
-fluidez, estados de arranque, capturas/ZIP y cierre documental. Checkpoint de
+Node24:11/11 focales iniciales; ampliación12/12 en Node22/24 y checks aprobados.
+Chromium de fluidez, estados de arranque, modal/CTA, aislamiento y paletas
+aprobados. **Pendiente**: artefacto/ZIP final, capturas y cierre documental. Checkpoint de
 trabajo, no listo para despliegue. Sin operaciones reales ni nuevos permisos.
 
 # Continuidad · PR57, refinamiento comercial

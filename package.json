@@ -139,6 +139,8 @@
     "test:financial-staging:startup": "node --test tests/runtime/financial-startup.test.cjs",
     "test:financial-staging:emulator": "node scripts/test-storage-trial-emulators.cjs --financial",
     "test:financial-staging:browser": "node tests/browser/financial-staging.cjs && node tests/browser/financial-auth-state.cjs && node tests/browser/financial-refresh.cjs && node tests/browser/financial-demo-session.cjs",
+    "test:financial-fluency": "node --test tests/financial-fluency.test.cjs tests/financial-experience.test.cjs",
+    "test:financial-fluency:browser": "node tests/browser/financial-fluency.cjs && node tests/browser/financial-refresh.cjs && node tests/browser/financial-demo-session.cjs",
     "build:financial-demo": "node scripts/build-financial-demo.cjs"
   },
   "engines": {
