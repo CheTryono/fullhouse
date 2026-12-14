@@ -1,3 +1,32 @@
+# Comercial · PR57: cierre definitivo de aceptación local
+
+- El propietario aprobó **6/6 sobre c3030b21477839511658e25dac889dc1fc93f6a4**:
+  carga sin destello, Obtener Premium estable al cambiar de pestaña, modal,
+  consentimiento tras consultar documentos durante más de 35 segundos, retorno de Checkout
+  sin pagar conservando Free/Obtener Premium y reactivación que conserva el período
+  pagado sin anunciar un nuevo pago. Aceptaciones locales requeridas completadas;
+  candidato listo para revisión y merge del propietario, PR57 en borrador.
+- Acepta la desactivación temporal de Obtener Premium tras Checkout mientras se
+  comprueba el resultado. Paleta persistente entre ZIP/reinicio RAM compatible
+  con preferencias locales por entorno/proyecto/UID según la revisión comunicada;
+  por sí sola no demuestra un fallo de aislamiento ni añade una comprobación nueva.
+- Aplazados a diseño general: perfeccionamiento visual de la carga, estética del
+  modal Premium y mayor énfasis del consentimiento y de la explicación de cuándo
+  está disponible Continuar al pago. No se implementan ni sustituyen las siete
+  tareas amplias PR53.
+- Evidencia del propietario conservada por fase: inicial 12/12 sobre 11b8b7a,
+  refinada 12/12 y emuladores finales 3/3 sobre 19c43a3, fluidez 6/6 sobre c3030b2.
+  Las pruebas anteriores de Codex y los seis TODO históricos se mantienen por
+  separado. Sin repetir pruebas, compilar, reconstruir el ZIP o modificar código,
+  dependencias, locks, textos legales, configuración o artefactos.
+- Siguiente etapa: preparación legal y operativa del primer ensayo integrado
+  FIN-1/FIN-2 con la guía existente. Aceptación local no equivale a Stripe Sandbox,
+  Firebase integrados o validación jurídica. Defaults y observación histórica
+  remotev1-00014-vog cerrados; sin operaciones autenticadas, nuevos secretos,
+  IAM/Firebase/Stripe, despliegues, admisiones, activaciones, pagos o merge.
+  Se conservan privacidad/custodia/soporte, costes/tooling/tar, UX PR53/55,
+  Microsoft/ZIP594dad0 retirado, BUG05 y seis TODO.
+
 # Comercial · PR57: fluidez y presentación tras aceptación19c43a3
 
 - Propietario: check:billing/check:remote-client,3/3 Auth/Firestore/Storage
@@ -27,7 +56,8 @@
   recursos, despliegues, admisiones, pagos o merge. Persisten legal/fiscal/
   privacidad/custodia/soporte, Portal real/FIN-1/FIN-2, costes, tooling/tar,
   UX PR53/55, Microsoft/ZIP594dad0 retirado, BUG05 y seis TODO. Nueva presentación
-  pendiente de revisión breve del propietario; no usuarios externos autorizados.
+  pendiente de revisión breve en esa entrega; aceptación posterior 6/6 registrada
+  arriba, sin usuarios externos autorizados.
 
 # Comercial · PR57: refinamiento tras aceptación del demo
 

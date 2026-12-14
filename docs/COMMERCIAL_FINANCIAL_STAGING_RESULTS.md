@@ -4,6 +4,51 @@ Base main `d8ff752784472fabc9b37de471aaceb93b83cfdb`, PR56 fusionada verificada.
 Checkpoint de recuperación publicado: `a275ab9`; corrección de enlaces legales
 Premium: `a5b2104`; scopes/recibos: `1830317`; último ajuste de metadata Auth: `4f22849`. Rama `feat/commercial-financial-staging-v1`, PR57 en borrador.
 
+## Cierre de aceptación local del propietario sobre c3030b2
+
+El propietario comunicó **6/6 comprobaciones de fluidez aprobadas** sobre
+`c3030b21477839511658e25dac889dc1fc93f6a4`. Se consideran completadas las
+aceptaciones locales requeridas para PR57. Es evidencia del propietario,
+separada de las pruebas automatizadas y sintéticas de Codex.
+
+| Comprobación local | Resultado comunicado por el propietario |
+| --- | --- |
+| Pantalla inicial | Carga sin destello de la presentación |
+| Cambios ordinarios de pestaña | Obtener Premium permanece estable |
+| Contratación | Nuevo diseño del modal aceptado |
+| Consulta de documentos durante más de 35 segundos | Consentimiento conservado al regresar |
+| Regreso de Checkout sin pagar | Conserva Free y el nombre Obtener Premium |
+| Reactivación de renovación | Conserva el período pagado, sin anunciar un nuevo pago |
+
+El propietario acepta la desactivación temporal de Obtener Premium al regresar
+de Checkout mientras se comprueba el resultado de la operación. No se confunde
+esa comprobación con una pérdida de disponibilidad por cambios ordinarios de pestaña.
+
+También observó que la paleta seleccionada persiste entre versiones ZIP aunque
+se reinicie el servidor RAM. La revisión comunicada de las preferencias por
+entorno, proyecto y UID es compatible con la persistencia local del navegador;
+la observación por sí sola no demuestra un fallo de aislamiento. Este cierre no
+añade una prueba de aislamiento ni una nueva inspección del código.
+
+Por decisión del propietario quedan para la etapa general de diseño el
+perfeccionamiento visual de la carga, las mejoras estéticas del modal Premium
+y un mayor énfasis del consentimiento y de la explicación de cuándo está
+disponible Continuar al pago. No se implementan en este cierre.
+
+Se conservan por separado la aceptación inicial **12/12 sobre 11b8b7a**, la
+refinada **12/12 sobre 19c43a3**, los emuladores finales **3/3 sobre 19c43a3** y
+las ejecuciones previas de Codex descritas abajo, incluidos los seis TODO históricos.
+No se suman estas fases como una suite nueva ni se repiten pruebas o compilaciones.
+
+**Candidato aceptado localmente y listo para revisión y merge del propietario.**
+La PR permanece en borrador. La siguiente etapa es la preparación legal y
+operativa del primer ensayo integrado FIN-1/FIN-2, siguiendo los bloques A/B/C de
+[la guía existente](COMMERCIAL_FINANCIAL_STAGING.md#procedimiento-único-del-propietario).
+La aceptación local no acredita Stripe Sandbox o Firebase integrados, capacidad
+real del Portal, entrega de avisos ni aprobación jurídica. Los defaults y la
+observación cerrada `remotev1-00014-vog` se conservan; no hay autorización de
+recursos, secretos, IAM, despliegues, admisiones, activaciones o pagos.
+
 ## Aceptación refinada del propietario sobre19c43a3
 
 Cloud Shell sobre19c43a3018cea427161d21796bd846a549e94ca6, rama actualizada
@@ -219,7 +264,8 @@ autenticadas, infraestructura, admisiones, pagos, despliegues o merge.
 
 Checkpoint inicialf6973f1; validación funcional7b52ed0 y cierre de presentación4b4c7b2a7569c490307c981f91a2bc91a5627290.
 Se conserva la aceptación3/3/12/12 del propietario sobre19c43a3, con sus
-observaciones separadas; esta nueva presentación requiere su revisión breve.
+observaciones separadas. La revisión local posterior quedó aceptada 6/6 sobre
+c3030b2, como se registra arriba; las pruebas siguientes son las previas de Codex.
 
 Reproducción local previa: al recuperar el foco una oferta reciente se
 invalidaba/deshabilitaba, igual que Continuar al pago con casilla marcada.
@@ -276,9 +322,10 @@ La fuente/commit y el Hosting sí cambian: regenerar planes/hashes y obtener su
 aprobación antes de cualquier operación real. Aceptar los documentos como
 borradores no completa responsable/contactos/obligaciones jurídicas o fiscales.
 
-La nueva revisión visual del propietario, el Portal Sandbox real y la integración
-FIN-1/FIN-2 continúan pendientes. No Firefox/WebKit, Chrome Windows nuevo o móviles
-físicos de Codex. Se conservan las siete tareas amplias PR53 (el loader aquí es
+La revisión local del propietario está completada; el Portal Sandbox real y la
+integración FIN-1/FIN-2 continúan pendientes, junto a la preparación legal y
+operativa. No Firefox/WebKit, Chrome Windows nuevo o móviles físicos de Codex.
+Se conservan las tres mejoras visuales PR57 aplazadas y las siete tareas amplias PR53 (el loader aquí es
 solo del candidato financiero), UX PR55, privacidad/custodia/baja, soporte/avisos,
 costes, tooling/tar/avisos npm previos, Microsoft/ZIP594dad0 retirado, BUG05 y seis TODO.
 El checksum identifica el ZIP, no certifica antivirus o ausencia absoluta de malware.

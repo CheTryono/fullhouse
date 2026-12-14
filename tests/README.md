@@ -1,6 +1,19 @@
 # Cloud Shell, Node24.22.1, tras instalar remote con Node22 como indica la guía:
 
-## PR57 · fluidez cliente posterior a19c43a3
+## PR57 · aceptación local completada y pruebas de fluidez conservadas
+
+Propietario: **6/6 sobre c3030b21477839511658e25dac889dc1fc93f6a4**,
+carga sin destello, oferta estable en cambios de pestaña, modal, consentimiento
+tras más de 35 segundos consultando documentos, regreso sin pagar conservando Free y
+reactivación sin anunciar un nuevo pago ni perder el período pagado. Aceptación
+local completada y separada de los resultados automatizados de Codex de abajo.
+Se conservan la aceptación inicial 12/12 sobre 11b8b7a y la refinada 12/12 sobre19c43a3.
+No es aceptación de Stripe Sandbox/Firebase integrados ni aprobación jurídica.
+La pausa al volver de Checkout para comprobar su resultado es aceptada; tres
+mejoras visuales quedan aplazadas en el roadmap. La persistencia local observada
+de la paleta entre ZIP/reinicio RAM no se convierte en una prueba de aislamiento.
+Este cierre documental no ejecuta pruebas, compila o reconstruye artefactos;
+los comandos siguientes son referencias de reproducción, no nuevas ejecuciones.
 
 Propietario:3/3 emuladores sobre19c43a3,12337.355286ms/Node24.22.1,
 cero fallos/omisiones/salida0;12/12 demo y documentos favorables como borradores.

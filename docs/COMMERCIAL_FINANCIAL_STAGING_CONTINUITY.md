@@ -1,13 +1,26 @@
-# Continuidad · PR57, fluidez comercial
+# Continuidad · PR57, aceptación local completada
 
 Rama feat/commercial-financial-staging-v1, PR57 abierta/en borrador.
 Base main d8ff752784472fabc9b37de471aaceb93b83cfdb; continuación desde19c43a3.
 **Último commit funcional publicado:4b4c7b2a7569c490307c981f91a2bc91a5627290.**
+**Commit aceptado localmente por el propietario: c3030b21477839511658e25dac889dc1fc93f6a4, 6/6.**
 Checkpoints previosf6973f1/7b52ed0; el cierre documental posterior se identifica con
 `git log -1`, sin alterar los bytes del demo o del backend. Se conserva historia
 75c16ca/092dd0e/b9694ee/19c43a3 y la recuperación previa a275ab9.
 
 ## Evidencia del propietario
+
+Aceptación final de fluidez sobre c3030b2: **6/6**, carga sin destello, estabilidad
+de Obtener Premium al cambiar de pestaña, modal, consentimiento tras consultar
+documentos durante más de 35 segundos, regreso sin pagar conservando Free/Obtener Premium
+y reactivación que conserva el período pagado sin anunciar pago nuevo.
+Aceptaciones locales requeridas completadas; PR57 lista para revisión y merge
+del propietario, conservada en borrador. No aceptación integrada real ni jurídica.
+
+Acepta la desactivación temporal de Obtener Premium tras Checkout mientras se
+comprueba el resultado. Paleta persistente entre ZIP/reinicio RAM compatible
+con preferencias locales por entorno/proyecto/UID según la revisión comunicada;
+la observación por sí sola no demuestra un fallo de aislamiento. Sin prueba nueva.
 
 19c43a3: Node24.22.1, checks aprobados,3/3 Auth/Firestore1.22.0/Storage1.1.3
 solo demo-fullhouse-remote,12337.355286ms,0 fallos/omisiones/salida0 y cierre.
@@ -54,12 +67,19 @@ SHA-256:221aedf107137f5575858bf65659a780b7e854d5b6d795d4255aaa9066c4fedc.
 Capturas: /workspace/artifacts/fullhouse-pr57/fluidez/.
 Reproducir en carpeta nueva: `npm run build:financial-demo -- --out CARPETA_NUEVA`.
 
-Propietario: revisar solo carga, foco/retorno sin alternar, modal/legibilidad y
-mensaje tras reactivación; cinco documentos no necesitan otra iteración. Seguir
-la tabla breve de la guía. No repetir emuladores por estos cambios de cliente.
-Después revisar PR57 y regenerar planes con Node22/config vigente; cada recurso,
-IAM/secret/deploy/Hosting/admisión/pago requiere autorización independiente.
+Aceptación local finalizada; no queda otra iteración visual requerida para PR57.
+Siguiente etapa: preparación legal y operativa del primer ensayo FIN-1/FIN-2,
+reutilizando los bloques A/B/C de la guía. Revisar/merge solo por el propietario;
+completar responsable/contactos/decisiones y preparar planes nuevos con
+Node22/config vigente. Cada recurso, credencial, IAM/secret/deploy/Hosting,
+admisión/activación/pago requiere autorización independiente.
 No reutilizar hashes de planes ni reemplazar comandos inciertos.
+Este cierre solo actualiza documentación y la PR: no repite pruebas, compila o
+reconstruye el ZIP; se conservan los resultados y artefactos anteriores.
+
+Diseño aplazado por el propietario: perfeccionar visualmente la carga, estética
+del modal Premium y énfasis del consentimiento/explicación de disponibilidad de
+Continuar al pago. No implementar en este cierre ni dar por resueltas las tareas PR53.
 
 ## Límites
 

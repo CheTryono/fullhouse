@@ -12,6 +12,13 @@ observación histórica cerrada, sin auditoría nueva ni modificación de su ide
 La [propuesta anterior](COMMERCIAL_FINANCIAL_STAGING_PLAN.md) se concreta aquí;
 no se considera una autorización previa de este candidato.
 
+**Cierre local:** el propietario aprobó 6/6 comprobaciones de fluidez sobre
+`c3030b21477839511658e25dac889dc1fc93f6a4`. Junto a las aceptaciones anteriores,
+completa la aceptación local de PR57; el candidato está listo para su revisión y
+merge por el propietario, manteniendo la PR en borrador. La siguiente etapa es
+la preparación legal y operativa de FIN-1/FIN-2 mediante el procedimiento A/B/C
+existente. No equivale a aceptación integrada de Stripe/Firebase ni jurídica.
+
 ## Componentes y límites
 
 - `financial-staging-plan.cjs`: artefactos Node22 de ensayo y recuperación cerrada,
@@ -218,6 +225,12 @@ lee servicios reales. No pedir secretos por chat ni reutilizar las claves expira
    final comunicado, sin descartar cambios; conservar configs privadas anteriores.
    Crear la configuración antes de registrar FIN-1/FIN-2 para fijar el inicio de
    la ventana. No usar A/B/C/D/MAIL-1 ni recrear E.
+
+   Las pruebas locales y la aceptación del propietario ya están completadas.
+   Los comandos de comprobación siguientes quedan como referencia reproducible;
+   no requieren repetición por este cierre documental. Reutilizar la evidencia
+   de componentes intactos y preparar las decisiones legales/operativas antes de
+   solicitar cada autorización real.
 
    ```sh
    cd ~/fullhouse
@@ -567,8 +580,9 @@ no Checkout alojado ni aceptación de Stripe Sandbox. El servidor guarda en RAM;
 detenerlo pierde su lado remoto simulado. Exportar pendientes antes de detenerlo.
 La nueva base local financiera es distinta de PR55 y nunca adopta sus candidatos
 o preferencias; las copias anteriores se conservan, sin importar o borrar nada.
-El lanzador Windows existente se incluye, pero esta entrega solo se probó en
-Chromium Linux. No ejecutar el ZIP retirado594dad0 ni añadir excepciones antivirus.
+El lanzador Windows existente se incluye. Las pruebas de Codex corresponden a
+Chromium Linux; la aceptación del propietario se registra separadamente abajo.
+No ejecutar el ZIP retirado594dad0 ni añadir excepciones antivirus.
 
 La sesión ficticia de PR57 se recuerda solo en sessionStorage de esa pestaña y
 se valida otra vez contra el servidor local al recargar. No guarda contraseñas
@@ -579,28 +593,35 @@ Una pestaña duplicada por el navegador puede heredar su sessionStorage: no se
 presenta como una frontera entre perfiles. Usa pestaña nueva/perfil independiente
 para comprobar aislamiento. La persistencia real de Firebase no cambia.
 
-### Revisión breve de fluidez (solo demo local)
+### Aceptación de fluidez completada (solo demo local)
 
-La aceptación del propietario12/12 sobre19c43a3 y el contenido/diseño favorable
-de los cinco documentos se conservan. Revisar solo estos detalles nuevos:
+El propietario aprobó **6/6 sobre c3030b21477839511658e25dac889dc1fc93f6a4**:
+carga inicial sin destello, Obtener Premium estable al cambiar de pestaña,
+nuevo modal, consentimiento conservado tras más de 35 segundos consultando documentos,
+regreso sin pagar conservando Free/Obtener Premium y reactivación sin anunciar
+un nuevo pago ni perder el período pagado. No se requiere repetir este recorrido.
+Se conservan la aceptación inicial 12/12 sobre 11b8b7a, la refinada 12/12 y los
+emuladores finales 3/3 sobre 19c43a3; son evidencias del propietario, no de Codex.
+El contenido/diseño favorable de los cinco documentos sigue siendo provisional.
 
-| Hacer | Dónde y resultado esperado | Comunicar |
-| --- | --- | --- |
-| Acceder y recargar la misma pestaña | Logotipo/carga y Planner; sin destello de presentación. No duración mínima forzada | Si se ve la presentación durante la restauración |
-| Alternar pestañas y volver a Mi cuenta | Obtener Premium permanece disponible durante comprobaciones normales; no aviso persistente por mero foco | Si hay deshabilitación o aviso sin un error real |
-| Abrir Obtener Premium | Revisión positiva,99MXN/mes final,50 metas/50 rutinas/100 pasos,365 días de ventana activa y fotografías con condiciones. Casilla inicialmente vacía | Legibilidad, scroll y paleta usada |
-| Aceptar, abrir un documento >30s y regresar | Misma casilla marcada; Continuar al pago disponible sin alternarla. Puede comprobar vigencia tras pulsarlo | Si hace falta desmarcar o si aparece una incidencia |
-| Volver sin pagar | Gratis y botón Obtener Premium; no nueva suscripción por regresar | Estado visible, sin enlaces de pago privados |
-| Reactivar en el simulador una renovación cancelada | Portal confirma sin pago nuevo; Mi cuenta muestra Membresía activa y conserva período/fecha | Mensaje observado, sin atribuir un nuevo cobro |
+El propietario acepta que Obtener Premium se desactive temporalmente al volver
+de Checkout mientras se comprueba su resultado. La paleta persiste localmente
+entre versiones ZIP aunque se reinicie el servidor RAM; la revisión comunicada
+del ámbito entorno/proyecto/UID es compatible con esa persistencia del navegador.
+Esa observación por sí sola no acredita un fallo de aislamiento ni añade una
+prueba independiente.
 
-No hace falta releer todos los documentos ni provocar cortes/reinicios: esas
-ramas están cubiertas por pruebas locales. Si hay trabajo pendiente, exportarlo
-antes de detener el servidor RAM. No limpiar datos del sitio para comenzar.
+Se aplazan a diseño general el perfeccionamiento visual de la carga, la estética
+del modal Premium y el énfasis del consentimiento/explicación de disponibilidad
+de Continuar al pago. No se modifican ahora ni sustituyen las tareas amplias PR53.
 
-Comunicar paso/resultado y navegador, sin contraseñas, tokens, UID, enlaces de pago
-o respaldos. Es revisión local; FIN-1/FIN-2, secretos, IAM, Hosting y cualquier
-pago Sandbox requieren las autorizaciones independientes de A/B/C. La capacidad
-real de reactivación del Portal continúa pendiente, sin cambios automáticos.
+El candidato queda aceptado localmente y listo para revisión y merge del
+propietario. Continuar después con la preparación legal y operativa del
+[procedimiento A/B/C](#procedimiento-único-del-propietario). FIN-1/FIN-2, secretos,
+IAM, Hosting, admisiones y pagos Sandbox necesitan autorizaciones independientes;
+la capacidad real de reactivación del Portal y la integración siguen pendientes.
+No hay aceptación jurídica ni apertura comercial. Evidencia y límites completos:
+[resultados](COMMERCIAL_FINANCIAL_STAGING_RESULTS.md).
 
 ### ZIP local y Windows
 
@@ -627,5 +648,6 @@ el registro; no añadir excepciones. Para verificar el archivo descargado:
 Get-FileHash .\Fullhouse-PR57-Fluidez.zip -Algorithm SHA256
 ```
 
-La comprobación visual nueva de Windows sigue pendiente del propietario. El
-recorrido técnico y las capturas finales corresponden a Chromium Linux.
+La aceptación local del propietario quedó completada 6/6 sobre c3030b2. El
+recorrido técnico y las capturas de Codex corresponden a Chromium Linux; no son
+una ejecución nueva en Windows. Este cierre no reconstruye ni reemplaza el ZIP.
