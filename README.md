@@ -30,6 +30,26 @@ La [siguiente integración en Staging](docs/COMMERCIAL_FINANCIAL_STAGING_PLAN.md
 requiere secretos/IAM, candidato y UI revisados, cuentas nuevas y autorizaciones
 independientes. No hay claves en Git, nueva admisión ni pagos en el cliente publicado.
 
+## Integración financiera de Staging · candidato aislado
+
+[PR57 / procedimiento](docs/COMMERCIAL_FINANCIAL_STAGING.md): Mi cuenta reutiliza
+el puerto real con Auth/App Check, consentimiento y comandos durables por UID;
+prepara billingV1/webhook, claves separadas, condiciones en borrador y recuperación
+cerrada. Defaults cerrados, sin nueva admisión o pago. Solo FIN-1/FIN-2 nuevas tras
+autorización; no conecta el Hosting habitual ni altera las cuentas históricas.
+[Resultados y límites](docs/COMMERCIAL_FINANCIAL_STAGING_RESULTS.md): pruebas
+locales/simuladas y evidencia del propietario separada por commit: aceptación
+inicial 12/12 sobre 11b8b7a, refinada 12/12 y emuladores finales 3/3 sobre 19c43a3,
+y fluidez 6/6 sobre c3030b21477839511658e25dac889dc1fc93f6a4. Candidato aceptado
+localmente y listo para revisión y merge del propietario; PR en borrador.
+Tres mejoras visuales se aplazan a diseño general. Siguiente etapa: preparación
+legal y operativa de FIN-1/FIN-2 con la guía existente; la aceptación local no
+acredita Stripe/Firebase integrados ni aprobación jurídica. Backend, documentos
+v2 y artefactos conservados; sin repetir pruebas o reconstruir el demo en el cierre.
+Demo local nuevo: `npm run build:financial-demo -- --out dist-financial-staging-demo-fluency`, luego
+`node dist-financial-staging-demo-fluency/serve.cjs` y abrir `http://127.0.0.1:5173`.
+Solo a@example.test/b@example.test y contraseñas inventadas; no es Stripe real.
+
 ## Primera experiencia comercial en revisión
 
 Presentación y acceso en español; bienvenida central tras registro nuevo y guía

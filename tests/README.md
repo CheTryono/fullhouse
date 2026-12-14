@@ -1,3 +1,116 @@
+# Cloud Shell, Node24.22.1, tras instalar remote con Node22 como indica la guía:
+
+## PR57 · aceptación local completada y pruebas de fluidez conservadas
+
+Propietario: **6/6 sobre c3030b21477839511658e25dac889dc1fc93f6a4**,
+carga sin destello, oferta estable en cambios de pestaña, modal, consentimiento
+tras más de 35 segundos consultando documentos, regreso sin pagar conservando Free y
+reactivación sin anunciar un nuevo pago ni perder el período pagado. Aceptación
+local completada y separada de los resultados automatizados de Codex de abajo.
+Se conservan la aceptación inicial 12/12 sobre 11b8b7a y la refinada 12/12 sobre19c43a3.
+No es aceptación de Stripe Sandbox/Firebase integrados ni aprobación jurídica.
+La pausa al volver de Checkout para comprobar su resultado es aceptada; tres
+mejoras visuales quedan aplazadas en el roadmap. La persistencia local observada
+de la paleta entre ZIP/reinicio RAM no se convierte en una prueba de aislamiento.
+Este cierre documental no ejecuta pruebas, compila o reconstruye artefactos;
+los comandos siguientes son referencias de reproducción, no nuevas ejecuciones.
+
+Propietario:3/3 emuladores sobre19c43a3,12337.355286ms/Node24.22.1,
+cero fallos/omisiones/salida0;12/12 demo y documentos favorables como borradores.
+El servidor/contrato emulado no cambian en esta revisión: aceptación conservada.
+
+Codex: `test:financial-fluency`12/12 en Node24.22.1 y Node22.23.5 (7 casos
+conservados más5 nuevos; no sumar ejecuciones como independientes). Checks
+billing/remote-client aprobados. Chromium1440/390 conserva consentimiento tras
+31s/documentos sin alternar, foco estable, mismo ID/Checkout, cancelación/
+reactivación/Membresía activa, documentos/cuentas/logout y cinco paletas.
+Fixture cliente verifica edad/invalidación/error, comprobación antes del comando,
+cuenta/precio/política/textos distintos, backoff y recuperación sin alternar.
+Arranque: HTML previo al bundle, sesión retenida/conexión/reintento/inválida,
+movimiento reducido, explicación sin JS y copias locales conservadas. ZIP leído
+26/26 y arrancado con Node22; candidato financiero offline19 archivos con loader
+sin nuevas rutas públicas. No Windows/servicio real nuevo de Codex.
+
+```sh
+npm run check:billing
+npm run check:remote-client
+npm run test:financial-fluency
+# Requiere Chromium Linux instalado en /usr/bin/chromium:
+npm run test:financial-fluency:browser
+# Recorrido completo del demo financiero y capturas, si cambia ese flujo:
+node tests/browser/financial-staging.cjs
+```
+
+No se repiten emuladores, general o infraestructura. La general previa1083/0/6
+es evidencia de la iteración anterior, no una ejecución nueva de esta revisión.
+Los seis TODO/BUG05 y los pendientes comerciales siguen identificados. Detalles:
+[guía](../docs/COMMERCIAL_FINANCIAL_STAGING.md) y
+[resultados](../docs/COMMERCIAL_FINANCIAL_STAGING_RESULTS.md).
+
+
+## PR57 · refinamiento19c43a3, evidencia histórica
+
+Evidencia del propietario sobre11b8b7a:3/3 emuladores (Node24.22.1,
+5350.382864ms, salida0) y12/12 recorridos demo; no aceptación integrada real.
+Se conserva separada de las ejecuciones de Codex. El contrato refinado de
+estados/renovación fue aprobado después por el propietario3/3 sobre19c43a3.
+La revisión cliente posterior lo conserva sin nuevos cambios de servidor.
+
+Codex: `test:financial-staging`62/62 Node24; mismos62 más4 arranques empaquetados
+Node22:66/66. General1089 casos,1083 pass/0 fail/6 TODO; ajustes finales de
+cliente/demo cubiertos después por checks, Chromium y ZIP focalizados.
+`test:financial-staging:browser`:1440/390, lectura31s/retorno, modal/consentimiento,
+recuperación mismo ID/sesión, Premium/cancelación/reactivación, cuentas, logout y
+cinco paletas. Caso de candidato sin Planner (fetch interceptado) y carreras antes
+del envío conservan las guardas. Cero solicitudes externas/errores JS en recorridos.
+La fase Portal espera60s tras la ráfaga de recuperación: límite20/min intacto,
+sin reset o bypass. ZIP final: read-back26 archivos, Node22/Chromium, foco inicial,
+teclado, documentos y reinicio RAM sin eliminar copias. No Windows nuevo.
+
+```sh
+npm run check:billing
+npm run check:remote-client
+npm run test:financial-staging
+npm run test:financial-staging:startup
+npm run test:financial-staging:browser
+npm run test:financial-staging:emulator
+```
+
+Los3/3 anteriores no se atribuyen al código modificado. No se repitieron Stripe
+inspecciones, IAM/infraestructura ni servicios reales. Documentación completa:
+[guía](../docs/COMMERCIAL_FINANCIAL_STAGING.md) y
+[resultados](../docs/COMMERCIAL_FINANCIAL_STAGING_RESULTS.md).
+
+## PR57 · candidato financiero de Staging
+
+Codex: Node24 focal53/53; Node22 focal más cuatro arranques Framework57/57,
+solo loopback. Tras dos guardas adicionales, módulo final16/16 en ambos (14 casos
+solapados con los anteriores). La general final ejecutó1082 casos:1076 aprobados,
+0 fallos,6 TODO.
+Chromium1440/390 aprobó Mi cuenta/consentimiento/pago simulado/Portal, pérdida de
+respuesta y recarga con el mismo ID, cinco paletas y conservación de fullhouse-v01.
+Escenario adicional Auth: mismo objeto verifica correo, sin Planner, backend de
+error simulado y logout aislado. No son Firebase/Stripe autenticados o Windows.
+
+Tres emuladores pendientes: descarga Firestore1.22.0 bloqueada HTTP403 antes de
+correr los casos; no se elude ni se usa el proyecto real. Cloud Shell, Node24.22.1:
+`npm run test:financial-staging:emulator`. No atribuir esta suite al propietario
+hasta recibir resultados. [Resultados completos](../docs/COMMERCIAL_FINANCIAL_STAGING_RESULTS.md).
+
+```sh
+npm run test:financial-staging
+# Node22.23.5 con dependencias raíz ya instaladas en Node24:
+npm run test:financial-staging:startup
+# Chromium de escritorio, servicios simulados:
+npm run test:financial-staging:browser
+```
+
+El test lifecycle ahora distingue base00012 e identidad histórica00010. La fixture
+fiscal positiva usa un ancla sintética solo en memoria y verifica que producción
+rechace un plan regenerado con fuentes nuevas; aa07 y los registros del propietario
+permanecen intactos. No se eliminaron o relajaron pruebas para aprobar la general.
+No repetir auditorías históricas o inspecciones autenticadas para este candidato.
+
 ## PR56 · cierre de inspección real, evidencia del propietario
 
 Sobre94426d411f752d19af98aec81cc08a9a01c1b0b9, el propietario ejecutó dos

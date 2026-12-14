@@ -2,7 +2,7 @@
 // Offline by default. All mutations require a separate action, exact plan/release
 // hashes and owner confirmation of synthetic-only policy. No IAM/API/rules changes.
 const fs=require('node:fs'),path=require('node:path'),{execFileSync}=require('node:child_process'),B=require('./build-private-beta.cjs'),base=require('./private-beta-release.cjs'),O=require('./storage-trial-observe.cjs'),old=require('./storage-trial-ops.cjs'),{hash}=require('./storage-trial-release.cjs'),{canonical}=require('./remote-staging-recovery.cjs');
-const ACTIONS=['inspect-base','deploy','inspect','initialize','admissions','admit','revoke','open-read','open-write','pause','close','rollback','inspect-closed'];
+const ACTIONS=['inspect-base','deploy','inspect','initialize','admissions','admit','revoke','open-read','open-write','pause-admissions','pause','close','rollback','inspect-closed'];
 function prepare(options={}){return B.prepare({candidate:true,out:path.join(B.ROOT,'dist-private-beta-candidate'),...options});}
 function authorize(action,r,env,version){
  if(!ACTIONS.includes(action)||version.split('.')[0]!=='22'||env.FULLHOUSE_AUTHORIZE_PRIVATE_BETA!=='fullhouse-staging:'+action||env.FULLHOUSE_APPROVED_BETA_PLAN!==r.plan.planHash||env.FULLHOUSE_APPROVED_BETA_RELEASE!==(action==='rollback'||action==='inspect-closed'?base.HASH:r.plan.releaseHash))throw Error('Falta consentimiento independiente, hashes completos o Node22.');

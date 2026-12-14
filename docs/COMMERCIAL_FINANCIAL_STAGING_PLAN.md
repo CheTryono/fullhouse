@@ -1,5 +1,10 @@
 # Primera suscripción integrada en Staging · propuesta operativa
 
+> Referencia histórica de PR56. El candidato funcional posterior de PR57 está
+> implementado y se documenta en [COMMERCIAL_FINANCIAL_STAGING.md](COMMERCIAL_FINANCIAL_STAGING.md),
+> con [resultados y pendientes](COMMERCIAL_FINANCIAL_STAGING_RESULTS.md).
+> Las propuestas y el estado inicial que siguen no son una autorización vigente.
+
 ## Estado y alcance
 
 **Propuesta para la siguiente entrega; no autoriza ninguna operación real.**

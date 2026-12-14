@@ -18,3 +18,9 @@ export function sandboxBilling(options:{enabled:boolean;project:string;appId:str
   }finally{clearTimeout(timer);}
  };
 }
+// Explicit, owner-operated trial only. No tokens or payloads returned in the report.
+export async function financialNegativeChecks(options:Parameters<typeof sandboxBilling>[0],current:Parameters<typeof sandboxBilling>[1],appCheck:()=>Promise<string>,request:typeof fetch=fetch){
+ const cases=[['valid-both','UNAVAILABLE'],['missing-auth','UNAUTHENTICATED'],['missing-appcheck','UNAUTHENTICATED'],['invalid-appcheck','UNAUTHENTICATED']];
+ const results=[];for(const [name,expected] of cases){const call=sandboxBilling(options,current,appCheck,(url,init)=>{const headers=new Headers(init?.headers);if(name==='missing-auth')headers.delete('authorization');if(name==='missing-appcheck')headers.delete('X-Firebase-AppCheck');if(name==='invalid-appcheck')headers.set('X-Firebase-AppCheck','invalid-synthetic-token');return request(url,{...init,headers});});let code='OK';try{await call('status',{});}catch(e){code=(e as any).code||'UNAVAILABLE_CLIENT';}results.push({case:name,code,expected:code===expected});}
+ return {format:'fullhouse-financial-auth-checks-v1',source:'client-observations-owner-review-required',allExpected:results.every(r=>r.expected),cases:results,writesAbsenceProven:false};
+}

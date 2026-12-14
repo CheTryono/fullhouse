@@ -2,7 +2,8 @@
 // Server-only. SDK 23.3.0 / API 2026-11-18.endive, standalone Sandbox only.
 const Stripe=require('stripe'),{fail}=require('../remote/contract.cjs'),{id,priceCheck}=require('./policy.cjs');
 const key=x=>typeof x==='string'?x:x?.id;
-function createStripe({settings:s,secretKey,sdk}){
+function createStripe({settings:s,secretKey,sdk,role='user'}){
+ if(!['user','webhook'].includes(role))fail('failed-precondition','Responsabilidad de Stripe incompatible.');
  if(!s.enabled||s.mode!=='test'||! /^(sk|rk)_test_[A-Za-z0-9]+$/.test(secretKey||''))fail('failed-precondition','Pagos Sandbox cerrados o credencial de modo incorrecto.');
  for(const [name,prefix]of [['priceId','price'],['productId','prod'],['portalConfigurationId','bpc'],['stripeAccountId','acct']])if(!id(s[name],prefix))fail('failed-precondition','Falta configuración privada del servidor.');
  const api=sdk||new Stripe(secretKey,{apiVersion:s.apiVersion,maxNetworkRetries:0,timeout:15000});
@@ -36,8 +37,9 @@ function createStripe({settings:s,secretKey,sdk}){
   const charge=await chargeForInvoice(i,customerId);return{charge,n:{...n,fromMs:l.period.start*1000,untilMs:l.period.end*1000,chargeId:charge.id,chargeVerified:true,...await refundEvidence(charge)}};
  }
  const session=raw=>{const x=test(raw);return{id:x.id,customerId:key(x.customer),status:x.status,url:x.status==='open'?url(x.url,'checkout.stripe.com'):null};};
- return{
+ const adapter={
   async verifyConfiguration(purpose='checkout'){
+   if(role==='webhook'&&!['webhook','reconcile'].includes(purpose))fail('permission-denied','La identidad de conciliación solo puede leer.');
    const a=await api.accounts.retrieve();if(a.id!==s.stripeAccountId)fail('data-loss','Cuenta Stripe distinta de la aprobada.');
    if(['reconcile','webhook'].includes(purpose))return;
    if(purpose!=='portal'){
@@ -104,5 +106,7 @@ function createStripe({settings:s,secretKey,sdk}){
    return{customerId,binding:c.binding,livemode:false,subscriptions,disputeIds:[...disputeIds],structuredFinancials:true,reviewIssues:[...new Set(reviewIssues)]};
   }
  };
+ if(role==='webhook')for(const name of ['createCustomer','createCheckout','portal'])adapter[name]=async()=>{fail('permission-denied','La identidad de conciliación no crea clientes ni sesiones.');};
+ return adapter;
 }
 module.exports={createStripe};

@@ -10,7 +10,8 @@ function runtimeCheck(settings,config,env=process.env,node=process.versions.node
  if(env.FIREBASE_CONFIG){let f;try{f=JSON.parse(env.FIREBASE_CONFIG);}catch{fail('failed-precondition','Configuración Firebase no verificable.');}if(!f||f.projectId!==settings.projectId)fail('failed-precondition','Configuración de otro proyecto.');projects.push(f.projectId);}
  if(!projects.length||projects.some(p=>p!==settings.projectId))fail('failed-precondition','Proyecto de ejecución contradictorio o ausente.');
  if(!Array.isArray(config.testUIDs)||config.testUIDs.length>2||new Set(config.testUIDs).size!==config.testUIDs.length||config.testUIDs.some(u=>typeof u!=='string'||! /^[A-Za-z0-9_-]{1,128}$/.test(u)))fail('failed-precondition','Allowlist financiera inválida.');
- if(config.userFunction!=='billingV1'||config.webhookFunction!=='billingWebhookV1'||config.userServiceAccount!=='fullhouse-billing-user@fullhouse-staging.iam.gserviceaccount.com'||config.webhookServiceAccount!=='fullhouse-billing-webhook@fullhouse-staging.iam.gserviceaccount.com'||config.stripeSecretName!=='FULLHOUSE_STRIPE_SANDBOX_KEY'||config.webhookSecretName!=='FULLHOUSE_STRIPE_SANDBOX_WEBHOOK')fail('failed-precondition','Identidades de pagos no aprobadas.');
+ if(config.userFunction!=='billingV1'||config.webhookFunction!=='billingWebhookV1'||config.userServiceAccount!=='fullhouse-billing-user@fullhouse-staging.iam.gserviceaccount.com'||config.webhookServiceAccount!=='fullhouse-billing-webhook@fullhouse-staging.iam.gserviceaccount.com'||config.userSecretName!=='FULLHOUSE_STRIPE_SANDBOX_USER_KEY'||config.reconcileSecretName!=='FULLHOUSE_STRIPE_SANDBOX_RECONCILE_KEY'||config.webhookSecretName!=='FULLHOUSE_STRIPE_SANDBOX_WEBHOOK')fail('failed-precondition','Identidades de pagos no aprobadas.');
+ if(settings.enabled&&(settings.stripeAccountId!=='acct_1Ukyj3JZxBh02Pkh'||settings.productId!=='prod_VmqjeSaj3zZ9iI'||settings.priceId!=='price_1UlH2DJZxBh02Pkh8B1zKm9x'||settings.portalConfigurationId!=='bpc_1UlHJ7JZxBh02Pkh2ukoe1ie'))fail('failed-precondition','Catálogo Stripe distinto del Sandbox revisado.');
  if(settings.enabled&&(config.deploymentAuthorized!==true||config.secretMountAuthorized!==true||!id(settings.stripeAccountId,'acct')||!config.testUIDs.length))fail('failed-precondition','Faltan autorizaciones independientes de Sandbox.');
  return true;
 }
@@ -26,12 +27,12 @@ function handlers({settings,config,gateway}){
    res.set('Access-Control-Allow-Origin',settings.returnOrigin);
    if(req.method==='OPTIONS'){res.set('Access-Control-Allow-Methods','POST');res.set('Access-Control-Allow-Headers','Authorization, Content-Type, X-Firebase-AppCheck');return res.status(204).end();}
    try{closed();if(!settings.clientEnabled)fail('unavailable','Cliente cerrado.');if(req.method!=='POST'||!req.is('application/json')||!Buffer.isBuffer(req.rawBody)||req.rawBody.length>16384||!req.body||Object.keys(req.body).join(',')!=='data')fail('invalid-argument','Solicitud inválida.');
-    const result=await(await gateway()).user({authorization:req.headers.authorization,appCheck:req.headers['x-firebase-appcheck'],origin:req.headers.origin,data:req.body.data});return reply(res,200,{result});
+    const result=await(await gateway('user')).user({authorization:req.headers.authorization,appCheck:req.headers['x-firebase-appcheck'],origin:req.headers.origin,data:req.body.data});return reply(res,200,{result});
    }catch(e){return error(res,e);}
   },
   async webhook(req,res){
    res.set('Cache-Control','no-store');try{closed();if(req.method!=='POST'||!req.is('application/json')||!Buffer.isBuffer(req.rawBody)||req.rawBody.length>262144)fail('invalid-argument','Webhook inválido.');
-    const result=await(await gateway()).webhook(req.rawBody,req.headers['stripe-signature']);return reply(res,200,result);
+    const result=await(await gateway('webhook')).webhook(req.rawBody,req.headers['stripe-signature']);return reply(res,200,result);
    }catch(e){return error(res,e);}
   }
  };

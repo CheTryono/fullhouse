@@ -1,3 +1,119 @@
+# Comercial · PR57: cierre definitivo de aceptación local
+
+- El propietario aprobó **6/6 sobre c3030b21477839511658e25dac889dc1fc93f6a4**:
+  carga sin destello, Obtener Premium estable al cambiar de pestaña, modal,
+  consentimiento tras consultar documentos durante más de 35 segundos, retorno de Checkout
+  sin pagar conservando Free/Obtener Premium y reactivación que conserva el período
+  pagado sin anunciar un nuevo pago. Aceptaciones locales requeridas completadas;
+  candidato listo para revisión y merge del propietario, PR57 en borrador.
+- Acepta la desactivación temporal de Obtener Premium tras Checkout mientras se
+  comprueba el resultado. Paleta persistente entre ZIP/reinicio RAM compatible
+  con preferencias locales por entorno/proyecto/UID según la revisión comunicada;
+  por sí sola no demuestra un fallo de aislamiento ni añade una comprobación nueva.
+- Aplazados a diseño general: perfeccionamiento visual de la carga, estética del
+  modal Premium y mayor énfasis del consentimiento y de la explicación de cuándo
+  está disponible Continuar al pago. No se implementan ni sustituyen las siete
+  tareas amplias PR53.
+- Evidencia del propietario conservada por fase: inicial 12/12 sobre 11b8b7a,
+  refinada 12/12 y emuladores finales 3/3 sobre 19c43a3, fluidez 6/6 sobre c3030b2.
+  Las pruebas anteriores de Codex y los seis TODO históricos se mantienen por
+  separado. Sin repetir pruebas, compilar, reconstruir el ZIP o modificar código,
+  dependencias, locks, textos legales, configuración o artefactos.
+- Siguiente etapa: preparación legal y operativa del primer ensayo integrado
+  FIN-1/FIN-2 con la guía existente. Aceptación local no equivale a Stripe Sandbox,
+  Firebase integrados o validación jurídica. Defaults y observación histórica
+  remotev1-00014-vog cerrados; sin operaciones autenticadas, nuevos secretos,
+  IAM/Firebase/Stripe, despliegues, admisiones, activaciones, pagos o merge.
+  Se conservan privacidad/custodia/soporte, costes/tooling/tar, UX PR53/55,
+  Microsoft/ZIP594dad0 retirado, BUG05 y seis TODO.
+
+# Comercial · PR57: fluidez y presentación tras aceptación19c43a3
+
+- Propietario: check:billing/check:remote-client,3/3 Auth/Firestore/Storage
+  emulados sobre19c43a3, Node24.22.1,12337.355286ms/salida0 y cierre correcto;
+  solo demo-fullhouse-remote.12/12 recorridos refinados y aceptación favorable
+  del contenido/diseño de documentos, sin aprobación jurídica definitiva.
+- Solo cliente: el foco no invalida información vigente. La oferta abre revisión
+  y conserva consentimiento idéntico; Checkout comprueba vigencia/cuenta/textos,
+  protege la operación y vuelve a validar antes de enviar. Mantiene TTL30s,
+  epochs/deduplicación/backoff60s y límites técnicos, sin nuevas consultas de foco
+  para datos recientes. Invalidaciones o incidencias reales continúan bloqueando.
+- Modal Premium positivo con precio99MXN/mes final, beneficios50/50/100,
+  fotografías privadas y ventana activa365 según condiciones. Nombre Obtener
+  Premium también con Checkout abierto; sin duplicación o sustitución de comandos.
+  Gestión general y reactivación diferenciadas; Membresía activa no implica un
+  pago nuevo. Portal simulado confirma reactivación solo tras respuesta canónica.
+- Carga con logo desde HTML; sin destello ni mínimo artificial, movimiento
+  reducido y recuperación acotada. Reutiliza recursos existentes sin ampliar
+  servidor. Conexión fallida conserva sesión ficticia/reintento; inválida solicita
+  acceso sin borrar bases/candidatos. Firebase Auth mantiene su política.
+- Codex12/12 Node22 y24; checks, Chromium1440/390, foco/consentimiento/guardas,
+  carga, sesiones, teclado/paletas, ZIP extraído Node22 y candidato offline aprobados.
+  Contrato/backend intactos:3/3 del propietario19c43a3 conservado, sin repetir
+  emuladores, general, Stripe o auditorías. Documentos v2 idénticos; planes/Hosting
+  necesitan hashes y aprobación nuevos por cambios de fuente/commit.
+- Todo real cerrado y00014-vog/ad46 histórico intacto. Sin credenciales, IAM,
+  recursos, despliegues, admisiones, pagos o merge. Persisten legal/fiscal/
+  privacidad/custodia/soporte, Portal real/FIN-1/FIN-2, costes, tooling/tar,
+  UX PR53/55, Microsoft/ZIP594dad0 retirado, BUG05 y seis TODO. Nueva presentación
+  pendiente de revisión breve en esa entrega; aceptación posterior 6/6 registrada
+  arriba, sin usuarios externos autorizados.
+
+# Comercial · PR57: refinamiento tras aceptación del demo
+
+- Propietario sobre11b8b7a: checks y3/3 Auth/Firestore/Storage emulados aprobados,
+  solo demo-fullhouse-remote,5350.382864ms/salida0;12/12 recorridos locales, con
+  incidencias posteriores de foco, sesión y gestión registradas aparte. Auditoría
+  comunicada raíz15 (12 moderadas/3 altas), billing0/remote0; sin actualizar locks.
+- Mi cuenta: revisión modal antes de pago, consentimiento vacío y versionado,
+  documentos siempre accesibles, sin crear Customer/Checkout/comando al leer o
+  aceptar. Estado financiero actualizado con deduplicación/backoff y guardas de
+  sesión/antigüedad; revalidación tras proteger el comando, antes de enviarlo.
+- Servidor distingue Checkout abierto de suscripción y conserva gestión de
+  historial financiero. Demo restaura sesión ficticia por pestaña previa consulta
+  RAM, no importa PR55 ni credenciales reales; cierre/reinicio conserva copias.
+  Reactivación simulada conserva suscripción/factura/fechas; candidato abre el
+  Portal existente, capacidad efectiva Sandbox aún pendiente, sin nuevos permisos.
+- Cinco borradores comerciales v2 ampliados con navegación/ejemplos y campos
+  pendientes; nueva huella exige aprobación de textos/planes, sin reescribir
+  intentos inciertos o la base histórica cerrada ad46/00014-vog.
+- Codex:62/62 focal Node24 y66/66 Node22 con4 arranques; general1083 aprobados,
+  cero fallos/seis TODO. Chromium1440/390, candidato aislado/carreras de envío y
+  ZIP extraído Node22 comprobados; Windows y emuladores modificados pendientes.
+  Sin variar límite20/min: suite espera ventana después de recuperación intensiva.
+- Mismos defaults cerrados, cuentas históricas/almacén/uso intactos; no Stripe o
+  Firebase autenticados, secretos/IAM, admisiones, pagos, despliegues o merge.
+  Persisten legal/fiscal/privacidad/custodia/soporte, tooling/tar, UX PR53/55,
+  Microsoft/ZIP594dad0 retirado, BUG05 y seis TODO. Guía/results de PR57 actualizados.
+
+# Comercial · PR57: candidato financiero de Staging aislado
+
+- Recuperado/publicado checkpoint a275ab9 desde main d8ff752, sin descartar cambios.
+  Tres credenciales separadas, runtime/SDK webhook sin creación de sesiones o
+  clientes; planes reproducibles, fuente/commit/lock/identidades/versiones fijadas,
+  gcloud por función y recuperación sin secretos. Consentimientos independientes,
+  inspección estricta y CAS/recibos administrativos, sin IAM o deploy automáticos.
+- Mi cuenta usa el puerto financiero real solo en el candidato: consulta separada
+  del almacén, comandos durables y mismo ID después de respuesta perdida/recarga,
+  términos versionados, Checkout/Portal y permisos confirmados por servidor.
+  Sin IndexedDB no inicia un comando; conserva consulta/exportación y no inventa
+  confirmaciones. Enlaces legales visibles también en Premium; transición Auth
+  sobre la misma instancia de User corregida, sin exigir montaje del Planner.
+- Cinco páginas comerciales en borrador, HTML escapado y aprobación de textos y
+  responsable exigida en servidor antes de Checkout. Dos cuentas nuevas FIN-1/FIN-2,
+  plan/apertura de datos separados con base00014 y allowlist efectiva, sin resets.
+- Node24 focal53/53 y Node22 focal/Framework57/57 previos conservados; módulo
+  final16/16 en ambos (hay solapamiento), checks aprobados y general final
+  1076/1082,0 fallos,6 TODO. Se corrigieron dos fixtures detectadas por la general,
+  conservando los hashes/validadores fiscales y las identidades históricas reales.
+  Chromium1440/390 y escenario Auth sin Planner aprobados con servicios simulados;
+  no son pruebas de Windows, móviles físicos o aceptación Stripe/Firebase real.
+- Emuladores nuevos: tres casos preparados, pendientes por descarga Firestore403.
+  Sin eludir red, operaciones reales, claves, recursos/IAM, admisiones, pagos,
+  despliegues o merge. Defaults y backend observado00014-vog cerrados, sin tocar
+  dependencias/locks. Legal/fiscal, soporte, tooling/tar, UX, BUG05 y seis TODO
+  permanecen pendientes. docs/COMMERCIAL_FINANCIAL_STAGING.md.
+
 # Comercial · PR56: inspección Sandbox cerrada y siguiente integración propuesta
 
 - Propietario sobre94426d4/plan807f2f37: dos diagnósticos autenticados solo GET;

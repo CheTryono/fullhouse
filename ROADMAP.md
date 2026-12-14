@@ -41,7 +41,8 @@ No es un compromiso de fechas ni autorización de despliegue.
 | ⬜ | UX antes del lanzamiento: avisos de protección histórica | Explicar antes del rechazo qué fecha/registro impide reprogramar y cómo continuar con copia; conservar borradores. No cambiar motor en PR 2 |
 | ✅ | Suscripciones v1 · PR55 fusionada, simulación aceptada funcionalmente | Sobre8f2341c: propietario14/15 Windows/Chrome, bienvenida opcional sin comprobar. Fases17/17 inicial con observaciones y5/14 con bloqueos conservadas por separado. Foto/guardado según su comprobación, sin atribuir hashes/recibos/informes técnicos. Administración desde Gratis y bienvenida aplazadas para avanzar. Seguridad comunicada: excepción retirada, protección/antivirus actualizados, examen completo sin pendientes; VirusTotal≈60 motores/0 no verificado, examen offline omitido, clasificación Microsoft pendiente; no certificado de falso positivo o ausencia absoluta. ZIP594dad0 sigue retirado.49/49 Node22/24, TS/Chromium son pruebas previas de Codex, sin repetir. Cierre solo documental;00014-vog/defaults cerrados. Sandbox, endpoints reales, política financiera/impuestos, custodia/baja, privacidad/soporte/tooling/UX/BUG05/seis TODO pendientes. docs/COMMERCIAL_SUBSCRIPTION_STABILITY.md |
 | ✅ | Stripe Sandbox v1 · preparación cerrada e inspección de configuración aceptada; PR56 para revisión | Propietario sobre94426d4/plan807f2f37: dos diagnósticos de solo lectura, primero métodos extra y luego read-only-checks-confirmed tras desactivación manual en Dashboard. Cuenta/producto/precio inclusivo válidos, evento8/8, Portal11/11 y métodos8/8, solo tarjeta. Conciliación reconciled-default-MXN-tax-projection con Product y doble huella MXN coincidentes; solo dos diferencias netas fiscales. Archivos originales/incertidumbre preservados, sin GET históricos ni causa original totalmente reconstruida/ausencia de otros escritores demostrada. Claves temporales expiradas según propietario. Codex conserva46/48, escritor14/14 y diagnóstico15/15 sin repetir; no son ejecución real de Codex. Endpoints/UI desactivados,00014-vog histórico intacto. docs/COMMERCIAL_STRIPE_SANDBOX_RESULTS.md |
-| ⬜ | Primera suscripción integrada de Stripe Sandbox en Staging | Propuesta agrupada: claves restringidas por responsabilidad y Secret Manager, SAs/IAM mínimo, candidato/runner de despliegue con controles cerrados, webhook firmado, Auth/App Check y Mi cuenta; dos cuentas nuevas FIN-1/FIN-2 con admisiones de datos separadas. Faltan adaptaciones focalizadas del build/secretos/UI, URLs legales y consentimiento; configurar avisos no prueba entrega. No planes reutilizados ni autorización de recursos/cobros; cierre y recuperación explícitos. docs/COMMERCIAL_FINANCIAL_STAGING_PLAN.md |
+| ✅ | Candidato financiero PR57 aceptado localmente · en borrador, listo para revisión y merge del propietario | Propietario: fluidez 6/6 sobre c3030b21477839511658e25dac889dc1fc93f6a4. Carga, oferta estable, modal, consentimiento tras más de 35 segundos, regreso sin pagar/Free y reactivación sin pago nuevo aceptados. Pausa de comprobación al regresar de Checkout aceptada; paleta persistente local compatible con el ámbito comunicado, sin acreditar fallo de aislamiento. Inicial 12/12 sobre 11b8b7a, refinada 12/12 y emuladores finales 3/3 sobre 19c43a3 conservados. Codex12/12 Node22/24, Chromium1440/390, ZIP/candidato offline y seis TODO históricos preservados por separado. Cierre solo documental, sin pruebas nuevas; tres mejoras visuales aplazadas abajo. No aceptación integrada ni jurídica. docs/COMMERCIAL_FINANCIAL_STAGING_RESULTS.md |
+| 🔄 | Siguiente etapa: preparación legal y operativa del primer ensayo integrado FIN-1/FIN-2 | Reutilizar el procedimiento A/B/C existente; completar responsable/contactos/decisiones jurídicas-fiscales, configuración privada y planes nuevos con hashes revisados. Credenciales/secretos/IAM/recursos/deploy/Hosting/admisión/activación/pago requieren autorizaciones independientes; no reutilizar planes anteriores. Stripe/Firebase integrados, Portal real, avisos y costes siguen pendientes. Defaults y observación histórica remotev1-00014-vog cerrados, cuentas históricas intactas. docs/COMMERCIAL_FINANCIAL_STAGING.md |
 | ⬜ | Gestiones de suscripción al volver a Gratis | Observación de PR55 aplazada por el propietario: distinguir administración activa, historial financiero y resolución de pagos sin impedir gestiones legítimas; sin modificar el comportamiento en el cierre |
 | ⬜ | Aceptación manual de bienvenida opcional | PR55: ausencia observada, comprobación15 sin realizar; no aprobada ni corregida en este cierre. El propietario acepta avanzar y aplazar su revisión |
 
@@ -68,6 +69,18 @@ activaciones o usuarios externos.
 
 El parpadeo de «Metas con dirección» permanece abierto. Las pruebas sintéticas
 anteriores no acreditan su resolución en las condiciones observadas por el propietario.
+
+## Diseño aplazado tras la aceptación local de PR57
+
+El propietario completó 6/6 sobre c3030b2 y acepta avanzar sin otra iteración
+visual. Las siguientes mejoras quedan para la etapa general de diseño; no
+sustituyen las siete tareas PR53 ni reabren la aceptación local de PR57.
+
+| Estado | Tarea pendiente |
+| --- | --- |
+| ⬜ | Perfeccionar visualmente la pantalla de carga del candidato financiero. |
+| ⬜ | Mejorar la estética del modal Premium. |
+| ⬜ | Dar mayor énfasis al consentimiento y explicar con más claridad cuándo está disponible Continuar al pago. |
 
 ## Etapa A · desarrollo seguro
 
