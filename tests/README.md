@@ -1,5 +1,19 @@
 # Cloud Shell, Node24.22.1, tras instalar remote con Node22 como indica la guía:
 
+## Aldante · transición de identidad pública
+
+Codex, Node24.22.1: TypeScript público, Auth, cliente remoto y comercial aprobados;
+263/263 pruebas focalizadas, incluidos los cuatro casos del inspector de Staging.
+Se conservan los casos
+de guardado/aislamiento, guardas v1, JSON originales, cinco paletas, correos sin
+envío y compilación habitual de 13 archivos sin conexión a remoteV1.
+Chromium comercial aprobado a1280/1440/1920/390px y financiero simulado a1440/390px;
+guía, formularios, cinco paletas, aislamiento, consentimiento, recuperación y guardas
+conservados. Sin errores JS/solicitudes externas. Incidencias resueltas y límites:
+[transición de identidad](../docs/COMMERCIAL_ALDANTE_IDENTITY.md#verificación-local).
+No son nuevos ensayos de Firebase/Stripe reales ni aceptación manual del propietario.
+Los seis TODO históricos y BUG05 permanecen pendientes fuera de la suite focalizada.
+
 ## PR57 · aceptación local completada y pruebas de fluidez conservadas
 
 Propietario: **6/6 sobre c3030b21477839511658e25dac889dc1fc93f6a4**,

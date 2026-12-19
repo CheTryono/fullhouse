@@ -67,7 +67,7 @@ const guideSteps = [
     { page: 'calendario', title: '3. Revisa tu rumbo', text: 'Establecer una fecha de revisión te ayuda a comprobar si las acciones te están acercando a lo que deseas. Programa una revisión: es una fecha importante, no otra tarea diaria.', action: 'Programar revisión' },
     { page: 'rutinas', title: '4. Convierte la intención en acciones', text: 'La constancia nace de acciones concretas. Una rutina define qué hacer y en qué orden, para que avanzar no dependa de improvisar cada día. Programa tu primera rutina.', action: 'Programar una rutina' },
     { page: 'horario', title: '5. Conecta las piezas de tu día', text: 'El horario reserva tiempo real para tus planes. Abre el bloque que acabas de programar y explora sus pasos: de lo grande a lo pequeño, sin perderte.', action: 'Abrir mi bloque' },
-    { page: 'horario', title: '¡Tu primer plan está conectado!', text: 'Ya has recorrido meta → submeta → fecha de revisión → rutina → horario. Puedes seguir explorando y ajustando tu sistema.', action: 'Entrar a Fullhouse' }
+    { page: 'horario', title: '¡Tu primer plan está conectado!', text: 'Ya has recorrido meta → submeta → fecha de revisión → rutina → horario. Puedes seguir explorando y ajustando tu sistema.', action: 'Entrar a Aldante' }
 ];
 const weekdays = ['L', 'M', 'Mié', 'J', 'V', 'S', 'D'];
 const weekdayNames = ['Dom', 'Lun', 'Mar', 'Mié', 'Jue', 'Vie', 'Sáb'];
@@ -846,7 +846,7 @@ class Planner extends React.Component {
             React.createElement("section", { className: 'confirmation-dialog', role: 'alertdialog', "aria-modal": 'true', "aria-labelledby": 'confirm-title', "aria-describedby": 'confirm-description' },
                 React.createElement("div", { className: 'confirmation-symbol ' + (dialog.danger ? 'danger' : '') },
                     React.createElement(Icon, { name: dialog.danger ? 'trash' : 'help', size: 24 })),
-                React.createElement("div", { className: 'eyebrow' }, "FULLHOUSE \u00B7 CONFIRMACI\u00D3N"),
+                React.createElement("div", { className: 'eyebrow' }, "ALDANTE \u00B7 CONFIRMACI\u00D3N"),
                 React.createElement("h2", { id: 'confirm-title' }, dialog.title),
                 React.createElement("p", { id: 'confirm-description' }, dialog.message),
                 React.createElement("div", { className: 'confirmation-actions' },
@@ -1855,13 +1855,13 @@ class Planner extends React.Component {
                 try {
                     const parsed = JSON.parse(String(reader.result));
                     if (!validData(parsed)) {
-                        fail('Este respaldo tiene datos incompletos o incompatibles. Elige un archivo exportado por Fullhouse.');
+                        fail('Este respaldo tiene datos incompletos o incompatibles. Elige un respaldo compatible de Aldante o de Fullhouse.');
                         return;
                     }
                     data = parsed;
                 }
                 catch (err) {
-                    fail('No pudimos abrir este respaldo. Comprueba que sea un archivo JSON de Fullhouse.');
+                    fail('No pudimos abrir este respaldo. Comprueba que sea un respaldo JSON de Aldante o de Fullhouse.');
                     return;
                 }
                 // localStorage.setItem is atomic: publish the new state only after it succeeds.
@@ -2227,9 +2227,9 @@ class Planner extends React.Component {
         return React.createElement(React.Fragment, null,
             React.createElement("aside", { className: "sidebar" },
                 React.createElement("div", { className: "brand" },
-                    React.createElement("img", { className: "brand-logo", src: "logo.svg", alt: "Logo Fullhouse" }),
+                    React.createElement("img", { className: "brand-logo", src: "logo.svg", alt: "Logo Aldante" }),
                     React.createElement("div", null,
-                        React.createElement("div", { className: "brand-name" }, "FULLHOUSE"),
+                        React.createElement("div", { className: "brand-name" }, "ALDANTE"),
                         React.createElement("div", { className: "brand-sub" }, "Tu espacio, completo"))),
                 React.createElement("div", { className: 'side-section' }, "Uso y seguimiento"),
                 React.createElement("nav", null, links.slice(0, 3).map(l => React.createElement("button", { key: l.id, "data-guide-nav": l.id, className: `nav-item ${this.state.page === l.id ? 'active' : ''}`, onClick: () => this.route(l.id) },
@@ -2256,7 +2256,7 @@ class Planner extends React.Component {
                             React.createElement("div", { className: "avatar" }, "\u2726"),
                             React.createElement("div", null,
                                 React.createElement("div", { className: "profile-name" }, "Mi espacio privado"),
-                                React.createElement("div", { className: "profile-meta" }, "Fullhouse \u00B7 0.9"))),
+                                React.createElement("div", { className: "profile-meta" }, "Aldante \u00B7 0.9"))),
                         React.createElement("small", null, "Organiza \u00B7 Act\u00FAa \u00B7 Progresa. Los datos se guardan en este navegador.")))),
             React.createElement("nav", { className: "mobile-nav", "aria-label": "Navegaci\u00F3n m\u00F3vil" }, links.filter(l => l.id !== 'ajustes' && l.id !== 'calendario' && l.id !== 'inicio').map(l => React.createElement("button", { key: l.id, "data-guide-nav": l.id, className: `mobile-item ${this.state.page === l.id ? 'active' : ''}`, onClick: () => this.route(l.id) },
                 React.createElement(Icon, { name: l.icon }),
@@ -2265,7 +2265,7 @@ class Planner extends React.Component {
     renderHeading(title, description, action) { return React.createElement("div", { className: "heading-row" },
         React.createElement("div", null,
             React.createElement("div", { className: "eyebrow" },
-                "FULLHOUSE / ",
+                "ALDANTE / ",
                 this.state.page.toUpperCase()),
             React.createElement("h1", { className: "page-title" },
                 title,
@@ -2277,7 +2277,7 @@ class Planner extends React.Component {
         React.createElement("div", { className: "stat-top" },
             React.createElement("span", { className: "stat-icon" },
                 React.createElement(Icon, { name: icon })),
-            React.createElement("span", { className: "stat-deco" }, "FULLHOUSE")),
+            React.createElement("span", { className: "stat-deco" }, "ALDANTE")),
         React.createElement("div", { className: "stat-label" }, label),
         React.createElement("div", { className: "stat-value" }, value),
         React.createElement("div", { className: "stat-note" }, note)); }
@@ -2508,7 +2508,7 @@ class Planner extends React.Component {
                             " Comenzar mi d\u00EDa"),
                         React.createElement(Btn, { kind: "secondary", onClick: this.openGuide },
                             React.createElement(Icon, { name: "help" }),
-                            " Conocer Fullhouse"))),
+                            " Conocer mejor Aldante"))),
                 React.createElement("div", { className: "hero-symbol" },
                     React.createElement("img", { src: "logo.svg", alt: "" }))),
             this.renderHeading('Tu espacio para avanzar', 'Una vista clara de lo que quieres conseguir, lo que harás hoy y lo que realmente has hecho.', React.createElement(Btn, { onClick: () => this.openEvent() },
@@ -3071,7 +3071,7 @@ class Planner extends React.Component {
                     React.createElement("span", null,
                         React.createElement("strong", null, "\u00BFPor qu\u00E9 hacemos esto?"),
                         " ",
-                        i === 1 ? 'Elegir un rumbo claro facilita decidir qué merece tu tiempo.' : i === 2 ? 'Los pasos pequeños convierten una ambición enorme en avances que puedes reconocer.' : i === 3 ? 'Una revisión periódica te permite ajustar el plan sin perder perspectiva.' : i === 4 ? 'Repetir una acción reduce la necesidad de organizarla de nuevo cada mañana.' : i === 5 ? 'Reservar un espacio de tiempo hace que los objetivos tengan un lugar real en tu día.' : 'Fullhouse reúne intención, ejecución y seguimiento en un mismo lugar.')),
+                        i === 1 ? 'Elegir un rumbo claro facilita decidir qué merece tu tiempo.' : i === 2 ? 'Los pasos pequeños convierten una ambición enorme en avances que puedes reconocer.' : i === 3 ? 'Una revisión periódica te permite ajustar el plan sin perder perspectiva.' : i === 4 ? 'Repetir una acción reduce la necesidad de organizarla de nuevo cada mañana.' : i === 5 ? 'Reservar un espacio de tiempo hace que los objetivos tengan un lugar real en tu día.' : 'Aldante reúne intención, ejecución y seguimiento en un mismo lugar.')),
                 goal && i > 1 && i < 6 && React.createElement("div", { className: "guide-selected-goal" },
                     React.createElement(Icon, { name: "target", size: 16 }),
                     " Trabajando en: ",
@@ -3327,7 +3327,7 @@ class Planner extends React.Component {
                     React.createElement("button", { className: !this.state.soundsOn ? 'active' : '', onClick: () => this.setSounds(false) }, "Silencio"))),
             React.createElement("div", { className: 'settings-box' },
                 React.createElement("h2", null, "Gu\u00EDa interactiva"),
-                React.createElement("p", null, "Vuelve a recorrer los pasos para conocer el funcionamiento de Fullhouse."),
+                React.createElement("p", null, "Vuelve a recorrer los pasos para conocer el funcionamiento de Aldante."),
                 React.createElement(Btn, { kind: "secondary", onClick: this.openGuide },
                     React.createElement(Icon, { name: "help" }),
                     " Iniciar la gu\u00EDa")),
@@ -3391,7 +3391,7 @@ class Planner extends React.Component {
             React.createElement("div", { className: 'modal ' + (this.state.modalLayout === 'horizontal' ? 'wide' : 'vertical'), role: "dialog", "aria-modal": "true", "aria-label": title },
                 React.createElement("div", { className: "modal-header" },
                     React.createElement("div", null,
-                        React.createElement("div", { className: "eyebrow" }, "FULLHOUSE \u00B7 DETALLES"),
+                        React.createElement("div", { className: "eyebrow" }, "ALDANTE \u00B7 DETALLES"),
                         React.createElement("h2", { className: "modal-title" }, title)),
                     React.createElement("div", { className: "modal-header-actions" },
                         this.commercialUI && React.createElement("button", { className: 'icon-btn', onClick: this.commercialUI.openAccount, disabled: this.hasUnsavedChanges(), "aria-label": 'Abrir mi cuenta desde el formulario', title: this.hasUnsavedChanges() ? 'Guarda o cierra el formulario antes de abrir Mi cuenta.' : 'Mi cuenta' },
@@ -3749,7 +3749,7 @@ class Planner extends React.Component {
                                 " \u00B7 duraci\u00F3n de la rutina") : React.createElement(NumberField, { value: e.minutes, min: 1, max: 1440, onCommit: val => this.updateEventDraft({ minutes: val, ...(e.anchor === 'end' ? { time: timeString(Math.max(0, minutes(endTime) - val)) } : {}) }) }))),
                     e.anchor === 'between' && React.createElement("div", { className: 'between-editor' },
                         React.createElement("p", null,
-                            "Fullhouse calcula autom\u00E1ticamente el espacio entre el ",
+                            "Aldante calcula autom\u00E1ticamente el espacio entre el ",
                             React.createElement("strong", null, "final"),
                             " de una rutina y el ",
                             React.createElement("strong", null, "inicio"),
@@ -3867,7 +3867,7 @@ class Planner extends React.Component {
                     React.createElement("div", { className: 'time-anchor-choice' },
                         React.createElement("button", { type: 'button', className: (e.overlapMode || 'keep') === 'keep' ? 'active' : '', onClick: () => this.updateEventDraft({ overlapMode: 'keep' }) }, "Mantener solapamiento"),
                         React.createElement("button", { type: 'button', className: e.overlapMode === 'move' ? 'active' : '', onClick: () => this.updateEventDraft({ overlapMode: 'move' }) }, "Posponer bloques ese d\u00EDa")),
-                    React.createElement("p", { className: 'caption' }, "Al posponer, Fullhouse pide confirmaci\u00F3n y aplica desplazamientos \u00FAnicamente en esta fecha. Las rutinas entre dos l\u00EDmites conservan sus dependencias.")),
+                    React.createElement("p", { className: 'caption' }, "Al posponer, Aldante pide confirmaci\u00F3n y aplica desplazamientos \u00FAnicamente en esta fecha. Las rutinas entre dos l\u00EDmites conservan sus dependencias.")),
                 e.routineId && React.createElement("div", { className: 'notice' }, "Una rutina mantiene una \u00FAnica programaci\u00F3n vigente. Si ya existe, utiliza \u00ABReprogramar\u00BB: no se crear\u00E1n copias que compitan entre s\u00ED."),
                 e.id && this.state.advancedOpen && React.createElement("div", { className: 'field' },
                     React.createElement("label", null, "Aplicar la reprogramaci\u00F3n desde"),

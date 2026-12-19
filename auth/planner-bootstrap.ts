@@ -1,6 +1,6 @@
 // The iframe gives the unchanged global-script Planner a fresh lifetime per account.
 try{
-  if(parent===window||parent.location.origin!==location.origin)throw Error('Abre el planificador desde el acceso de Fullhouse.');
+  if(parent===window||parent.location.origin!==location.origin)throw Error('Abre el planificador desde el acceso de Aldante.');
   const workspace=(parent as any).fullhouseWorkspaceFor?.(window);
   if(!workspace)throw Error('Inicia sesión y verifica tu correo antes de abrir el planificador.');
   (window as any).FullhouseAccountWorkspace={...workspace,presentation:(parent as any).fullhousePresentationFor?.(window)||null};

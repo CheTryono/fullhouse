@@ -1,6 +1,12 @@
-# FULLHOUSE — Prototipo web v0.9
+# Aldante — Prototipo web v0.9
 
-**Fullhouse** es una herramienta independiente de organización integral: metas, rutinas, calendario propio y progreso. Es la versión ligera para prueba e iteraciones, sin sincronización con calendarios ni servicios externos.
+**Aldante**, anteriormente Fullhouse, es una herramienta independiente de organización integral: metas, rutinas, calendario propio y progreso. Es la versión ligera para prueba e iteraciones, sin sincronización con calendarios ni servicios externos.
+
+La [transición de identidad](docs/COMMERCIAL_ALDANTE_IDENTITY.md) cambia el nombre
+visible y conserva CheTryono/fullhouse, los proyectos Firebase, cuentas, claves
+locales y respaldos v1. Los documentos legales aceptados y el catálogo Stripe no
+se renombran automáticamente: su alineación y aprobación siguen pendientes antes
+de cobrar. Hosting y servicios continúan cerrados a nuevas activaciones.
 
 ## Suscripciones en demostración local
 
@@ -41,7 +47,7 @@ autorización; no conecta el Hosting habitual ni altera las cuentas históricas.
 locales/simuladas y evidencia del propietario separada por commit: aceptación
 inicial 12/12 sobre 11b8b7a, refinada 12/12 y emuladores finales 3/3 sobre 19c43a3,
 y fluidez 6/6 sobre c3030b21477839511658e25dac889dc1fc93f6a4. Candidato aceptado
-localmente y listo para revisión y merge del propietario; PR en borrador.
+localmente; PR57 fusionada en main e49d0ab6ce7f76b62c63bf571bb5e4285a0afc9c.
 Tres mejoras visuales se aplazan a diseño general. Siguiente etapa: preparación
 legal y operativa de FIN-1/FIN-2 con la guía existente; la aceptación local no
 acredita Stripe/Firebase integrados ni aprobación jurídica. Backend, documentos
@@ -177,13 +183,13 @@ y capacidad diaria por lotes siguen bloqueando usuarios externos.
 
 ### Tener una página web permanente y actualizarla como Prisma
 
-Incluimos el archivo `.github/workflows/pages.yml` para que **cada cambio subido a la rama `main` publique automáticamente una nueva versión del sitio** en GitHub Pages, sin tener que subir ZIP nuevos a mano.
+El archivo `.github/workflows/pages.yml` permite publicar GitHub Pages **solo mediante ejecución manual (`workflow_dispatch`) y autorización independiente del propietario**. Un push o merge a `main` no inicia la publicación.
 
 1. Crea un repositorio **nuevo y separado** en GitHub, por ejemplo `fullhouse`, y sube el contenido de esta carpeta (los archivos, no la carpeta ZIP).
 2. Desde `Settings → Pages → Build and deployment → Source`, selecciona **GitHub Actions**.
-3. En la pestaña `Actions` aparecerá el despliegue al subir cambios a `main`.
+3. Solo después de autorizar la publicación, abre `Actions → Publicar Fullhouse → Run workflow` y selecciona la versión aprobada de `main`.
 4. El sitio quedará en una URL tipo `https://TU-USUARIO.github.io/fullhouse/` (la URL exacta se confirmará en el apartado Pages del repositorio).
-5. Para actualizarlo, sustituimos los archivos modificados en ese repositorio y hacemos `git push` a `main`.
+5. Subir o fusionar cambios no publica el sitio. Cada actualización requiere una nueva autorización y ejecución manual del workflow.
 
 *GitHub Pages en el plan gratuito requiere un repositorio público. Es útil para esta fase de prototipo, pero no está destinado a alojar un SaaS comercial. Para una versión de pago elegiremos otro alojamiento.*
 
