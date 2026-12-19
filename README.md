@@ -8,6 +8,11 @@ locales y respaldos v1. Los documentos legales aceptados y el catálogo Stripe n
 se renombran automáticamente: su alineación y aprobación siguen pendientes antes
 de cobrar. Hosting y servicios continúan cerrados a nuevas activaciones.
 
+La [preparación legal y operativa de FIN-1/FIN-2](docs/COMMERCIAL_FINANCIAL_BLOCK_A.md)
+se limita ahora a decisiones del propietario y propuesta de los cinco documentos
+Aldante. Diferencia Sandbox de cobros reales; no inicia la ventana de 48 horas, genera
+planes o crea cuentas, ni aprueba los textos por el propietario.
+
 ## Suscripciones en demostración local
 
 [Integración de pagos v1](docs/COMMERCIAL_SUBSCRIPTIONS.md): Checkout, Billing y
