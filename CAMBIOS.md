@@ -1,3 +1,28 @@
+# Comercial · Aldante: cinco borradores legales v3 para revisión
+
+- Base main e0b9881 con PR60 fusionada. Cinco documentos Markdown en
+  docs/legal-v3: Términos, Privacidad, Suscripción/cancelación, Reembolsos y Soporte.
+  Desarrollan v2 y el bloque A; no sustituyen documentos activos ni generan HTML.
+- Incorporado contacto.aldante@gmail.com, confirmado por el propietario para
+  soporte/privacidad, con atención manual. Envío/recepción/recuperación atribuidos
+  al propietario; sin nuevas comprobaciones externas de Codex o cambios de remitente.
+- Declaración fiscal propuesta solo para Sandbox: RESICO comunicado por el
+  propietario, sin afirmar clasificación SaaS, exenciones, impuestos o CFDI.
+  Domicilio residencial propuesto registrado sin dirección; nombre legal y
+  domicilio exactos pendientes por vía privada, sin datos inventados o aprobación.
+- Separados ensayo sin dinero real y requisitos previos a clientes/cobros reales:
+  privacidad/proveedores/derechos, aviso mínimo cinco días naturales y objetivo
+  interno siete, entrega no demostrada, cancelación inmediata distinta de fin del
+  período pagado, información/identidad/soporte Stripe México. Fuentes del
+  propietario y HTTP403 previo de Codex conservados, sin nueva revisión jurídica.
+- Regresiones focalizadas de Codex:20/20 Node24.22.1 y20/20 Node22.23.5, mismos
+  casos, cero fallos/omisiones/TODO en esa selección. V2, CSS, hashes históricos,
+  recibos, consentimientos, configuraciones y planes intactos. Solo documentación;
+  sin activación v3, aprobación, planes FIN, fechas de ensayo, UUID, cuentas,
+  ventana48h, artefactos, secretos, operaciones externas o despliegues.
+  Guía de revisión por documento: docs/legal-v3/README.md. Defaults y observación
+  cerrada remotev1-00014-vog conservados; BUG05 y seis TODO históricos pendientes.
+
 # Comercial · Aldante: barrera de publicación legal, v3 inactiva
 
 - Main1f5a220 con PR59 fusionada. Ficha privada separada de configuración FIN,
