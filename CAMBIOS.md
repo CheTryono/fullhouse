@@ -1,3 +1,36 @@
+# Comercial · transición pública de Fullhouse a Aldante
+
+- Base main e49d0ab, PR57 fusionada. Aldante pasa a ser el nombre visible en
+  presentación, metadatos, acceso, bienvenida, guía, Planner, informes nuevos,
+  vistas previas de correos, carga y panel Premium/pago simulado. Sin rediseño,
+  símbolos de marca registrada ni nueva investigación del nombre.
+- Se conservan repositorio/proyectos Firebase, variables internas, claves locales,
+  IndexedDB, cuentas, datos, formatos v1, identificadores, recibos y planes previos.
+  app.tsx/app.js sincronizados; mismas cinco paletas y guardas históricas.
+- Documentos legales aceptados y recursos externos Stripe/Firebase intactos.
+  Una nota junto a los enlaces explica el nombre anterior. Antes de cobrar deben
+  aprobarse identidad legal/textos y nuevos consentimientos/planes, y revisarse
+  catálogo, presentación financiera y remitente mediante autorizaciones propias.
+- TypeScript público/Auth/cliente/comercial aprobado; 263/263 pruebas Node
+  focalizadas, incluidos los cuatro casos del inspector de Staging. Chromium y límites
+  finales se registran en docs/COMMERCIAL_ALDANTE_IDENTITY.md. Dos recorridos
+  detectaron selectores de pruebas desactualizados para secciones plegadas y
+  mensajes repetidos; se ajustan sin cambiar las guardas o relajar afirmaciones.
+  «Conocer mejor Aldante» conserva la distribución móvil anterior: la etiqueta
+  más corta hacía que los botones compartieran fila y que la guía se minimizase
+  por falta de espacio. Comparación local main/rama verificada, sin cambiar CSS
+  ni el algoritmo que protege los controles.
+- Chromium final aprobado: comercial 1280/1440/1920/390, guía de nueve áreas,
+  cuenta/formularios/guardas y cinco paletas; finanzas simuladas 1440/390 con
+  consentimiento, mismo ID, recuperación y derechos. Sin errores JS o solicitudes
+  externas en esos recorridos. No aceptación nueva de servicios o del propietario.
+- Backend observado remotev1-00014-vog y defaults cerrados. Sin credenciales,
+  solicitudes autenticadas, IAM, Stripe/Firebase reales, despliegues, nuevas
+  admisiones, pagos o merge. No se repiten ensayos remotos de componentes intactos.
+  Próxima acción: aprobar esta transición y resolver las diferencias legales y
+  operativas en el bloque A existente para FIN-1/FIN-2. Pendientes anteriores,
+  BUG05 y seis TODO conservados.
+
 # Comercial · PR57: cierre definitivo de aceptación local
 
 - El propietario aprobó **6/6 sobre c3030b21477839511658e25dac889dc1fc93f6a4**:

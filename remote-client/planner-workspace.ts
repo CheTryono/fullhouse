@@ -236,7 +236,7 @@ void access.then(value=>{
     if(lease){retired.add(lease);leases.delete(user.uid);}
     const remote=await options.create(user.uid,()=>port.user);
     if(token!==epoch||port.user!==user)return;
-    const frame=document.createElement('iframe');frame.className='planner-frame';frame.title=options.commercial?'Fullhouse · tu planificador':'Planificador remoto de laboratorio';frame.hidden=true;
+    const frame=document.createElement('iframe');frame.className='planner-frame';frame.title=options.commercial?'Aldante · tu planificador':'Planificador remoto de laboratorio';frame.hidden=true;
     lease={deletionDecision:'',segmentCursor:{after:null,throughSequence:null},segmentComplete:false,erasePlan:null,eraseReport:null,eraseTabs:false,eraseExport:false,archiveSources:[],archiveFrom:'',archiveTo:'',readerPlanner:null,reader:null,readerFrame:null,recoveryOpen:false,active:remote.active,uid:user.uid,frame,planner:null,tasks:0,resolvers:[],loaded:false,revisionDraft:'',confirming:false,revisions:[],cursor:null,session:remote.session,store:remote.store,drafts:null,draftRows:[],photoRows:[],volatile:new Map(),legacy:[],legacyIssue:'Comprobando las copias locales anteriores…'};
     const owned=lease;
     leases.set(user.uid,lease);current=lease;sessionHooks(lease);

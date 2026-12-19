@@ -32,7 +32,7 @@ async function start(){
  if(code){
   const finish=document.createElement('button');finish.type='button';finish.className='btn';finish.textContent=mode==='verifyEmail'?'Confirmar correo':'Guardar nueva contraseña';
   let password:HTMLInputElement|undefined;if(mode==='resetPassword'){password=document.createElement('input');password.type='password';password.autocomplete='new-password';password.minLength=8;password.maxLength=128;password.placeholder='Nueva contraseña';password.setAttribute('aria-label','Nueva contraseña');$('account-actions').append(password);}
-  $('login').hidden=true;$('account-actions').append(finish);finish.onclick=()=>{void(async()=>{try{finish.disabled=true;if(mode==='verifyEmail')await port.apply(code);else if(mode==='resetPassword'&&password&&password.value.length>=8){await port.resetEmail(code);await port.confirmReset(code,password.value);await port.logout();}else throw Error('Enlace o contraseña no compatibles.');history.replaceState(null,'',location.pathname);$('message').textContent='Operación completada. Vuelve al acceso de Fullhouse.';if(password)password.value='';password?.remove();finish.textContent='Volver al acceso';finish.onclick=()=>location.replace(location.pathname);}catch(e){$('message').textContent=authError(e);}finally{finish.disabled=false;}})();};return;
+  $('login').hidden=true;$('account-actions').append(finish);finish.onclick=()=>{void(async()=>{try{finish.disabled=true;if(mode==='verifyEmail')await port.apply(code);else if(mode==='resetPassword'&&password&&password.value.length>=8){await port.resetEmail(code);await port.confirmReset(code,password.value);await port.logout();}else throw Error('Enlace o contraseña no compatibles.');history.replaceState(null,'',location.pathname);$('message').textContent='Operación completada. Vuelve al acceso de Aldante.';if(password)password.value='';password?.remove();finish.textContent='Volver al acceso';finish.onclick=()=>location.replace(location.pathname);}catch(e){$('message').textContent=authError(e);}finally{finish.disabled=false;}})();};return;
  }
  $('safe-report').onclick=()=>{$('message').textContent='Inicia sesión con una cuenta verificada para descargar su comprobación.';};
  const run=async(fn:()=>Promise<unknown>)=>{try{await fn();}catch(e){$('message').textContent=authError(e);}finally{(document.getElementById('password') as HTMLInputElement).value='';}};
@@ -64,4 +64,4 @@ async function start(){
 
  }});
 }
-void start().catch(()=>{boot?.fail('No pudimos iniciar tu espacio. Reintenta sin borrar los datos de Fullhouse.');$('message').textContent='No se pudo iniciar Fullhouse. Contacta con soporte; no se importaron ni sobrescribieron datos.';});
+void start().catch(()=>{boot?.fail('No pudimos iniciar tu espacio. Reintenta sin borrar los datos de Aldante.');$('message').textContent='No se pudo iniciar Aldante. Contacta con soporte; no se importaron ni sobrescribieron datos.';});

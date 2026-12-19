@@ -1,6 +1,12 @@
-# FULLHOUSE — Prototipo web v0.9
+# Aldante — Prototipo web v0.9
 
-**Fullhouse** es una herramienta independiente de organización integral: metas, rutinas, calendario propio y progreso. Es la versión ligera para prueba e iteraciones, sin sincronización con calendarios ni servicios externos.
+**Aldante**, anteriormente Fullhouse, es una herramienta independiente de organización integral: metas, rutinas, calendario propio y progreso. Es la versión ligera para prueba e iteraciones, sin sincronización con calendarios ni servicios externos.
+
+La [transición de identidad](docs/COMMERCIAL_ALDANTE_IDENTITY.md) cambia el nombre
+visible y conserva CheTryono/fullhouse, los proyectos Firebase, cuentas, claves
+locales y respaldos v1. Los documentos legales aceptados y el catálogo Stripe no
+se renombran automáticamente: su alineación y aprobación siguen pendientes antes
+de cobrar. Hosting y servicios continúan cerrados a nuevas activaciones.
 
 ## Suscripciones en demostración local
 
@@ -41,7 +47,7 @@ autorización; no conecta el Hosting habitual ni altera las cuentas históricas.
 locales/simuladas y evidencia del propietario separada por commit: aceptación
 inicial 12/12 sobre 11b8b7a, refinada 12/12 y emuladores finales 3/3 sobre 19c43a3,
 y fluidez 6/6 sobre c3030b21477839511658e25dac889dc1fc93f6a4. Candidato aceptado
-localmente y listo para revisión y merge del propietario; PR en borrador.
+localmente; PR57 fusionada en main e49d0ab6ce7f76b62c63bf571bb5e4285a0afc9c.
 Tres mejoras visuales se aplazan a diseño general. Siguiente etapa: preparación
 legal y operativa de FIN-1/FIN-2 con la guía existente; la aceptación local no
 acredita Stripe/Firebase integrados ni aprobación jurídica. Backend, documentos
