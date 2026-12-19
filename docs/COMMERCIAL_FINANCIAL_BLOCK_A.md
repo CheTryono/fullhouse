@@ -5,6 +5,11 @@ documentos activos.** Base main `7532968803598bc8755473f8688b6e240e65d9e4`, PR58
 fusionada. Esta preparación no inicia la ventana de 48 horas: no se crea configuración
 de ensayo, fecha, UUID, cuenta FIN, artefacto o plan financiero.
 
+Continuación posterior a la fusión de PR59: [separación privada/pública, validador
+y autorización exacta](COMMERCIAL_LEGAL_PUBLICATION.md). Incorpora las tres fuentes
+oficiales consultadas por el propietario; Codex continúa con HTTP403. Las propuestas
+de abajo siguen sin aprobar y v2 no cambia.
+
 ## Qué falta realmente
 
 Se han revisado los cinco documentos de `commercial/legal-content.cjs`,
@@ -121,6 +126,11 @@ fija por sí solo la ubicación de Auth, Fraud Defense o Stripe. Completar final
 tratamiento de datos sensibles si corresponde, encargados/transferencias,
 procedimiento de derechos y plazos aplicables antes del público real.
 
+Para la revisión del artículo15, explicitar además medios para limitar uso o
+divulgación, finalidades que requieran consentimiento, vías ARCO y comunicación
+de cambios del aviso. La lista y las responsabilidades deben contrastarse con
+la fuente comunicada, sin presentar como aprobado un procedimiento inexistente.
+
 Conservar la distinción entre 30/365 días de actividad activa, siete días de
 checkpoints, treinta de gracia y conservación financiera pendiente de revisión.
 No prometer borrado automático, desaparición inmediata de copias del proveedor
@@ -142,6 +152,12 @@ siguen pendientes de FIN-1/FIN-2. El objetivo de aviso de 7 días es una obligac
 producto a comprobar, no una certificación legal o de correo entregado. Antes de
 live deben resolverse avisos, cancelación accesible y terminación según la norma
 aplicable; no basta publicar un texto que la operación no pueda cumplir.
+
+Incorporar a esa revisión el mínimo comunicado de cinco días naturales de
+anticipación y la cancelación inmediata de76Bis VIII/IX. El Portal existente
+solo acredita la política `at_period_end`, no la equivalencia jurídica con
+cancelación inmediata. No cambiar efectos económicos o lógica financiera en
+esta preparación; resolver la diferencia antes de clientes reales.
 
 ### 4. Reembolsos
 

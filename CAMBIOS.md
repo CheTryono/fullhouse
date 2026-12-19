@@ -1,3 +1,28 @@
+# Comercial · Aldante: barrera de publicación legal, v3 inactiva
+
+- Main1f5a220 con PR59 fusionada. Ficha privada separada de configuración FIN,
+  Git y Hosting; rechazo de vacíos/marcadores, contactos de ejemplo, campos KYC,
+  credenciales, controles invisibles y Unicode inválido; incluye marcadores con
+  separadores como DOMICILIO_PENDIENTE. No datos personales
+  ficticios introducidos para habilitar una publicación.
+- Publicación futura ligada a versión/proyecto/datos públicos/material y bytes
+  de los cinco HTML; autorización privada manual por huella, sin autoaprobación.
+  Comprobación antes de escribir Hosting, coherencia con el plan, verificación
+  posterior y CLI para detectar cambios antes de una publicación autorizada.
+- V3 no activada; nuevo Hosting legal bloqueado antes de cargar configuración
+  FIN o crear planes. Generador v2/CSS, huellas, recibos, consentimientos, política
+  y planes históricos intactos; demos aislados y Hosting habitual conservados.
+- Fuentes LFPC76Bis VIII/IX (12dic2025), LFPDPPP15 (reforma indicada14nov2025) y
+  Stripe México atribuidas a la consulta externa del propietario. Codex obtuvo
+  HTTP403 en las tres. Revisión documental incorpora aviso mínimo5 días naturales,
+  privacidad, teléfono/KYC Stripe y la diferencia de cancelación inmediata frente
+  a renovación `at_period_end`; sin modificar lógica financiera o certificar derecho/fiscalidad.
+- Pruebas focalizadas20/20 Node24.22.1 y20/20 Node22.23.5, con los mismos casos:
+  bytes técnicos para aprobación/huellas y regresiones históricas conservadas.
+  Sin publicación positiva con identidad real, planes, ventana48h, FIN-1/FIN-2,
+  datos privados nuevos, secretos, IAM, servicios, despliegues, pagos o merge.
+  Guía: docs/COMMERCIAL_LEGAL_PUBLICATION.md. Pages manual/defaults cerrados.
+
 # Comercial · Aldante: preparación documental del bloque A financiero
 
 - Base main7532968 con PR58 fusionada. Revisados guía financiera, identidad,

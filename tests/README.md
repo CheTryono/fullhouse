@@ -1,5 +1,24 @@
 # Cloud Shell, Node24.22.1, tras instalar remote con Node22 como indica la guía:
 
+## Aldante · barrera legal, v3 inactiva
+
+Codex:20/20 en Node24.22.1 y20/20 en Node22.23.5, los mismos casos (13 nuevos y
+7 de experiencia financiera conservada). Solo local, sin generar planes FIN.
+Positivos de huellas/archivos con bytes técnicos, sin inventar datos de operador.
+V2 intacta, v3 no activa y Hosting bloqueado antes de escribir; marcadores,
+aprobaciones divergentes, cambios posteriores, UTF-8 inválido, enlaces, permisos
+privados y separación de Git comprobados. No publicación real o positiva de v3.
+
+```sh
+node --test tests/legal-publication.test.cjs tests/financial-experience.test.cjs
+node --check commercial/legal-publication.cjs
+node --check scripts/legal-publication-review.cjs
+node --check scripts/build-financial-staging-page.cjs
+```
+
+[Procedimiento privado y límites](../docs/COMMERCIAL_LEGAL_PUBLICATION.md).
+Sin suite general, emuladores, Chromium o auditorías no afectadas repetidos.
+
 ## Aldante · transición de identidad pública
 
 Codex, Node24.22.1: TypeScript público, Auth, cliente remoto y comercial aprobados;
