@@ -1,5 +1,23 @@
 # Cloud Shell, Node24.22.1, tras instalar remote con Node22 como indica la guía:
 
+## Aldante · propuesta de cinco documentos legales v3
+
+Solo Markdown, sin cambio de generador, versión activa o aprobaciones. Textos y
+guía: [revisión v3](../docs/legal-v3/README.md). Codex ejecutó los mismos20 casos
+de barrera/publicación y experiencia financiera en Node24.22.1 y22.23.5:
+**20/20 por versión**, cero fallos, cancelaciones, omisiones o TODO en la selección.
+Rechazo de pendientes, preservación de v2 y bloqueo antes de generar Hosting
+continúan aprobados. La prueba no aprueba los textos ni verifica datos del responsable.
+No hay nueva recepción de correo o operación de Firebase/Stripe acreditada por Codex.
+
+```sh
+node --test tests/legal-publication.test.cjs tests/financial-experience.test.cjs
+```
+
+No se reconstruyen artefactos o clientes ni se repiten compilaciones, emuladores,
+navegador, suite general o ensayos remotos de componentes intactos. BUG05 y los seis
+TODO históricos conservan su estado; los datos del buzón proceden del propietario.
+
 ## Aldante · barrera legal, v3 inactiva
 
 Codex:20/20 en Node24.22.1 y20/20 en Node22.23.5, los mismos casos (13 nuevos y

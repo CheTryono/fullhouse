@@ -18,6 +18,11 @@ validación de campos y una autorización ligada a los datos/textos/HTML exactos
 V3 permanece inactiva; v2 e historial intactos. La ficha privada no contiene
 configuración temporal FIN, identificaciones o datos bancarios.
 
+Los [cinco borradores legales v3 de Aldante](docs/legal-v3/README.md) están listos
+para lectura y observaciones, con el buzón confirmado por el propietario y una
+declaración fiscal propuesta limitada a Sandbox. Nombre y domicilio exactos siguen
+pendientes por vía privada. No están conectados al generador ni autorizan publicación.
+
 ## Suscripciones en demostración local
 
 [Integración de pagos v1](docs/COMMERCIAL_SUBSCRIPTIONS.md): Checkout, Billing y

@@ -5,6 +5,11 @@ Base main `1f5a220`, PR59 fusionada. Preparación cerrada: **v3 no está activa*
 No hay datos del responsable, configuración FIN, ventana, cuentas, planes o
 aprobaciones nuevas generados por Codex.
 
+La [revisión de los cinco textos v3](legal-v3/README.md) incorpora ahora el buzón
+confirmado por el propietario y una declaración fiscal propuesta para Sandbox.
+Son Markdown sin conexión al generador: no se activó v3 ni se aprobó contenido.
+El nombre legal y domicilio exactos siguen pendientes por el procedimiento privado.
+
 ## Separación y barrera implementadas
 
 | Ámbito | Contenido y tratamiento |
