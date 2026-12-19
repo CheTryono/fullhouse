@@ -221,10 +221,17 @@ lee servicios reales. No pedir secretos por chat ni reutilizar las claves expira
 
 ### A. Preparación y decisiones antes de cualquier apertura
 
-1. Revisar/merge de PR57 por el propietario. En Cloud Shell, checkout del commit
+**Preparación sin reloj, etapa actual:** PR57 y PR58 ya están fusionadas.
+Completar primero [las decisiones, datos y propuesta de los cinco documentos
+Aldante](COMMERCIAL_FINANCIAL_BLOCK_A.md). Esa propuesta no está aprobada y no
+cambia v2. No ejecutar todavía los comandos siguientes, crear configuración de
+ensayo, fijar `createdAtMs`/48h, generar planes o registrar FIN-1/FIN-2.
+
+1. Solo después de aprobar textos/datos, versión y preparación operativa, y de
+   autorizar expresamente iniciar la ventana, usar en Cloud Shell el commit
    final comunicado, sin descartar cambios; conservar configs privadas anteriores.
-   Crear la configuración antes de registrar FIN-1/FIN-2 para fijar el inicio de
-   la ventana. No usar A/B/C/D/MAIL-1 ni recrear E.
+   Crear la configuración antes de registrar FIN-1/FIN-2 para fijar el inicio real
+   de la ventana. No usar A/B/C/D/MAIL-1 ni recrear E.
 
    Las pruebas locales y la aceptación del propietario ya están completadas.
    Los comandos de comprobación siguientes quedan como referencia reproducible;
@@ -236,8 +243,7 @@ lee servicios reales. No pedir secretos por chat ni reutilizar las claves expira
    cd ~/fullhouse
    git status --short
    git fetch origin
-   git switch feat/commercial-financial-staging-v1
-   git pull --ff-only origin feat/commercial-financial-staging-v1
+   git switch --detach COMMIT_APROBADO_POR_EL_PROPIETARIO
    git log -1 --format='%H'
    nvm install 24.22.1
    nvm use 24.22.1

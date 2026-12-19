@@ -101,6 +101,11 @@ Hosting, admisiones y pagos de prueba. No se repiten auditorías históricas o
 ensayos remotos de componentes intactos. Se utilizarán únicamente las dos cuentas
 sintéticas nuevas FIN-1/FIN-2, sin reutilizar las cuentas históricas protegidas.
 
+Tras fusionar PR58, la etapa vigente es la [preparación del bloque A sin
+reloj](COMMERCIAL_FINANCIAL_BLOCK_A.md): decisiones del responsable, separación
+Sandbox/live y propuesta de los cinco textos. No se han aprobado esos textos,
+iniciado la ventana de 48 horas, creado FIN-1/FIN-2 o generado planes nuevos.
+
 ## Verificación local
 
 Pruebas de Codex en Linux con Node 24.22.1, usando datos sintéticos y conexiones

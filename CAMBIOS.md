@@ -1,3 +1,21 @@
+# Comercial · Aldante: preparación documental del bloque A financiero
+
+- Base main7532968 con PR58 fusionada. Revisados guía financiera, identidad,
+  cinco textos v2 y configuraciones/política financieras versionadas, sin leer
+  secretos o configuraciones privadas. Código y documentos legales activos intactos.
+- Propuesta de cinco textos Aldante para revisión, ficha mínima del responsable
+  y distinción entre ensayo Sandbox y requisitos comerciales en México. Opciones
+  de arranque sujetas a elegibilidad/revisión, sin inventar identidad, domicilio,
+  régimen fiscal, plazos legales o aprobación del propietario.
+- Reutilizados precio/beneficios y políticas ya decididos. Conservación de v2,
+  consentimientos/recibos/planes y resolución de intentos antiguos explícita;
+  revisión visible de Stripe/Firebase pendiente, sin operaciones externas.
+- Bloque A separa la preparación sin reloj de la futura ventana autorizada.
+  No se generaron planes, fechas, UUID, artefactos, FIN-1/FIN-2 o aprobaciones.
+  Solo documentación y comprobación de enlaces/diff; sin suites repetidas,
+  secretos, IAM, Firebase/Stripe, despliegues, admisiones, pagos o merge.
+  Pages manual, defaults y observación cerrada00014-vog conservados.
+
 # Comercial · PR58: publicación de GitHub Pages únicamente manual
 
 - Retirado el disparador push a main de pages.yml; se conserva workflow_dispatch.
