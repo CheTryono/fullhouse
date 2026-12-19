@@ -6,7 +6,7 @@ const pages=()=>Object.fromEntries(G.PAGES.map(k=>[k,'<!doctype html><html lang=
 const reviewed=(p=pages(),patch={})=>G.reviewOf({legalVersion:G.TARGET,publicDataHash:G.digest('technical-public-data-digest-only'),documentHash:G.digest('technical-document-digest-only'),pages:p,...patch});
 const receipt=r=>({format:'aldante-legal-publication-approval',version:1,project:G.PROJECT,legalVersion:G.TARGET,purpose:'publish-legal-documents-only',approvedReviewHash:r.reviewHash});
 test('public fields reject blanks, pending values and template markers without inventing personal fixtures',()=>{
- for(const field of G.FIELDS)for(const value of ['', '   ', 'Pendiente', '[RESPONSABLE POR APROBAR]', 'Nombre por confirmar', 'TODO', 'TBD', 'YOUR_VALUE', '__ADDRESS__', '<REEMPLAZAR>'])assert.throws(()=>G.publicValue(field,value));
+ for(const field of G.FIELDS)for(const value of ['', '   ', 'Pendiente', 'DOMICILIO_PENDIENTE', 'nombre-aqui', '[RESPONSABLE POR APROBAR]', 'Nombre por confirmar', 'TODO', 'TBD', 'YOUR_VALUE', '__ADDRESS__', '<REEMPLAZAR>'])assert.throws(()=>G.publicValue(field,value));
  assert.throws(()=>G.publicValue('unknown','not a personal identity'));assert.throws(()=>G.publicValue('address','texto\u202eoculto'));
  assert.throws(()=>G.publicValue('fiscalDisclosure','texto\ud800incorrecto'));
 });
@@ -61,7 +61,7 @@ test('byte verification rejects invalid UTF-8 even if decoding would produce the
 });
 test('private paths are separated from Git and Hosting, and v3 review refuses to create any output',()=>{
  const C=require('../scripts/legal-publication-review.cjs'),temp=fs.mkdtempSync(path.join(os.tmpdir(),'aldante-legal-review-'));
- try{assert.throws(()=>C.privatePath(path.resolve(__dirname,'../README.md')));assert.equal(C.privatePath(path.resolve(__dirname,'../billing/legal-public-data.local.json')),path.resolve(__dirname,'../billing/legal-public-data.local.json'));assert(C.privatePath(path.resolve(__dirname,'../dist-legal-review-new'),true));assert.throws(()=>C.review(path.join(temp,'missing.json'),path.join(temp,'review')),/v3 no está activa/);assert.deepEqual(fs.readdirSync(temp),[]);}finally{fs.rmSync(temp,{recursive:true,force:true});}
+ try{assert.throws(()=>C.privatePath(path.resolve(__dirname,'../README.md')));assert.equal(C.privatePath(path.resolve(__dirname,'../billing/legal-public-data.local.json')),path.resolve(__dirname,'../billing/legal-public-data.local.json'));assert(C.reviewPath(path.resolve(__dirname,'../dist-legal-review-new')));assert.throws(()=>C.reviewPath(path.resolve(__dirname,'../dist-staging')));assert.throws(()=>C.reviewPath(path.resolve(__dirname,'../dist-financial-staging-page')));assert.throws(()=>C.review(path.join(temp,'missing.json'),path.join(temp,'review')),/v3 no está activa/);assert.deepEqual(fs.readdirSync(temp),[]);}finally{fs.rmSync(temp,{recursive:true,force:true});}
 });
 test('CLI default is inert and the Hosting CLI stops before loading a temporal configuration or making plans',()=>{
  const root=path.resolve(__dirname,'..'),before=fs.readdirSync(root).filter(n=>n.startsWith('dist-legal-review'));

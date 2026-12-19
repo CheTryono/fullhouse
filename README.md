@@ -13,6 +13,11 @@ se limita ahora a decisiones del propietario y propuesta de los cinco documentos
 Aldante. Diferencia Sandbox de cobros reales; no inicia la ventana de 48 horas, genera
 planes o crea cuentas, ni aprueba los textos por el propietario.
 
+La [barrera de publicación legal](docs/COMMERCIAL_LEGAL_PUBLICATION.md) añade
+validación de campos y una autorización ligada a los datos/textos/HTML exactos.
+V3 permanece inactiva; v2 e historial intactos. La ficha privada no contiene
+configuración temporal FIN, identificaciones o datos bancarios.
+
 ## Suscripciones en demostración local
 
 [Integración de pagos v1](docs/COMMERCIAL_SUBSCRIPTIONS.md): Checkout, Billing y

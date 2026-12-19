@@ -227,6 +227,14 @@ Aldante](COMMERCIAL_FINANCIAL_BLOCK_A.md). Esa propuesta no está aprobada y no
 cambia v2. No ejecutar todavía los comandos siguientes, crear configuración de
 ensayo, fijar `createdAtMs`/48h, generar planes o registrar FIN-1/FIN-2.
 
+Tras PR59, la [ficha privada y barrera de publicación](COMMERCIAL_LEGAL_PUBLICATION.md)
+permiten preparar datos públicos sin configuración FIN o reloj. No se activa v3:
+el constructor de Hosting legal permanece bloqueado hasta una implementación v3
+aprobada y su autorización privada de contenido exacto. Los textos/huellas v2 y
+las evidencias anteriores no se reemplazan. La revisión de privacidad, aviso de
+cinco días naturales y cancelación distingue las fuentes del propietario de los
+intentos HTTP403 de Codex; no declara cumplimiento.
+
 1. Solo después de aprobar textos/datos, versión y preparación operativa, y de
    autorizar expresamente iniciar la ventana, usar en Cloud Shell el commit
    final comunicado, sin descartar cambios; conservar configs privadas anteriores.
@@ -311,6 +319,14 @@ ensayo, fijar `createdAtMs`/48h, generar planes o registrar FIN-1/FIN-2.
    emuladores/debug ni añadir secretos. Revisar el manifiesto
    `dist-financial-staging/hosting.private.json`, rutas legales y hashes antes de
    autorizar esa publicación. El Hosting habitual no se modifica al construir.
+
+   Este paso sigue bloqueado mientras v3 no esté activa. Cuando se apruebe su
+   implementación se necesitará además `billing/legal-publication-approval.local.json`
+   con la huella de la revisión privada exacta, validación de los cinco campos y
+   coherencia con el material del plan. La ficha y la autorización no se copian a
+   Hosting. Conservar cualquier carpeta anterior; elegir un destino nuevo al
+   integrar v3 y verificar los bytes antes de un deploy autorizado. No basta un
+   booleano `legal.approved:true`; seguir el procedimiento privado enlazado arriba.
 
 ### B. Ventana autorizada: recursos, identidad y despliegues cerrados
 

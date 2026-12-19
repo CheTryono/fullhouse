@@ -12,6 +12,8 @@ function canonical(value){if(value===null||typeof value!=='object')return JSON.s
 function publicValue(field,value){
  if(!FIELDS.includes(field)||typeof value!=='string'||value.length<3||value.length>1000||value!==value.trim()||Buffer.from(value,'utf8').toString('utf8')!==value||/[\u0000-\u001f\u007f\u202a-\u202e\u2066-\u2069]/.test(value))fail();
  const folded=value.normalize('NFKD').replace(/[\u0300-\u036f]/g,'');
+ const words=folded.replace(/[_-]+/g,' ');
+ if(/\b(?:pendiente|tbd|placeholder|changeme|reemplazar|completar|unknown)\b|\b(?:nombre|domicilio|direccion|correo|email|responsable|datos)\s+(?:aqui|here)\b/i.test(words))fail();
  if(/\b(?:pendiente|tbd|placeholder|changeme|reemplazar|completar|unknown)\b|^todo$|\bTODO[:_]|por[\s_-]+(?:aprobar|confirmar|definir|completar|proporcionar)|(?:YOUR|REPLACE|CHANGEME)[_\s]|\[[^\]]*\]|<[^>]*>|__[A-Z_]+__|\b(?:sk|rk)_(?:test|live)_|\bwhsec_|-----BEGIN|private_key|service_account/i.test(folded))fail();
  if(['responsible','address'].includes(field)&&/\b(?:fictici\w*|synthetic|dummy|ejemplo|example)\b/i.test(folded))fail();
  if(field.endsWith('Email')){
