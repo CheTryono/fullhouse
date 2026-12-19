@@ -23,6 +23,12 @@ a investigar el nombre ni utiliza símbolos que indiquen registro de marca.
 No hay rediseño, investigación del nombre o nueva funcionalidad comercial.
 Las tareas visuales aplazadas en PR53/55/57, BUG05 y seis TODO siguen pendientes.
 
+GitHub Pages queda limitado a `workflow_dispatch`, sin disparador por push a
+`main`. El merge de esta PR no inicia una publicación nueva. Se conservan los
+permisos, concurrencia, entorno y pasos; cada ejecución manual necesita
+autorización independiente. Se verificó YAML y equivalencia de los controles
+restantes, sin ejecutar el workflow o repetir pruebas de producto.
+
 ## Compatibilidad y referencias conservadas
 
 | Referencia | Tratamiento |

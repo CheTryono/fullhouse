@@ -1,3 +1,14 @@
+# Comercial · PR58: publicación de GitHub Pages únicamente manual
+
+- Retirado el disparador push a main de pages.yml; se conserva workflow_dispatch.
+  Fusionar esta PR no inicia una publicación nueva de GitHub Pages. El despliegue
+  manual sigue disponible para una autorización independiente futura.
+- Permisos, concurrencia, entorno, acciones, preparación del contenido público
+  y pasos conservados. README e instrucciones para agentes actualizados.
+- Validación local de YAML 1.2 y comparación estructural de todos los controles
+  restantes; sin ejecutar Actions, compilar o repetir suites de producto.
+  Sin cambios de Firebase/Stripe, IAM, servicios, datos o merge.
+
 # Comercial · transición pública de Fullhouse a Aldante
 
 - Base main e49d0ab, PR57 fusionada. Aldante pasa a ser el nombre visible en

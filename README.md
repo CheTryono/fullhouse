@@ -183,13 +183,13 @@ y capacidad diaria por lotes siguen bloqueando usuarios externos.
 
 ### Tener una página web permanente y actualizarla como Prisma
 
-Incluimos el archivo `.github/workflows/pages.yml` para que **cada cambio subido a la rama `main` publique automáticamente una nueva versión del sitio** en GitHub Pages, sin tener que subir ZIP nuevos a mano.
+El archivo `.github/workflows/pages.yml` permite publicar GitHub Pages **solo mediante ejecución manual (`workflow_dispatch`) y autorización independiente del propietario**. Un push o merge a `main` no inicia la publicación.
 
 1. Crea un repositorio **nuevo y separado** en GitHub, por ejemplo `fullhouse`, y sube el contenido de esta carpeta (los archivos, no la carpeta ZIP).
 2. Desde `Settings → Pages → Build and deployment → Source`, selecciona **GitHub Actions**.
-3. En la pestaña `Actions` aparecerá el despliegue al subir cambios a `main`.
+3. Solo después de autorizar la publicación, abre `Actions → Publicar Fullhouse → Run workflow` y selecciona la versión aprobada de `main`.
 4. El sitio quedará en una URL tipo `https://TU-USUARIO.github.io/fullhouse/` (la URL exacta se confirmará en el apartado Pages del repositorio).
-5. Para actualizarlo, sustituimos los archivos modificados en ese repositorio y hacemos `git push` a `main`.
+5. Subir o fusionar cambios no publica el sitio. Cada actualización requiere una nueva autorización y ejecución manual del workflow.
 
 *GitHub Pages en el plan gratuito requiere un repositorio público. Es útil para esta fase de prototipo, pero no está destinado a alojar un SaaS comercial. Para una versión de pago elegiremos otro alojamiento.*
 
