@@ -1,3 +1,25 @@
+# Comercial · Aldante: presentación de las vistas legales v3
+
+- Base main3e7e22e con PR62 fusionada. Observaciones del propietario sobre sus
+  cinco HTML privados: identificación inicial demasiado extensa en Términos,
+  numeración repetida en índices y punto duplicado al cerrar un domicilio.
+  No se registra una nueva aceptación ni se abre la ficha/revisión privada real.
+- Términos comienza con Aldante y el ensayo; nombre y domicilio siguen en el
+  apartado final «Datos del responsable». Privacidad conserva la identificación
+  inicial. Índices con una sola numeración, sin cambiar IDs ni títulos numerados.
+- Se omite solo el punto de la plantilla junto a un domicilio que ya termina en
+  punto, también con negritas. Los bytes y hash de los datos técnicos se conservan;
+  no se recorta ni normaliza la ficha y no se corrigen silenciosamente sus valores.
+- Regresiones focalizadas de Codex34/34 Node24.22.1 y34/34 Node22.23.5.
+  Chromium:76 comprobaciones sintéticas en cinco documentos,1280/390px, sin red
+  externa ni errores JS, con respuestas locales en memoria y red deshabilitada.
+  Apertura file:// bloqueada por política ERR_BLOCKED_BY_ADMINISTRATOR; no se
+  presenta como apertura directa offline verificada en este entorno.
+- V2, CSS, hash histórico y contratos intactos; barrera y publicación v3 cerradas.
+  Revisión privada anterior debe conservarse y regenerarse en otra carpeta:
+  cambian los cinco HTML y sus hashes, sin reutilizar aprobación anterior.
+  Sin planes FIN,48h, cuentas, aprobaciones nuevas, servicios, despliegues o merge.
+
 # Comercial · Aldante: generador v3 aislado y revisión privada
 
 - Base main e5b3743 con PR61 fusionada. `commercial/legal-content-v3.cjs` lee los

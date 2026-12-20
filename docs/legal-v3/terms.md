@@ -4,19 +4,19 @@
 Sin aprobación del propietario, publicación o fecha de entrada en vigor.
 [Índice y guía de revisión](README.md).
 
-## 1. Responsable y alcance
+## 1. Aldante y alcance del ensayo
 
 Aldante, anteriormente Fullhouse, es un espacio personal para organizar metas,
-rutinas, calendario y avances. El responsable previsto es una persona física en
-México: **[NOMBRE LEGAL EXACTO POR APORTAR PRIVADAMENTE Y APROBAR]**, con domicilio
-en **[DOMICILIO EXACTO POR APORTAR PRIVADAMENTE Y APROBAR]**. El nombre del producto
-no sustituye la identidad de su responsable.
+rutinas, calendario y avances.
 
 Este ensayo privado utiliza exclusivamente fullhouse-staging y Stripe Sandbox,
 con dos cuentas nuevas controladas, FIN-1/FIN-2, y contenido sintético. No admite
 clientes externos ni pagos con dinero real. Los movimientos son de prueba y no
 constituyen una oferta comercial definitiva. No introduzcas tarjetas reales ni
 información de otras personas.
+
+La identificación del responsable se encuentra al final de este documento,
+en «Datos del responsable».
 
 ## 2. Tu cuenta y tu espacio
 

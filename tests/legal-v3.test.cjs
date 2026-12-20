@@ -24,6 +24,41 @@ test('v3 renders headings, the article 15 matrix and offline links while retaini
   else assert(G.PAGES.some(k=>m[1]==='../'+k+'/index.html'),m[1]);
  }
 });
+test('terms begins with Aldante and the trial; identity remains in final data, while privacy keeps its initial identification',()=>{
+ const details=Object.freeze({...technical,responsible:'IDENTIDAD_TECNICA',address:'DIRECCION_TECNICA.'});
+ const terms=V3.renderDocument(documents.terms,'terms',details,''),privacy=V3.renderDocument(documents.privacy,'privacy',details,'');
+ const first=terms.split('<section id="responsable">')[0];
+ assert(first.includes('Aldante y alcance del ensayo')&&first.includes('Este ensayo privado utiliza exclusivamente'));
+ assert(!first.includes(details.responsible)&&!first.includes(details.address));
+ assert(terms.includes('<h2>Datos del responsable</h2>')&&terms.includes('<dd>'+details.responsible+'</dd>')&&terms.includes('<dd>'+details.address+'</dd>'));
+ assert(terms.includes('persona física en México'));
+ const initialPrivacy=privacy.split('<section id="seccion-2">')[0];assert(initialPrivacy.includes(details.responsible)&&initialPrivacy.includes(details.address));
+});
+test('all five indexes display a single automatic number and keep every section target and numbered heading',()=>{
+ for(const [key,html]of Object.entries(pages())){
+  const index=html.match(/<nav class="index"[^>]*><ol>(.*?)<\/ol><\/nav>/)[1];
+  const links=[...index.matchAll(/<li><a href="#seccion-(\d+)">([^<]+)<\/a><\/li>/g)];
+  const headings=[...html.matchAll(/<section id="seccion-(\d+)"><h2>([^<]+)<\/h2>/g)];
+  assert.equal(links.length,headings.length,key);assert(links.length>0);
+  for(let i=0;i<links.length;i++){assert.equal(links[i][1],headings[i][1]);assert.equal(Number(links[i][1]),i+1);assert(!/^\d+\./.test(links[i][2]));assert.equal(headings[i][2],(i+1)+'. '+links[i][2]);}
+ }
+});
+test('address punctuation skips only an adjacent template period, including emphasis, without normalizing input bytes',()=>{
+ const slot='[DOMICILIO EXACTO POR APORTAR PRIVADAMENTE Y APROBAR]';
+ for(const address of ['DIRECCION_TECNICA','DIRECCION_TECNICA.','SEGMENTO. DIRECCION_TECNICA.','DIRECCION_TECNICA..']){
+  const details=Object.freeze({...technical,address}),before=JSON.stringify(details),beforeHash=G.digest(G.canonical(details)),terminal=address.endsWith('.')?'':'.';
+  const privacy=V3.renderDocument(documents.privacy,'privacy',details,'');
+  assert(privacy.includes('<strong>'+address+'</strong>'+terminal+' Para privacidad'));
+  assert(privacy.includes('<dd>'+address+'</dd>'));assert(!privacy.includes('<strong>'+address+'</strong>..'));
+  for(const sentence of [slot+'. Fin.','**'+slot+'**. Fin.','**'+slot+'.** Fin.']){
+   const md='# Aldante · Comprobación\n\n## 1. Puntuación\n\n'+sentence;
+   const html=V3.renderDocument(md,'privacy',details,'');
+   const paragraph=html.match(/id="seccion-1"><h2>[^<]*<\/h2><p>(.*?)<\/p>/)[1].replace(/<\/?strong>/g,'');
+   assert.equal(paragraph,address+terminal+' Fin.');
+  }
+  assert.equal(JSON.stringify(details),before);assert.equal(G.digest(G.canonical(details)),beforeHash);
+ }
+});
 test('personal bytes and Markdown-like input stay text, with no script, form, resource or remote request',()=>{
  const html=V3.renderDocument(documents.terms,'terms',{...technical,responsible:'[x](https://not-used.invalid) <img src=x onerror=x>'},'');
  assert(html.includes('[x](https://not-used.invalid) &lt;img src=x onerror=x&gt;'));

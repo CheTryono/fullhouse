@@ -173,6 +173,35 @@ personales por Git o chat. Este documento no autoriza abrir la ventana financier
    `deploymentAuthorized:false`: no ejecuta Firebase ni sustituye el consentimiento
    de despliegue. Ninguno de estos comandos inicia la ventana de 48 horas o crea FIN-1/FIN-2.
 
+## Regenerar la revisión tras los ajustes de presentación
+
+La corrección posterior a PR62 cambia los cinco HTML y sus hashes: Términos empieza
+con Aldante y el ensayo, la identificación queda al final en «Datos del responsable»,
+los índices muestran una sola numeración y el domicilio no recibe un punto extra
+de la plantilla si ya termina en punto. Privacidad conserva su identificación inicial.
+No se cambian ni normalizan los valores originales de la ficha.
+
+**Después de integrar estos cambios**, conservar la revisión anterior y sus evidencias.
+Con la misma ficha privada, el propietario puede comprobarla y elegir otra carpeta
+nueva; estos comandos no generan aprobaciones ni publican:
+
+```sh
+node scripts/legal-publication-review.cjs --check billing/legal-public-data.local.json
+node scripts/legal-publication-review.cjs --review billing/legal-public-data.local.json --out dist-legal-review-PRESENTACION
+```
+
+Revisar los cinco archivos empezando por `terms/index.html` en esa carpeta: apertura
+de Términos, datos finales e identificación inicial de Privacidad, índices y enlaces,
+y puntuación del domicilio. No reutilizar un hash o aprobación de la revisión anterior;
+cualquier aprobación posterior debe corresponder a los cinco HTML nuevos exactos.
+El bloqueo de publicación permanece aun si una aprobación manual llega a coincidir.
+
+No se ejecutaron estos comandos con datos reales ni se modificaron carpetas privadas.
+Las regresiones de Codex fueron34/34 en Node22/24 y76 comprobaciones Chromium
+sintéticas a1280/390px, con respuestas en memoria y sin conexiones externas.
+El entorno bloqueó `file://` con `ERR_BLOCKED_BY_ADMINISTRATOR`; la nueva apertura
+directa queda pendiente de comprobación del propietario, sin presentarla como probada.
+
 ## Fuentes comunicadas por el propietario y límites de acceso
 
 El propietario informó haber consultado las fuentes oficiales siguientes.
