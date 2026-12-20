@@ -1,3 +1,31 @@
+# Comercial · Aldante: candidato v3 y recorrido financiero integrado local
+
+- Base main9b07684 con PR65. Una rama funcional: selección v3 explícita con ficha,
+  cinco HTML/contenido exactos, protocolo manual y adopción técnica independientes.
+  Publicación ligada a candidato/plan; despliegue de Hosting requiere otro hash y
+  consentimiento. No basta un booleano ni la aceptación visual.
+- Candidato financiero cerrado sin reloj/UID/secretos, plan posterior y Hosting
+  v3 integrados con controles existentes. Por defecto v2 y servicios cerrados;
+  textos/CSS/huellas/recibos/consentimientos/planes anteriores intactos.
+- Protocolo manual propuesto: buzón, identidad/representación proporcional,
+  ARCO/limitación, registro privado, respuestas/plazos por contrastar, cambios del
+  aviso y separación de borrado/renovación/conservación financiera. No aprobado
+  por el propietario ni certificado jurídico; acceso PDF falló por túnel403.
+- Dos cuentas sintéticas: Auth/App Check inyectados, Stripe simulado y webhook
+  firmado con SDK, Free/Checkout sin pago/Premium, replay/acuse perdido, aislamiento,
+  cancelación/reactivación sin nuevo pago, foto/retorno Gratis, recibos, conflicto,
+  recuperación durable y cierre sin pérdida de objetos/revisiones comprobados.
+- Codex86/86 Node24.22.1 y mismos86/86 Node22.23.5, cero fallos/omisiones/TODO;
+  un caso adicional Node22 de arranque de ambos endpoints cerrados empaquetados.
+  TS comercial/remote aprobados y recorrido Chromium1440/390 sin solicitudes
+  externas/errores JS. Puertos en memoria/fake-indexeddb no son emuladores Firebase
+  ni aceptación integrada real. Resultados en docs/COMMERCIAL_INTEGRATED_FIN_RESULTS.md.
+- Demo v3 RAM funcional y guía agrupada del propietario, sin iteración estética.
+  No lectura de ficha/revisión04, planes FIN reales, cuentas/48h, secretos/IAM,
+  peticiones operativas, deploy o activaciones.00014-vog histórico intacto.
+  Privacidad/custodia/avisos/cancelación inmediata/fiscalidad/soporte, dependencias,
+  UX, BUG05 y seis TODO históricos siguen pendientes.
+
 # Comercial · Aldante: selección financiera v3 preparada y diagnóstico cerrado
 
 - Base main185b7f7 con PR64 fusionada. Propietario considera satisfactoria la

@@ -8,22 +8,15 @@ locales y respaldos v1. Los documentos legales aceptados y el catálogo Stripe n
 se renombran automáticamente: su alineación y aprobación siguen pendientes antes
 de cobrar. Hosting y servicios continúan cerrados a nuevas activaciones.
 
-La [preparación legal y operativa de FIN-1/FIN-2](docs/COMMERCIAL_FINANCIAL_BLOCK_A.md)
-se limita ahora a decisiones del propietario y propuesta de los cinco documentos
-Aldante. Diferencia Sandbox de cobros reales; no inicia la ventana de 48 horas, genera
-planes o crea cuentas, ni aprueba los textos por el propietario.
-
-La [barrera de publicación legal](docs/COMMERCIAL_LEGAL_PUBLICATION.md) añade
-validación de campos y una autorización ligada a los datos/textos/HTML exactos.
-V3 permanece inactiva; v2 e historial intactos. La ficha privada no contiene
-configuración temporal FIN, identificaciones o datos bancarios.
-
-Los [cinco borradores legales v3 de Aldante](docs/legal-v3/README.md) están listos
-para lectura y observaciones, con el buzón confirmado por el propietario y una
-declaración fiscal propuesta limitada a Sandbox. Nombre y domicilio exactos siguen
-pendientes por vía privada. Un generador v3 aislado permite preparar y comprobar
-las cinco vistas HTML privadas con la ficha local; v2 sigue seleccionado por
-finanzas y la publicación continúa bloqueada. [Pasos privados](docs/COMMERCIAL_LEGAL_PUBLICATION.md).
+La [integración financiera v3 protegida](docs/COMMERCIAL_FINANCIAL_LEGAL_V3.md)
+reutiliza los cinco textos de Aldante y permite preparar un candidato cerrado sin
+ventana ni cuentas. Exige ficha/revisión/contenido exactos, aceptación del protocolo
+y adopción técnica; Hosting requiere publicación y despliegue independientes.
+V2 e historia intactos, defaults cerrados. El [protocolo manual propuesto](docs/COMMERCIAL_FIN_PRIVACY_PROTOCOL.md)
+y la revisión privada04 corresponden al propietario; Codex no accede a sus datos.
+El [ensayo integrado local](docs/COMMERCIAL_INTEGRATED_FIN_RESULTS.md) usa Stripe y
+puertos de identidad/almacenamiento simulados; no acredita servicios reales o
+cumplimiento jurídico. Guía única para preparar posteriormente FIN-1/FIN-2.
 
 ## Suscripciones en demostración local
 

@@ -1,3 +1,20 @@
+## Aldante · integración financiera v3 local
+
+Codex:86/86 Node24.22.1 y mismos86/86 Node22.23.5, cero fallos/omisiones/TODO;
+1/1 adicional Node22 para arrancar los dos endpoints empaquetados cerrados.
+TypeScript comercial/cliente remoto aprobado. Chromium1440/390: Planner/Mi cuenta,
+documentos v3, Checkout sin pagar, pago simulado, Portal cancela/reactiva sin nuevo
+pago, dos cuentas aisladas y cierre de sesión, sin peticiones externas/errores JS.
+No son Firebase/Stripe reales ni reglas emuladas. Cinco casos nuevos de integración
+más45 de protección legal y36 regresiones; no se suman los casos de Node22/24.
+Fixtures desechables, no aprobaciones del propietario. No se leyó revisión04.
+
+Comandos y alcance: [informe integrado](../docs/COMMERCIAL_INTEGRATED_FIN_RESULTS.md).
+Pruebas nuevas: `financial-v3-integration.test.cjs`, `financial-v3-flow.test.cjs`,
+`runtime/financial-v3-startup.test.cjs` y `browser/financial-v3.cjs`.
+V2/hash/contratos históricos y defaults cerrados; BUG05/seis TODO globales intactos.
+La evidencia PR65 y del propietario que sigue abajo corresponde a sus commits.
+
 # Cloud Shell, Node24.22.1, tras instalar remote con Node22 como indica la guía:
 
 ## Aldante · futura selección financiera v3 y diagnóstico de requisitos

@@ -150,6 +150,14 @@ nueva ni publicación. El laboratorio público y el Hosting habitual no cambian.
 
 ## Condiciones y páginas
 
+**Integración actual tras PR65:** la [ruta v3 protegida](COMMERCIAL_FINANCIAL_LEGAL_V3.md)
+reutiliza los cinco HTML revisados, sin cambiar v2 por defecto. Requiere contenido
+exacto, protocolo manual, adopción técnica, publicación y despliegue independientes.
+Permite preparar primero un candidato cerrado **sin** ventana ni cuentas; después
+el mismo flujo A/B/C admite la selección explícita para el ensayo autorizado.
+Pruebas y límites de integración local: [informe](COMMERCIAL_INTEGRATED_FIN_RESULTS.md).
+Los párrafos v2 siguientes conservan el contexto histórico, no autorizan publicarlo.
+
 Se generan `/terms/`, `/privacy/`, `/subscriptions/`, `/refunds/` y `/support/`.
 Versión sandbox-terms-v2, fecha12dic2026, índice navegable y secciones numeradas.
 Textos revisables en español en `commercial/legal-content.cjs`; HTML escapado,
@@ -227,31 +235,20 @@ lee servicios reales. No pedir secretos por chat ni reutilizar las claves expira
 
 ### A. Preparación y decisiones antes de cualquier apertura
 
-**Preparación sin reloj, etapa actual:** PR57 y PR58 ya están fusionadas.
-Completar primero [las decisiones, datos y propuesta de los cinco documentos
-Aldante](COMMERCIAL_FINANCIAL_BLOCK_A.md). Esa propuesta no está aprobada y no
-cambia v2. No ejecutar todavía los comandos siguientes, crear configuración de
-ensayo, fijar `createdAtMs`/48h, generar planes o registrar FIN-1/FIN-2.
+**Preparación sin reloj, etapa actual:** seguir los pasos1–3 de la
+[guía integrada v3](COMMERCIAL_FINANCIAL_LEGAL_V3.md), con revisión privada04 y
+consentimientos independientes. No generar ahora configuración temporal, cuentas,
+fechas o ventana48h. Codex no lee la ficha o revisión reales. El protocolo manual
+propuesto requiere revisión/aceptación, no solo conformidad visual.
 
-Tras PR59, la [ficha privada y barrera de publicación](COMMERCIAL_LEGAL_PUBLICATION.md)
-permiten preparar datos públicos sin configuración FIN o reloj. No se activa v3:
-el constructor de Hosting legal permanece bloqueado hasta una implementación v3
-aprobada y su autorización privada de contenido exacto. Los textos/huellas v2 y
-las evidencias anteriores no se reemplazan. La revisión de privacidad, aviso de
-cinco días naturales y cancelación distingue las fuentes del propietario de los
-intentos HTTP403 de Codex; no declara cumplimiento.
-
-Para la revisión humana actual, utilizar los [cinco borradores v3](legal-v3/README.md):
-buzón confirmado, identidad/domicilio exactos privados aún ausentes y declaración
-fiscal propuesta para Sandbox. Son documentos de trabajo, no páginas publicables
-o una actualización de v2. El bloqueo del constructor sigue activo; no ejecutar
-los pasos operativos por el mero hecho de aceptar esta propuesta documental.
-
-La continuación técnica tras PR61 prepara esas cinco vistas con un generador
-aislado y permite comprobar la aprobación privada exacta, sin activar publicación
-v3. Seguir solo la [guía privada](COMMERCIAL_LEGAL_PUBLICATION.md) para ficha y
-HTML locales. Este generador no está seleccionado por `financial-staging-plan.cjs`;
-los comandos FIN de abajo siguen reservados a otra etapa autorizada.
+El recorrido A/B/C posterior se conserva para una única ventana integrada. Sus
+órdenes `financial-staging-ops.cjs` deben añadir
+`--selection billing/fin-v3-selection.local.json` (también cierre y recuperación),
+tras las autorizaciones de la guía nueva. No usar `build:financial-staging` para v3:
+su CLI histórico sigue bloqueado. Preparar Hosting mediante
+`prepare-financial-v3.cjs --hosting-plan`, ligado al plan y aprobación trial exactos.
+El runner `deploy-financial-hosting.cjs` exige otro consentimiento para publicar esos
+bytes. Nada se ejecuta por seguir la documentación o por aceptar el diseño.
 
 1. Solo después de aprobar textos/datos, versión y preparación operativa, y de
    autorizar expresamente iniciar la ventana, usar en Cloud Shell el commit
@@ -318,8 +315,8 @@ los comandos FIN de abajo siguen reservados a otra etapa autorizada.
 
    ```sh
    nvm use 22.23.5
-   npm run plan:financial-staging
-   node scripts/financial-staging-ops.cjs --plan --closed
+   node scripts/financial-staging-ops.cjs --plan --selection billing/fin-v3-selection.local.json
+   node scripts/financial-staging-ops.cjs --plan --closed --selection billing/fin-v3-selection.local.json
    npm run plan:financial-data
    npm run test:financial-staging:startup
    ```
@@ -331,20 +328,15 @@ los comandos FIN de abajo siguen reservados a otra etapa autorizada.
    textos o versiones exige carpeta/planes y consentimiento nuevos; no sobrescribir
    un plan previo distinto. Sin IDs nuevos válidos no se genera un plan de ensayo.
 
-   Compilar Hosting con `npm run build:financial-staging` en Node24, usando el archivo
-   público ya existente `staging/firebase-config.local.json` y
-   `staging/private-beta-public.local.json` con `siteKey` de Fraud Defense. No usar
-   emuladores/debug ni añadir secretos. Revisar el manifiesto
-   `dist-financial-staging/hosting.private.json`, rutas legales y hashes antes de
-   autorizar esa publicación. El Hosting habitual no se modifica al construir.
+   Para Hosting, usar el paso4 de la guía v3: Node24, archivo Web público y
+   `staging/private-beta-public.local.json` con `siteKey` de Fraud Defense. Su
+   autorización de publicación debe señalar el **planHash trial**, no el candidato
+   cerrado previo. Construir no publica; otro consentimiento/hash habilita el runner
+   específico exclusivamente de Hosting. No introducir secretos en la compilación.
 
-   Este paso sigue bloqueado mientras v3 no esté activa. Cuando se apruebe su
-   implementación se necesitará además `billing/legal-publication-approval.local.json`
-   con la huella de la revisión privada exacta, validación de los cinco campos y
-   coherencia con el material del plan. La ficha y la autorización no se copian a
-   Hosting. Conservar cualquier carpeta anterior; elegir un destino nuevo al
-   integrar v3 y verificar los bytes antes de un deploy autorizado. No basta un
-   booleano `legal.approved:true`; seguir el procedimiento privado enlazado arriba.
+   Conservar carpetas y evidencias anteriores. Los defaults y el CLI histórico
+   permanecen cerrados. Ni `legal.approved:true` ni el recibo de contenido exacto
+   sustituyen las autorizaciones técnicas/de publicación/despliegue separadas.
 
 ### B. Ventana autorizada: recursos, identidad y despliegues cerrados
 
