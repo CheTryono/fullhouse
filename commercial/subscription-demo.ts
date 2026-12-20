@@ -49,7 +49,7 @@ startPlannerWorkspace(Promise.resolve(port),{authManaged:true,commercial:true,co
  const isFinancial=(window as any).FULLHOUSE_FINANCIAL_DEMO===true,financialView=views.get(ctx.session)!.financial;
  const lifecycle=financialView?financialLifecycle(financialView,ctx.active,project,ctx.session.uid):null;
  const checked=isFinancial?(window as any).FULLHOUSE_FINANCIAL_LEGAL?.documentHash:null;
- panel=subscriptionPanel(subscription,financialView||access,(method,input)=>request('billing',{method,input}),ctx.active,isFinancial?{financial:true,simulated:true,legal:{approved:true,documentHash:checked||'',urls:{}},commands:financialCommands(ctx.store,ctx.active),onChanged:lifecycle?.changed}:{});
+ panel=subscriptionPanel(subscription,financialView||access,(method,input)=>request('billing',{method,input}),ctx.active,isFinancial?{financial:true,simulated:true,legal:{version:(window as any).FULLHOUSE_FINANCIAL_LEGAL?.version,approved:true,documentHash:checked||'',urls:{}},commands:financialCommands(ctx.store,ctx.active),onChanged:lifecycle?.changed}:{});
  $('refresh-plan').onclick=()=>{void panel?.refresh();};
  const channel=!isFinancial&&typeof BroadcastChannel==='function'?new BroadcastChannel('fullhouse-subscriptions-demo-invalidations'):null;let lastFocus=0;
  const refresh=(changed=false)=>{if(!ctx.active())return;if(changed){access.invalidate();void access.refresh().catch(()=>{});}else void access.check().catch(()=>{});};
