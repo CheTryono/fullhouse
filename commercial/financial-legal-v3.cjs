@@ -40,9 +40,11 @@ function assertCandidateAllowed(request){
 }
 function forCandidate(request,legal){
  assertCandidateAllowed(request); // Before reading private files or writing a financial artifact.
- const snapshot=inspectedSelection(request);
- if(legal?.approved!==true||G.canonical(G.publicDetails(legal.details))!==G.canonical(snapshot.material.details))fail();
- return {material:snapshot.material,approved:true,documentHash:snapshot.review.documentHash,urls:Object.fromEntries(G.PAGES.map(k=>[k,require('../billing/legal.cjs').ORIGIN+'/'+k+'/'])),publicationReview:snapshot.review,publicationPages:snapshot.pages};
+ try{
+  const snapshot=inspectedSelection(request);
+  if(legal?.approved!==true||G.canonical(G.publicDetails(legal.details))!==G.canonical(snapshot.material.details))fail();
+  return {material:snapshot.material,approved:true,documentHash:snapshot.review.documentHash,urls:Object.fromEntries(G.PAGES.map(k=>[k,require('../billing/legal.cjs').ORIGIN+'/'+k+'/'])),publicationReview:snapshot.review,publicationPages:snapshot.pages};
+ }catch{fail();} // Do not propagate a filesystem path or personal value to a future caller.
 }
 function readiness(request){
  const checks=[

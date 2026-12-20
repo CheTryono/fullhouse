@@ -1,5 +1,11 @@
 # Aldante · revisión de los cinco documentos legales v3
 
+**Decisión posterior a PR64:** el propietario considera satisfactoria la presentación
+de los cinco HTML y cierra la fase de diseño. No constituye aprobación jurídica,
+publicación, admisión o consentimiento financiero. Se conservan las evidencias
+anteriores; no se vuelven a redactar los textos. Siguiente etapa:
+[selección protegida y diagnóstico de requisitos FIN](../COMMERCIAL_FINANCIAL_LEGAL_V3.md).
+
 **Borradores para revisión humana. No aprobados, no publicados, sin vigencia
 comercial.** Versión propuesta: `sandbox-terms-v3`. Base: PR60 fusionada en
 `e0b9881a51208f7bdcacd1de3c4144bde67798fe`. No hay fecha de entrada en vigor.

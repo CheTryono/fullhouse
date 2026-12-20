@@ -21,6 +21,12 @@ existente. No equivale a aceptación integrada de Stripe/Firebase ni jurídica.
 
 ## Componentes y límites
 
+Continuación tras PR64: diseño de los cinco documentos v3 cerrado visualmente por
+el propietario. [Selección protegida y diagnóstico local](COMMERCIAL_FINANCIAL_LEGAL_V3.md)
+preparados, sin activar v3 para FIN o Hosting. La conformidad visual no sustituye
+datos/aprobación exacta, procedimientos operativos o permisos independientes.
+Por defecto esta preparación sigue seleccionando v2 y no cambia los planes anteriores.
+
 - `financial-staging-plan.cjs`: artefactos Node22 de ensayo y recuperación cerrada,
   manifiesto privado con commit, fuentes, locks, bytes, proyecto, identidades,
   catálogo, versiones numéricas de secretos, condiciones y permiso de apertura/deploy

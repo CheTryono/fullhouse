@@ -1,3 +1,27 @@
+# Comercial · Aldante: selección financiera v3 preparada y diagnóstico cerrado
+
+- Base main185b7f7 con PR64 fusionada. Propietario considera satisfactoria la
+  presentación de los cinco documentos y cierra diseño. No aprobación jurídica,
+  de publicación/admisión o consentimiento financiero; HTML/CSS/textos intactos.
+- Ruta `legalSelection` preparada en el planificador financiero, deshabilitada
+  antes de leer privados o escribir un plan. Por defecto sigue v2; no se abre
+  Hosting ni se alteran contratos, recibos, consentimientos o hashes históricos.
+- Reutiliza generador/ficha/revisión exacta/aprobación manual: impide versiones,
+  datos, contenido o hash esperado distintos. Cinco Markdown incluidos en las
+  fuentes de futuros planes, sin regenerar o modificar los ya registrados.
+- Diagnóstico local de solo lectura: por defecto no descubre privados; opción
+  explícita del propietario coteja ficha actual, aprobación y cinco HTML sin
+  exponer datos/rutas/hashes/credenciales. Incluso con coincidencia, FIN y publicación
+  siguen bloqueados. Una conformidad visual o booleano nunca los habilita.
+- Pendientes concretos de privacidad/ARCO/limitación/cambios del aviso separados
+  de avisos y cancelación para cobros reales. No se inventan procedimientos,
+  plazos o cumplimiento; fuente jurídica del propietario y límite403 conservados.
+- Codex45/45 Node24.22.1 y45/45 Node22.23.5, mismos casos, cero fallos/omisiones/TODO.
+  Positivos técnicos sin ficha/aprobación reales; sin navegador nuevo porque los
+  HTML no cambian. Sin FIN/48h/cuentas, servicios, secretos, deploy o merge.
+  Guía: docs/COMMERCIAL_FINANCIAL_LEGAL_V3.md. Defaults/00014-vog cerrados;
+  BUG05, seis TODO históricos y demás pendientes conservados.
+
 # Comercial · Aldante: identificación al final del aviso v3, sin duplicados
 
 - Base main f7fc345 con PR63 fusionada. Aviso empieza por privacidad del usuario,
