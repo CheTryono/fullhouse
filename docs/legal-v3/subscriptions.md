@@ -80,4 +80,5 @@ independiente. No se borra contenido por un estado financiero.
 Antes de cobros reales deben aprobarse responsable, fiscalidad, privacidad,
 avisos, cancelación y comprobantes. El responsable y domicilio exactos figuran
 como pendientes en [Términos](terms.md); este borrador no los sustituye ni autoriza
-la apertura comercial. Ayuda y privacidad: **contacto.aldante@gmail.com**.
+la apertura comercial. Consulta [Ayuda y soporte](support.md) y [Privacidad](privacy.md)
+para los canales de atención.

@@ -1,3 +1,23 @@
+# Comercial · Aldante: identificación al final del aviso v3, sin duplicados
+
+- Base main f7fc345 con PR63 fusionada. Aviso empieza por privacidad del usuario,
+  datos y finalidades. Identificación en «Información del responsable», último
+  apartado del aviso, con nombre legal completo, domicilio y correo de privacidad
+  una sola vez. Índice e instrucciones ARCO enlazan a ese apartado; no se sustituye
+  la identidad por la marca ni se declaran cumplidos procedimientos pendientes.
+- Bloque automático adaptado: los otros cuatro documentos conservan nombre/domicilio
+  al final y sus canales en el texto, sin repetir correos o la declaración fiscal
+  ya presentes. Retirada la segunda mención del buzón en Suscripción; declaración
+  fiscal completa en Términos. Ficha, validación y hashes de datos no se normalizan.
+- Regresiones de Codex35/35 Node24.22.1 y35/35 Node22.23.5, cero fallos/omisiones/TODO
+  en la selección. Chromium86 comprobaciones en cinco documentos, ventanas1280/390,
+  respuestas en memoria/red deshabilitada, cero solicitudes externas o errores JS.
+  No es una prueba en teléfono físico ni nueva apertura directa file://.
+- Sin ficha real, revisiones privadas o aprobaciones nuevas. V2/CSS/contratos y
+  barrera intactos; publicación v3 cerrada. Tras integrar, regenerar cinco HTML
+  en carpeta nueva y revisar hashes nuevos; conservar lo anterior, sin reutilizar
+  aprobaciones. Sin publicación, planes/cuentas FIN,48h, servicios o merge.
+
 # Comercial · Aldante: presentación de las vistas legales v3
 
 - Base main3e7e22e con PR62 fusionada. Observaciones del propietario sobre sus

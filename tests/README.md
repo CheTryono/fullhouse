@@ -1,5 +1,27 @@
 # Cloud Shell, Node24.22.1, tras instalar remote con Node22 como indica la guía:
 
+## Aldante · privacidad v3 con identificación única al final
+
+Codex: **35/35 en Node24.22.1 y35/35 en Node22.23.5**, mismos casos focalizados,
+cero fallos/cancelaciones/omisiones/TODO en la selección. Actualiza la presentación
+del aviso y verifica nombre/domicilio una vez en cada documento, un correo por
+documento, aviso con correo de privacidad en su apartado final, declaración fiscal
+completa una vez en Términos y datos/hash de entrada intactos. Conserva las pruebas
+de índices, puntuación, escape, enlaces, v2 y bloqueo de publicación.
+
+```sh
+node --test tests/legal-publication.test.cjs tests/legal-v3.test.cjs tests/financial-experience.test.cjs
+node tests/browser/legal-v3.cjs
+```
+
+Chromium: **86 comprobaciones** en cinco HTML, ventanas1280/390px (no teléfono
+físico), con navegación al apartado del responsable desde el índice. Respuestas
+locales en memoria, red deshabilitada, cero solicitudes externas/errores JS.
+Sin lectura de ficha real, aprobación o modificación de revisiones privadas.
+No se repitió `file://`: la limitación previa del entorno sigue documentada y la
+apertura directa de los HTML regenerados queda para el propietario. BUG05 y los
+seis TODO históricos conservan su estado. No hay suites generales o remotas nuevas.
+
 ## Aldante · presentación de los cinco HTML legales v3
 
 Codex: **34/34 en Node24.22.1 y34/34 en Node22.23.5**, mismos casos focalizados,

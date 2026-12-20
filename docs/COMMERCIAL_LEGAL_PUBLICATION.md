@@ -91,7 +91,9 @@ personales por Git o chat. Este documento no autoriza abrir la ventana financier
    El generador exige coincidencia exacta con el párrafo revisado de Términos
    y con contacto.aldante@gmail.com para ambos canales; otro contacto o texto
    necesita revisión del borrador, no una sustitución silenciosa.
-   Los cinco valores se mostrarían en los documentos: no confundir «archivo
+   Los cinco valores se consideran datos propuestos para publicación, aunque cada
+   HTML muestre solo los pertinentes: la declaración fiscal está en Términos y el
+   correo de privacidad del aviso en su apartado final. No confundir «archivo
    privado» con «dato que nunca se publicará». No añadir RFC, INE, banco o teléfono
    a campos ajenos para esquivar la lista permitida.
 
@@ -175,10 +177,14 @@ personales por Git o chat. Este documento no autoriza abrir la ventana financier
 
 ## Regenerar la revisión tras los ajustes de presentación
 
-La corrección posterior a PR62 cambia los cinco HTML y sus hashes: Términos empieza
-con Aldante y el ensayo, la identificación queda al final en «Datos del responsable»,
-los índices muestran una sola numeración y el domicilio no recibe un punto extra
-de la plantilla si ya termina en punto. Privacidad conserva su identificación inicial.
+La continuación posterior a PR63 cambia los cinco HTML y sus hashes. Términos sigue
+empezando por Aldante y el ensayo. Privacidad empieza por el usuario, datos y
+finalidades, y termina con «Información del responsable»: nombre legal completo,
+domicilio y correo de privacidad una sola vez. El índice y las instrucciones de
+derechos enlazan a ese apartado. Los demás documentos conservan sus datos de
+identificación sin duplicar los contactos y la declaración fiscal ya incluidos en
+el texto. No se eliminan requisitos ni se declaran cumplidos los pendientes.
+Los índices mantienen una sola numeración y la corrección de puntos del domicilio.
 No se cambian ni normalizan los valores originales de la ficha.
 
 **Después de integrar estos cambios**, conservar la revisión anterior y sus evidencias.
@@ -187,20 +193,20 @@ nueva; estos comandos no generan aprobaciones ni publican:
 
 ```sh
 node scripts/legal-publication-review.cjs --check billing/legal-public-data.local.json
-node scripts/legal-publication-review.cjs --review billing/legal-public-data.local.json --out dist-legal-review-PRESENTACION
+node scripts/legal-publication-review.cjs --review billing/legal-public-data.local.json --out dist-legal-review-PRIVACIDAD
 ```
 
 Revisar los cinco archivos empezando por `terms/index.html` en esa carpeta: apertura
-de Términos, datos finales e identificación inicial de Privacidad, índices y enlaces,
-y puntuación del domicilio. No reutilizar un hash o aprobación de la revisión anterior;
+de Términos y Privacidad, datos finales y contacto único, índice y enlace de derechos
+a «Información del responsable», y puntuación del domicilio. No reutilizar un hash o aprobación anterior;
 cualquier aprobación posterior debe corresponder a los cinco HTML nuevos exactos.
 El bloqueo de publicación permanece aun si una aprobación manual llega a coincidir.
 
 No se ejecutaron estos comandos con datos reales ni se modificaron carpetas privadas.
-Las regresiones de Codex fueron34/34 en Node22/24 y76 comprobaciones Chromium
+Las regresiones actuales de Codex fueron35/35 en Node22/24 y86 comprobaciones Chromium
 sintéticas a1280/390px, con respuestas en memoria y sin conexiones externas.
-El entorno bloqueó `file://` con `ERR_BLOCKED_BY_ADMINISTRATOR`; la nueva apertura
-directa queda pendiente de comprobación del propietario, sin presentarla como probada.
+La limitación anterior de `file://` (`ERR_BLOCKED_BY_ADMINISTRATOR`) se conserva;
+no se repite ese intento ni se presenta la nueva apertura directa como probada.
 
 ## Fuentes comunicadas por el propietario y límites de acceso
 

@@ -4,7 +4,7 @@ const {chromium}=require('playwright'),assert=require('node:assert/strict'),fs=r
 const G=require('../../commercial/legal-publication.cjs'),V3=require('../../commercial/legal-content-v3.cjs');
 (async()=>{
  const documents=V3.sources(),origin='http://127.0.0.1:5173',fixtures=new Map();let browser,checks=0;
- const technical=Object.freeze({responsible:'IDENTIDAD_TECNICA',address:'DIRECCION_TECNICA.',supportEmail:'CANAL_TECNICO',privacyEmail:'CANAL_TECNICO',fiscalDisclosure:'TEXTO_TECNICO'});
+ const technical=Object.freeze({responsible:'IDENTIDAD_TECNICA',address:'DIRECCION_TECNICA.',supportEmail:V3.CONTACT,privacyEmail:V3.CONTACT,fiscalDisclosure:'TEXTO_TECNICO'});
  const network=[],errors=[],viewports=[{width:1280,height:900},{width:390,height:844}];
  try{
   for(const key of G.PAGES)fixtures.set(origin+'/'+key+'/index.html',V3.renderDocument(documents[key],key,technical,fs.readFileSync(path.resolve(__dirname,'../../commercial/legal.css'),'utf8')));
@@ -17,7 +17,8 @@ const G=require('../../commercial/legal-publication.cjs'),V3=require('../../comm
    await page.goto(origin+'/terms/index.html');
    for(const [position,key] of G.PAGES.entries()){
     if(position){await page.locator('nav.documents a[href="../'+key+'/index.html"]').click();await page.waitForURL(origin+'/'+key+'/index.html');}
-    assert.equal(await page.locator('#responsable h2').textContent(),'Datos del responsable');
+    const identityTitle=key==='privacy'?'Información del responsable':'Datos del responsable';
+    assert.equal(await page.locator('#responsable h2').textContent(),identityTitle);
     const links=await page.locator('.index li').evaluateAll(items=>items.map(li=>({href:li.querySelector('a').getAttribute('href'),label:li.textContent,marker:getComputedStyle(li).listStyleType})));
     assert(links.length>0);
     for(const [i,link]of links.entries()){
@@ -25,8 +26,11 @@ const G=require('../../commercial/legal-publication.cjs'),V3=require('../../comm
      await page.locator('.index a').nth(i).click();assert.equal(await page.evaluate(()=>location.hash),link.href);
      assert.equal(await page.locator(link.href+' h2').textContent(),(i+1)+'. '+link.label);checks++;
     }
-    if(key==='terms')assert(!(await page.locator('main').evaluate(el=>el.innerText.split('Datos del responsable\n')[0])).includes(technical.responsible));
-    if(key==='privacy')assert((await page.locator('#seccion-1').innerText()).includes('DIRECCION_TECNICA. Para privacidad'));
+    await page.locator('.index a[href="#responsable"]').click();assert.equal(await page.evaluate(()=>location.hash),'#responsable');checks++;
+    assert.deepEqual(await page.locator('#responsable dd').allTextContents(),key==='privacy'?[technical.responsible,technical.address,V3.CONTACT]:[technical.responsible,technical.address]);
+    const text=await page.locator('main').innerText();
+    for(const value of [technical.responsible,technical.address,V3.CONTACT])assert.equal(text.split(value).length-1,1,key+' '+value);
+    if(key==='terms'||key==='privacy'){const initial=await page.locator('#seccion-1').innerText();assert(!initial.includes(technical.responsible)&&!initial.includes(technical.address));}
     checks++;
    }
    await context.close();
