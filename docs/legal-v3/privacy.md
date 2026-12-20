@@ -4,18 +4,21 @@
 No es un aviso publicado ni una declaración de cumplimiento. Sin aprobación o
 fecha de entrada en vigor. [Índice y guía de revisión](README.md).
 
-## 1. Responsable y contacto
+## 1. Tu privacidad en Aldante
 
-El responsable previsto del tratamiento para Aldante, anteriormente Fullhouse,
-es **[NOMBRE LEGAL EXACTO POR APORTAR PRIVADAMENTE Y APROBAR]**, persona física
-en México, con domicilio en **[DOMICILIO EXACTO POR APORTAR PRIVADAMENTE Y APROBAR]**.
-Para privacidad y soporte utiliza **contacto.aldante@gmail.com**; el buzón es
-compartido y la atención manual. Indica «Privacidad» como motivo de tu solicitud.
+Tu privacidad importa. Aldante utiliza la información de tu cuenta y la que
+decides guardar para reconocer tu acceso, organizar tus avances, recuperar trabajo
+y proteger la seguridad del espacio personal. A continuación explicamos los datos
+y finalidades previstos, así como las cuestiones que todavía requieren revisión.
 
 Este documento se limita al ensayo privado FIN-1/FIN-2 en fullhouse-staging y
 Stripe Sandbox. Aunque las actividades y fotografías deben ser sintéticas,
 los correos, identificadores de cuenta y datos técnicos pueden ser personales.
 No se presentan las cuentas, recibos o consentimientos como anónimos.
+
+El nombre legal completo, domicilio y correo de privacidad se encuentran al final,
+en [Información del responsable](#responsable). El canal se comparte con soporte,
+la atención es manual e indicar «Privacidad» permite identificar el motivo de la solicitud.
 
 ## 2. Información y finalidades
 
@@ -78,8 +81,9 @@ haber borrado datos porque cierre un ensayo.
 ## 5. Derechos, limitación de uso y revocación
 
 Para solicitar acceso, rectificación, cancelación u oposición (ARCO), limitar uso
-o divulgación, o solicitar revocación cuando corresponda, escribe a
-**contacto.aldante@gmail.com** indicando el derecho y una descripción breve.
+o divulgación, o solicitar revocación cuando corresponda, escribe al correo de
+privacidad indicado en [Información del responsable](#responsable), indicando
+el derecho y una descripción breve.
 No adjuntes inicialmente identificaciones, contraseñas ni respaldos: antes de
 dar acceso o modificar datos se deberá comprobar identidad por una vía segura.
 Las solicitudes de eliminación también necesitan sus guardas independientes.
@@ -107,7 +111,7 @@ la aprobación y comprobación de los procedimientos.
 
 | Elemento de la revisión | Qué sigue pendiente |
 | --- | --- |
-| Identidad y domicilio del responsable | Completar los datos reales por vía privada, revisar qué se autoriza mostrar y aprobar el contenido público exacto. Los marcadores actuales no identifican al responsable. |
+| Identidad y domicilio del responsable | Completar los datos reales por vía privada, revisar qué se autoriza mostrar y aprobar el contenido público exacto. La marca Aldante no sustituye la identificación legal del responsable. |
 | Datos tratados e identificación de los sensibles | Contrastar el inventario propuesto con los servicios, registros técnicos y atención por correo. Identificar expresamente los datos sensibles que se tratarían, si los hubiera; el ensayo no los solicita ni autoriza. |
 | Finalidades y consentimiento aplicable | Relacionar cada categoría de datos con sus finalidades y precisar cuáles requieren consentimiento y cómo se obtendría. La aceptación financiera no cubre automáticamente el tratamiento de datos. |
 | Opciones y medios para limitar uso o divulgación | Definir las opciones efectivamente disponibles, qué puede solicitarse por el buzón, la comprobación de identidad necesaria, el registro y resolución de la solicitud y la comunicación de su alcance o restricciones. No se promete un control de la interfaz o una opción operativa que aún no existe. |

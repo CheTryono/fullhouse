@@ -153,8 +153,8 @@ No hay publicación, activación, plan, ventana o operación externa nueva.
 
 El propietario identificó tres problemas en sus HTML privados, sin comunicar aún
 una nueva aceptación: protagonismo inicial del responsable en Términos, numeración
-duplicada en índices y punto adicional junto al domicilio. Se corrigen en el generador
-y el inicio de Términos; la identificación inicial de Privacidad permanece.
+duplicada en índices y punto adicional junto al domicilio. Se corrigieron en PR63
+en el generador y el inicio de Términos; esa versión mantuvo Privacidad inicial.
 El apartado final es «Datos del responsable» y conserva los datos, sin normalizarlos.
 
 Codex:34/34 casos focalizados en Node22/24 y76 comprobaciones Chromium sintéticas
@@ -163,3 +163,18 @@ en cinco documentos a1280/390px. Navegación con respuestas en memoria, sin red 
 nueva ejecutada. Seguir la [regeneración privada](../COMMERCIAL_LEGAL_PUBLICATION.md#regenerar-la-revisión-tras-los-ajustes-de-presentación)
 después de integrar el cambio: conservar lo anterior, generar otra carpeta y revisar
 los cinco HTML nuevos. Cambian sus hashes; no reutilizar aprobaciones anteriores.
+
+### Identificación al final del aviso tras PR63
+
+La nueva observación del propietario ajusta solo la presentación: el aviso empieza
+por la privacidad del usuario y termina con «Información del responsable», accesible
+desde índice y derechos. Nombre completo, domicilio y correo de privacidad aparecen
+allí una sola vez. El bloque automático no duplica datos en el cuerpo y los otros
+cuatro documentos conservan identificación y contactos sin repeticiones innecesarias.
+La declaración fiscal completa permanece en Términos; requisitos y pendientes legales
+siguen abiertos, sin nueva aprobación jurídica o de publicación.
+
+Codex:35/35 en Node22/24 y86 comprobaciones Chromium con datos técnicos en memoria,
+sin ficha real o conexiones externas. No se repite ni acredita apertura directa
+file://. Tras integrar, seguir la [regeneración privada](../COMMERCIAL_LEGAL_PUBLICATION.md#regenerar-la-revisión-tras-los-ajustes-de-presentación)
+en otra carpeta: los cinco HTML y hashes serán nuevos, sin reutilizar aprobaciones.

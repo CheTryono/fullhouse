@@ -24,7 +24,7 @@ test('v3 renders headings, the article 15 matrix and offline links while retaini
   else assert(G.PAGES.some(k=>m[1]==='../'+k+'/index.html'),m[1]);
  }
 });
-test('terms begins with Aldante and the trial; identity remains in final data, while privacy keeps its initial identification',()=>{
+test('terms and privacy begin with the service and user; the legal identity is retained at the end',()=>{
  const details=Object.freeze({...technical,responsible:'IDENTIDAD_TECNICA',address:'DIRECCION_TECNICA.'});
  const terms=V3.renderDocument(documents.terms,'terms',details,''),privacy=V3.renderDocument(documents.privacy,'privacy',details,'');
  const first=terms.split('<section id="responsable">')[0];
@@ -32,15 +32,30 @@ test('terms begins with Aldante and the trial; identity remains in final data, w
  assert(!first.includes(details.responsible)&&!first.includes(details.address));
  assert(terms.includes('<h2>Datos del responsable</h2>')&&terms.includes('<dd>'+details.responsible+'</dd>')&&terms.includes('<dd>'+details.address+'</dd>'));
  assert(terms.includes('persona física en México'));
- const initialPrivacy=privacy.split('<section id="seccion-2">')[0];assert(initialPrivacy.includes(details.responsible)&&initialPrivacy.includes(details.address));
+ const initialPrivacy=privacy.split('<section id="seccion-2">')[0];assert(initialPrivacy.includes('Tu privacidad en Aldante'));assert(!initialPrivacy.includes(details.responsible)&&!initialPrivacy.includes(details.address));
+ assert(privacy.includes('<h2>Información del responsable</h2>'));assert(privacy.indexOf('id="responsable"')>privacy.indexOf('id="fuentes"'));
+});
+test('all five documents retain complete identity once; privacy has one final contact and terms keeps the fiscal disclosure once',()=>{
+ const details=Object.freeze({...technical,responsible:'IDENTIDAD_TECNICA_COMPLETA',address:'DIRECCION_TECNICA.',supportEmail:V3.CONTACT,privacyEmail:V3.CONTACT,fiscalDisclosure:V3.fiscalText()});
+ const before=G.digest(G.canonical(details));
+ for(const key of G.PAGES){
+  const html=V3.renderDocument(documents[key],key,details,''),data=html.match(/<section id="responsable">([\s\S]*?)<\/section>/)[1];
+  for(const value of [details.responsible,details.address,V3.CONTACT])assert.equal(html.split(value).length-1,1,key+' '+value);
+  assert(data.includes('<dd>'+details.responsible+'</dd>')&&data.includes('<dd>'+details.address+'</dd>'));
+  assert.equal((data.match(/<dd>/g)||[]).length,key==='privacy'?3:2);
+  if(key==='privacy'){assert(data.includes('<dt>Correo de privacidad</dt><dd>'+V3.CONTACT+'</dd>'));assert(html.includes('href="#responsable">Información del responsable</a>'));}
+  if(key==='terms')assert.equal(html.split(details.fiscalDisclosure).length-1,1);
+ }
+ assert.equal(G.digest(G.canonical(details)),before);
 });
 test('all five indexes display a single automatic number and keep every section target and numbered heading',()=>{
  for(const [key,html]of Object.entries(pages())){
-  const index=html.match(/<nav class="index"[^>]*><ol>(.*?)<\/ol><\/nav>/)[1];
+  const index=html.match(/<nav class="index"[^>]*><ol>(.*?)<\/ol>/)[1];
   const links=[...index.matchAll(/<li><a href="#seccion-(\d+)">([^<]+)<\/a><\/li>/g)];
   const headings=[...html.matchAll(/<section id="seccion-(\d+)"><h2>([^<]+)<\/h2>/g)];
   assert.equal(links.length,headings.length,key);assert(links.length>0);
   for(let i=0;i<links.length;i++){assert.equal(links[i][1],headings[i][1]);assert.equal(Number(links[i][1]),i+1);assert(!/^\d+\./.test(links[i][2]));assert.equal(headings[i][2],(i+1)+'. '+links[i][2]);}
+  assert(html.includes('</ol><p><a href="#responsable">'+(key==='privacy'?'Información del responsable':'Datos del responsable')+'</a></p></nav>'));
  }
 });
 test('address punctuation skips only an adjacent template period, including emphasis, without normalizing input bytes',()=>{
@@ -48,7 +63,6 @@ test('address punctuation skips only an adjacent template period, including emph
  for(const address of ['DIRECCION_TECNICA','DIRECCION_TECNICA.','SEGMENTO. DIRECCION_TECNICA.','DIRECCION_TECNICA..']){
   const details=Object.freeze({...technical,address}),before=JSON.stringify(details),beforeHash=G.digest(G.canonical(details)),terminal=address.endsWith('.')?'':'.';
   const privacy=V3.renderDocument(documents.privacy,'privacy',details,'');
-  assert(privacy.includes('<strong>'+address+'</strong>'+terminal+' Para privacidad'));
   assert(privacy.includes('<dd>'+address+'</dd>'));assert(!privacy.includes('<strong>'+address+'</strong>..'));
   for(const sentence of [slot+'. Fin.','**'+slot+'**. Fin.','**'+slot+'.** Fin.']){
    const md='# Aldante · Comprobación\n\n## 1. Puntuación\n\n'+sentence;
