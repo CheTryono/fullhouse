@@ -1,5 +1,28 @@
 # Cloud Shell, Node24.22.1, tras instalar remote con Node22 como indica la guía:
 
+## Aldante · generador v3 privado, publicación desactivada
+
+Codex: **31/31 en Node24.22.1 y31/31 en Node22.23.5**, mismos casos focalizados,
+cero fallos/cancelaciones/omisiones/TODO en la selección. Incluye los veinte de
+compatibilidad/barrera/experiencia y once del generador, navegación offline,
+matriz de privacidad, escape, texto fiscal completo, coherencia de campos,
+alteraciones de HTML/datos/textos/CSS, rutas privadas y bloqueo de publicación.
+No se usa una identidad ficticia para aprobar una ficha: los positivos de HTML
+y huellas son bytes técnicos. No se leyó una ficha real ni se ejecutó una revisión
+privada completa con datos del propietario; esa aceptación queda para él.
+
+```sh
+node --test tests/legal-publication.test.cjs tests/legal-v3.test.cjs tests/financial-experience.test.cjs
+node --check commercial/legal-content-v3.cjs
+node --check scripts/legal-publication-review.cjs
+```
+
+Sintaxis CommonJS comprobada en ambos runtimes. No hay TypeScript, backend o
+contratos financieros modificados que requieran recompilación/suite remota.
+No se repiten suites generales, navegador o emuladores intactos. Evidencia local:
+`/tmp/aldante-legal-v3-generator-node24.log` y `/tmp/aldante-legal-v3-generator-node22.log`.
+Los seis TODO históricos y BUG05 siguen pendientes. [Guía privada](../docs/COMMERCIAL_LEGAL_PUBLICATION.md).
+
 ## Aldante · propuesta de cinco documentos legales v3
 
 Solo Markdown, sin cambio de generador, versión activa o aprobaciones. Textos y

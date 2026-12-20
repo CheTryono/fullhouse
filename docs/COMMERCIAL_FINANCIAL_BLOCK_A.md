@@ -18,6 +18,12 @@ residencial propuesto sin incluir dirección. La tabla y citas originales de aba
 son antecedentes: los datos exactos de responsable/domicilio, declaración fiscal
 y cinco textos aún necesitan revisión y aprobación. No hay activación o planes.
 
+Tras la fusión de PR61, el generador aislado y la
+[herramienta de revisión privada](COMMERCIAL_LEGAL_PUBLICATION.md) permiten
+preparar las cinco vistas locales sin seleccionar v3 para publicación. Finanzas
+sigue usando v2 y el constructor de Hosting permanece bloqueado. Una aprobación
+de contenido cotejada no abre Checkout ni inicia el ensayo.
+
 ## Qué falta realmente
 
 Se han revisado los cinco documentos de `commercial/legal-content.cjs`,

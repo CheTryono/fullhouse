@@ -21,7 +21,9 @@ configuración temporal FIN, identificaciones o datos bancarios.
 Los [cinco borradores legales v3 de Aldante](docs/legal-v3/README.md) están listos
 para lectura y observaciones, con el buzón confirmado por el propietario y una
 declaración fiscal propuesta limitada a Sandbox. Nombre y domicilio exactos siguen
-pendientes por vía privada. No están conectados al generador ni autorizan publicación.
+pendientes por vía privada. Un generador v3 aislado permite preparar y comprobar
+las cinco vistas HTML privadas con la ficha local; v2 sigue seleccionado por
+finanzas y la publicación continúa bloqueada. [Pasos privados](docs/COMMERCIAL_LEGAL_PUBLICATION.md).
 
 ## Suscripciones en demostración local
 

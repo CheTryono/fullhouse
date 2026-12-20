@@ -1,3 +1,28 @@
+# Comercial · Aldante: generador v3 aislado y revisión privada
+
+- Base main e5b3743 con PR61 fusionada. `commercial/legal-content-v3.cjs` lee los
+  cinco Markdown revisados sin duplicarlos ni cambiar su contenido. Reutiliza
+  CSS histórico sin modificarlo; versión activa/generador/material/HTML v2 intactos.
+- Ficha `billing/legal-public-data.local.json` separada de Git/FIN: exige datos
+  completos, buzón y declaración fiscal exactamente coincidentes con el borrador.
+  No se incluyen nombres o domicilios privados ni se inventan para generar una vista.
+- Revisión aislada produce cinco HTML autónomos con navegación local, campos
+  escapados, CSP restrictiva y sin scripts/recursos externos. Se conserva el texto
+  pendiente de ARCO, privacidad, avisos y cancelación; no hay aprobación jurídica.
+- La herramienta nunca crea una aprobación. `--verify-review` coteja una aprobación
+  manual contra fuente actual, datos, CSS y cinco archivos; mantiene publicación
+  y despliegue desautorizados. Se rechazan cambios, recursos extra y rutas con
+  enlaces simbólicos. Constructor Hosting y barrera PR60 siguen cerrados/intactos.
+- Pruebas focalizadas31/31 Node24.22.1 y31/31 Node22.23.5, mismos casos, cero
+  fallos/cancelaciones/omisiones/TODO. Regresión de extracción fiscal corregida
+  para tomar el párrafo completo. Positivos de presentación con bytes técnicos,
+  sin ficha real del propietario ni aprobación real. Sintaxis CommonJS comprobada.
+- Guía privada actualizada sin sobrescribir fichas, sin valores en consola ni
+  aprobación automática. Sin activación v3, planes FIN, fechas de ensayo, UUID,
+  cuentas/48h, Firebase/Stripe/IAM, despliegues o merge. Defaults y observación
+  histórica00014-vog, recibos/consentimientos/contratos y evidencias v2 conservados.
+  BUG05, seis TODO históricos y requisitos comerciales pendientes.
+
 # Comercial · PR61: revisión documental del propietario
 
 - Evaluación del propietario registrada por documento: Términos conformes con

@@ -5,8 +5,9 @@ comercial.** Versión propuesta: `sandbox-terms-v3`. Base: PR60 fusionada en
 `e0b9881a51208f7bdcacd1de3c4144bde67798fe`. No hay fecha de entrada en vigor.
 
 Estos archivos desarrollan los cinco textos v2 y la propuesta del
-[bloque A](../COMMERCIAL_FINANCIAL_BLOCK_A.md). No están conectados al generador,
-al constructor de Hosting o a Checkout. Leerlos o fusionar esta propuesta no
+[bloque A](../COMMERCIAL_FINANCIAL_BLOCK_A.md). El generador v3 aislado lee estos
+textos para vistas privadas; no está seleccionado por Hosting o Checkout.
+Leerlos, generar una vista o fusionar esta preparación no
 activa v3 ni aprueba una publicación. V2 conserva íntegramente su contenido,
 versión, hashes y evidencias.
 
@@ -92,16 +93,19 @@ lógica ni se declara esa diferencia resuelta.
    siguiendo la [barrera de publicación](../COMMERCIAL_LEGAL_PUBLICATION.md).
    No incluir KYC o datos bancarios allí. La ficha es privada, pero esos datos
    aparecerían en el HTML público: revisar esa decisión antes de publicar.
-3. Tras revisar los textos, implementar v3 preservando v2 y probar el paso de
-   versión. No basta cambiar `VERSION` o reutilizar aprobaciones. Revisar luego
-   datos y cinco HTML exactos, sin reloj FIN, y aprobar manualmente su hash completo.
-   Cualquier cambio exige otra revisión/aprobación; no equivale a permiso de deploy.
+3. Seguir el [procedimiento privado](../COMMERCIAL_LEGAL_PUBLICATION.md): comprobar
+   la ficha, generar una carpeta nueva de cinco HTML, leerlos con sus datos y solo
+   después aprobar manualmente el hash completo. La herramienta puede cotejar esa
+   aprobación sin autorizar publicación. No hay reloj FIN ni aprobaciones automáticas.
+   Cualquier cambio de datos, textos o cabeceras exige otra revisión/aprobación.
 4. Solo tras lo anterior y autorizaciones propias: retomar el
    [procedimiento financiero A/B/C](../COMMERCIAL_FINANCIAL_STAGING.md).
    No generar ahora configuración FIN, fechas, UUID, planes o cuentas.
 
-PR60 sigue bloqueando la publicación y revisión ejecutable de v3 inactiva. No hay
-que eludirla para leer los Markdown. Recibos, consentimientos y planes históricos
+PR60 sigue bloqueando la publicación de v3 inactiva; la herramienta de revisión
+privada está separada de ese constructor. Una futura selección del generador de
+publicación requiere otra revisión, sin cambiar el generador histórico v2.
+Recibos, consentimientos y planes históricos
 conservan sus versiones. `remotev1-00014-vog` y controles cerrados no cambian.
 
 ## Fuentes y alcance jurídico
@@ -125,8 +129,22 @@ aceptación jurídica, del buzón, del contenido por el propietario o del ensayo
 node --test tests/legal-publication.test.cjs tests/financial-experience.test.cjs
 ```
 
-No hay cambios de código que requieran reconstruir clientes o artefactos. No se
-repiten compilaciones de producto, emuladores, navegadores, suites generales o
-ensayos remotos. Esta revisión posterior comprueba solo diff y enlaces afectados,
-sin repetir pruebas técnicas de componentes intactos. Los seis TODO históricos
+El cierre documental de PR61 no cambió código ni reconstruyó artefactos. Solo
+comprobó diff y enlaces, sin repetir pruebas técnicas, compilaciones de producto,
+emuladores, navegadores, suites generales o ensayos remotos. Los seis TODO históricos
 y BUG05 no se declaran resueltos.
+
+### Continuación técnica posterior a PR61
+
+Preparado `commercial/legal-content-v3.cjs`, que lee exactamente los cinco archivos
+Markdown anteriores, sustituye solo los campos de identidad conocidos por texto
+escapado y conserva las cuestiones abiertas, incluida la matriz de artículo 15.
+Se reutiliza el CSS v2 sin cambiarlo. Los datos/cinco HTML/CSS/textos tienen una
+revisión verificable propia; no se reetiquetan hashes o consentimientos v2.
+
+Codex: **31/31 en Node 24.22.1 y 31/31 en Node 22.23.5**, mismos casos focalizados,
+sin fallos u omisiones; sintaxis CommonJS comprobada. Las pruebas de presentación
+usan bytes técnicos, no nombres o domicilios ficticios para completar una ficha.
+No se abrió la ficha real ni se ejecutó una revisión con identidad del propietario.
+La generación y aprobación privadas con datos reales siguen para su revisión local.
+No hay publicación, activación, plan, ventana o operación externa nueva.
