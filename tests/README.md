@@ -1,5 +1,28 @@
 # Cloud Shell, Node24.22.1, tras instalar remote con Node22 como indica la guía:
 
+## Aldante · futura selección financiera v3 y diagnóstico de requisitos
+
+Codex: **45/45 en Node24.22.1 y45/45 en Node22.23.5**, mismos casos focalizados,
+cero fallos/cancelaciones/omisiones/TODO en la selección. Diez casos nuevos:
+binding de metadatos sintéticos, rechazo de versiones/proyectos/booleans/aprobaciones
+o hashes antiguos, v2 por defecto, gate anterior a lectura/escritura FIN,
+diagnóstico sin privados por defecto y sin filtraciones al fallar, pendientes
+Sandbox/live e inventario de los cinco textos. No se genera un plan positivo.
+
+```sh
+node --test tests/legal-publication.test.cjs tests/legal-v3.test.cjs tests/financial-legal-v3.test.cjs tests/financial-experience.test.cjs
+node --check commercial/financial-legal-v3.cjs
+node --check scripts/check-financial-legal-readiness.cjs
+```
+
+Sintaxis CommonJS comprobada en Node22/24. No se repite navegador: HTML/CSS/textos
+aceptados visualmente no cambian. Las pruebas no inventan una identidad para
+superar validaciones ni leen la ficha real; las aprobaciones de metadatos de
+prueba no son aprobaciones del propietario. El cotejo privado positivo completo
+queda para él. No se generaron FIN/48h/cuentas, artefactos o aprobaciones reales.
+Guía y comandos de diagnóstico: [integración v3](../docs/COMMERCIAL_FINANCIAL_LEGAL_V3.md).
+BUG05 y seis TODO históricos permanecen pendientes.
+
 ## Aldante · privacidad v3 con identificación única al final
 
 Codex: **35/35 en Node24.22.1 y35/35 en Node22.23.5**, mismos casos focalizados,

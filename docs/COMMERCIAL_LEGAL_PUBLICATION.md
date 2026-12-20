@@ -49,6 +49,13 @@ habitual, Pages manual, datos, recibos y contratos financieros no cambian.
 
 ## Procedimiento privado del propietario
 
+La presentación visual posterior a PR64 fue considerada satisfactoria por el
+propietario; diseño cerrado sin aprobación jurídica o financiera. El
+[diagnóstico de integración FIN](COMMERCIAL_FINANCIAL_LEGAL_V3.md) comprueba
+requisitos sin leer privados por defecto. No abre el constructor Hosting.
+Las vistas y hashes de PR64 no cambian por esta integración técnica; cotejar la
+revisión conservada antes de generar otra innecesariamente.
+
 **Solo preparación y revisión local privada, sin publicación.** No se necesita
 configuración FIN, reloj o servicios para estas comprobaciones. No enviar valores
 personales por Git o chat. Este documento no autoriza abrir la ventana financiera.
