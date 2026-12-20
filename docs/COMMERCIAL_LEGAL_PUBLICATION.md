@@ -1,13 +1,16 @@
 # Aldante · datos privados y autorización de publicación legal
 
-Base main `1f5a220`, PR59 fusionada. Preparación cerrada: **v3 no está activa**,
+Base histórica de la barrera: main `1f5a220`, PR59 fusionada. Continuación desde
+PR61 fusionada en `e5b374324f98ee5bbbc49b5dec9569b3e1f67117`: **v3 no está activa**,
 `commercial/legal-content.cjs` y sus cinco documentos v2 permanecen intactos.
 No hay datos del responsable, configuración FIN, ventana, cuentas, planes o
 aprobaciones nuevas generados por Codex.
 
 La [revisión de los cinco textos v3](legal-v3/README.md) incorpora ahora el buzón
 confirmado por el propietario y una declaración fiscal propuesta para Sandbox.
-Son Markdown sin conexión al generador: no se activó v3 ni se aprobó contenido.
+El generador aislado `commercial/legal-content-v3.cjs` lee esos cinco Markdown
+para revisión privada; no está seleccionado por finanzas o Hosting. V2 sigue
+siendo el generador histórico. No se activó v3 ni se aprobó contenido.
 El nombre legal y domicilio exactos siguen pendientes por el procedimiento privado.
 
 ## Separación y barrera implementadas
@@ -16,7 +19,7 @@ El nombre legal y domicilio exactos siguen pendientes por el procedimiento priva
 | --- | --- |
 | Git | Código, propuestas sin aprobar y documentación; nunca los datos completos de una persona, identificación, documentos fiscales, banco o credenciales |
 | `billing/legal-public-data.local.json` | Ficha privada de preparación, con **solo** los cinco valores que podrían publicarse. No contiene fechas FIN, UID, secretos o KYC. Se rechazan campos adicionales |
-| `dist-legal-review-NUEVA/` | Revisión privada ignorada por Git: cinco HTML candidatos y `review.private.json` con la proyección pública explícita. No es Hosting ni una autorización |
+| `dist-legal-review-NUEVA/` | Revisión privada ignorada por Git: cinco vistas HTML y `review.private.json` con la proyección pública explícita. No es Hosting ni una autorización; no subir esta carpeta a ningún sitio |
 | `billing/legal-publication-approval.local.json` | Autorización de contenido introducida por el propietario después de revisar la ficha y los cinco HTML; ligada a versión/proyecto/propósito y huella exacta |
 | Candidato Hosting | Solo páginas derivadas de la versión activa y de los mismos datos/textos aprobados; no se copia la ficha privada, revisión o autorización a Hosting |
 | Stripe KYC | Identificación, nacimiento, información bancaria y documentación exigida por Stripe se entregan directamente al proveedor por su canal oficial; no a estas herramientas, al chat o a Git |
@@ -38,44 +41,56 @@ manifiesto privado de Hosting. La comprobación de bytes detecta modificaciones,
 recursos extra en rutas legales, enlaces simbólicos y UTF-8 inválido.
 
 Actualmente se rechaza preparar nuevo Hosting legal, incluida la salida v2 de
-ese constructor. Es una barrera intencional hasta implementar/aprobar v3; no
+ese constructor. Es una barrera intencional hasta una adopción explícita y
+autorizada del generador de publicación v3 en otra revisión; no
 impide consultar/renderizar v2 históricamente o usar los demos aislados. El CLI
 se detiene antes de cargar configuración FIN o preparar un plan. El Hosting
 habitual, Pages manual, datos, recibos y contratos financieros no cambian.
 
 ## Procedimiento privado del propietario
 
-**Ahora solo puede prepararse/comprobarse la ficha.** No ejecutar todavía las
-etapas de revisión/publicación futuras. No enviar valores personales por Git o
-por el chat para completar validaciones.
+**Solo preparación y revisión local privada, sin publicación.** No se necesita
+configuración FIN, reloj o servicios para estas comprobaciones. No enviar valores
+personales por Git o chat. Este documento no autoriza abrir la ventana financiera.
 
 1. En un equipo controlado, editar un archivo UTF-8 privado. En Cloud Shell se
    puede usar `umask 077`, editar con el editor local y aplicar `chmod 600`.
    En Windows hay que limitar las ACL al propietario: la herramienta no valida
    permisos POSIX allí y no certifica las ACL del dispositivo.
    `git check-ignore billing/legal-public-data.local.json` debe reconocerlo.
-   Esta estructura muestra campos vacíos deliberadamente inválidos; el propietario
-   debe aportar datos verdaderos y decidir cuáles autoriza mostrar públicamente:
+   Si el archivo ya existe, conservarlo y editarlo privadamente; **no ejecutar
+   el comando de creación**. Si todavía no existe, esta creación exclusiva deja
+   nombre/domicilio vacíos y añade solo el buzón confirmado y la declaración
+   propuesta de Términos. No sobrescribe nada ni crea aprobaciones:
 
-   ```json
-   {
-     "format": "aldante-legal-public-data",
-     "version": 1,
-     "project": "fullhouse-staging",
-     "legalVersion": "sandbox-terms-v3",
-     "publicDetails": {
-       "responsible": "",
-       "address": "",
-       "supportEmail": "",
-       "privacyEmail": "",
-       "fiscalDisclosure": ""
+   ```sh
+   umask 077
+   git check-ignore billing/legal-public-data.local.json
+   node <<'NODE'
+   const fs = require('node:fs');
+   const V3 = require('./commercial/legal-content-v3.cjs');
+   const data = {
+     format: 'aldante-legal-public-data', version: 1,
+     project: 'fullhouse-staging', legalVersion: V3.VERSION,
+     publicDetails: {
+       responsible: '', address: '',
+       supportEmail: V3.CONTACT, privacyEmail: V3.CONTACT,
+       fiscalDisclosure: V3.fiscalText()
      }
-   }
+   };
+   fs.writeFileSync('billing/legal-public-data.local.json',
+     JSON.stringify(data, null, 2) + '\n', { flag: 'wx', mode: 0o600 });
+   NODE
+   chmod 600 billing/legal-public-data.local.json
    ```
 
-   Soporte y privacidad pueden compartir buzón controlado. Evaluar persona física
-   no permite inventar un régimen, domicilio o declaración fiscal. La declaración
-   debe describir verazmente el ensayo sin dinero real; no afirmar exenciones.
+   Completar `responsible` y `address` en un editor privado, por ejemplo
+   `nano billing/legal-public-data.local.json`. No se valida una ficha con esos
+   campos vacíos ni se aceptan ejemplos para sustituirlos. Revisar la declaración
+   propuesta completa: no afirma régimen personal, exenciones o cumplimiento.
+   El generador exige coincidencia exacta con el párrafo revisado de Términos
+   y con contacto.aldante@gmail.com para ambos canales; otro contacto o texto
+   necesita revisión del borrador, no una sustitución silenciosa.
    Los cinco valores se mostrarían en los documentos: no confundir «archivo
    privado» con «dato que nunca se publicará». No añadir RFC, INE, banco o teléfono
    a campos ajenos para esquivar la lista permitida.
@@ -86,21 +101,22 @@ por el chat para completar validaciones.
    node scripts/legal-publication-review.cjs --check billing/legal-public-data.local.json
    ```
 
-   Informa `publicationAuthorized:false` e `identityVerified:false`. No crea un
-   archivo, aprobación o plan. Sin argumentos, la herramienta es inerte.
+   Informa `textsCompatible:true`, `publicationAuthorized:false` e
+   `identityVerified:false`; no imprime valores. Su hash sigue siendo privado.
+   No crea un archivo, aprobación o plan. Sin argumentos, la herramienta es inerte.
 
-3. **Etapa posterior a la revisión del propietario:** implementar los textos v3
-   aprobados preservando v2 y su CSS/material/HTML histórico verificable. Solo
-   entonces habilitar explícitamente el generador v3 en una revisión autorizada.
-   No basta cambiar VERSION sin conservar v2. Antes de eso `--review` permanece
-   bloqueado y no crea carpeta alguna.
+3. **Cuando el propietario haya completado y revisado la ficha:** generar solo
+   las cinco vistas privadas en una carpeta nueva. El generador v3 está aislado;
+   este paso no lo selecciona para publicación ni marca `approved:true`.
 
    ```sh
    node scripts/legal-publication-review.cjs --review billing/legal-public-data.local.json --out dist-legal-review-NUEVA
    ```
 
-   La vista privada reproduce los bytes que tendría el candidato, no concede
-   aprobación por el estado mostrado en su banner. El informe mantiene
+   Abrir directamente `dist-legal-review-NUEVA/terms/index.html` y navegar por los
+   cinco documentos sin servidor o conexión. Si se revisan en otro equipo,
+   transferir la carpeta solo privadamente, nunca como adjunto de una PR/chat.
+   No hay enlaces a servicios o recursos remotos. El informe mantiene
    `publicationAuthorized:false`. Leer los cinco HTML y revisar en el informe
    cada dato público. No reutilizar una carpeta o revisión anterior distinta.
    Dentro del repositorio solo se admite `dist-legal-review*` como destino de
@@ -122,11 +138,29 @@ por el chat para completar validaciones.
    ```
 
    Guardar como `billing/legal-publication-approval.local.json`, permiso 600.
+   Si ya existe una aprobación, conservarla y usar un archivo privado nuevo,
+   adaptando la opción `--approval`; no sobrescribir evidencias anteriores.
    Las huellas y el informe con datos siguen privados. Esta aprobación de contenido
    no firma jurídicamente un contrato, no identifica al autor del archivo ni
    autoriza recursos, publicación, plan, ventana, admisión o pagos.
 
-5. Cuando se autoricen FIN y el candidato futuro, la configuración financiera
+   Se puede comprobar después la aprobación manual contra los archivos actuales,
+   sus datos, los textos Markdown y el CSS, sin activar v3:
+
+   ```sh
+   node scripts/legal-publication-review.cjs --verify-review dist-legal-review-NUEVA --approval billing/legal-publication-approval.local.json
+   ```
+
+   Resultado esperado solo si todo coincide: `private-review-approval-matches`,
+   `contentApprovalMatches:true`, **`publicationAuthorized:false` y
+   `deploymentAuthorized:false`**. No crea ni modifica una aprobación.
+   Campos/versiones/hashes/archivos alterados, archivos extra o enlaces simbólicos
+   detienen la comprobación. Un cambio posterior de textos, datos o cabeceras para
+   publicación necesitará revisar y aprobar nuevamente sus cinco HTML exactos.
+
+5. **No ejecutar ahora.** La futura selección del generador de publicación requiere
+   otra revisión y autorización; no sobrescribir el generador v2 ni cambiar su
+   `VERSION`. Cuando se autoricen FIN y el candidato futuro, la configuración financiera
    utilizará exactamente esos cinco campos y el material aprobado. La barrera
    no los importa automáticamente. Antes de un despliegue de Hosting que tenga
    autorización independiente, comprobar otra vez los bytes del candidato:
@@ -142,7 +176,7 @@ por el chat para completar validaciones.
 ## Fuentes comunicadas por el propietario y límites de acceso
 
 El propietario informó haber consultado las fuentes oficiales siguientes.
-Los intentos de Codex en este encargo devolvieron **HTTP 403** para las tres:
+Los intentos anteriores de Codex en PR60 devolvieron **HTTP 403** para las tres:
 no se obtuvo su contenido ni se atribuye a Codex una verificación independiente.
 Fechas y anticipación mínima proceden de la evidencia comunicada; los puntos
 siguientes se incorporan como matriz de revisión, sin transcripción literal,

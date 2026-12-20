@@ -241,6 +241,12 @@ fiscal propuesta para Sandbox. Son documentos de trabajo, no páginas publicable
 o una actualización de v2. El bloqueo del constructor sigue activo; no ejecutar
 los pasos operativos por el mero hecho de aceptar esta propuesta documental.
 
+La continuación técnica tras PR61 prepara esas cinco vistas con un generador
+aislado y permite comprobar la aprobación privada exacta, sin activar publicación
+v3. Seguir solo la [guía privada](COMMERCIAL_LEGAL_PUBLICATION.md) para ficha y
+HTML locales. Este generador no está seleccionado por `financial-staging-plan.cjs`;
+los comandos FIN de abajo siguen reservados a otra etapa autorizada.
+
 1. Solo después de aprobar textos/datos, versión y preparación operativa, y de
    autorizar expresamente iniciar la ventana, usar en Cloud Shell el commit
    final comunicado, sin descartar cambios; conservar configs privadas anteriores.

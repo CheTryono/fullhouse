@@ -59,9 +59,9 @@ test('byte verification rejects invalid UTF-8 even if decoding would produce the
  const temp=fs.mkdtempSync(path.join(os.tmpdir(),'aldante-legal-utf8-')),p=pages();p.privacy+='\ufffd';const r=reviewed(p),a=receipt(r);
  try{for(const key of G.PAGES){fs.mkdirSync(path.join(temp,key));fs.writeFileSync(path.join(temp,key,'index.html'),p[key]);}G.verifySiteFiles(r,temp,a);const file=path.join(temp,'privacy/index.html'),raw=fs.readFileSync(file);fs.writeFileSync(file,Buffer.concat([raw.subarray(0,raw.length-3),Buffer.from([0xff])]));assert.equal(fs.readFileSync(file,'utf8'),p.privacy);assert.throws(()=>G.verifySiteFiles(r,temp,a));}finally{fs.rmSync(temp,{recursive:true,force:true});}
 });
-test('private paths are separated from Git and Hosting, and v3 review refuses to create any output',()=>{
+test('private paths are separated from Git and Hosting, and missing private data cannot create a review',()=>{
  const C=require('../scripts/legal-publication-review.cjs'),temp=fs.mkdtempSync(path.join(os.tmpdir(),'aldante-legal-review-'));
- try{assert.throws(()=>C.privatePath(path.resolve(__dirname,'../README.md')));assert.equal(C.privatePath(path.resolve(__dirname,'../billing/legal-public-data.local.json')),path.resolve(__dirname,'../billing/legal-public-data.local.json'));assert(C.reviewPath(path.resolve(__dirname,'../dist-legal-review-new')));assert.throws(()=>C.reviewPath(path.resolve(__dirname,'../dist-staging')));assert.throws(()=>C.reviewPath(path.resolve(__dirname,'../dist-financial-staging-page')));assert.throws(()=>C.review(path.join(temp,'missing.json'),path.join(temp,'review')),/v3 no está activa/);assert.deepEqual(fs.readdirSync(temp),[]);}finally{fs.rmSync(temp,{recursive:true,force:true});}
+ try{assert.throws(()=>C.privatePath(path.resolve(__dirname,'../README.md')));assert.equal(C.privatePath(path.resolve(__dirname,'../billing/legal-public-data.local.json')),path.resolve(__dirname,'../billing/legal-public-data.local.json'));assert(C.reviewPath(path.resolve(__dirname,'../dist-legal-review-new')));assert.throws(()=>C.reviewPath(path.resolve(__dirname,'../dist-staging')));assert.throws(()=>C.reviewPath(path.resolve(__dirname,'../dist-financial-staging-page')));assert.throws(()=>C.review(path.join(temp,'missing.json'),path.join(temp,'review')),/Publicación legal bloqueada/);assert.deepEqual(fs.readdirSync(temp),[]);}finally{fs.rmSync(temp,{recursive:true,force:true});}
 });
 test('CLI default is inert and the Hosting CLI stops before loading a temporal configuration or making plans',()=>{
  const root=path.resolve(__dirname,'..'),before=fs.readdirSync(root).filter(n=>n.startsWith('dist-legal-review'));
@@ -71,5 +71,5 @@ test('CLI default is inert and the Hosting CLI stops before loading a temporal c
 });
 test('publication guard and reviewer are covered by the existing future source inventory, without preparing a plan',()=>{
  const sources=require('../scripts/financial-staging-plan.cjs').sourceHashes();
- for(const file of ['commercial/legal-publication.cjs','scripts/legal-publication-review.cjs','scripts/build-financial-staging-page.cjs'])assert.equal(sources[file],G.digest(fs.readFileSync(path.resolve(__dirname,'..',file))));
+ for(const file of ['commercial/legal-publication.cjs','commercial/legal-content-v3.cjs','scripts/legal-publication-review.cjs','scripts/build-financial-staging-page.cjs'])assert.equal(sources[file],G.digest(fs.readFileSync(path.resolve(__dirname,'..',file))));
 });
