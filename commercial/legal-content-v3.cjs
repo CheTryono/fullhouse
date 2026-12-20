@@ -84,6 +84,6 @@ function prepareReview(publicDetails){
  const material=Object.freeze({version:VERSION,mode:MODE,details,documents,cssHash:G.digest(css)});
  const pages=Object.freeze(Object.fromEntries(G.PAGES.map(k=>[k,renderDocument(documents[k],k,details,css)])));
  const review=G.reviewOf({legalVersion:VERSION,publicDataHash:G.digest(G.canonical(details)),documentHash:G.digest(G.canonical(material)),pages});
- return {pages,review,publicationAuthorized:false};
+ return {material,pages,review,publicationAuthorized:false};
 }
 module.exports={VERSION,MODE,CONTACT,SOURCES,sources,fiscalText,assertReviewedText,validateDetails,renderDocument,prepareReview};

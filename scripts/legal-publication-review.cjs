@@ -35,7 +35,8 @@ function review(file,out){
  }catch{throw Error('Revisión privada incompleta: conserva la carpeta y elige otra nueva; no se autoriza publicar.');}
  return {status:'private-review-only',reviewHash:result.review.reviewHash,publicationAuthorized:false};
 }
-function verifyReview(out,approvalFile){
+// Internal snapshot for consumers; personal values must never be printed by a CLI.
+function verifiedReview(out,approvalFile){
  const destination=reviewPath(out),stored=G.privateJSON(privatePath(path.join(destination,'review.private.json')));
  if(fs.readdirSync(destination).sort().join(',')!==[...G.PAGES,'review.private.json'].sort().join(','))throw Error('La carpeta de revisión contiene archivos no previstos.');
  const {publicDetails,publicationAuthorized,...previous}=stored;
@@ -43,9 +44,13 @@ function verifyReview(out,approvalFile){
  const current=require('../commercial/legal-content-v3.cjs').prepareReview(publicDetails);
  if(G.canonical(previous)!==G.canonical(current.review))throw Error('La revisión cambió; conserva la anterior y revisa otra nueva.');
  G.verifySiteFiles(current.review,destination,G.privateJSON(privatePath(approvalFile)));
- return {status:'private-review-approval-matches',reviewHash:current.review.reviewHash,contentApprovalMatches:true,publicationAuthorized:false,deploymentAuthorized:false};
+ return Object.freeze({material:current.material,review:current.review,pages:current.pages});
 }
-module.exports={privatePath,reviewPath,check,review,verifyReview};
+function verifyReview(out,approvalFile){
+ const {review}=verifiedReview(out,approvalFile);
+ return {status:'private-review-approval-matches',reviewHash:review.reviewHash,contentApprovalMatches:true,publicationAuthorized:false,deploymentAuthorized:false};
+}
+module.exports={privatePath,reviewPath,check,review,verifiedReview,verifyReview};
 if(require.main===module){try{
  const args=process.argv.slice(2);let result;
  if(!args.length)result={status:'NO_ACTION',usage:['--check ARCHIVO_PRIVADO','--review ARCHIVO_PRIVADO --out CARPETA_PRIVADA_NUEVA','--verify-review CARPETA_PRIVADA --approval APROBACION_PRIVADA','--verify-site CARPETA --manifest MANIFIESTO_PRIVADO --approval APROBACION_PRIVADA'],publicationAuthorized:false};
