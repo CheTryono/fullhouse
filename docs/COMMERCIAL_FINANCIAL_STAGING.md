@@ -235,6 +235,12 @@ las evidencias anteriores no se reemplazan. La revisión de privacidad, aviso de
 cinco días naturales y cancelación distingue las fuentes del propietario de los
 intentos HTTP403 de Codex; no declara cumplimiento.
 
+Para la revisión humana actual, utilizar los [cinco borradores v3](legal-v3/README.md):
+buzón confirmado, identidad/domicilio exactos privados aún ausentes y declaración
+fiscal propuesta para Sandbox. Son documentos de trabajo, no páginas publicables
+o una actualización de v2. El bloqueo del constructor sigue activo; no ejecutar
+los pasos operativos por el mero hecho de aceptar esta propuesta documental.
+
 1. Solo después de aprobar textos/datos, versión y preparación operativa, y de
    autorizar expresamente iniciar la ventana, usar en Cloud Shell el commit
    final comunicado, sin descartar cambios; conservar configs privadas anteriores.

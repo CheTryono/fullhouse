@@ -10,6 +10,14 @@ y autorización exacta](COMMERCIAL_LEGAL_PUBLICATION.md). Incorpora las tres fue
 oficiales consultadas por el propietario; Codex continúa con HTTP403. Las propuestas
 de abajo siguen sin aprobar y v2 no cambia.
 
+**Continuación tras PR60:** los [cinco borradores completos v3](legal-v3/README.md)
+desarrollan esta propuesta e incorporan contacto.aldante@gmail.com, confirmado para
+soporte/privacidad por el propietario. Recogen persona física en México sin
+publicar su inscripción fiscal personal, la clasificación SaaS pendiente y el domicilio
+residencial propuesto sin incluir dirección. La tabla y citas originales de abajo
+son antecedentes: los datos exactos de responsable/domicilio, declaración fiscal
+y cinco textos aún necesitan revisión y aprobación. No hay activación o planes.
+
 ## Qué falta realmente
 
 Se han revisado los cinco documentos de `commercial/legal-content.cjs`,
