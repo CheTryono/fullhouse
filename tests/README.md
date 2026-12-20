@@ -1,5 +1,27 @@
 # Cloud Shell, Node24.22.1, tras instalar remote con Node22 como indica la guía:
 
+## Aldante · presentación de los cinco HTML legales v3
+
+Codex: **34/34 en Node24.22.1 y34/34 en Node22.23.5**, mismos casos focalizados,
+cero fallos/cancelaciones/omisiones/TODO en la selección. Tres regresiones nuevas:
+inicio de Términos e identidad final/Privacidad inicial; una numeración por índice
+con destinos conservados; puntuación de domicilios técnicos con/sin punto, negritas
+y bytes/hash de entrada inmutables. V2 y la barrera siguen cubiertos.
+
+```sh
+node --test tests/legal-publication.test.cjs tests/legal-v3.test.cjs tests/financial-experience.test.cjs
+node tests/browser/legal-v3.cjs
+```
+
+Chromium con ventanas de1280 y390px (ancho móvil, no teléfono físico):
+**76 comprobaciones**, cinco documentos, índices
+y enlaces pulsados, cero solicitudes externas/errores JS. Son HTML con cadenas técnicas
+suministrados por interceptación local en memoria, con red deshabilitada; no una cuenta,
+ficha o revisión del propietario. `file://` devolvió `ERR_BLOCKED_BY_ADMINISTRATOR`;
+no se desactivó esa política ni se acredita apertura directa en este entorno.
+La nueva revisión real y apertura local quedan para el propietario después de integrar.
+No se repiten suites generales o de infraestructura. BUG05 y seis TODO históricos pendientes.
+
 ## Aldante · generador v3 privado, publicación desactivada
 
 Codex: **31/31 en Node24.22.1 y31/31 en Node22.23.5**, mismos casos focalizados,

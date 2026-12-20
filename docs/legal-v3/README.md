@@ -148,3 +148,18 @@ usan bytes técnicos, no nombres o domicilios ficticios para completar una ficha
 No se abrió la ficha real ni se ejecutó una revisión con identidad del propietario.
 La generación y aprobación privadas con datos reales siguen para su revisión local.
 No hay publicación, activación, plan, ventana o operación externa nueva.
+
+### Ajustes de presentación posteriores a PR62
+
+El propietario identificó tres problemas en sus HTML privados, sin comunicar aún
+una nueva aceptación: protagonismo inicial del responsable en Términos, numeración
+duplicada en índices y punto adicional junto al domicilio. Se corrigen en el generador
+y el inicio de Términos; la identificación inicial de Privacidad permanece.
+El apartado final es «Datos del responsable» y conserva los datos, sin normalizarlos.
+
+Codex:34/34 casos focalizados en Node22/24 y76 comprobaciones Chromium sintéticas
+en cinco documentos a1280/390px. Navegación con respuestas en memoria, sin red externa;
+`file://` bloqueado por política del entorno. No hay datos privados ni revisión real
+nueva ejecutada. Seguir la [regeneración privada](../COMMERCIAL_LEGAL_PUBLICATION.md#regenerar-la-revisión-tras-los-ajustes-de-presentación)
+después de integrar el cambio: conservar lo anterior, generar otra carpeta y revisar
+los cinco HTML nuevos. Cambian sus hashes; no reutilizar aprobaciones anteriores.
