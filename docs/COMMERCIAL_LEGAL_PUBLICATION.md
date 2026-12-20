@@ -9,7 +9,8 @@ aprobaciones nuevas generados por Codex.
 La [revisión de los cinco textos v3](legal-v3/README.md) incorpora ahora el buzón
 confirmado por el propietario y una declaración fiscal propuesta para Sandbox.
 El generador aislado `commercial/legal-content-v3.cjs` lee esos cinco Markdown
-para revisión privada; no está seleccionado por finanzas o Hosting. V2 sigue
+para revisión privada; finanzas/Hosting solo lo seleccionan por la ruta explícita
+autorizada, nunca por defecto. V2 sigue
 siendo el generador histórico. No se activó v3 ni se aprobó contenido.
 El nombre legal y domicilio exactos siguen pendientes por el procedimiento privado.
 
@@ -40,12 +41,12 @@ anterior. Verifica otra vez los archivos escritos y registra la revisión en el
 manifiesto privado de Hosting. La comprobación de bytes detecta modificaciones,
 recursos extra en rutas legales, enlaces simbólicos y UTF-8 inválido.
 
-Actualmente se rechaza preparar nuevo Hosting legal, incluida la salida v2 de
-ese constructor. Es una barrera intencional hasta una adopción explícita y
-autorizada del generador de publicación v3 en otra revisión; no
-impide consultar/renderizar v2 históricamente o usar los demos aislados. El CLI
-se detiene antes de cargar configuración FIN o preparar un plan. El Hosting
-habitual, Pages manual, datos, recibos y contratos financieros no cambian.
+La ruta/CLI histórica sigue rechazando nuevo Hosting legal, incluida salida v2.
+La [integración financiera v3 explícita](COMMERCIAL_FINANCIAL_LEGAL_V3.md) permite
+prepararlo únicamente tras contenido exacto, protocolo y adopción técnica y otra
+autorización de publicación ligada al candidato/plan. El despliegue exige un
+consentimiento adicional sobre el artefacto. No cambia el generador activo v2,
+la revisión privada, el Hosting habitual o Pages, ni abre servicios por defecto.
 
 ## Procedimiento privado del propietario
 

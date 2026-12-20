@@ -1,142 +1,247 @@
-# Aldante · documentos v3 y candidato financiero protegido
+# Aldante · integración financiera v3 protegida
 
-Base: PR64 fusionada en `185b7f708d671dfefb78dd380abf006f8307a637`.
-El propietario considera satisfactoria la presentación de los cinco documentos;
-**fase de diseño cerrada**. No comunica una aprobación jurídica, de publicación,
-admisión o consentimiento financiero. No se vuelven a redactar o diseñar los textos.
+Base main9b07684, PR65 fusionada. Diseño de los cinco documentos cerrado por el
+propietario; no se reescriben los textos ni se accede a `dist-legal-review-04`.
+Su conformidad visual no es aprobación jurídica, de contenido exacto, publicación
+o consentimiento financiero. **Servicios, cliente, admisiones y defaults cerrados.**
 
-## Qué está preparado y qué permanece cerrado
+## Funcionalidad y permisos separados
 
-- `commercial/financial-legal-v3.cjs` reutiliza ficha, generador, aprobación manual
-  y verificación de los cinco HTML. No reconstruye un sistema de contratos.
-- `financial-staging-plan.cjs` tiene una opción interna `legalSelection` para la
-  selección futura. Está **deshabilitada** antes de leer datos privados, validar
-  configuración FIN o escribir un artefacto/plan. Sin esa opción, conserva v2.
-- La selección v3, cuando se autorice en otra revisión, exigirá que la ficha actual,
-  versión, hash esperado, aprobación manual, cinco archivos y configuración del
-  candidato coincidan exactamente. Ni `approved:true` ni la conformidad visual bastan.
-- El constructor Hosting y la barrera PR60 no se abren. Los defaults financieros,
-  el generador/CSS v2, consentimientos, recibos y contratos anteriores no cambian.
-- Los cinco Markdown entran en el inventario de fuentes de futuros planes. Cambian
-  las huellas de futuros candidatos financieros, nunca se recalculan o sobrescriben
-  planes/releases históricos. **No se genera ninguno en esta entrega.**
-- El generador solo expone internamente su material ya calculado; no cambia los
-  cinco HTML o sus hashes de revisión. Una carpeta que corresponda a PR64 puede
-  reutilizarse para el cotejo exacto; una anterior o modificada deberá regenerarse.
+La selección explícita versión2 reutiliza ficha, generador, revisión y recibo de
+contenido de PR60–65. Exige coincidencia de proyecto, versión, datos, cinco HTML y
+huellas. Añade aceptación del protocolo manual y adopción técnica independientes,
+ligadas a sus bytes/fuentes. Sin archivos exactos se detiene antes de crear candidato.
+`approved:true` o un diagnóstico favorable nunca bastan.
 
-## Diagnóstico inmediato: sin archivos privados
+Se puede preparar un **candidato financiero cerrado sin reloj, cuentas ni secretos**.
+No se inicia FIN: `enabled:false`, `clientEnabled:false`, `deploymentAuthorized:false`,
+`secretMountAuthorized:false`, `testUIDs:[]`. Posteriormente el plan de ensayo utiliza
+la misma selección, conserva su vinculación al regenerarse y exige su propia ventana,
+cuentas nuevas, versiones de secretos y autorizaciones operativas existentes.
 
-Desde la raíz del repositorio, con Node 22 o 24:
+Preparar Hosting exige otro archivo manual ligado al hash exacto de ese candidato
+o plan. Publicarlo exige Node24, consentimiento independiente y el hash completo del
+artefacto Hosting, validado de nuevo antes de ejecutar Firebase CLI exclusivamente
+con `--only hosting`. Se comprueban los seis HTML servidos. No hay despliegue por
+construir, aceptar documentos o ejecutar el diagnóstico; tampoco reintento automático.
+Un resultado incierto obliga a inspeccionar antes de repetir.
+
+La ruta antigua continúa bloqueada; `CANDIDATE_ENABLED:false` expresa el default,
+no un interruptor global. La ruta explícita autorizada sí está implementada.
+V2 permanece por defecto: generador/CSS/textos, hash del borrador
+`ad680f0ed1844025ab2fb53c8ecf3beeed740ddc2ffae6437bf29c1c527f3733`, recibos y
+consentimientos intactos. Un intento v2 pendiente no se transforma en v3.
+La identidad histórica cerrada `remotev1-00014-vog` no cambia ni se recalcula.
+
+## 1. Contenido exacto y privacidad: sin iniciar FIN
+
+Estos pasos corresponden al propietario tras revisar esta PR; **no fueron ejecutados
+por Codex con datos reales**. No enviar datos personales, archivos o hashes privados
+al chat/PR. Conservar archivos anteriores y utilizar nombres nuevos si ya existen.
+Ejecutar desde la raíz del repositorio, en el commit final revisado, árbol limpio.
 
 ```sh
 node scripts/check-financial-legal-readiness.cjs
+node scripts/legal-publication-review.cjs --check billing/legal-public-data.local.json
+node scripts/legal-publication-review.cjs --verify-review dist-legal-review-04 --approval billing/legal-publication-approval.local.json
+node scripts/check-financial-legal-readiness.cjs --public-source-hash
 ```
 
-Lee solo fuentes/configuraciones públicas. No busca siquiera si existen fichas
-locales; no crea archivos, reloj, UUID, cuentas, planes o conexiones. No imprime
-identidades, rutas privadas, credenciales o hashes privados. Estado inicial esperado:
+El segundo comprueba estructura, no identidad. El tercero requiere **antes** el recibo
+manual de contenido exacto descrito en [la guía privada](COMMERCIAL_LEGAL_PUBLICATION.md).
+Si no existe o ya no coincide, revisar los cinco HTML y crear otro recibo manual con
+su hash exacto; no aprobar por la aceptación visual ni modificar revisiones anteriores.
+Los cinco textos/HTML no cambian en esta entrega: se puede reutilizar revisión04 solo
+si el cotejo exacto confirma su vigencia. La última orden muestra únicamente hashes
+de fuentes públicas y del protocolo, sin leer la ficha privada.
 
-| Requisito | Estado y alcance |
-| --- | --- |
-| `visual-design` | `owner-accepted`: presentación cerrada, sin efecto jurídico o financiero |
-| `reviewed-texts` | `prepared`: cinco borradores disponibles, no certificado legal |
-| `historical-v2` | `preserved`: versión y hash histórico del borrador v2 comprobados |
-| `private-data`, `exact-content-approval`, `five-htmls` | `not-inspected`: desconocidos, no se declaran ausentes ni completos |
-| `v3-candidate-route` | `disabled`: necesita autorización y revisión independientes |
-| `hosting-publication` | `blocked`: barrera existente, sin abrir el constructor |
-| `financial-defaults` | `closed`: cliente/backend/deploy/montaje/admisiones predeterminados cerrados |
+Revisar y aceptar [el protocolo manual](COMMERCIAL_FIN_PRIVACY_PROTOCOL.md): atención,
+identidad/representación, plazos contrastados, registro privado mínimo, comunicación
+ordinaria y de cambios, conservación y límites reales. No es un portal ARCO ni un
+certificado de cumplimiento. Verificar la referencia de plazos con legislación vigente;
+Codex no obtuvo los PDF oficiales por túnel HTTP403. Cuentas históricas protegidas.
 
-`canPrepareFIN`, `publicationAuthorized`, `financialConsentAccepted`, `writes` y
-`network` permanecen en false. Un código de salida 0 significa que se produjo el
-diagnóstico, **no que se pueda preparar FIN**. Consultar `checks` y `finBlockers`.
+## 2. Adopción técnica: archivos manuales privados
 
-## Cotejo privado opcional del propietario
+Usar `umask 077` antes del editor. Todos estos archivos son `billing/*.local.json`,
+ignorados por Git, permiso600 (en Windows, ACL privada). No sobrescribir anteriores.
+**Los ejemplos siguientes son inválidos hasta completar hashes exactos**. No hay
+herramienta que los apruebe o rellene automáticamente por el propietario.
 
-No ejecutado por Codex con la ficha real. Reutilizar la
-[guía privada](COMMERCIAL_LEGAL_PUBLICATION.md#procedimiento-privado-del-propietario):
-comprobar ficha completa, cinco HTML de la versión correcta y, solo tras revisarlos,
-escribir una aprobación manual por el hash exacto. No crear esa aprobación a partir
-de la mera conformidad visual ni sobrescribir evidencias anteriores.
+`billing/fin-protocol-approval.local.json`, tras aceptar el protocolo:
 
-Para cotejarlos con el futuro ámbito FIN, guardar privadamente una selección en
-`billing/legal-candidate-selection.local.json` (ignorada por Git, permiso 600 o
-ACL privada). Es una referencia sin fechas/cuentas/secretos, **no configuración FIN**.
-El ejemplo tiene el hash vacío deliberadamente inválido; completarlo solo con el
-hash de la revisión privada exacta, sin enviarlo al chat o a la PR:
+```json
+{
+  "format": "aldante-fin-privacy-protocol-approval",
+  "version": 1,
+  "project": "fullhouse-staging",
+  "purpose": "FIN-synthetic-protocol-only",
+  "protocolVersion": "fin-privacy-v1",
+  "approvedProtocolHash": ""
+}
+```
+
+`billing/fin-v3-technical-authorization.local.json`, tras consentimiento técnico
+independiente; hashes del cotejo privado y de `--public-source-hash`:
+
+```json
+{
+  "format": "aldante-financial-v3-authorization",
+  "version": 1,
+  "project": "fullhouse-staging",
+  "legalVersion": "sandbox-terms-v3",
+  "purpose": "prepare-financial-v3-candidate",
+  "approvedReviewHash": "",
+  "approvedProtocolHash": "",
+  "approvedSourceHash": ""
+}
+```
+
+`billing/fin-v3-selection.local.json`, referencias a los archivos aprobados:
 
 ```json
 {
   "format": "aldante-financial-legal-selection",
-  "version": 1,
+  "version": 2,
   "project": "fullhouse-staging",
   "legalVersion": "sandbox-terms-v3",
   "publicDataFile": "billing/legal-public-data.local.json",
-  "reviewDirectory": "dist-legal-review-PRIVACIDAD",
+  "reviewDirectory": "dist-legal-review-04",
   "approvalFile": "billing/legal-publication-approval.local.json",
-  "expectedReviewHash": ""
+  "expectedReviewHash": "",
+  "protocolApprovalFile": "billing/fin-protocol-approval.local.json",
+  "technicalAuthorizationFile": "billing/fin-v3-technical-authorization.local.json"
 }
 ```
 
-Ajustar las rutas a los archivos privados conservados, sin copiar su contenido a Git.
-Usar un archivo nuevo si ya existe una selección/aprobación que deba preservarse.
-
 ```sh
-node scripts/check-financial-legal-readiness.cjs --selection billing/legal-candidate-selection.local.json
+chmod 600 billing/fin-protocol-approval.local.json billing/fin-v3-technical-authorization.local.json billing/fin-v3-selection.local.json
+node scripts/check-financial-legal-readiness.cjs --selection billing/fin-v3-selection.local.json
 ```
 
-Solo esta opción explícita lee la ficha actual, revisión y aprobación. Se comprueba
-primero la ficha/textos, después el hash y aprobación, y finalmente los cinco archivos.
-`verified-locally` es coincidencia técnica; no prueba identidad, autor de la aprobación
-o cumplimiento. Una etapa no superada deja las posteriores sin inspeccionar.
-No se muestran valores, hashes, rutas o mensajes de excepción privados en el informe.
-Incluso si las tres verificaciones coinciden, **FIN y publicación siguen bloqueados**.
+Esperado: tres cotejos privados y dos autorizaciones `verified-locally`,
+`legalSelectionReady:true`, `canPrepareClosedCandidate:true`. Aun así,
+`canPrepareFIN:false`, `publicationAuthorized:false`, sin red ni escritura.
+No certifica identidad, autor humano del archivo ni cumplimiento operativo.
+Version1 solo sirve como diagnóstico histórico y no prepara un candidato.
 
-## Decisiones operativas pendientes, sin rehacer el diseño
+## 3. Candidato y publicación separados, todavía sin ventana/cuentas
 
-La lista es una revisión pendiente, no nuevos procedimientos aprobados o mecanismos
-implementados. No exige construir un portal ARCO para las dos cuentas sintéticas:
-el propietario debe definir y revisar la atención manual realmente disponible.
+Node22 y dependencias instaladas según la guía financiera existente:
 
-| Antes de | Decisión/evidencia pendiente |
-| --- | --- |
-| Revisar apertura Sandbox | Identidad/domicilio públicos y alcance de privacidad: datos/finalidades, proveedores/transferencias, conservación y límites de copias. La ficha válida no los aprueba jurídicamente |
-| Revisar apertura Sandbox | ARCO: quién atiende el buzón, solicitud/representación, vía segura y proporcional de identidad, seguimiento, respuesta y plazos aplicables contrastados. No solicitar identificaciones por un canal público |
-| Revisar apertura Sandbox | Limitación de uso/divulgación: opciones que existen, alcance/restricciones, recepción, registro y respuesta. No prometer un interruptor o acción automatizada inexistentes |
-| Revisar apertura Sandbox | Cambios del aviso: dónde se consulta cada versión, cómo se comunican cambios y consentimientos necesarios. Subir archivos no demuestra entrega |
-| Cobros reales | Aviso de renovación: cálculo y entrega con al menos cinco días naturales según la fuente comunicada; objetivo interno siete. Ni Dashboard ni `invoice.upcoming` prueban recepción. No forzar fechas para simularlo en 48 horas |
-| Cobros reales | Cancelación inmediata frente a `at_period_end`: distinguir solicitud, fin de renovaciones, fin del servicio y efectos económicos. No se cambia la lógica financiera ni se declara equivalencia |
+```sh
+nvm use 22.23.5
+node scripts/prepare-financial-v3.cjs --closed-candidate --selection billing/fin-v3-selection.local.json --out dist-financial-staging-v3-closed
+node scripts/prepare-financial-v3.cjs --check-candidate --selection billing/fin-v3-selection.local.json --candidate dist-financial-staging-v3-closed/candidate.private.json
+```
 
-Las dos últimas cuestiones siguen en el contrato del ensayo como limitaciones;
-no se presentan como resueltas por una prueba Sandbox sin dinero real. Fiscalidad,
-Stripe live, requisitos de clientes externos y demás obligaciones siguen pendientes.
-Se conserva la atribución de fuentes al propietario y el HTTP 403 anterior de Codex,
-sin consultas nuevas ni certificación jurídica.
+Salida privada: artefacto Node22 cerrado y `candidate.private.json`, hash completo
+`candidateHash`. No fechas/UUID/cuentas FIN. Elegir carpeta nueva si ya existe.
+Revisar candidato, permisos y [matriz financiera](COMMERCIAL_FINANCIAL_STAGING.md#matriz-stripe-y-google-cloud);
+no conceder IAM ni crear secretos por generar archivos locales.
 
-## Secuencia corta del propietario
+Solo al autorizar preparar páginas públicas, crear manualmente
+`billing/fin-v3-publication.local.json` con ese `candidateHash` como `approvedTargetHash`:
 
-1. Ejecutar el diagnóstico sin argumentos ahora. Diseño cerrado; no abrir otra
-   iteración visual. La ficha sigue desconocida para Codex.
-2. Completar/cotejar privadamente ficha y revisión PR64; aprobar solo sus datos y
-   cinco HTML exactos cuando corresponda, conservar evidencias y ejecutar el cotejo
-   opcional con la selección privada. No iniciar reloj o cuentas.
-3. Resolver las cuatro decisiones operativas del ensayo de la tabla y comunicar
-   su revisión sin datos personales ni secretos. Una casilla o aprobación de texto
-   no hace que el diagnóstico declare cumplimiento operativo.
-4. Autorizar separadamente la adopción técnica de v3 para FIN/Hosting en una revisión
-   posterior. La constante de selección sigue cerrada; el archivo de selección no
-   la cambia y no se debe modificar el generador histórico v2 para abrirla.
-5. Solo con esa revisión y las autorizaciones operativas: retomar el
-   [procedimiento A/B/C existente](COMMERCIAL_FINANCIAL_STAGING.md#procedimiento-único-del-propietario)
-   para secretos/IAM/endpoints, publicación, ventana real, FIN-1/FIN-2 nuevas y ensayo
-   integrado. No ejecutar sus comandos todavía ni reutilizar planes anteriores.
+```json
+{
+  "format": "aldante-financial-v3-publication-authorization",
+  "version": 1,
+  "project": "fullhouse-staging",
+  "legalVersion": "sandbox-terms-v3",
+  "purpose": "prepare-hosting-v3",
+  "approvedReviewHash": "",
+  "approvedSourceHash": "",
+  "approvedTargetHash": ""
+}
+```
 
-## Evidencia local y límites
+```sh
+chmod 600 billing/fin-v3-publication.local.json
+nvm use 24.22.1
+node scripts/prepare-financial-v3.cjs --hosting-candidate --selection billing/fin-v3-selection.local.json --candidate dist-financial-staging-v3-closed/candidate.private.json --publication-authorization billing/fin-v3-publication.local.json --out dist-financial-staging-v3-closed-page --config staging/firebase-config.local.json
+```
 
-Codex: **45/45 en Node 24.22.1 y 45/45 en Node 22.23.5**, mismos casos, cero fallos,
-cancelaciones, omisiones o TODO en la selección. Diez casos nuevos de integración,
-rechazo de versiones/aprobaciones/hashes antiguos, booleans insuficientes, v2 por
-defecto, gate previo a leer/escribir, inventario y diagnóstico sin filtraciones.
-Positivos con bytes/metadatos técnicos, sin inventar una identidad para validarla.
-El cotejo positivo completo con la ficha y aprobación reales queda para el propietario.
-Sin planes reales o simulados escritos por estos nuevos tests; sin navegador nuevo,
-porque no hay cambios de HTML/CSS/textos. BUG05 y seis TODO históricos pendientes.
+Produce `hosting.private.json` y `hosting.firebase.local.json` privados junto al
+candidato, con rutas legales exactas y cliente remoto/financiero cerrado. La ficha
+y los recibos no entran en Hosting; **los datos del responsable aprobados sí forman
+parte de los cinco HTML públicos**, por lo que requieren autorización consciente.
+
+El despliegue no está autorizado por estas instrucciones. Solo después de otro
+consentimiento explícito del propietario para esos bytes, con el hash completo del
+manifiesto, podría ejecutar en Node24:
+
+```sh
+ALDANTE_AUTHORIZE_HOSTING_DEPLOY=fullhouse-staging \
+ALDANTE_APPROVED_HOSTING_ARTIFACT=HASH_COMPLETO_APROBADO \
+node scripts/deploy-financial-hosting.cjs --deploy --manifest dist-financial-staging-v3-closed/hosting.private.json --selection billing/fin-v3-selection.local.json --publication-authorization billing/fin-v3-publication.local.json --target dist-financial-staging-v3-closed/candidate.private.json
+```
+
+Los literales de ejemplo no autorizan nada. Sin argumentos el runner solo describe
+el plan, sin red. No publica Functions ni toca GitHub Pages. Conservar versión previa
+de Hosting para rollback autorizado desde Console si la comprobación queda incierta.
+
+## 4. Una sola ventana integrada, únicamente tras autorización posterior
+
+Seguir [A/B/C de la guía financiera](COMMERCIAL_FINANCIAL_STAGING.md#procedimiento-único-del-propietario):
+credenciales separadas/Secret Manager, IAM mínimo e identidades dedicadas, webhook
+firmado, Auth/App Check, admisión financiera y de datos por separado. No reutilizar
+claves expiradas, planes, fechas o autorizaciones históricas.
+
+Solo tras autorizar la ventana real: configurar inicio/fin48h y registrar FIN-1/FIN-2
+**nuevas**, verificadas, sintéticas; no A/B/C/D/MAIL-1 ni recrear E. Usar datos legales
+exactos y versiones numéricas en la configuración privada existente. Entonces:
+
+```sh
+nvm use 22.23.5
+node scripts/financial-staging-ops.cjs --plan --selection billing/fin-v3-selection.local.json
+node scripts/financial-staging-ops.cjs --plan --closed --selection billing/fin-v3-selection.local.json
+```
+
+Los planes conservan v3 y sus autorizaciones. Cada operación de la guía A/B/C debe
+llevar también `--selection billing/fin-v3-selection.local.json`, incluido cierre y
+rollback; conserva todos sus consentimientos por acción/release/estado/secretos.
+Para Hosting de la ventana usar **otra autorización de publicación**, ahora ligada
+al `planHash` del plan trial, no al antiguo `candidateHash`. En Node24:
+
+```sh
+node scripts/prepare-financial-v3.cjs --hosting-plan --selection billing/fin-v3-selection.local.json --publication-authorization billing/fin-v3-trial-publication.local.json --out dist-financial-staging-v3-trial-page --config staging/firebase-config.local.json --site-key-file staging/private-beta-public.local.json
+```
+
+Lee el plan/configuración vigentes del flujo habitual `dist-financial-staging`,
+no crea una segunda ventana. Autorizar por separado su nuevo `artifactHash` y
+publicar con el mismo runner, `--manifest dist-financial-staging/hosting.private.json`,
+`--target dist-financial-staging/plan.private.json` y la aprobación trial correspondiente.
+Un cambio de fuentes, documentos, ficha, commit, configuración o secretos requiere
+planes y aprobaciones nuevos; no sobrescribir evidencias.
+
+Aceptación agrupada: dos Gratis aisladas → Checkout sin pagar/Gratis → pago Sandbox
+y webhook real firmado/Premium solo en esa cuenta → reintento de la misma operación
+sin suscripción duplicada → guardado/foto, recarga/conflicto/recuperación explícita →
+Portal cancela renovación conservando período → reactiva sin nuevo pago cuando
+proceda → cierre financiero y de datos independiente → rollback cerrado y Hosting
+habitual, usos/datos/recibos conservados. No borrar cuentas ni la última copia.
+
+Solo publicar informe seguro: estados, cantidades, hashes autorizados del plan y
+resultados sin UID, email, contenido, tokens, enlaces de pago o datos personales.
+Datos privados/candidatos se exportan aparte. Si falla, parar y conservar ID/recibo;
+no crear otra suscripción, resetear cuotas o repetir deploy automáticamente.
+
+## Pendientes antes de terceros o dinero real
+
+Aceptar protocolo y legislación vigente, decidir comunicación/custodia y ejecutar
+el recorrido real autorizado. No están probadas en esta entrega la representación
+humana, recepción/respuesta ARCO, entrega de avisos de renovación o los cinco días
+naturales comunicados por el propietario. `at_period_end` no acredita cancelación
+inmediata ni equivalencia jurídica. Fiscalidad SaaS, CFDI/impuestos, Stripe live,
+conservación/baja financiera, soporte, límites/costes y privacidad siguen abiertos.
+El borrado por UID actual no cancela Stripe ni borra las colecciones financieras.
+Tooling/dependencias/pin tar, UX aplazada, BUG05 y seis TODO históricos conservados.
+
+## Evidencia histórica y de esta entrega
+
+PR65:45/45 Node22 y45/45 Node24, sin ficha real, planes, navegador o servicios; se
+conserva como evidencia de su commit. La ruta nueva se prueba con fixtures técnicos
+desechables, **no aprobaciones del propietario**. Resultados actuales, comandos y
+límites de simulación en [el informe integrado](COMMERCIAL_INTEGRATED_FIN_RESULTS.md).
+El cotejo positivo con revisión04 y la aceptación real siguen pendientes.

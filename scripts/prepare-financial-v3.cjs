@@ -8,7 +8,7 @@ async function run(args){
  if(action==='--check-candidate'&&Object.keys(opts).sort().join(',')==='--candidate,--selection'){const r=C.loadClosed(opts['--candidate'],selection);return{status:'closed-financial-v3-candidate-verified',candidateHash:r.candidate.candidateHash,deploymentAuthorized:false};}
  if(['--hosting-candidate','--hosting-plan'].includes(action)&&opts['--out']&&opts['--publication-authorization']){
   const allowed=action==='--hosting-candidate'?['--candidate','--selection','--out','--publication-authorization','--config']:['--selection','--out','--publication-authorization','--config','--site-key-file'];if(Object.keys(opts).some(k=>!allowed.includes(k)))throw Error('Opciones ajenas al candidato.');
-  const r=action==='--hosting-candidate'?C.loadClosed(opts['--candidate'],selection):P.prepare(P.load(),{out:path.join(P.ROOT,'dist-financial-staging-v3-trial'),legalSelection:selection});
+  const r=action==='--hosting-candidate'?C.loadClosed(opts['--candidate'],selection):P.prepare(P.load(),{out:path.join(P.ROOT,'dist-financial-staging'),legalSelection:selection});
   const siteKey=opts['--site-key-file']?G.privateJSON(F.privateFile(opts['--site-key-file'])).siteKey:undefined;
   const manifest=await require('./build-financial-staging-page.cjs').preparePage(r,{out:opts['--out'],configFile:opts['--config'],siteKey,publicationAuthorizationFile:opts['--publication-authorization']});
   return{status:'v3-hosting-candidate-prepared',artifactHash:manifest.artifactHash,files:Object.keys(manifest.files).length,deploymentAuthorized:false};
