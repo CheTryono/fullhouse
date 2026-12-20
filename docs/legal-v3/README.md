@@ -15,9 +15,9 @@ versión, hashes y evidencias.
 El propietario comunicó estas decisiones; Codex no verificó su situación fiscal,
 domicilio o buzón mediante consultas externas:
 
-- Persona física inscrita en RESICO, México. La actividad actual comunicada no
-  acredita la clasificación de Aldante/SaaS. No se traslada al catálogo ni se
-  deducen exenciones por servicios educativos.
+- Responsable previsto: persona física en México. No se incluye su inscripción
+  fiscal personal en los borradores. La clasificación de Aldante/SaaS y sus
+  obligaciones comerciales y fiscales siguen pendientes de revisión.
 - Domicilio propuesto: residencia habitual, con una persona de confianza que puede
   comprobar correspondencia. Esto no acredita autorización, suficiencia jurídica
   o aptitud fiscal. Antes de hacerlo público, revisar recepción, privacidad y la
@@ -47,10 +47,20 @@ texto, incluidos los apartados de cuestiones abiertas; no basta aprobar un resum
 | [4. Reembolsos](refunds.md) | Revisión por factura/período, ausencia de dinero real y conservación de datos | Procedimiento aprobado para el ensayo; derechos, plazos y comprobantes comerciales revisados antes de live |
 | [5. Ayuda y soporte](support.md) | Buzón compartido, atención manual, recuperación y gestión financiera | Compromisos de atención que pueda cumplir, sin prometer horarios o plazos no decididos |
 
-Para cada documento, comunicar **cambios solicitados**, **conforme solo con el
-texto del borrador** o **revisión pendiente**, sin datos privados. Este listado no
-registra decisiones en nombre del propietario. Una conformidad de lectura no
-aprueba los campos que aún faltan ni autoriza publicar, desplegar o abrir pagos.
+### Evaluación comunicada por el propietario
+
+| Documento | Evaluación del borrador y ajuste solicitado |
+| --- | --- |
+| Términos | Conforme con el alcance técnico del ensayo; solicita omitir la inscripción fiscal personal. Ajustado, conservando Sandbox sin dinero real y obligaciones comerciales pendientes. |
+| Privacidad | Conservar estructura y precisar requisitos y procedimientos pendientes del artículo 15, especialmente ARCO, limitación de uso/divulgación y comunicación de cambios. Matriz incorporada, sin declarar cumplimiento. |
+| Suscripción y cancelación | Conforme como borrador de ensayo; entrega efectiva de avisos y diferencia entre cancelación inmediata y fin del período pagado siguen pendientes. |
+| Reembolsos | Conforme como borrador de ensayo; condiciones, plazos y derechos para cobros reales siguen pendientes. Se omite también la referencia fiscal personal. |
+| Ayuda y soporte | Conforme como borrador de ensayo; atención manual y buzón confirmado conservados, sin horarios o plazos adicionales no aprobados. |
+
+Esta evaluación procede del mensaje del propietario, separada de las pruebas
+automatizadas anteriores. No constituye aprobación jurídica de los cinco documentos,
+autorización de publicación o consentimiento financiero. Los ajustes se presentan
+para revisión y merge documental, sin dar por aceptados requisitos aún abiertos.
 
 ## Separación entre ensayo y cobros reales
 
@@ -105,7 +115,8 @@ y obligaciones para vender siguen teniendo su propia revisión y aceptación.
 
 ## Comprobaciones locales de esta propuesta
 
-Codex ejecutó los mismos **20/20 casos en Node 24.22.1 y 20/20 en Node 22.23.5**,
+En el commit inicial `4add41ec79b9cbfb793e776ad9fe371546d8d065`, Codex ejecutó
+los mismos **20/20 casos en Node 24.22.1 y 20/20 en Node 22.23.5**,
 sin fallos, omisiones o TODO en la selección. Cubren preservación de v2, campos
 rechazados, aprobación exacta y bloqueo previo a generar Hosting. No son una
 aceptación jurídica, del buzón, del contenido por el propietario o del ensayo real.
@@ -116,4 +127,6 @@ node --test tests/legal-publication.test.cjs tests/financial-experience.test.cjs
 
 No hay cambios de código que requieran reconstruir clientes o artefactos. No se
 repiten compilaciones de producto, emuladores, navegadores, suites generales o
-ensayos remotos. Los seis TODO históricos y BUG05 no se declaran resueltos.
+ensayos remotos. Esta revisión posterior comprueba solo diff y enlaces afectados,
+sin repetir pruebas técnicas de componentes intactos. Los seis TODO históricos
+y BUG05 no se declaran resueltos.

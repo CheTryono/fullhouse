@@ -53,6 +53,7 @@ efectiva de las gestiones requiere comprobarse en el ensayo integrado.
 Esta política interna no limita derechos irrenunciables ni fija una exclusión
 general de reembolsos. Deben revisarse derechos de terminación/cancelación,
 plazos, efectos económicos, comunicación de decisiones y comprobantes antes de
-cobros reales. La configuración inclusiva del precio de prueba y la inscripción
-RESICO comunicada por el propietario no certifican impuestos, exenciones o CFDI.
+cobros reales. La configuración inclusiva del precio de prueba no certifica
+impuestos, exenciones o CFDI; las obligaciones comerciales y fiscales siguen
+pendientes de revisión.
 No se modifica aquí esa configuración ni la lógica financiera.

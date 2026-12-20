@@ -54,12 +54,12 @@ regresar de Checkout no acredita pago ni concede beneficios por sí solo. Consul
 ## 5. Declaración fiscal propuesta para el ensayo
 
 Este ensayo privado utiliza exclusivamente Stripe Sandbox: sus operaciones no
-trasladan dinero real ni constituyen cobros comerciales. El responsable ha
-comunicado estar inscrito como persona física en RESICO, México. Esa manifestación
-no verifica la clasificación de la actividad Aldante/SaaS ni determina sus impuestos,
-facturación o exenciones. La clasificación y obligaciones de esa actividad se
-revisarán antes de cualquier cobro real. Un precio de prueba inclusivo y los
-comprobantes de Stripe Sandbox no sustituyen una evaluación fiscal ni un CFDI.
+trasladan dinero real ni constituyen cobros comerciales. La clasificación fiscal
+de la actividad Aldante/SaaS y sus obligaciones comerciales, de impuestos y de
+facturación siguen pendientes de revisión antes de cualquier cobro real. No se
+afirman exenciones ni cumplimiento de obligaciones todavía no verificadas.
+Un precio de prueba inclusivo y los comprobantes de Stripe Sandbox no sustituyen
+una evaluación fiscal ni un CFDI.
 
 ## 6. Uso responsable y disponibilidad
 

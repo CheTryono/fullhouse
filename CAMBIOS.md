@@ -1,3 +1,22 @@
+# Comercial · PR61: revisión documental del propietario
+
+- Evaluación del propietario registrada por documento: Términos conformes con
+  alcance técnico, con ajuste fiscal; Privacidad conserva estructura y precisa
+  pendientes; Suscripción, Reembolsos y Soporte conformes como borradores de ensayo.
+  No implica aprobación jurídica, publicación o consentimiento financiero.
+- Omitida la inscripción fiscal personal de los borradores y sus referencias
+  actuales de revisión. Sandbox sigue sin dinero real; clasificación SaaS y
+  obligaciones comerciales/fiscales pendientes, sin afirmar exenciones o cumplimiento.
+- Aviso de privacidad precisa requisitos y procedimientos abiertos de artículo15:
+  identidad/domicilio, datos/sensibles, finalidades/consentimiento, limitación de
+  uso/divulgación, ARCO y comunicación de cambios. Buzón no equivale a procedimiento
+  operativo; no se inventan plazos, mecanismos o verificaciones jurídicas nuevas.
+- Se conservan avisos y cancelación inmediata pendientes, condiciones/plazos/derechos
+  para cobros reales y soporte manual sin horarios o plazos adicionales aprobados.
+  Solo revisión de diff/enlaces;20/20 por Node siguen como evidencia anterior de
+  Codex sobre4add41e, sin repetir pruebas, compilaciones u operaciones externas.
+  V2 intacta, v3 inactiva, defaults y00014-vog cerrados; sin planes, despliegues o merge.
+
 # Comercial · Aldante: cinco borradores legales v3 para revisión
 
 - Base main e0b9881 con PR60 fusionada. Cinco documentos Markdown en
@@ -6,8 +25,8 @@
 - Incorporado contacto.aldante@gmail.com, confirmado por el propietario para
   soporte/privacidad, con atención manual. Envío/recepción/recuperación atribuidos
   al propietario; sin nuevas comprobaciones externas de Codex o cambios de remitente.
-- Declaración fiscal propuesta solo para Sandbox: RESICO comunicado por el
-  propietario, sin afirmar clasificación SaaS, exenciones, impuestos o CFDI.
+- Declaración fiscal propuesta solo para Sandbox, sin afirmar clasificación
+  SaaS, exenciones, impuestos o CFDI ni incluir la inscripción fiscal personal.
   Domicilio residencial propuesto registrado sin dirección; nombre legal y
   domicilio exactos pendientes por vía privada, sin datos inventados o aprobación.
 - Separados ensayo sin dinero real y requisitos previos a clientes/cobros reales:

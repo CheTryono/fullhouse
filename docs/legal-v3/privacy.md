@@ -85,9 +85,10 @@ dar acceso o modificar datos se deberá comprobar identidad por una vía segura.
 Las solicitudes de eliminación también necesitan sus guardas independientes.
 
 Esta es la vía propuesta de contacto, no un procedimiento legal completo ya
-aprobado. Falta revisar requisitos de representación, acreditación, respuestas,
-plazos aplicables, canal seguro y excepciones de conservación. La revocación no
-se presenta como borrado retroactivo automático de tratamientos previos.
+aprobado. El buzón confirmado no acredita por sí solo que existan procedimientos
+ARCO, opciones de limitación o un mecanismo de revocación operativos. Los pasos
+concretos pendientes se identifican en la matriz de revisión siguiente. La
+revocación tampoco se presenta como borrado retroactivo automático.
 
 ## 6. Cambios del aviso y decisiones abiertas
 
@@ -96,6 +97,29 @@ Mi cuenta y revisar los avisos adicionales o consentimientos que exija cada camb
 El canal definitivo y su entrega deben aprobarse y probarse; no se presume una
 notificación por el mero cambio de archivos. Las versiones y consentimientos
 anteriores no se reescriben.
+
+## 7. Requisitos y procedimientos por completar
+
+Esta matriz desarrolla la revisión del artículo 15 de la LFPDPPP a partir de la
+fuente comunicada por el propietario. **Ningún requisito se declara cumplido**:
+el texto propuesto y un correo de contacto no sustituyen la revisión jurídica ni
+la aprobación y comprobación de los procedimientos.
+
+| Elemento de la revisión | Qué sigue pendiente |
+| --- | --- |
+| Identidad y domicilio del responsable | Completar los datos reales por vía privada, revisar qué se autoriza mostrar y aprobar el contenido público exacto. Los marcadores actuales no identifican al responsable. |
+| Datos tratados e identificación de los sensibles | Contrastar el inventario propuesto con los servicios, registros técnicos y atención por correo. Identificar expresamente los datos sensibles que se tratarían, si los hubiera; el ensayo no los solicita ni autoriza. |
+| Finalidades y consentimiento aplicable | Relacionar cada categoría de datos con sus finalidades y precisar cuáles requieren consentimiento y cómo se obtendría. La aceptación financiera no cubre automáticamente el tratamiento de datos. |
+| Opciones y medios para limitar uso o divulgación | Definir las opciones efectivamente disponibles, qué puede solicitarse por el buzón, la comprobación de identidad necesaria, el registro y resolución de la solicitud y la comunicación de su alcance o restricciones. No se promete un control de la interfaz o una opción operativa que aún no existe. |
+| Medios y procedimiento ARCO | Establecer requisitos de solicitud y representación, acreditación proporcional por un canal seguro, recepción y seguimiento, revisión y respuesta para acceso, rectificación, cancelación y oposición. Determinar forma de entregar datos o comunicar decisiones y sus motivos, plazos legales aplicables y excepciones; no inventar plazos ni solicitar identificaciones por correo ordinario como regla general. |
+| Procedimiento para comunicar cambios | Decidir dónde estará disponible cada versión, cómo se informarán las modificaciones, qué avisos o nuevos consentimientos exige cada cambio y cómo se comprobará la comunicación. Mi cuenta es solo la propuesta; actualizar el archivo no demuestra aviso o recepción. |
+
+Complementariamente, completar el procedimiento de revocación cuando corresponda,
+sus efectos y límites, y revisar proveedores/transferencias, conservación y
+eliminación. No se asignan plazos, excepciones o autorizaciones sin contrastarlos
+con la norma aplicable. Se conserva la
+[atribución de fuentes y limitación de acceso de Codex](README.md#fuentes-y-alcance-jurídico),
+sin afirmar una consulta jurídica independiente.
 
 Antes de publicar deben completarse identidad, domicilio y los apartados abiertos
 de este aviso. Antes de clientes reales debe revisarse además todo el tratamiento
