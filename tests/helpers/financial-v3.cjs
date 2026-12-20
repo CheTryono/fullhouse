@@ -15,3 +15,13 @@ function fixture(dir){
  return {details,selection,selectionFile,write,publication,review};
 }
 module.exports={fixture};
+// New public presentation has its own synthetic receipt and grants; private evidence is preserved.
+function stagingFixture(dir){
+ const f=fixture(dir),S=require('../../commercial/legal-staging-v3.cjs'),R=require('../../scripts/legal-staging-review.cjs'),publicReviewDirectory=path.join(dir,'public-review'),result=R.prepare(f.selection,publicReviewDirectory);
+ const publicApprovalFile=f.write('public-content.json',{format:'aldante-staging-public-approval',version:1,project:G.PROJECT,legalVersion:G.TARGET,presentation:S.PRESENTATION,purpose:'approve-staging-public-content-only',approvedReviewHash:result.reviewHash});
+ const technicalAuthorizationFile=f.write('public-technical.json',{format:'aldante-financial-v3-authorization',version:2,project:G.PROJECT,legalVersion:G.TARGET,presentation:S.PRESENTATION,purpose:'prepare-financial-v3-public-candidate',approvedReviewHash:f.review.reviewHash,approvedPublicReviewHash:result.reviewHash,approvedProtocolHash:F.protocol().hash,approvedSourceHash:F.sourceHash()});
+ const selection={...f.selection,version:3,publicReviewDirectory,publicApprovalFile,expectedPublicReviewHash:result.reviewHash,technicalAuthorizationFile},selectionFile=f.write('public-selection.json',selection);
+ const publication=targetHash=>f.write('public-publication.json',{format:'aldante-financial-v3-publication-authorization',version:2,project:G.PROJECT,legalVersion:G.TARGET,presentation:S.PRESENTATION,purpose:'prepare-staging-public-hosting-v3',approvedReviewHash:result.reviewHash,approvedPrivateReviewHash:f.review.reviewHash,approvedSourceHash:F.sourceHash(),approvedTargetHash:targetHash});
+ return{...f,privateSelection:f.selection,privateSelectionFile:f.selectionFile,selection,selectionFile,publication,publicReview:result};
+}
+module.exports.stagingFixture=stagingFixture;

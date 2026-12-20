@@ -1,3 +1,27 @@
+# Comercial · Aldante: edición pública de Staging y aprobación independiente
+
+- Base mainac64bee con PR66 fusionada. Propietario confirmó protocolo fin-privacy-v1,
+  aprobación privada exacta, candidato cerrado y Hosting18/18 verificado localmente;
+  sin despliegue/cuentas/48h. Evidencia atribuida al propietario, no a Codex.
+- Cinco fuentes públicas separadas revisadas completas: retira avisos privados,
+  datos «por aportar», notas internas y procedimiento «no aprobado»; conserva
+  Sandbox/dos cuentas, precio, límites, derechos y cuestiones no acreditadas.
+  Privacidad refleja atención manual aceptada sin certificar cumplimiento.
+- Nuevo generador reutiliza interpretación segura/CSS sin modificar generador,
+  fuentes o revisiones privadas, v2/hash/contratos/consentimientos anteriores.
+  Nueva presentación/hash/recibo públicos y procedencia privada exactos.
+- Hosting rechaza revisiones privadas incluso aprobadas. Selección pública versión3,
+  autorizaciones técnicas/publicación versión2 distintas y despliegue independiente.
+  Verificación local CLI de todo el artefacto sin red; servicios cerrados por defecto.
+- Codex53/53 en Node24.22.1 y mismos53/53 Node22.23.5, cero fallos/omisiones/TODO;
+  Chromium126 controles en cinco HTML a1280/390, sin solicitudes externas/erroresJS.
+  Fixtures técnicos, sin ficha real ni aprobaciones del propietario. No auditorías,
+  emuladores o recorridos financieros intactos repetidos. Guía y límites:
+  docs/COMMERCIAL_STAGING_PUBLIC_LEGAL.md, docs/COMMERCIAL_STAGING_PUBLIC_LEGAL_RESULTS.md.
+- Sin FIN real, publicaciones/activaciones, Stripe/Firebase/IAM, secretos, pagos o
+  merge.00014-vog histórico conservado. Privacidad, cancelación/avisos, fiscalidad,
+  custodia/soporte/costes, dependencias/UX/BUG05 y seis TODO siguen pendientes.
+
 # Comercial · Aldante: candidato v3 y recorrido financiero integrado local
 
 - Base main9b07684 con PR65. Una rama funcional: selección v3 explícita con ficha,

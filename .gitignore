@@ -40,3 +40,6 @@ dist-stripe-sandbox/
 
 dist-financial-staging*/
 dist-legal-review*/
+
+# Public-edition review remains private until separately approved for Staging.
+dist-legal-staging-review*/

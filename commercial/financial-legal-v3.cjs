@@ -13,10 +13,11 @@ const OPERATIONS=Object.freeze([
 ].map(Object.freeze));
 function fail(){throw Error('Selección financiera v3 bloqueada: revisa versión, datos, cinco HTML y aprobación exacta.');}
 function selection(value){
- const keys=['format','version','project','legalVersion','publicDataFile','reviewDirectory','approvalFile','expectedReviewHash',...(value?.version===2?['technicalAuthorizationFile','protocolApprovalFile']:[])];
+ const keys=['format','version','project','legalVersion','publicDataFile','reviewDirectory','approvalFile','expectedReviewHash',...(value?.version>=2?['technicalAuthorizationFile','protocolApprovalFile']:[]),...(value?.version===3?['publicReviewDirectory','publicApprovalFile','expectedPublicReviewHash']:[])];
  if(!value||Array.isArray(value)||![Object.prototype,null].includes(Object.getPrototypeOf(value))||Object.keys(value).sort().join(',')!==keys.sort().join(','))fail();
- if(value.format!=='aldante-financial-legal-selection'||![1,2].includes(value.version)||value.project!==G.PROJECT||value.legalVersion!==G.TARGET||typeof value.expectedReviewHash!=='string'||! /^[a-f0-9]{64}$/.test(value.expectedReviewHash))fail();
- for(const key of keys.filter(k=>k.endsWith('File')||k==='reviewDirectory'))if(typeof value[key]!=='string'||!value[key]||value[key].length>2048||value[key]!==value[key].trim()||/[\u0000-\u001f\u007f]/.test(value[key]))fail();
+ if(value.format!=='aldante-financial-legal-selection'||![1,2,3].includes(value.version)||value.project!==G.PROJECT||value.legalVersion!==G.TARGET||typeof value.expectedReviewHash!=='string'||! /^[a-f0-9]{64}$/.test(value.expectedReviewHash))fail();
+ if(value.version===3&&! /^[a-f0-9]{64}$/.test(value.expectedPublicReviewHash||''))fail();
+ for(const key of keys.filter(k=>k.endsWith('File')||k.endsWith('Directory')))if(typeof value[key]!=='string'||!value[key]||value[key].length>2048||value[key]!==value[key].trim()||/[\u0000-\u001f\u007f]/.test(value[key]))fail();
  return value;
 }
 const privateFile=file=>C.privatePath(path.resolve(ROOT,file));
@@ -30,10 +31,11 @@ function protocolApproval(request){
  return {...p,approvalHash:G.digest(G.canonical(a))};
 }
 function technicalApproval(request){
- const p=protocolApproval(request),a=G.privateJSON(privateFile(request.technicalAuthorizationFile));
- exact(a,['format','version','project','legalVersion','purpose','approvedReviewHash','approvedProtocolHash','approvedSourceHash']);
- if(a.format!=='aldante-financial-v3-authorization'||a.version!==1||a.project!==G.PROJECT||a.legalVersion!==G.TARGET||a.purpose!=='prepare-financial-v3-candidate'||a.approvedReviewHash!==request.expectedReviewHash||a.approvedProtocolHash!==p.hash||a.approvedSourceHash!==sourceHash())fail();
- return Object.freeze({protocolVersion:p.version,protocolHash:p.hash,protocolApprovalHash:p.approvalHash,sourceHash:a.approvedSourceHash,technicalAuthorizationHash:G.digest(G.canonical(a))});
+ const p=protocolApproval(request),a=G.privateJSON(privateFile(request.technicalAuthorizationFile)),isPublic=request.version===3;
+ exact(a,['format','version','project','legalVersion','purpose','approvedReviewHash','approvedProtocolHash','approvedSourceHash',...(isPublic?['presentation','approvedPublicReviewHash']:[])]);
+ if(a.format!=='aldante-financial-v3-authorization'||a.version!==(isPublic?2:1)||a.project!==G.PROJECT||a.legalVersion!==G.TARGET||a.purpose!==(isPublic?'prepare-financial-v3-public-candidate':'prepare-financial-v3-candidate')||a.approvedReviewHash!==request.expectedReviewHash||a.approvedProtocolHash!==p.hash||a.approvedSourceHash!==sourceHash())fail();
+ if(isPublic&&(a.presentation!==require('./legal-staging-v3.cjs').PRESENTATION||a.approvedPublicReviewHash!==request.expectedPublicReviewHash))fail();
+ return Object.freeze({protocolVersion:p.version,protocolHash:p.hash,protocolApprovalHash:p.approvalHash,sourceHash:a.approvedSourceHash,technicalAuthorizationHash:G.digest(G.canonical(a)),...(isPublic?{presentation:a.presentation,publicReviewHash:a.approvedPublicReviewHash}:{})});
 }
 // Pure metadata binding for synthetic checks too. It is not identity verification or a publication grant.
 function bindReviewedContent(request,review,approval){
@@ -51,24 +53,28 @@ function inspectedSelection(request,completed=()=>{}){
 }
 function assertCandidateAllowed(request){
  selection(request);
- if(request.version!==2)throw Error('Selección v3 para candidato FIN deshabilitada para referencias antiguas; requiere autorización técnica independiente.');
+ if(![2,3].includes(request.version))throw Error('Selección v3 para candidato FIN deshabilitada para referencias antiguas; requiere autorización técnica independiente.');
  try{return technicalApproval(request);}catch{fail();}
 }
 function forCandidate(request,legal){
  const authorizationBinding=assertCandidateAllowed(request); // Before reading the personal fields or writing an artifact.
  try{
-  const snapshot=inspectedSelection(request);
+  const original=inspectedSelection(request),snapshot=request.version===3?require('../scripts/legal-staging-review.cjs').verifiedReview(path.resolve(ROOT,request.publicReviewDirectory),original,privateFile(request.publicApprovalFile)):original;
+  if(request.version===3&&snapshot.review.reviewHash!==request.expectedPublicReviewHash)fail();
   if(legal!==undefined&&(legal?.approved!==true||G.canonical(G.publicDetails(legal.details))!==G.canonical(snapshot.material.details)))fail();
   return {material:snapshot.material,approved:true,documentHash:snapshot.review.documentHash,urls:Object.fromEntries(G.PAGES.map(k=>[k,require('../billing/legal.cjs').ORIGIN+'/'+k+'/'])),publicationReview:snapshot.review,publicationPages:snapshot.pages,authorizationBinding};
  }catch{fail();} // Do not propagate a filesystem path or personal value to a future caller.
 }
 function authorizeHosting(request,authorizationFile,targetHash,legal){
- const selected=forCandidate(request,legal===undefined?undefined:{approved:legal.approved,details:legal.material?.details||legal.details}),a=G.privateJSON(privateFile(authorizationFile));
- if(legal&&(legal.material?.version!==G.TARGET||legal.documentHash!==selected.documentHash))fail();
- exact(a,['format','version','project','legalVersion','purpose','approvedReviewHash','approvedSourceHash','approvedTargetHash']);
- if(a.format!=='aldante-financial-v3-publication-authorization'||a.version!==1||a.project!==G.PROJECT||a.legalVersion!==G.TARGET||a.purpose!=='prepare-hosting-v3'||a.approvedReviewHash!==selected.publicationReview.reviewHash||a.approvedSourceHash!==sourceHash()||! /^[a-f0-9]{64}$/.test(targetHash||'')||a.approvedTargetHash!==targetHash)fail();
+ if(request.version!==3)throw Error('Hosting bloqueado: una revisión privada no es una edición pública de Staging.');
+ const S=require('./legal-staging-v3.cjs'),selected=forCandidate(request,legal===undefined?undefined:{approved:legal.approved,details:legal.material?.details||legal.details}),a=G.privateJSON(privateFile(authorizationFile));
+ if(legal&&(legal.material?.version!==G.TARGET||legal.material?.mode!==S.MODE||legal.documentHash!==selected.documentHash))fail();
+ exact(a,['format','version','project','legalVersion','presentation','purpose','approvedReviewHash','approvedPrivateReviewHash','approvedSourceHash','approvedTargetHash']);
+ if(a.format!=='aldante-financial-v3-publication-authorization'||a.version!==2||a.project!==G.PROJECT||a.legalVersion!==G.TARGET||a.presentation!==S.PRESENTATION||a.purpose!=='prepare-staging-public-hosting-v3'||a.approvedReviewHash!==selected.publicationReview.reviewHash||a.approvedPrivateReviewHash!==request.expectedReviewHash||a.approvedSourceHash!==sourceHash()||! /^[a-f0-9]{64}$/.test(targetHash||'')||a.approvedTargetHash!==targetHash)fail();
  return{pages:selected.publicationPages,review:selected.publicationReview,urls:selected.urls,sourceHash:selected.authorizationBinding.sourceHash,hostingPreparationAuthorized:true,deploymentAuthorized:false};
 }
+function verifyHostingSite(request,review,out){if(request.version!==3||review.reviewHash!==request.expectedPublicReviewHash)fail();return require('./legal-staging-v3.cjs').verifySiteFiles(review,out,G.privateJSON(privateFile(request.publicApprovalFile)));}
+
 function readiness(request){
  const checks=[
   {id:'visual-design',status:'owner-accepted',detail:'Solo presentación; no aprobación jurídica, publicación o consentimiento financiero.'},
@@ -89,11 +95,11 @@ function readiness(request){
  let legalReady=false;
  if(request!==undefined){
   let next=0,stage='private-data';
-  try{inspectedSelection(request,id=>{set(id,'verified-locally');next++;stage=PRIVATE_STAGES[Math.min(next,PRIVATE_STAGES.length-1)];});if(request.version===2){stage='privacy-protocol-approval';protocolApproval(request);set(stage,'verified-locally');stage='technical-authorization';technicalApproval(request);set(stage,'verified-locally');set('v3-candidate-route','authorized-for-closed-preparation');legalReady=true;}}
+  try{inspectedSelection(request,id=>{set(id,'verified-locally');next++;stage=PRIVATE_STAGES[Math.min(next,PRIVATE_STAGES.length-1)];});if(request.version>=2){stage='privacy-protocol-approval';protocolApproval(request);set(stage,'verified-locally');stage='technical-authorization';technicalApproval(request);set(stage,'verified-locally');if(request.version===3){stage='five-htmls';forCandidate(request);}set('v3-candidate-route',request.version===3?'public-staging-authorized-for-closed-preparation':'private-only-no-hosting');legalReady=true;}}
   catch{set(stage,'not-verified');}
  }
  const privateBlockers=checks.filter(c=>PRIVATE_STAGES.includes(c.id)&&c.status!=='verified-locally').map(c=>c.id+'-'+c.status);
  return {format:'aldante-financial-legal-readiness',version:1,mode:'READ_ONLY_OFFLINE',project:G.PROJECT,checks,operationalPending:OPERATIONS,finBlockers:[...privateBlockers,...(legalReady?[]:['v3-technical-authorization-required','sandbox-operating-procedures-not-approved']),'hosting-publication-not-authorized','independent-FIN-window-and-account-authorization-required'],privateInspectionRequested:request!==undefined,identityVerified:false,legalSelectionReady:legalReady,canPrepareClosedCandidate:legalReady,canPrepareFIN:false,publicationAuthorized:false,financialConsentAccepted:false,writes:false,network:false};
 }
 function invalidSelectionReport(){return readiness(null);}
-module.exports={CANDIDATE_ENABLED,OPERATIONS,selection,bindReviewedContent,assertCandidateAllowed,forCandidate,authorizeHosting,readiness,invalidSelectionReport,protocol,sourceHash,privateFile};
+module.exports={CANDIDATE_ENABLED,OPERATIONS,selection,bindReviewedContent,assertCandidateAllowed,forCandidate,authorizeHosting,readiness,invalidSelectionReport,protocol,sourceHash,privateFile,privateReviewForStaging:inspectedSelection,verifyHostingSite};

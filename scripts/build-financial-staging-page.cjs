@@ -10,7 +10,7 @@ async function preparePage(r,{out=path.join(P.ROOT,'dist-financial-staging-page'
  const financial=active?{version:1,enabled:true,project:target.project,appId:target.settings.appId,endpoint:target.functions[0].endpoint,legal:{approved:true,documentHash:publication.review.documentHash,urls:publication.urls||r.legal.urls,...(isV3?{version:G.TARGET}:{})}}:null;
  await buildPage({out,configFile,siteKey,enabled:active,onboarding:true,financial});
  for(const key of G.PAGES)P.write(path.join(out,key,'index.html'),publication.pages[key]);
- G.verifySiteFiles(publication.review,out,G.privateJSON(isV3?F.privateFile(r.legalSelection.approvalFile):legalApprovalFile));
+ if(isV3)F.verifyHostingSite(r.legalSelection,publication.review,out);else G.verifySiteFiles(publication.review,out,G.privateJSON(legalApprovalFile));
  if(isV3&&F.sourceHash()!==publication.sourceHash)throw Error('Fuentes cambiaron durante la compilación; no publicar.');
  const files={};function visit(dir,prefix=''){for(const name of fs.readdirSync(dir).sort()){const file=path.join(dir,name),st=fs.lstatSync(file);if(st.isSymbolicLink())throw Error('Enlace no permitido.');if(st.isDirectory())visit(file,prefix+name+'/');else files[prefix+name]={sha256:P.hash(fs.readFileSync(file)),size:st.size};}}visit(out);
  let hostingConfigFile,hostingConfigHash;if(isV3){const configuration={hosting:{...JSON.parse(fs.readFileSync(path.join(P.ROOT,'firebase.staging.json'),'utf8')).hosting,site:G.PROJECT,public:path.resolve(out)}};hostingConfigFile=path.join(path.dirname(target.artifact),'hosting.firebase.local.json');const bytes=JSON.stringify(configuration,null,2)+'\n';hostingConfigHash=G.digest(bytes);P.write(hostingConfigFile,bytes);}
