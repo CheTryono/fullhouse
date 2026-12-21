@@ -1,0 +1,85 @@
+# Aldante · Términos y condiciones
+
+## 1. Aldante y alcance del ensayo
+
+Aldante, anteriormente Fullhouse, es un espacio personal para organizar metas,
+rutinas, calendario y avances.
+
+Este ensayo privado utiliza exclusivamente fullhouse-staging y Stripe Sandbox,
+con dos cuentas nuevas controladas, FIN-1/FIN-2, y contenido sintético. No admite
+clientes externos ni pagos con dinero real. Los movimientos son de prueba y no
+constituyen una oferta comercial definitiva. No introduzcas tarjetas reales ni
+información de otras personas.
+
+La identificación del responsable se encuentra al final de este documento,
+en «Datos del responsable».
+
+## 2. Tu cuenta y tu espacio
+
+La cuenta es personal: utiliza credenciales que controles y no las compartas.
+Verificar el correo, ser admitido y tener acceso al almacenamiento son controles
+distintos. Registrarte o completar un pago de prueba no sustituye una invitación.
+Los datos se separan por cuenta; no se importa automáticamente el contenido local
+anterior ni se asocia a otra cuenta.
+
+## 3. Guardado, conflictos y exportaciones
+
+Una copia protegida en el dispositivo no equivale a un guardado confirmado por
+el servidor. Si falta la respuesta, conserva el trabajo y comprueba su estado
+antes de repetir la operación. Un conflicto requiere una decisión explícita;
+no se debe sobrescribir automáticamente otra copia.
+
+Puedes exportar la información disponible. Comprueba que puedes abrirla y custodia
+tus descargas: descargar un archivo no garantiza conservarlo permanentemente.
+No se promete disponibilidad continua ni almacenamiento ilimitado de revisiones
+técnicas. Las condiciones de consulta, retención y eliminación se describen en
+el [Aviso de privacidad](privacy.md).
+
+## 4. Gratis y Premium
+
+Gratis mantiene organización, calendario y texto con límites visibles en Mi cuenta.
+Premium amplía los límites y permite nuevas fotografías privadas. Los controles
+técnicos de capacidad y abuso no constituyen una cuota comercial de guardados.
+
+La oferta prevista es **$99 MXN mensuales**. Para este ensayo se configura un
+importe inclusivo de prueba; no se cobra dinero real. La renovación requiere
+consentimiento expreso e informado ligado a las condiciones revisadas. Abrir o
+regresar de Checkout no acredita pago ni concede beneficios por sí solo. Consulta
+[Suscripción y cancelación](subscriptions.md) antes de contratar en el ensayo.
+
+## 5. Alcance fiscal del ensayo
+
+Este ensayo privado utiliza exclusivamente Stripe Sandbox: sus operaciones no
+trasladan dinero real ni constituyen cobros comerciales. La clasificación fiscal
+de la actividad Aldante/SaaS y sus obligaciones comerciales, de impuestos y de
+facturación siguen pendientes de revisión antes de cualquier cobro real. No se
+afirman exenciones ni cumplimiento de obligaciones todavía no verificadas.
+Un precio de prueba inclusivo y los comprobantes de Stripe Sandbox no sustituyen
+una evaluación fiscal ni un CFDI.
+
+## 6. Uso responsable y disponibilidad
+
+No utilices Aldante para contenido o accesos no autorizados. Las protecciones de
+identidad, capacidad y concurrencia pueden detener una operación: la aplicación
+debe comunicarlo sin presentarla como confirmada. Conserva tus copias ante una
+incidencia y utiliza el canal de soporte; no se garantiza servicio continuo ni
+recepción universal de mensajes.
+
+## 7. Renovación, baja y derechos
+
+Cancelar la renovación, terminar el servicio y eliminar la cuenta son acciones
+distintas. Perder Premium no autoriza por sí solo borrar los datos o las fotografías
+anteriores. Una devolución tampoco cancela automáticamente futuras renovaciones.
+Consulta [Reembolsos](refunds.md) para sus efectos por período.
+
+Estos términos no excluyen derechos irrenunciables. La entrega de avisos, el
+mecanismo de cancelación inmediata y las obligaciones comerciales/fiscales deben
+resolverse antes de clientes con cobros reales; no se declaran probados por
+publicar un texto. La autorización del ensayo Sandbox no autoriza esa apertura.
+
+## 8. Contacto
+
+Soporte y solicitudes de privacidad: **contacto.aldante@gmail.com**. La atención
+es manual y ambas funciones comparten buzón; indica el motivo sin incluir
+contraseñas, tarjetas, códigos de acceso o respaldos. No se ofrece horario o plazo adicional de atención distinto de los plazos legales aplicables. Consulta
+[Ayuda y soporte](support.md) y [Privacidad](privacy.md).

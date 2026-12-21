@@ -1,3 +1,20 @@
+## Aldante · edición pública de Staging
+
+Codex53/53 Node24.22.1 y mismos53/53 Node22.23.5, cero fallos/omisiones/TODO;
+Chromium126 controles en cinco HTML1280/390, navegación/índices/identidad y separación
+pública/privada, sin solicitudes externas o errores JS. Cinco casos nuevos más
+integración afectada y compatibilidad legal. Privados/v2 intactos; fixtures técnicos,
+no aprobaciones del propietario. No se repiten emuladores o infraestructura intactos.
+
+```sh
+node --test tests/legal-staging-v3.test.cjs tests/financial-v3-integration.test.cjs tests/financial-legal-v3.test.cjs tests/legal-v3.test.cjs tests/legal-publication.test.cjs tests/financial-experience.test.cjs
+node tests/browser/legal-staging-v3.cjs
+```
+
+[Resultados y límites](../docs/COMMERCIAL_STAGING_PUBLIC_LEGAL_RESULTS.md).
+La evidencia del propietario18/18 corresponde al candidato privado de PR66, no
+al HTML nuevo ni a operaciones de Codex. BUG05/seis TODO históricos siguen abiertos.
+
 ## Aldante · integración financiera v3 local
 
 Codex:86/86 Node24.22.1 y mismos86/86 Node22.23.5, cero fallos/omisiones/TODO;

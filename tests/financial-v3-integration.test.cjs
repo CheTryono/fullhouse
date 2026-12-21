@@ -4,7 +4,7 @@ const G=require('../commercial/legal-publication.cjs'),F=require('../commercial/
 test('v3 requires separate exact content, protocol and technical grants, then prepares a closed candidate without FIN dates/users',async()=>{
  const dir=fs.mkdtempSync(path.join(os.tmpdir(),'aldante-fin-integration-'));
  try{
-  const f=H.fixture(path.join(dir,'private')),original=fs.readFileSync(f.selection.technicalAuthorizationFile);
+  const f=H.stagingFixture(path.join(dir,'private')),original=fs.readFileSync(f.selection.technicalAuthorizationFile);
   fs.unlinkSync(f.selection.technicalAuthorizationFile);assert.throws(()=>C.prepareClosed(f.selection,{out:path.join(dir,'missing')}));assert(!fs.existsSync(path.join(dir,'missing')));fs.writeFileSync(f.selection.technicalAuthorizationFile,original,{mode:0o600});
   const r=C.prepareClosed(f.selection,{out:path.join(dir,'candidate')});assert.equal(r.legal.material.version,G.TARGET);assert.equal(r.candidate.settings.enabled,false);assert.equal(r.candidate.config.deploymentAuthorized,false);assert.deepEqual(r.candidate.config.testUIDs,[]);assert.equal(r.candidate.createdAtMs,undefined);assert.equal(r.candidate.trialId,undefined);assert.equal(C.loadClosed(path.join(dir,'candidate/candidate.private.json'),f.selection).candidate.candidateHash,r.candidate.candidateHash);
   const ready=F.readiness(f.selection);assert.equal(ready.legalSelectionReady,true);assert.equal(ready.canPrepareClosedCandidate,true);assert.equal(ready.publicationAuthorized,false);assert.equal(ready.canPrepareFIN,false);
@@ -22,7 +22,7 @@ test('v3 requires separate exact content, protocol and technical grants, then pr
 });
 test('v3 trial plan preserves selected evidence across refresh; historical versions/false approvals and changed grants are rejected',async()=>{
  const dir=fs.mkdtempSync(path.join(os.tmpdir(),'aldante-fin-v3-plan-'));
- try{const f=H.fixture(path.join(dir,'private')),c={version:1,trialId:'11111111-1111-4111-8111-111111111111',createdAtMs:1000,expiresAtMs:3601000,stripeAccountId:P.ACCOUNT,testUIDs:['FIN_LAB_1','FIN_LAB_2'],protectedUIDs:['oldA','oldB','oldC','oldD','oldMail'],secretVersions:Object.fromEntries(P.SECRET_NAMES.map(k=>[k,'1'])),legal:{approved:true,details:f.details}};
+ try{const f=H.stagingFixture(path.join(dir,'private')),c={version:1,trialId:'11111111-1111-4111-8111-111111111111',createdAtMs:1000,expiresAtMs:3601000,stripeAccountId:P.ACCOUNT,testUIDs:['FIN_LAB_1','FIN_LAB_2'],protectedUIDs:['oldA','oldB','oldC','oldD','oldMail'],secretVersions:Object.fromEntries(P.SECRET_NAMES.map(k=>[k,'1'])),legal:{approved:true,details:f.details}};
   const out=path.join(dir,'trial'),r=P.prepare(c,{out,legalSelection:f.selection}),again=P.prepare(c,{out,legalSelection:r.legalSelection});assert.equal(r.plan.planHash,again.plan.planHash);assert.equal(r.plan.settings.legal.version,G.TARGET);assert(r.plan.legalSelectionBinding.technicalAuthorizationHash);assert.equal(r.legalSelection,f.selection);
   const publicFile=path.join(dir,'public-config.json');fs.writeFileSync(publicFile,JSON.stringify({firebase:{apiKey:'AIza'+'x'.repeat(35),projectId:G.PROJECT,authDomain:G.PROJECT+'.firebaseapp.com',appId:'1:664973716762:web:c8407ddc2d0dc3ef8090a3',storageBucket:G.PROJECT+'.firebasestorage.app',messagingSenderId:'664973716762'}}));
   const publicationFile=f.publication(r.plan.planHash),site=path.join(dir,'trial-site'),manifest=await B.preparePage(r,{out:site,configFile:publicFile,siteKey:'6L'+'x'.repeat(30),publicationAuthorizationFile:publicationFile});
@@ -35,7 +35,7 @@ test('v3 trial plan preserves selected evidence across refresh; historical versi
 test('stale or partial manual grants, protocol versions, project/content changes and altered Hosting approvals fail before producing an output',async()=>{
  const dir=fs.mkdtempSync(path.join(os.tmpdir(),'aldante-fin-v3-grants-'));
  try{
-  const f=H.fixture(path.join(dir,'private'));let n=0;
+  const f=H.stagingFixture(path.join(dir,'private'));let n=0;
   for(const [file,patch]of [
    [f.selection.approvalFile,{approvedReviewHash:'0'.repeat(64)}],
    [f.selection.approvalFile,{legalVersion:'sandbox-terms-v2'}],

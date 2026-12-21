@@ -1,5 +1,13 @@
 # Candidato financiero integrado · Staging / PR57
 
+**Ruta legal actual:** [documentos públicos Staging](COMMERCIAL_STAGING_PUBLIC_LEGAL.md).
+Antes de los bloques operativos de esta guía, completar revisión/aprobación pública
+nueva y selección versión3. Para las futuras órdenes financieras usar
+`--selection billing/fin-v3-public-selection.local.json`; no reutilizar permisos o
+hashes del candidato privado PR66. No iniciar ahora cuentas/ventana ni ejecutar
+servicios. Se conserva todo el procedimiento financiero existente y sus consentimientos.
+
+
 **Preparación funcional, no autorización de operaciones reales.** Base PR56
 fusionada en `d8ff752784472fabc9b37de471aaceb93b83cfdb`. Rama
 `feat/commercial-financial-staging-v1`. No hay claves nuevas, cuentas, recursos,

@@ -1,5 +1,15 @@
 # Aldante · integración financiera v3 protegida
 
+**Actualización posterior a PR66:** para todo Hosting nuevo seguir
+[la edición pública de Staging](COMMERCIAL_STAGING_PUBLIC_LEGAL.md). La selección
+privada versión2 y los recibos de esta guía se conservan como historia/procedencia;
+**ya no pueden preparar Hosting**. La nueva presentación requiere revisión/aprobación
+públicas, selección3 y autorizaciones técnicas/publicación2. El protocolo y los cinco
+HTML privados anteriores no se modifican ni necesitan regeneración si siguen vigentes.
+Los comandos de publicación de los pasos3–4 de esta guía quedan como referencia
+histórica bloqueada, no como procedimiento actual.
+
+
 Base main9b07684, PR65 fusionada. Diseño de los cinco documentos cerrado por el
 propietario; no se reescriben los textos ni se accede a `dist-legal-review-04`.
 Su conformidad visual no es aprobación jurídica, de contenido exacto, publicación

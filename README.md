@@ -8,15 +8,15 @@ locales y respaldos v1. Los documentos legales aceptados y el catálogo Stripe n
 se renombran automáticamente: su alineación y aprobación siguen pendientes antes
 de cobrar. Hosting y servicios continúan cerrados a nuevas activaciones.
 
-La [integración financiera v3 protegida](docs/COMMERCIAL_FINANCIAL_LEGAL_V3.md)
-reutiliza los cinco textos de Aldante y permite preparar un candidato cerrado sin
-ventana ni cuentas. Exige ficha/revisión/contenido exactos, aceptación del protocolo
-y adopción técnica; Hosting requiere publicación y despliegue independientes.
-V2 e historia intactos, defaults cerrados. El [protocolo manual propuesto](docs/COMMERCIAL_FIN_PRIVACY_PROTOCOL.md)
-y la revisión privada04 corresponden al propietario; Codex no accede a sus datos.
-El [ensayo integrado local](docs/COMMERCIAL_INTEGRATED_FIN_RESULTS.md) usa Stripe y
-puertos de identidad/almacenamiento simulados; no acredita servicios reales o
-cumplimiento jurídico. Guía única para preparar posteriormente FIN-1/FIN-2.
+La [edición pública de documentos para Staging](docs/COMMERCIAL_STAGING_PUBLIC_LEGAL.md)
+separa los cinco HTML de ensayo de las revisiones privadas anteriores. Conserva v2
+y las fuentes privadas, exige aprobación pública exacta nueva y autorizaciones
+independientes de adopción/publicación/despliegue. El propietario confirmó protocolo,
+revisión privada y18/18 archivos del candidato previo; esa evidencia no aprueba
+la edición nueva. [Resultados focalizados](docs/COMMERCIAL_STAGING_PUBLIC_LEGAL_RESULTS.md).
+Servicios/defaults cerrados; ninguna ventana FIN, cuenta, pago o publicación iniciados.
+La [integración financiera local de PR66](docs/COMMERCIAL_INTEGRATED_FIN_RESULTS.md)
+conserva sus resultados y límites de simulación; no se reensaya infraestructura.
 
 ## Suscripciones en demostración local
 
