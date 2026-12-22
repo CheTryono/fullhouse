@@ -1,3 +1,28 @@
+# Comercial · Aldante: inspector financiero y lectura de release original
+
+- Base f983180, corrección exclusiva de inspección. Reconoce solo la cadena
+  LOG_EXECUTION_ID=true, control de logging soportado, en las dos Functions
+  financieras; no altera p.env/plan ni el comparador compartido de remoteV1.
+- Reproduce4/7 anterior: dos comparaciones de entorno y procedencia JSON dependiente
+  de checks previos. La misma evidencia compatible alcanza7/7 por función; imagen,
+  fuente/build/ZIP, secretos/versiones, identidades, capacidad e IAM siguen estrictos.
+- Runner separado de solo lectura: plan/release originales anclados, delta exclusivo
+  observador+runner, nuevo consentimiento por toolHash, perfil gcloud/SDK592, solo GET.
+  Sin regeneración de plan/configuración, escritura, apertura o extensión de ventana.
+  Mantiene cierre y demás acciones bajo sus procedimientos/autorizaciones originales.
+- Codex70/70 Node24.22.1 y mismos70/70 Node22.23.5, cero fallos/omisiones/TODO;
+  incluye regresiones compartidas. Antes/después sintético: cinco archivos de artefacto
+  idénticos, fuentes/planHash/releaseHash nuevos si se regenerase; no huellas reales
+  sustituidas. SDK/Framework locales fundamentan logging; autoría real de inyección
+  no comprobada por Codex. Guía/matriz: docs/COMMERCIAL_FINANCIAL_INSPECTOR.md.
+- Estado operativo comunicado por propietario, sin consulta nueva: datos00015-zay7/7,
+  FIN-1/FIN-2 admitidas, seis miembros, nuevas admisiones cerradas; finanzas desplegadas
+  con negativos reales y controles financieros cerrados, sin pago confirmado. Ventana
+  original y cierre independiente conservados. Defaults/cuentas/datos/recibos/legales,
+  Stripe/Firebase/IAM/secretos intactos; sin despliegue, activación o merge.
+  BUG05/seis TODO, privacidad/custodia/avisos/cancelación/fiscalidad/soporte y tooling
+  siguen pendientes. Ninguna prueba sintética acredita la inspección real corregida.
+
 # Comercial · Aldante: edición pública de Staging y aprobación independiente
 
 - Base mainac64bee con PR66 fusionada. Propietario confirmó protocolo fin-privacy-v1,
