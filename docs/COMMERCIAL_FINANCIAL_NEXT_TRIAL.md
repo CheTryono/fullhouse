@@ -184,3 +184,5 @@ ambos accesos y las cuatro banderas cerrados. La recuperación financiera usa
 función y `FULLHOUSE_AUTHORIZE_SECRET_MOUNTS=none`. Esa variante sigue
 disponible después de vencer, bajo su autorización de despliegue. Verificar
 ambas funciones y Hosting antes de retirar permisos y credenciales temporales.
+
+Diagnóstico previo de solo lectura del operador: [permisos y requisitos](COMMERCIAL_FINANCIAL_OPERATOR_PREFLIGHT.md).
