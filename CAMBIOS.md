@@ -1,3 +1,15 @@
+# Comercial · Aldante: cierre financiero y preparación de otra ventana
+
+- Propietario confirmó remoteV1 y ambas Functions financieras restauradas 7/7,
+  Hosting habitual 13/13, retirada de IAM temporal, deshabilitación de versiones
+  y revocación de claves. Aceptación real de suscripción y pago pendiente.
+- PR68 conserva el lector para planes guardados. PR69 queda como referencia en
+  borrador, con el pin anterior incompatible. Para otro ensayo quedan por preparar
+  la nueva base de datos, el relevo del control global y la validación operativa
+  del plan guardado sin regenerarlo. docs/COMMERCIAL_FINANCIAL_NEXT_TRIAL.md.
+- Codex comprobó 32/32 en PR68 y 15/15 en PR69 por separado, en Node 22 y 24,
+  con datos sintéticos. El estado real proviene del propietario.
+
 # Comercial · Aldante: PR68, lectura por función y planes conservados
 
 - Propietario confirma controles de datos/finanzas/accesos cerrados, remoteV1

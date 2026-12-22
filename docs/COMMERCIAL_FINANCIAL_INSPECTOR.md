@@ -3,7 +3,26 @@
 Base autorizada `f9831804d73058841705188fea27c3400b66c3a0`.
 Cambio exclusivo de inspección. **Sin cambios remotos ni autorización de apertura.**
 
-## Estado actual tras la recuperación · comunicado por el propietario
+## Cierre operativo definitivo · evidencia del propietario
+
+Este cierre sustituye el estado mixto descrito más abajo.
+
+- `remoteV1` restaurada y verificada 7/7. `billingV1` y `billingWebhookV1` restauradas
+  contra `fbbed741bce5d1fcb76f4e801bc570d6f1591ceb40dc1c2c1fa9badc7cd7812f`,
+  con 7/7 por función antes de retirar IAM temporal.
+- Hosting normal restaurado a la versión `9f170017fb4c6e36`, recibo
+  `1797962493453000`, con 13/13 archivos verificados.
+- Stripe Sandbox sin pagos ni suscripciones observados, cero sesiones Checkout
+  abiertas, webhook deshabilitado y claves USER y RECONCILE revocadas.
+- Tres versiones de Secret Manager deshabilitadas. Se retiraron tres asignaciones
+  sobre secretos y tres asignaciones de roles de proyecto. Se conservaron secretos,
+  cuentas de servicio, roles y registros Firestore durante el cierre.
+
+El ciclo real de suscripción y pago quedó pendiente. El propietario ejecutó y
+comunicó estas verificaciones. Para otro ensayo, consultar el [procedimiento de
+preparación](COMMERCIAL_FINANCIAL_NEXT_TRIAL.md).
+
+## Estado mixto transitorio · evidencia histórica del propietario
 
 Esta actualización sustituye el supuesto operativo de que ambas Functions siguen
 en la misma release de ensayo. Conserva la evidencia anterior más abajo.
@@ -39,10 +58,10 @@ indicada y liga esa selección a su **propio toolHash y consentimiento**. No sel
 un plan según el resultado remoto, no busca rutas y no prueba planes alternativos
 si falla. Se valida el archivo guardado **antes** de obtener credenciales.
 
-En el estado mixto actual se prepara billingV1 con el plan cerrado y el webhook con
-el original. Para verificar ambos cerrados en el futuro, deberá existir previamente
-el despliegue autorizado correspondiente: el mismo lector puede comprobar cada
-función contra el plan cerrado conservado. No realiza esa recuperación.
+Durante el estado mixto se preparaba billingV1 con el plan cerrado y el webhook con
+el original. Tras el cierre confirmado por el propietario, cualquier futura
+inspección de ese despliegue cerrado usaría el plan cerrado para ambas funciones.
+El ejemplo de abajo reproduce la selección del estado mixto histórico.
 El modo anterior sin `--function` comprueba ambos contra **un único plan**; sigue
 disponible para estados homogéneos y no sirve para aprobar este estado mixto.
 
