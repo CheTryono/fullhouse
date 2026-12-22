@@ -52,41 +52,9 @@ disponible tras vencer, con autorización propia. La pausa solo detiene Checkout
 y no sustituye el cierre. Gestión habilita también webhook y acceso financiero
 para las dos cuentas de ensayo y requiere autorización que cubra ese efecto.
 
-En la siguiente implementación, separar el cálculo de las expectativas de la
-escritura de artefactos. Generar una vez los planes en un checkout revisado.
-El ejecutor de una ventana nueva deberá cargar el plan, la configuración y el
-artefacto guardados, cotejar hashes completos, commit/fuentes, configuración,
-argumentos esperados y bytes del paquete y del entorno antes de obtener
-credenciales. La validación de frescura puede volver a calcular las expectativas
-en memoria. Ante diferencias debe detenerse con los originales intactos. No
-transferir la lista cerrada de hashes históricos de la PR68 al ejecutor general
-ni usar la inyección de dependencias como sustituto de esas comprobaciones.
-
-## Requisitos antes de iniciar el reloj
-
-1. **Actualizar la base de datos de Staging.** `financial-data-release.cjs`
-   fija la identidad completa de `remotev1-00014-vog`. Adoptar en una revisión
-   posterior la nueva identidad completa verificada, con revisión, build,
-   digest, fingerprint y endpoint. El número de revisión por sí solo no basta.
-   Preparar las pruebas de rollback y conservar la identidad histórica.
-2. **Preparar un relevo de control financiero.** El inicializador actual exige
-   un documento global ausente. `billingControl/sandbox` conserva el ensayo
-   anterior aun cuando sus banderas estén cerradas. Preparar una transición
-   propia que exija el estado esperado del control anterior, cuatro banderas
-   y dos accesos antiguos cerrados y dos cuentas nuevas verificadas y disjuntas.
-   Archivar el control anterior, preservar accesos antiguos deshabilitados,
-   recibos, relaciones financieras y datos protegidos. Probar concurrencia,
-   repetición del mismo recibo y pérdida del acuse antes de habilitarla. El
-   cierre anterior no autoriza reemplazar el control ni borrar Firestore.
-3. **Ensayar sin red.** Probar con datos sintéticos el relevo, la comprobación de
-   planes sin escrituras, la inspección 7/7 de ambas variantes, y el camino
-   de pago a cierre. Congelar el commit y dejar listo el registro privado de
-   aprobaciones. Preparar las identidades/roles existentes y un inventario
-   de lo que necesitará nuevas versiones de secretos. Las claves revocadas y
-   las versiones deshabilitadas quedan como evidencia del cierre previo.
-
-Los puntos 1 a 3 son trabajo previo al nuevo despliegue. La PR68 mantiene el
-alcance de inspección y la PR69 permanece en borrador como referencia técnica.
+Los cambios que este documento identificó se implementan en la rama del
+siguiente ensayo y se describen al final. La preparación histórica de PR68
+sigue disponible desde su propio checkout.
 
 ## Recorrido agrupado para una ventana nueva
 
@@ -108,3 +76,113 @@ PR68 y 15/15 del administrador en la PR69, en cada una de las versiones
 Node 22.23.5 y 24.22.1. Se probó cada rama con sus fuentes propias y con datos
 sintéticos. Estos resultados no acreditan compatibilidad entre ramas ni un ensayo
 Sandbox nuevo.
+
+## Implementación de la siguiente ventana
+
+La rama nueva adopta el cierre de datos `remotev1-00016-gap` comunicado por el
+propietario. La base exige siete controles y coincide con la revisión, build,
+digest, fingerprint y endpoint completos. La release cerrada sigue siendo
+`ad46e1745248ec5712b36182b1f84e4e852b4a5ab246ac520960e46336ffbe15`.
+`00014-vog` conserva su identidad histórica. Una restauración futura puede generar
+otra revisión y fingerprint aunque use los mismos bytes.
+
+El relevo reutiliza la colección de recibos administrativos. Una sola
+transacción crea el archivo del control anterior en
+`billingTrialArchives/<trialId anterior>`, sustituye el control global por otro
+cerrado, crea dos accesos cerrados y registra el recibo. Lee antes el control
+y accesos antiguos, el ámbito nuevo, el estado de datos y los documentos
+protegidos. El hash esperado liga esas lecturas. El operador verifica que las
+cuentas nuevas se crearon dentro de la ventana, estén activas y tengan correo
+verificado. Los dos UID antiguos deben estar entre los protegidos. Sus accesos,
+recibos, relaciones y datos permanecen intactos. El archivo incluye el control
+y los dos accesos previos. El ejecutor requiere permisos del operador para leer,
+crear y actualizar los documentos indicados y consultar las dos cuentas Auth.
+Revisar el alcance antes de autorizar el ensayo. No se añade un rol ni se
+solicita permiso de borrado desde esta rama.
+
+El ejecutor financiero reconstruye las expectativas del plan en memoria y
+verifica los archivos guardados. El plan incluye la configuración canónica, el
+commit y las huellas de fuentes que ligan el ejecutor actual. Los comandos de
+despliegue y sus rutas se reconstruyen y cotejan íntegramente. Se compara el
+inventario exacto y SHA-256 de los archivos, el entorno y el filtro de subida.
+Se rechazan enlaces simbólicos en las rutas del candidato. El ejecutor operativo
+usa los bytes de las rutas verificadas y vuelve a comprobar el candidato antes
+de enviar un despliegue. Mantener esas rutas privadas y estables. La verificación
+local del plan y el inicio del despliegue son operaciones separadas.
+
+La PR68 sigue siendo el lector de los planes del ensayo anterior en su propio
+checkout. Esta rama cambia fuentes protegidas y necesita un plan nuevo de ensayo
+y otro de recuperación cerrada, ambos aprobados para este commit. La PR69 queda
+como referencia histórica. Se reutiliza su enfoque de lectura separada de
+recibos, transacción sin reintentos, protección de cuentas y reinspección 7/7 por
+función antes de abrir. El flujo de datos mantiene sus propios planes y permisos.
+
+Antes de aprobar el reloj, ensayar localmente y revisar la nueva base y el
+cierre anterior. Con las dos cuentas nuevas ya autorizadas, presentes en la
+configuración privada, preparar una sola vez desde el commit revisado. Usar
+archivos privados con modo 600 y rutas nuevas. Los planes usan identificadores y
+versiones numéricas, sin valores de secretos. Los pasos siguientes son
+instrucciones para una ejecución futura bajo autorizaciones independientes.
+
+```bash
+nvm use 22.23.5
+umask 077
+read -r -p 'Configuración financiera privada nueva: ' FIN_CONFIG
+read -r -p 'Selección pública v3 aprobada: ' FIN_SELECTION
+read -r -p 'Carpeta privada nueva para este ensayo: ' FIN_DIR
+mkdir -m 700 "$FIN_DIR"
+FIN_OPS=scripts/financial-staging-ops.cjs
+node "$FIN_OPS" --plan --config "$FIN_CONFIG" --selection "$FIN_SELECTION" --out "$FIN_DIR/trial"
+node "$FIN_OPS" --plan --closed --config "$FIN_CONFIG" --selection "$FIN_SELECTION" --out "$FIN_DIR/closed"
+FIN_TRIAL="$FIN_DIR/trial/plan.private.json"
+FIN_CLOSED="$FIN_DIR/closed/plan.private.json"
+for FIN_PLAN in "$FIN_TRIAL" "$FIN_CLOSED"; do
+  node "$FIN_OPS" --verify-saved --saved-plan "$FIN_PLAN" --config "$FIN_CONFIG" --selection "$FIN_SELECTION"
+done
+```
+
+Aprobar los dos conjuntos de hashes completos. Guardar los candidatos y sus
+archivos legales asociados con el commit y sus rutas originales. Preparar
+Hosting y datos según la guía existente con esas aprobaciones nuevas.
+El comando de relevo privado tiene cinco campos: `action` con valor `handoff`,
+`previousTrialId`, `previousUIDs` en el orden del plan anterior, `operationId`
+nuevo y `expectedStateHash`. La primera lectura `inspect-handoff` acepta una
+huella provisional de 64 ceros para obtener el estado. Confirmar `eligible:true`
+y copiar la huella observada al comando definitivo. El comando definitivo
+requiere una nueva aprobación del hash completo además del consentimiento para
+`handoff`. Ejecutarlo antes de abrir datos o admitir las cuentas nuevas. Tras
+el relevo, las dos cuentas y las cuatro banderas se mantienen cerradas.
+
+Para cada ejecución o lectura, usar exclusivamente los valores de autorización
+comunicados para esa acción. Este ejemplo sirve para `inspect-handoff`, `handoff`,
+`open-management`, `open-checkout`, `pause`, `close` e `inspect-receipt`.
+Conservar una copia privada de cada comando autorizado. Para las transiciones
+ordinarias, el comando contiene `action`, `operationId` y `expectedStateHash`
+obtenido de `inspect-controls` con la aprobación de lectura correspondiente.
+
+```bash
+read -r -p 'Acción que se aprobó: ' FIN_ACTION
+read -r -p 'Hash completo del plan trial aprobado: ' FIN_PLAN_APPROVED
+read -r -p 'Hash completo del comando aprobado: ' FIN_COMMAND_APPROVED
+read -r -p 'Ruta del comando privado aprobado: ' FIN_COMMAND
+env FULLHOUSE_AUTHORIZE_FINANCIAL="fullhouse-staging:$FIN_ACTION" \
+  FULLHOUSE_APPROVED_FINANCIAL_PLAN="$FIN_PLAN_APPROVED" \
+  FULLHOUSE_APPROVED_FINANCIAL_COMMAND="$FIN_COMMAND_APPROVED" \
+  node "$FIN_OPS" "--$FIN_ACTION" --saved-plan "$FIN_TRIAL" \
+  --config "$FIN_CONFIG" --selection "$FIN_SELECTION" --command "$FIN_COMMAND"
+```
+
+Para un acuse incierto, usar `inspect-receipt` con su autorización de lectura
+y el mismo archivo y hash originales. `receiptConfirmed` acredita el recibo.
+`currentMatchesReceipt` compara su resultado con los controles actuales. Si
+falta el recibo, dejar la operación en revisión. Ambas aperturas exigen una
+inspección nueva 7/7 por Function. Checkout exige además el ámbito sintético,
+datos activos para escritura, admisiones cerradas y aprobación legal. Gestión
+habilita también webhooks. Aprobar cierre independientemente y confirmar
+ambos accesos y las cuatro banderas cerrados. La recuperación financiera usa
+`FIN_CLOSED`, los hashes de ese plan y release, aprobación del destino de cada
+función y `FULLHOUSE_AUTHORIZE_SECRET_MOUNTS=none`. Esa variante sigue
+disponible después de vencer, bajo su autorización de despliegue. Verificar
+ambas funciones y Hosting antes de retirar permisos y credenciales temporales.
+
+Diagnóstico previo de solo lectura del operador: [permisos y requisitos](COMMERCIAL_FINANCIAL_OPERATOR_PREFLIGHT.md).

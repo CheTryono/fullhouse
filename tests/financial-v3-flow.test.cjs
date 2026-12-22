@@ -61,3 +61,79 @@ test('v3 payment rights, durable lost storage response, reload, conflict/recover
   assert.deepEqual([...f.objects].map(([k,b])=>[k,hash(b)]),objects);assert.deepEqual([...f.docs].filter(([k])=>k.startsWith('users/')),dataRows);
  }finally{for(const store of stores)store.close();}
 });
+
+test('next FIN trial: saved plan, closed handoff, scoped opening, Checkout and Portal through final close',async t=>{
+ const fs=require('node:fs'),path=require('node:path'),os=require('node:os');
+ const P=require('../scripts/financial-staging-plan.cjs'),C=require('../scripts/financial-staging-controls.cjs');
+ const OPS=require('../scripts/financial-staging-ops.cjs'),handoff=require('../scripts/financial-staging-handoff.cjs');
+ const observer=require('../scripts/financial-staging-observe.cjs');
+ const {metadata}=require('./helpers/financial-metadata.cjs'),{setup}=require('./helpers/financial-handoff.cjs');
+ const f=fixture(),uid1='beta_A',uid2='beta_B',dataKey='privateBeta/control';
+ const data=structuredClone(f.docs.get(dataKey)),rows=new Map();
+ for(const uid of [uid1,uid2]){
+  for(const key of ['privateBetaMembers/'+uid,'privateBetaUsage/'+uid]){
+   rows.set(key,f.docs.get(key));f.docs.delete(key);
+  }
+  f.docs.delete('billingAccess/'+uid);
+ }
+ const out=fs.mkdtempSync(path.join(os.tmpdir(),'next-fin-integral-'));
+ t.after(()=>fs.rmSync(out,{recursive:true,force:true}));
+ const legal=require('./helpers/financial-v3.cjs').stagingFixture(path.join(out,'legal'));
+ const ownerConfig={...H.config(),testUIDs:[uid1,uid2],legal:{approved:true,details:legal.details}};
+ const {c,command}=await setup(f.db,f.docs,ownerConfig);
+ const oldReceipt={historical:true},oldHead={revisionId:'historical'};
+ f.docs.set('billingAdminOperations/older-receipt',oldReceipt);
+ f.docs.set('users/old_A/storage/head',oldHead);
+ command.expectedStateHash=(await handoff.observe(f.db,c,command)).stateHash;
+ const planned=P.prepare(c,{out,legalSelection:legal.selection}),file=path.join(out,'plan.private.json');
+ Object.assign(f.s.legal,planned.plan.settings.legal);
+ f.consent.legalHash=planned.plan.legalHash;
+ const saved=fs.readFileSync(file);
+ const fresh=()=>P.verifySaved(JSON.parse(fs.readFileSync(file)),c,{out,legalSelection:legal.selection});
+ const inspections=[];
+ const perform=(action,command)=>OPS.act(action,fresh(),{
+  command,fresh,node:'22.23.5',dirty:()=>'',checkUsers:async()=>{},
+  operator:()=>({token:'synthetic',opts:{}}),portsFor:()=>({db:f.db,close:async()=>{}}),
+  inspect:async(token,r,name)=>{
+   inspections.push(name);
+   const m=metadata(r,name);
+   m.function.serviceConfig.environmentVariables.LOG_EXECUTION_ID='true';
+   m.revision.spec.containers[0].env.push({name:'LOG_EXECUTION_ID',value:'true'});
+   return observer.assess(m,r,name);
+  },
+  env:{FULLHOUSE_AUTHORIZE_FINANCIAL:'fullhouse-staging:'+action,
+   FULLHOUSE_APPROVED_FINANCIAL_PLAN:planned.plan.planHash,
+   FULLHOUSE_APPROVED_FINANCIAL_COMMAND:P.hash(P.canonical(command))}
+ });
+ const change=async action=>perform(action,{action,operationId:crypto.randomUUID(),expectedStateHash:(await C.inspect(f.db,c)).stateHash});
+ const switched=await perform('handoff',command);
+ assert.equal(switched.currentMatchesReceipt,true);
+ await assert.rejects(f.user(uid1,'status'),{code:'failed-precondition'});
+ f.docs.set(dataKey,{...data,admissionsEnabled:false});for(const [key,value] of rows)f.docs.set(key,value);
+ assert.equal((await change('open-management')).checkoutEnabled,false);
+ await assert.rejects(f.checkout(uid1),{code:'unavailable'});
+ assert.equal((await change('open-checkout')).checkoutEnabled,true);
+ const link=await f.checkout(uid1),session=link.url.split('/').pop(),paid=f.signed(uid1,'pay',session);
+ assert.equal((await f.user(uid1,'status')).plan,'free');
+ await f.gateway.webhook(paid.raw,paid.sig);
+ assert.equal((await f.gateway.webhook(paid.raw,paid.sig)).duplicate,true);
+ assert.equal((await f.user(uid1,'status')).plan,'premium');
+ assert.equal((await f.user(uid2,'status')).plan,'free');
+ assert.equal(f.docs.get('billingAccounts/'+uid2)?.customerId??null,null);
+ assert.equal(f.sim.customers.size,1);
+ assert.equal(f.docs.has('billingEntitlements/'+uid2),false);
+ const portal=await f.user(uid1,'portal',{operationId:crypto.randomUUID()});
+ assert.match(portal.url,/\/portal\/cus_/);
+ const cancelled=f.signed(uid1,'cancel');await f.gateway.webhook(cancelled.raw,cancelled.sig);
+ assert.equal((await f.user(uid1,'status')).plan,'premium');
+ assert.equal(f.sim.states.values().next().value.subscriptions[0].cancelAtPeriodEnd,true);
+ const closed=await change('close');
+ assert.equal(closed.verified,true);
+ assert.equal(closed.currentEnabled,false);
+ await assert.rejects(f.user(uid1,'status'),{code:'unavailable'});
+ await assert.rejects(f.gateway.webhook(paid.raw,paid.sig),{code:'unavailable'});
+ assert.deepEqual(inspections,['billingV1','billingWebhookV1','billingV1','billingWebhookV1']);
+ assert.deepEqual(f.docs.get('billingAdminOperations/older-receipt'),oldReceipt);
+ assert.deepEqual(f.docs.get('users/old_A/storage/head'),oldHead);
+ assert.deepEqual(fs.readFileSync(file),saved);
+});
