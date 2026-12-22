@@ -1,3 +1,15 @@
+# Comercial · Aldante: preparación del próximo ensayo FIN
+
+- La base de datos usa la identidad cerrada 00016-gap confirmada por el propietario.
+  Las identidades anteriores y la release cerrada conservan su evidencia.
+- Relevo con estado esperado y un solo intento. Archiva el control anterior, crea
+  dos accesos nuevos cerrados y conserva accesos históricos, datos y recibos.
+- El ejecutor de finanzas valida candidato, artefactos y argumentos guardados sin
+  reescribirlos. Las dos aperturas requieren reinspección completa de ambas funciones.
+  La recuperación cerrada mantiene una autorización de despliegue independiente.
+- Flujo integral sintético desde el relevo hasta Portal, cancelación y cierre.
+  Procedimiento y límites en docs/COMMERCIAL_FINANCIAL_NEXT_TRIAL.md.
+
 # Comercial · Aldante: cierre financiero y preparación de otra ventana
 
 - Propietario confirmó remoteV1 y ambas Functions financieras restauradas 7/7,

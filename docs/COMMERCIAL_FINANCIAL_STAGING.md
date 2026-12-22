@@ -1,5 +1,11 @@
 # Candidato financiero integrado · Staging / PR57
 
+> Para la siguiente ventana, usar el [procedimiento actualizado](COMMERCIAL_FINANCIAL_NEXT_TRIAL.md).
+> Los ejemplos históricos de operación financiera requieren ahora rutas explícitas de plan
+> guardado, configuración y, cuando corresponda, selección legal y comando. La preparación
+> es una acción separada. El flujo de datos y Hosting mantiene sus propias autorizaciones.
+
+
 **Ruta legal actual:** [documentos públicos Staging](COMMERCIAL_STAGING_PUBLIC_LEGAL.md).
 Antes de los bloques operativos de esta guía, completar revisión/aprobación pública
 nueva y selección versión3. Para las futuras órdenes financieras usar

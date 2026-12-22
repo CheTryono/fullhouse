@@ -17,4 +17,3 @@ async function setup(db,docs,c=H.config()){
  return {c,command,previous};
 }
 module.exports={setup};
-
