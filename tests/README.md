@@ -1,3 +1,23 @@
+## Aldante · administración financiera del plan guardado
+
+Codex **41/41 en Node24.22.1 y mismos41/41 en Node22.23.5**, cero fallos,
+cancelaciones, omisiones o TODO en esta selección. Quince casos nuevos: hashes y
+consentimiento por acción, inspección/estado atómicos, ambas Functions7/7, expiración,
+pausa/cierre, scope/legales/protegidos, procedencia modificada, TX sin reintentos,
+acuse perdido y recibos recuperados/duplicados/ajenos. Veintiséis regresiones
+de contratos/inspección/lectura existentes; no son ejecuciones Firebase reales.
+
+```sh
+node --test tests/financial-admin.test.cjs tests/financial-inspector.test.cjs tests/financial-readback.test.cjs tests/financial-staging.test.cjs
+node --check scripts/financial-staging-admin.cjs
+```
+
+El arnés usa planes/configuración/estados efímeros y puertos en memoria; la CLI
+real mantiene los anclajes originales. No se leen privados del propietario ni se
+repite Chromium/emuladores/infraestructura. Evidencia real7/7 de ambas Functions,
+FIN-1/FIN-2 y Hosting comunicada por el propietario, atribuida separadamente en
+[la guía](../docs/COMMERCIAL_FINANCIAL_ADMIN.md). Seis TODO y BUG05 globales intactos.
+
 ## Aldante · edición pública de Staging
 
 Codex53/53 Node24.22.1 y mismos53/53 Node22.23.5, cero fallos/omisiones/TODO;

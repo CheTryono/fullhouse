@@ -59,3 +59,21 @@ test('receipt races are read idempotently; foreign receipts and post-write chang
  const g=fixture();try{const m=await g.command('open-management');g.docs.set('billingAdminOperations/'+m.e.command.operationId,{version:1,fingerprint:'wrong',result:{}});const r=await g.perform('execute',m);assert.equal(r.verified,false);assert.equal(r.writeAttempted,false);assert.equal(g.writes.length,0);}finally{g.close();}
  const h=fixture();try{const m=await h.command('open-management');h.afterCommit(()=>{h.docs.get(dataRoot).usage.reservedBytes++;});const r=await h.perform('execute',m);assert.equal(r.receiptConfirmed,true);assert.equal(r.dataSnapshotUnchanged,false);assert.equal(r.verified,false);assert.equal(h.writes.length,4);}finally{h.close();}
 });
+test('expiry before execution denies access; missing receipts stay uncertain and read-only after expiry',async()=>{
+ const f=fixture();try{const m=await f.command('open-management');f.setTime(f.plan.expiresAtMs);await assert.rejects(f.perform('execute',m));assert.equal(f.operatorCalls.length,0);const r=await f.perform('receipt',m);assert.equal(r.status,'financial-admin-receipt-not-found');assert.equal(r.receiptConfirmed,false);assert.equal(r.verified,false);assert.equal(r.writes,false);assert.equal(f.writes.length,0);assert.equal(f.inspectionCalls.length,0);
+ }finally{f.close();}
+});
+test('local provenance changes during inspection stop before writes, including unchanged JSON with different file bytes',async()=>{
+ for(const kind of ['file','tool']){const f=fixture();try{const m=await f.command('open-management');let altered=false;f.inspectHook(async name=>{if(name==='billingV1'){if(kind==='file')fs.appendFileSync(f.configFile,'\n');else altered=true;}return null;});const base=f.option.load,load=(...a)=>{const ctx=base(...a);return altered?{...ctx,binding:{...ctx.binding,toolHash:'0'.repeat(64)}}:ctx;};const r=await f.perform('execute',m,{load});assert.equal(r.verified,false);assert.equal(r.writeAttempted,false);assert.equal(f.writes.length,0);
+ }finally{f.close();}}
+});
+test('transaction guard denies historical/user-data writes and incomplete commits without changing stored documents',async()=>{
+ for(const target of ['protected','user','incomplete']){const f=fixture();try{const m=await f.command('close'),ctx=f.load(),before=JSON.stringify([...f.docs]),attempt={writeAttempted:false},guard=A.guardedDatabase(f.db,ctx,m.e,{clock:f.clock,recheck:()=>{},evidence:[],attempt});await assert.rejects(guard.runTransaction(async tx=>{const key=target==='protected'?C.protectedPaths(f.cfg)[0]:target==='user'?'users/'+f.cfg.testUIDs[0]+'/storage/head':C.ROOT;tx.set(guard.doc(key),{forbidden:true});}));assert.equal(JSON.stringify([...f.docs]),before);assert.equal(f.txOptions.filter(o=>o.maxAttempts===1).length,1);
+ }finally{f.close();}}
+});
+test('an aborted transition is not retried, and contradictory receipt flags remain blocked',async()=>{
+ const f=fixture();try{const m=await f.command('open-management');let calls=0;f.beforeGuard(()=>{calls++;throw Object.assign(Error('Synthetic aborted transaction'),{code:10});});const r=await f.perform('execute',m);assert.equal(r.verified,false);assert.equal(r.noAutomaticRetry,true);assert.equal(calls,1);assert.equal(f.writes.length,0);assert.equal(f.txOptions.filter(o=>o.maxAttempts===1).length,1);
+ }finally{f.close();}
+ const g=fixture();try{const m=await g.command('open-management');assert.equal((await g.perform('execute',m)).verified,true);g.docs.get('billingAdminOperations/'+m.e.command.operationId).result.webhookEnabled=false;const r=await g.perform('receipt',m);assert.equal(r.verified,false);assert.equal(r.writeAttempted,false);assert.equal(g.writes.length,4);
+ }finally{g.close();}
+});
