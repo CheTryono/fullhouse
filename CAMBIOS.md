@@ -1,3 +1,25 @@
+# Comercial · Aldante: administración del ensayo financiero original
+
+- Herramienta separada sobre PR68, sin sustituir el plan e80e8acf ni la release
+  6ae86475. Reutiliza act/transition y recibos originales con inspector corregido
+  anclado; no regeneración, deploy, nuevos UID/ventanas o escrituras directas.
+- Nuevo toolHash y consentimientos por acción/estado/comando. Estado actual de
+  datos/uso y protegidos comprobado dentro de la TX; ambas Functions 7/7 otra vez
+  antes de abrir, sin aceptar inspecciones parciales o de más de120 segundos.
+  Gestión habilita también webhook/acceso FIN-1/FIN-2, con Checkout cerrado.
+- Aperturas rechazadas fuera de ventana; pausa/cierre/consulta de recibos siguen
+  disponibles con autorización separada. Pause no puede reabrir accesos cerrados.
+  Sin reintentos TX, IDs automáticos ni sustitución de una incertidumbre por éxito.
+  Recibo histórico válido separado del estado actual y del binding local de herramienta.
+- Codex41/41 Node24.22.1 y mismos41/41 Node22.23.5:15 casos nuevos más26 regresiones,
+  cero fallos/omisiones/TODO. Sintéticos; sin emuladores/Chromium ni suites históricas
+  intactas repetidas. Guía/alcances/comandos: docs/COMMERCIAL_FINANCIAL_ADMIN.md.
+- Propietario comunicó ambas inspecciones reales7/7, acceso/guardado/recarga/aislamiento
+  FIN-1/FIN-2 y Hosting v3 con seis HTML correctos. Evidencia suya, no consultas de
+  Codex. Checkout/pagos deshabilitados; no nuevas autorizaciones operativas.
+  Defaults, históricos, cuentas, v2/legales, servicios/datos/IAM/Stripe intactos.
+  BUG05/seis TODO y pendientes comerciales/jurídicos/tooling conservados.
+
 # Comercial · Aldante: inspector financiero y lectura de release original
 
 - Base f983180, corrección exclusiva de inspección. Reconoce solo la cadena
