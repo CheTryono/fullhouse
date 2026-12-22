@@ -1,3 +1,25 @@
+# Comercial · Aldante: PR68, lectura por función y planes conservados
+
+- Propietario confirma controles de datos/finanzas/accesos cerrados, remoteV1
+  00016-gap7/7, billingV1 cerrada00002-soz con diagnóstico independiente y webhook
+  todavía en despliegue anterior. Evidencia suya, no consultas de Codex ni nuevo7/7
+  financiero. Se conserva el relato previo del ensayo como histórico.
+- Lector independiente admite solo plan/release originales e80e8acf/6ae86475 y
+  cerrado06452595/fbbed741, íntegros y anclados a f983180. Selección explícita por
+  función, consentimiento/toolHash propio; ambos estados mixto y cerrado sintéticos.
+  Siete controles originales intactos: no basta un hash impreso o etiqueta coincidente.
+- Variante cerrada valida servicios/cliente desactivados, sin UID/secretos montados.
+  Ventanas y fuentes estrictas preservadas; sin descubrimiento/regeneración de planes,
+  credenciales nuevas, mutaciones, despliegues, cambios IAM o aperturas.
+- Nuevo descriptor v2 liga función/variante/plan/release y fuentes; invalida toolHash
+  anterior, no modifica hashes conservados. PR69 intacta/en borrador49e445f: su pin
+  histórico del lector sería incompatible al incorporar este cambio. No se actualizan
+  automáticamente autorizaciones ni se prepara ninguna reapertura.
+- Codex32/32 Node24.22.1 y mismos32/32 Node22.23.5: once casos de lectura (seis nuevos)
+  más21 regresiones; cero fallos/omisiones/TODO. GET/ZIP sintéticos, sin emuladores,
+  navegador o suite compartida44 repetida.70/70 anteriores, BUG05/seis TODO y demás
+  pendientes conservados. Comandos locales: docs/COMMERCIAL_FINANCIAL_INSPECTOR.md.
+
 # Comercial · Aldante: inspector financiero y lectura de release original
 
 - Base f983180, corrección exclusiva de inspección. Reconoce solo la cadena
