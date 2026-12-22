@@ -1,3 +1,24 @@
+## Aldante · PR68, inspección de planes conservados por función
+
+Codex **32/32 Node24.22.1 y mismos32/32 Node22.23.5**, cero fallos/cancelaciones/
+omisiones/TODO: once casos del lector (seis nuevos) y21 regresiones de contratos e
+inspección. Fixtures técnicos de estado mixto/cerrado, respuestas GET y ZIP; no
+aceptación real o emuladores. Ambos7/7 históricos y recuperación/estado actual son
+evidencia del propietario, separada de estos resultados y sin consulta nueva de Codex.
+
+```sh
+node --test tests/financial-readback.test.cjs tests/financial-inspector.test.cjs tests/financial-staging.test.cjs
+node --check scripts/inspect-financial-staging-release.cjs
+```
+
+Rechaza planes cruzados/alterados/arbitrarios, hash impreso con cadena incompleta,
+secretos montados en cerrado, identidad/ZIP/imagen/IAM contradictorios y consentimiento
+de otra selección/versión. Conserva fuentes y fechas; no genera planes financieros,
+IDs o aprobaciones reales. PR69 sigue intacta/en borrador y su pin anterior del lector
+no se adapta automáticamente. [Guía y límites](../docs/COMMERCIAL_FINANCIAL_INSPECTOR.md).
+No se repiten Chromium,44 regresiones compartidas o infraestructura no afectados.
+Pruebas históricas70/70, BUG05 y seis TODO globales conservados.
+
 ## Aldante · edición pública de Staging
 
 Codex53/53 Node24.22.1 y mismos53/53 Node22.23.5, cero fallos/omisiones/TODO;

@@ -1,3 +1,62 @@
+# Comercial · Aldante: cierre financiero y preparación de otra ventana
+
+- Propietario confirmó remoteV1 y ambas Functions financieras restauradas 7/7,
+  Hosting habitual 13/13, retirada de IAM temporal, deshabilitación de versiones
+  y revocación de claves. Aceptación real de suscripción y pago pendiente.
+- PR68 conserva el lector para planes guardados. PR69 queda como referencia en
+  borrador, con el pin anterior incompatible. Para otro ensayo quedan por preparar
+  la nueva base de datos, el relevo del control global y la validación operativa
+  del plan guardado sin regenerarlo. docs/COMMERCIAL_FINANCIAL_NEXT_TRIAL.md.
+- Codex comprobó 32/32 en PR68 y 15/15 en PR69 por separado, en Node 22 y 24,
+  con datos sintéticos. El estado real proviene del propietario.
+
+# Comercial · Aldante: PR68, lectura por función y planes conservados
+
+- Propietario confirma controles de datos/finanzas/accesos cerrados, remoteV1
+  00016-gap7/7, billingV1 cerrada00002-soz con diagnóstico independiente y webhook
+  todavía en despliegue anterior. Evidencia suya, no consultas de Codex ni nuevo7/7
+  financiero. Se conserva el relato previo del ensayo como histórico.
+- Lector independiente admite solo plan/release originales e80e8acf/6ae86475 y
+  cerrado06452595/fbbed741, íntegros y anclados a f983180. Selección explícita por
+  función, consentimiento/toolHash propio; ambos estados mixto y cerrado sintéticos.
+  Siete controles originales intactos: no basta un hash impreso o etiqueta coincidente.
+- Variante cerrada valida servicios/cliente desactivados, sin UID/secretos montados.
+  Ventanas y fuentes estrictas preservadas; sin descubrimiento/regeneración de planes,
+  credenciales nuevas, mutaciones, despliegues, cambios IAM o aperturas.
+- Nuevo descriptor v2 liga función/variante/plan/release y fuentes; invalida toolHash
+  anterior, no modifica hashes conservados. PR69 intacta/en borrador49e445f: su pin
+  histórico del lector sería incompatible al incorporar este cambio. No se actualizan
+  automáticamente autorizaciones ni se prepara ninguna reapertura.
+- Codex32/32 Node24.22.1 y mismos32/32 Node22.23.5: once casos de lectura (seis nuevos)
+  más21 regresiones; cero fallos/omisiones/TODO. GET/ZIP sintéticos, sin emuladores,
+  navegador o suite compartida44 repetida.70/70 anteriores, BUG05/seis TODO y demás
+  pendientes conservados. Comandos locales: docs/COMMERCIAL_FINANCIAL_INSPECTOR.md.
+
+# Comercial · Aldante: inspector financiero y lectura de release original
+
+- Base f983180, corrección exclusiva de inspección. Reconoce solo la cadena
+  LOG_EXECUTION_ID=true, control de logging soportado, en las dos Functions
+  financieras; no altera p.env/plan ni el comparador compartido de remoteV1.
+- Reproduce4/7 anterior: dos comparaciones de entorno y procedencia JSON dependiente
+  de checks previos. La misma evidencia compatible alcanza7/7 por función; imagen,
+  fuente/build/ZIP, secretos/versiones, identidades, capacidad e IAM siguen estrictos.
+- Runner separado de solo lectura: plan/release originales anclados, delta exclusivo
+  observador+runner, nuevo consentimiento por toolHash, perfil gcloud/SDK592, solo GET.
+  Sin regeneración de plan/configuración, escritura, apertura o extensión de ventana.
+  Mantiene cierre y demás acciones bajo sus procedimientos/autorizaciones originales.
+- Codex70/70 Node24.22.1 y mismos70/70 Node22.23.5, cero fallos/omisiones/TODO;
+  incluye regresiones compartidas. Antes/después sintético: cinco archivos de artefacto
+  idénticos, fuentes/planHash/releaseHash nuevos si se regenerase; no huellas reales
+  sustituidas. SDK/Framework locales fundamentan logging; autoría real de inyección
+  no comprobada por Codex. Guía/matriz: docs/COMMERCIAL_FINANCIAL_INSPECTOR.md.
+- Estado operativo comunicado por propietario, sin consulta nueva: datos00015-zay7/7,
+  FIN-1/FIN-2 admitidas, seis miembros, nuevas admisiones cerradas; finanzas desplegadas
+  con negativos reales y controles financieros cerrados, sin pago confirmado. Ventana
+  original y cierre independiente conservados. Defaults/cuentas/datos/recibos/legales,
+  Stripe/Firebase/IAM/secretos intactos; sin despliegue, activación o merge.
+  BUG05/seis TODO, privacidad/custodia/avisos/cancelación/fiscalidad/soporte y tooling
+  siguen pendientes. Ninguna prueba sintética acredita la inspección real corregida.
+
 # Comercial · Aldante: edición pública de Staging y aprobación independiente
 
 - Base mainac64bee con PR66 fusionada. Propietario confirmó protocolo fin-privacy-v1,
