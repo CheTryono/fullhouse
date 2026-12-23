@@ -1,3 +1,13 @@
+# Comercial · FIN-02, Checkout con Stripe Endive
+
+- Checkout envía el filtro de tarjeta de Endive y exige que el método efectivo
+  devuelto al crear y consultar sea exactamente tarjeta.
+- Los pendientes anteriores sin contrato de solicitud quedan bloqueados para
+  conciliación. Un 400 nuevo se marca para revisión sin sustituir el ID ni reenviar
+  el POST. La conciliación aprobada archiva el candidato, conserva la operación
+  y bloquea para siempre su ID. Evidencia y procedimiento en
+  docs/COMMERCIAL_FIN02_CHECKOUT_ENDIVE.md.
+
 # Comercial · Aldante: preparación del próximo ensayo FIN
 
 - La base de datos usa la identidad cerrada 00016-gap confirmada por el propietario.

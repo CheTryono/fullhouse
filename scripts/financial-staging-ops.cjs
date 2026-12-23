@@ -1,25 +1,45 @@
 'use strict';
 const fs=require('node:fs'),path=require('node:path'),{execFileSync}=require('node:child_process');
 const P=require('./financial-staging-plan.cjs'),O=require('./financial-staging-observe.cjs'),C=require('./financial-staging-controls.cjs'),old=require('./storage-trial-ops.cjs'),H=require('./financial-staging-handoff.cjs'),R=require('./inspect-financial-staging-release.cjs');
-const ACTIONS=['inspect-controls','inspect-handoff','inspect-receipt','handoff','initialize','open-management','open-checkout','pause','close','describe-user','describe-webhook','deploy-user','deploy-webhook','inspect-user','inspect-webhook'];
+const Recovery=require('./financial-checkout-recovery.cjs');
+const RECOVERY=['inspect-checkout-recovery','retire-rejected-checkout'];
+const ACTIONS=['inspect-controls','inspect-handoff','inspect-receipt','handoff','initialize','open-management','open-checkout','pause','close','describe-user','describe-webhook','deploy-user','deploy-webhook','inspect-user','inspect-webhook',...RECOVERY];
 function gate(action,r,env=process.env,node=process.versions.node){
  if(!ACTIONS.includes(action)||!node.startsWith('22.')||env.FULLHOUSE_AUTHORIZE_FINANCIAL!==`fullhouse-staging:${action}`||env.FULLHOUSE_APPROVED_FINANCIAL_PLAN!==r.plan.planHash)throw Error('Faltan Node22, consentimiento independiente de la acción o hash completo.');
  if(env.NODE_OPTIONS||env.GOOGLE_APPLICATION_CREDENTIALS||env.FIREBASE_TOKEN||env.NODE_TLS_REJECT_UNAUTHORIZED&&env.NODE_TLS_REJECT_UNAUTHORIZED!=='1'||Object.keys(env).some(k=>env[k]&&/EMULATOR|FIREBASE_DEBUG|APPCHECK_DEBUG|CLOUDSDK_AUTH_|CLOUDSDK_API_ENDPOINT_OVERRIDES_|CLOUDSDK_CORE_LOG_HTTP|STRIPE.*(?:KEY|SECRET|TOKEN)/.test(k)))throw Error('Entorno de credenciales/emulación/depuración inseguro.');
  if(['deploy-user','deploy-webhook'].includes(action)&&(env.FULLHOUSE_APPROVED_FINANCIAL_RELEASE!==r.plan.releaseHash||env.FULLHOUSE_AUTHORIZE_SECRET_MOUNTS!==(r.plan.variant==='trial'?r.plan.releaseHash:'none')))throw Error('Falta aprobación separada de release y versiones de secretos.');
- const requiresWindow=['initialize','handoff','open-management','open-checkout'].includes(action)||action.startsWith('deploy-')&&r.plan.variant!=='closed';
+ const requiresWindow=['initialize','handoff','open-management','open-checkout','retire-rejected-checkout'].includes(action)||action.startsWith('deploy-')&&r.plan.variant!=='closed';
  if(requiresWindow&&(Date.now()>=r.plan.expiresAtMs||Date.now()<r.plan.createdAtMs))throw Error('Ventana vencida; no reabrir. El cierre y las lecturas siguen disponibles.');
 }
 function assertNewUser(u,uid,c){const created=Date.parse(u?.metadata?.creationTime||'');if(u?.uid!==uid||u.disabled!==false||u.emailVerified!==true||!Array.isArray(u.providerData)||!u.providerData.some(p=>p.providerId==='password')||!Number.isFinite(created)||created<c.createdAtMs||created>Date.now()+60000)throw Error('Las cuentas de ensayo deben ser nuevas, verificadas y con metadata comprobable.');}
 async function users(token,c){const{createRequire}=require('node:module'),req=createRequire(path.join(P.ROOT,'remote/package.json')),a=req('firebase-admin/app'),app=a.initializeApp({projectId:'fullhouse-staging',credential:{getAccessToken:async()=>({access_token:token,expires_in:600})}},'financial-trial-operator');try{for(const uid of c.testUIDs){const u=await req('firebase-admin/auth').getAuth(app).getUser(uid);assertNewUser(u,uid,c);}}finally{await a.deleteApp(app);}}
-async function act(action,r,{env=process.env,node=process.versions.node,execute=(a,o)=>execFileSync('gcloud',a,o),operator=old.operator,portsFor=old.portsFor,describe=O.describe,inspect=O.inspect,checkUsers=users,fresh=()=>P.verifySaved(r.plan,r.privateConfig,{out:path.dirname(r.plan.artifact),legalSelection:r.legalSelection}),command=null,dirty=()=>execFileSync('git',['status','--porcelain','--untracked-files=normal'],{cwd:P.ROOT,encoding:'utf8'})}={}){
+async function act(action,r,{env=process.env,node=process.versions.node,execute=(a,o)=>execFileSync('gcloud',a,o),operator=old.operator,portsFor=old.portsFor,describe=O.describe,inspect=O.inspect,checkUsers=users,fresh=()=>P.verifySaved(r.plan,r.privateConfig,{out:path.dirname(r.plan.artifact),legalSelection:r.legalSelection}),command=null,original=null,dirty=()=>execFileSync('git',['status','--porcelain','--untracked-files=normal'],{cwd:P.ROOT,encoding:'utf8'})}={}){
  const check=()=>{gate(action,r,env,node);if(dirty().trim())throw Error('Conservar cambios y publicar el commit antes de operaciones reales.');if(P.canonical(fresh().plan)!==P.canonical(r.plan))throw Error('Plan guardado cambió.');};
  const commandApproved=()=>{if(!command||env.FULLHOUSE_APPROVED_FINANCIAL_COMMAND!==P.hash(P.canonical(command)))throw Error('Comando privado, ID y hash de consentimiento requeridos.');};
  check();
- if(['inspect-handoff','inspect-receipt','handoff','initialize','open-management','open-checkout','pause','close'].includes(action))commandApproved();
+ if(['inspect-handoff','inspect-receipt','handoff','initialize','open-management','open-checkout','pause','close',...RECOVERY].includes(action))commandApproved();
+ const originalHash=original?Recovery.continuation(original,r):null;
+ if((original||RECOVERY.includes(action))&&(!originalHash||originalHash!==env.FULLHOUSE_APPROVED_FINANCIAL_ORIGINAL_PLAN))throw Error('Falta el plan original de FIN-02 y su hash completo aprobado.');
+ if(RECOVERY.includes(action))Recovery.validate(r,command,originalHash);
  if(['inspect-handoff','handoff'].includes(action))H.validate(r.privateConfig,command);
  if(action==='handoff'&&r.plan.variant!=='trial')throw Error('El relevo requiere plan del nuevo ensayo.');
  const {token,opts}=operator(env,execute),ports=portsFor(token);
  try{
+  if(action==='inspect-checkout-recovery')return await Recovery.observe(ports.db,r,command,originalHash);
+  if(action==='retire-rejected-checkout'){
+   const prior=await Recovery.observe(ports.db,r,command,originalHash);
+   if(prior.receiptConfirmed)return {...prior,verified:prior.originalOperationRetired};
+   if(!prior.eligible||prior.stateHash!==command.expectedStateHash)throw Error('Conciliación no elegible.');
+   const started=Date.now();
+   for(const name of ['billingV1','billingWebhookV1']){
+    const verified=await inspect(token,r,name);
+    if(!R.complete(verified,name)||verified.releaseHash!==r.plan.releaseHash)
+     throw Error('Ambas Functions deben ejecutar la corrección verificada antes de retirar el pendiente.');
+   }
+   check();
+   if(Date.now()-started>120000)throw Error('Inspección de Functions vencida.');
+   return await Recovery.retire(ports.db,r,command,originalHash);
+  }
   if(action==='inspect-handoff')return await H.observe(ports.db,r.privateConfig,command);
   if(action==='inspect-receipt')return command.action==='handoff'?await H.observe(ports.db,r.privateConfig,command):await C.receipt(ports.db,r.privateConfig,command);
   if(action==='handoff'){
@@ -97,11 +117,12 @@ async function main(args){
  }
  const action=verb.slice(2);
  if(!verb.startsWith('--')||!(verb==='--verify-saved'||ACTIONS.includes(action)))throw Error('Acción fija requerida.');
- const option=options(flags,['--saved-plan','--config','--selection','--command']);
+ const option=options(flags,['--saved-plan','--config','--selection','--command','--original-plan']);
  const {fresh,read}=savedInputs(option),r=fresh();
- if(verb==='--verify-saved')return {mode:'PLAN_ONLY_NO_NETWORK',verified:true,writes:false,planHash:r.plan.planHash,releaseHash:r.plan.releaseHash,variant:r.plan.variant};
+ const original=option['--original-plan']?read(option['--original-plan']):null;
+ if(verb==='--verify-saved')return {mode:'PLAN_ONLY_NO_NETWORK',verified:true,writes:false,planHash:r.plan.planHash,releaseHash:r.plan.releaseHash,variant:r.plan.variant,...(original?{originalPlanHash:Recovery.continuation(original,r),sameTrial:true}: {})};
  const command=option['--command']?read(option['--command']):null;
- return act(action,r,{command,fresh});
+ return act(action,r,{command,fresh,original});
 }
 module.exports={ACTIONS,gate,act,users,assertNewUser,main};
 if(require.main===module)main(process.argv.slice(2)).then(result=>{
