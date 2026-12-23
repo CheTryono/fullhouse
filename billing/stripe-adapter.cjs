@@ -1,6 +1,6 @@
 'use strict';
 // Server-only. SDK 23.3.0 / API 2026-11-18.endive, standalone Sandbox only.
-const Stripe=require('stripe'),{fail}=require('../remote/contract.cjs'),{id,priceCheck}=require('./policy.cjs');
+const Stripe=require('stripe'),{fail,RemoteError}=require('../remote/contract.cjs'),{id,priceCheck}=require('./policy.cjs');
 const key=x=>typeof x==='string'?x:x?.id;
 function createStripe({settings:s,secretKey,sdk,role='user'}){
  if(!['user','webhook'].includes(role))fail('failed-precondition','Responsabilidad de Stripe incompatible.');
@@ -36,7 +36,13 @@ function createStripe({settings:s,secretKey,sdk,role='user'}){
   if(key(l.pricing?.price_details?.price)!==s.priceId||l.parent?.subscription_item_details?.proration!==false||l.quantity!==1||!Number.isSafeInteger(l.period?.start)||!Number.isSafeInteger(l.period?.end)||l.period.end<=l.period.start)fail('data-loss','Línea mensual no acreditada.');
   const charge=await chargeForInvoice(i,customerId);return{charge,n:{...n,fromMs:l.period.start*1000,untilMs:l.period.end*1000,chargeId:charge.id,chargeVerified:true,...await refundEvidence(charge)}};
  }
- const session=raw=>{const x=test(raw);return{id:x.id,customerId:key(x.customer),status:x.status,url:x.status==='open'?url(x.url,'checkout.stripe.com'):null};};
+ const cardOnly=methods=>Array.isArray(methods)&&methods.length===1&&methods[0]==='card';
+ const session=raw=>{
+  const x=test(raw);
+  if(!cardOnly(x.payment_method_types)||x.allowed_payment_method_types!=null&&!cardOnly(x.allowed_payment_method_types))
+   fail('data-loss','Checkout no acredita tarjeta como único método efectivo.');
+  return {id:x.id,customerId:key(x.customer),status:x.status,url:x.status==='open'?url(x.url,'checkout.stripe.com'):null};
+ };
  const adapter={
   async verifyConfiguration(purpose='checkout'){
    if(role==='webhook'&&!['webhook','reconcile'].includes(purpose))fail('permission-denied','La identidad de conciliación solo puede leer.');
@@ -56,7 +62,16 @@ function createStripe({settings:s,secretKey,sdk,role='user'}){
   },
   async createCustomer(binding,idem){return checkedCustomer((await api.customers.create({metadata:{fullhouse_binding:binding,fullhouse_project:s.projectId}},{idempotencyKey:idem})).id);},
   customer:checkedCustomer,
-  async createCheckout(x){return session(await api.checkout.sessions.create({mode:'subscription',customer:x.customerId,line_items:[{price:s.priceId,quantity:1}],payment_method_types:['card'],allow_promotion_codes:false,automatic_tax:{enabled:false},consent_collection:{terms_of_service:'required'},expires_at:x.expiresAt,success_url:s.returnOrigin+'/?billing=return',cancel_url:s.returnOrigin+'/?billing=cancel',subscription_data:{metadata:{fullhouse_binding:x.binding}}},{idempotencyKey:'checkout_'+x.operationId}));},
+  async createCheckout(x){
+   let raw;
+   try{
+    raw=await api.checkout.sessions.create({mode:'subscription',customer:x.customerId,line_items:[{price:s.priceId,quantity:1}],allowed_payment_method_types:['card'],allow_promotion_codes:false,automatic_tax:{enabled:false},consent_collection:{terms_of_service:'required'},expires_at:x.expiresAt,success_url:s.returnOrigin+'/?billing=return',cancel_url:s.returnOrigin+'/?billing=cancel',subscription_data:{metadata:{fullhouse_binding:x.binding}}},{idempotencyKey:'checkout_'+x.operationId});
+   }catch(error){
+    if(error?.statusCode===400)throw Object.assign(new RemoteError('failed-precondition','Stripe rechazó Checkout. Conserva el identificador y concilia.'),{checkoutRejected:true});
+    throw error;
+   }
+   return session(raw);
+  },
   async checkout(sessionId){const x=session(await api.checkout.sessions.retrieve(sessionId));if(x.id!==sessionId)fail('data-loss','Sesión distinta.');return x;},
   async portal(customerId,idem){const p=await api.billingPortal.sessions.create({customer:customerId,configuration:s.portalConfigurationId,return_url:s.returnOrigin+'/?billing=return'},{idempotencyKey:idem});return{url:url(p.url,'billing.stripe.com')};},
   async eventCustomer(event){const o=event.data?.object;let c;

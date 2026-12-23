@@ -21,3 +21,34 @@ test('webhook still revokes after admission disabled; never readmits',async()=>{
 module.exports={fixture};
 test('signed live/foreign-version events and same event identity with another body fail closed',async()=>{const f=fixture(),cs=await f.checkout(),{raw}=await f.event('beta_A','pay',cs),event=JSON.parse(raw);for(const patch of [{livemode:true},{api_version:'unsupported'}]){const altered=Buffer.from(JSON.stringify({...event,id:ident('evt'),...patch})),sig=Stripe.webhooks.generateTestHeaderString({payload:altered.toString(),secret:f.secret});await assert.rejects(f.gateway.webhook(altered,sig));}await assert.rejects(f.service.webhook(event,hash('different body')),{code:'already-exists'});const expired=Stripe.webhooks.generateTestHeaderString({payload:raw.toString(),secret:f.secret,timestamp:Math.floor(Date.now()/1000)-1000});await assert.rejects(f.gateway.webhook(raw,expired),{code:'unauthenticated'});});
 test('same operation ID in two accounts never reuses provider Checkout or Portal identity',async()=>{const f=fixture(),operationId=crypto.randomUUID(),a=await f.checkout('beta_A',operationId),b=await f.checkout('beta_B',operationId);assert.notEqual(a,b);assert.equal((await f.sim.provider.checkout(b)).customerId,f.acct('beta_B').customerId);const portalId=crypto.randomUUID(),pa=await f.call('beta_A','portal',{operationId:portalId}),pb=await f.call('beta_B','portal',{operationId:portalId});assert.notEqual(pa.url,pb.url);});
+
+test('FIN-02 pending legacy Checkout stays unchanged and fenced before provider access',async()=>{
+ const f=fixture(),uid='beta_A',original=crypto.randomUUID();
+ f.sim.provider.createCheckout=async()=>{throw Error('Synthetic lost response');};
+ await assert.rejects(f.checkout(uid,original));
+ delete f.acct(uid).checkout.requestContract; // State written by the pre-Endive adapter.
+ const before=structuredClone([...f.docs]);
+ let calls=0;
+ f.sim.provider.verifyConfiguration=async()=>{calls++;};
+ f.sim.provider.createCheckout=async()=>{calls++;};
+ for(const operationId of [original,crypto.randomUUID()])
+  await assert.rejects(f.checkout(uid,operationId),{code:'failed-precondition'});
+ assert.equal(calls,0);
+ assert.deepEqual([...f.docs],before);
+});
+
+test('a rejected current Checkout is kept for review and never posted again under either ID',async()=>{
+ const f=fixture(),uid='beta_A',original=crypto.randomUUID();
+ let posts=0;
+ f.sim.provider.createCheckout=async()=>{posts++;throw Object.assign(Error('Synthetic provider 400'),{checkoutRejected:true});};
+ await assert.rejects(f.checkout(uid,original));
+ const pending=structuredClone(f.acct(uid).checkout);
+ assert.equal(pending.reviewRequired,true);
+ assert.equal(pending.operationId,original);
+ assert.equal(pending.sessionId,null);
+ for(const operationId of [original,crypto.randomUUID()])
+  await assert.rejects(f.checkout(uid,operationId),{code:'failed-precondition'});
+ assert.equal(posts,1);
+ assert.deepEqual(f.acct(uid).checkout,pending);
+ assert.equal(f.docs.has('billingEntitlements/'+uid),false);
+});

@@ -3,6 +3,12 @@ const {randomUUID}=require('node:crypto');
 const {identity,fields,hash,fail,isId}=require('../remote/contract.cjs');
 const policy=require('./policy.cjs'),DEFAULTS=require('./settings.json'),BETA=require('../beta/settings.json'),commercialPolicy=require('./commercial-policy.cjs'),{notices}=require('./notices.cjs');
 const account=uid=>'billingAccounts/'+uid,grant=uid=>'billingEntitlements/'+uid,op=(uid,id)=>account(uid)+'/operations/'+id;
+const CHECKOUT_REQUEST='endive-allowed-card-v1';
+function checkPendingCheckout(checkout,operationId){
+ if(!checkout||checkout.sessionId)return;
+ if(checkout.requestContract!==CHECKOUT_REQUEST||checkout.reviewRequired===true||checkout.operationId!==operationId)
+  fail('failed-precondition','Checkout anterior pendiente de conciliación. Conserva su identificador.');
+}
 const TYPES=new Set(['checkout.session.completed','checkout.session.expired','checkout.session.async_payment_succeeded','checkout.session.async_payment_failed','customer.subscription.created','customer.subscription.updated','customer.subscription.deleted','invoice.paid','invoice.payment_failed','invoice.payment_action_required','invoice.voided','invoice.marked_uncollectible','invoice.upcoming','refund.created','refund.updated','refund.failed','charge.refunded','charge.dispute.created','charge.dispute.updated','charge.dispute.closed']);
 function createBilling({db,provider,settings=DEFAULTS,clock=Date.now,operationalClock=clock,simulation=false,sandbox=false}){
  policy.checkSettings(settings,simulation);
@@ -57,11 +63,12 @@ function createBilling({db,provider,settings=DEFAULTS,clock=Date.now,operational
  async function call(request){
   enabled();const uid=identity(request.auth);if(request.app?.appId!==settings.appId||request.app.alreadyConsumed)fail('permission-denied','Aplicación no verificada.');fields(request.data,['method','input']);const{method,input}=request.data;
   if(!['status','checkout','portal','reconcile'].includes(method))fail('invalid-argument','Operación de pago no admitida.');fields(input,method==='checkout'&&sandbox?['operationId','consent']:['checkout','portal'].includes(method)?['operationId']:[]);if(sandbox&&method==='checkout'){require('./legal.cjs').approval(settings.legal);commercialPolicy.consent(input.consent,settings.legal);};if(['checkout','portal'].includes(method)&&!isId(input.operationId))fail('invalid-argument','Identificador de operación inválido.');
-  await transaction(refs(uid),(rows,set)=>{const s=state(rows[0],uid);authorize(rows,uid,method);const minute=Math.floor(operationalClock()/60000);s.rate={minute,count:s.rate?.minute===minute?s.rate.count+1:1};if(s.rate.count>settings.requestLimitMinute)fail('resource-exhausted','Demasiadas consultas de pago. Espera antes de reintentar.');set(account(uid),s);});
+  await transaction(refs(uid),(rows,set)=>{const s=state(rows[0],uid);authorize(rows,uid,method);if(method==='checkout')checkPendingCheckout(s.checkout,input.operationId);const minute=Math.floor(operationalClock()/60000);s.rate={minute,count:s.rate?.minute===minute?s.rate.count+1:1};if(s.rate.count>settings.requestLimitMinute)fail('resource-exhausted','Demasiadas consultas de pago. Espera antes de reintentar.');set(account(uid),s);});
   if(method==='status')return transaction(refs(uid),(rows)=>policy.view(state(rows[0],uid),rows[1],settings,clock(),authorize(rows,uid,method)));
   await provider.verifyConfiguration(method);
   return locked(uid,async(s,commit)=>{
    if(method==='reconcile'){await reconcileLocked(uid,s,commit);return callStatus(uid);}
+   if(method==='checkout')checkPendingCheckout(s.checkout,input.operationId);
    const operation=op(uid,input.operationId),fingerprint=hash(JSON.stringify([method,settings.priceId,settings.monthlyAmount,settings.portalConfigurationId,...(sandbox&&method==='checkout'?[commercialPolicy.policyHash,settings.legal.documentHash]:[])]));
    await commit([operation],(rows,v,set)=>{const previous=rows[offset];const a=authorize(rows,uid,method);if(!sandbox&&(!a.open||!a.writes))fail('unavailable','El backend está cerrado o pausado. No se abrirá un nuevo pago.');if(previous&&(previous.method!==method||previous.fingerprint!==fingerprint))fail('already-exists','El identificador pertenece a otro comando.');if(!previous)set(operation,{version:1,method,fingerprint,createdAtMs:operationalClock(),...(sandbox&&method==='checkout'?{consent:{...commercialPolicy.consent(input.consent,settings.legal),acceptedAtMs:clock(),amount:settings.monthlyAmount,currency:settings.currency,interval:settings.interval,binding:v.binding}}:{})});});
    if(method==='portal'&&!s.customerId)fail('failed-precondition','No hay una relación financiera que administrar.');
@@ -70,9 +77,18 @@ function createBilling({db,provider,settings=DEFAULTS,clock=Date.now,operational
    await reconcileLocked(uid,s,commit);s=state(await read(account(uid)),uid);
    if(s.checkout?.sessionId){const previous=await provider.checkout(s.checkout.sessionId);if(previous.customerId!==s.customerId)fail('data-loss','Sesión de otra cuenta.');if(previous.status==='open')return{url:previous.url,mode:simulation?'simulated':'test'};if(s.checkout.operationId===input.operationId)fail('failed-precondition','Esta sesión ya terminó. Concíliala y solicita otra con un identificador nuevo.');}
    const snap=await provider.snapshot(s.customerId,s.disputes||[]);if(snap.subscriptions.some(x=>!['canceled','incomplete_expired'].includes(x.status)))fail('failed-precondition','Ya existe una suscripción. Utiliza Administrar o espera su resolución.');
-   if(!s.checkout||s.checkout.sessionId){s.checkout={operationId:input.operationId,atMs:operationalClock(),sessionId:null};await commit([],(_,v,set)=>{v.checkout=s.checkout;set(account(uid),v);});}
+   if(!s.checkout||s.checkout.sessionId){s.checkout={operationId:input.operationId,atMs:operationalClock(),sessionId:null,requestContract:CHECKOUT_REQUEST};await commit([],(_,v,set)=>{v.checkout=s.checkout;set(account(uid),v);});}
+   checkPendingCheckout(s.checkout,input.operationId);
    if(operationalClock()-s.checkout.atMs>settings.idempotencyMaxMs)fail('failed-precondition','Resultado de Checkout incierto; requiere conciliación, no otra suscripción.');
-   const checkout=await provider.createCheckout({customerId:s.customerId,binding:s.binding,operationId:hash(s.binding+':'+s.checkout.operationId),expiresAt:Math.floor(s.checkout.atMs/1000)+(sandbox?3600:1800)});
+   let checkout;
+   try{
+    checkout=await provider.createCheckout({customerId:s.customerId,binding:s.binding,operationId:hash(s.binding+':'+s.checkout.operationId),expiresAt:Math.floor(s.checkout.atMs/1000)+(sandbox?3600:1800)});
+   }catch(error){
+    if(error?.checkoutRejected===true)await commit([],(_,v,set)=>{
+     v.checkout={...s.checkout,reviewRequired:true};set(account(uid),v);
+    });
+    throw error;
+   }
    if(checkout.customerId!==s.customerId||!policy.id(checkout.id,'cs')||!['open','complete','expired'].includes(checkout.status))fail('data-loss','Sesión de pago de otra cuenta o estado incompatible.');
    await commit([],(_,v,set)=>{const a=authorize(_,uid,method);if(!a.open||!a.writes)fail('unavailable','El backend cambió; no se entrega una sesión nueva.');v.checkout={...s.checkout,sessionId:checkout.id,verifiedStatus:checkout.status,verifiedAtMs:clock()};set(account(uid),v);});
    const latest=await provider.checkout(checkout.id);if(latest.id!==checkout.id||latest.customerId!==s.customerId)fail('data-loss','La consulta de Checkout pertenece a otra sesión o cuenta.');
