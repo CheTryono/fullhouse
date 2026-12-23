@@ -30,7 +30,7 @@ function continuation(original,r){
  return planHash;
 }
 
-function validate(r,command,originalPlanHash){
+function validate(r,command,originalPlanHash,{endiveTerms=false}={}){
  const c=r.privateConfig;
  if(!exact(command,['action','originalPlanHash','uid','operationId','expectedStateHash','evidence'])||
     command.action!=='retire-rejected-checkout'||command.originalPlanHash!==originalPlanHash||
@@ -40,21 +40,21 @@ function validate(r,command,originalPlanHash){
  const evidence=command.evidence,binding=policy.binding(r.plan.settings,command.uid);
  if(!exact(evidence,['disposition','httpStatus','parameter','requestId','customerId','idempotencyKey','stripeAccountId','inventoryHash','observedAtMs'])||
     evidence.disposition!=='sandbox-inventory-complete-no-effect'||evidence.httpStatus!==400||
-    evidence.parameter!=='payment_method_types'||!policy.id(evidence.requestId,'req')||!policy.id(evidence.customerId,'cus')||
+    evidence.parameter!==(endiveTerms?'public_details.terms_of_service_url':'payment_method_types')||!policy.id(evidence.requestId,'req')||!policy.id(evidence.customerId,'cus')||
     evidence.idempotencyKey!=='checkout_'+P.hash(binding+':'+command.operationId)||
     evidence.stripeAccountId!==c.stripeAccountId||!hex(evidence.inventoryHash)||
     !Number.isSafeInteger(evidence.observedAtMs))
   throw Error('Evidencia de rechazo sin efectos incompleta o ajena.');
  return binding;
 }
-function scope(db,r,command,originalPlanHash){
- const binding=validate(r,command,originalPlanHash),c=r.privateConfig;
+function scope(db,r,command,originalPlanHash,{endiveTerms=false}={}){
+ const binding=validate(r,command,originalPlanHash,{endiveTerms}),c=r.privateConfig;
  const account='billingAccounts/'+command.uid;
  const record=account+'/operations/'+command.operationId;
  const receipt=account+'/checkoutRecoveries/'+command.operationId;
  const keys=[...C.keys(c),'privateBeta/control','privateBetaMembers/'+command.uid,
   account,'billingEntitlements/'+command.uid,'billingCustomers/'+command.evidence.customerId,record,receipt,...C.protectedPaths(c)];
- return {refs:keys.map(path=>db.doc(path)),account:db.doc(account),receipt:db.doc(receipt),binding,
+ return {refs:keys.map(path=>db.doc(path)),account:db.doc(account),receipt:db.doc(receipt),binding,endiveTerms,
   fingerprint:digest({planHash:r.plan.planHash,command})};
 }
 function assess(rows,r,command,s,now){
@@ -77,7 +77,8 @@ function assess(rows,r,command,s,now){
   account.customerId===command.evidence.customerId&&(!account.lease||account.lease.untilMs<=now)&&
   mapping?.version===1&&mapping.uid===command.uid&&mapping.binding===s.binding&&
   pending?.operationId===command.operationId&&pending.sessionId===null&&
-  pending.requestContract===undefined&&pending.verifiedStatus===undefined&&
+  (s.endiveTerms?pending.requestContract==='endive-allowed-card-v1'&&pending.reviewRequired===true:pending.requestContract===undefined)&&
+  pending.verifiedStatus===undefined&&
   Number.isSafeInteger(pending.atMs)&&pending.atMs>=c.createdAtMs&&pending.atMs<c.expiresAtMs&&
   command.evidence.observedAtMs>=pending.atMs&&command.evidence.observedAtMs<=now&&
   operation?.version===1&&operation.method==='checkout'&&operation.createdAtMs>=c.createdAtMs&&operation.createdAtMs<=pending.atMs&&
@@ -88,8 +89,8 @@ function assess(rows,r,command,s,now){
  return {eligible:!!eligible,stateHash:digest(rows),receipt,account,operation};
 }
 
-async function observe(db,r,command,originalPlanHash,{clock=Date.now}={}){
- const s=scope(db,r,command,originalPlanHash);
+async function observe(db,r,command,originalPlanHash,{clock=Date.now,endiveTerms=false}={}){
+ const s=scope(db,r,command,originalPlanHash,{endiveTerms});
  return db.runTransaction(async tx=>{
   const state=assess((await tx.getAll(...s.refs)).map(value),r,command,s,clock());
   return {status:'checkout-recovery-observed',writes:false,eligible:state.eligible,stateHash:state.stateHash,
@@ -99,8 +100,8 @@ async function observe(db,r,command,originalPlanHash,{clock=Date.now}={}){
  },{readOnly:true});
 }
 
-async function retire(db,r,command,originalPlanHash,{clock=Date.now}={}){
- const s=scope(db,r,command,originalPlanHash);
+async function retire(db,r,command,originalPlanHash,{clock=Date.now,endiveTerms=false}={}){
+ const s=scope(db,r,command,originalPlanHash,{endiveTerms});
  return db.runTransaction(async tx=>{
   const rows=(await tx.getAll(...s.refs)).map(value);
   const now=clock(),state=assess(rows,r,command,s,now);

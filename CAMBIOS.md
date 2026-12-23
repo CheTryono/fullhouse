@@ -1,3 +1,12 @@
+# Comercial · FIN-02, conciliación del requisito de términos en Stripe
+
+- Herramienta administrativa separada para el segundo HTTP 400 de Checkout.
+  Reusa el plan Endive guardado y exige inventario Sandbox vacío, controles
+  cerrados, 7/7 por Function y consentimiento específico. Archiva el candidato
+  y conserva la operación, el consentimiento y el ID retirado.
+- Diagnóstico agrupado de Public details, tarjeta, catálogo, Portal, webhook
+  y HTML ya publicado. Guía: docs/COMMERCIAL_FIN02_TERMS_RECOVERY.md.
+
 # Comercial · FIN-02, Checkout con Stripe Endive
 
 - Checkout envía el filtro de tarjeta de Endive y exige que el método efectivo
