@@ -60,7 +60,9 @@ function scope(db,r,command,originalPlanHash){
 function assess(rows,r,command,s,now){
  const [root,a,b,data,member,account,entitlement,mapping,operation,receipt]=rows;
  const c=r.privateConfig,p=r.plan,pending=account?.checkout;
- if(receipt&&(receipt.version!==1||receipt.status!=='rejected-checkout-retired'||receipt.fingerprint!==s.fingerprint))
+ if(receipt&&(receipt.version!==1||receipt.status!=='rejected-checkout-retired'||receipt.fingerprint!==s.fingerprint||
+    receipt.originalOperationHash!==digest(operation)||receipt.checkout?.operationId!==command.operationId||
+    receipt.checkout.sessionId!==null))
   throw Error('Existe otro recibo para el ID original. Conservar y revisar.');
  const consent=operation?.consent;
  const noRights=!entitlement&&!account?.grantRevision&&(!account?.commercial||
@@ -92,7 +94,8 @@ async function observe(db,r,command,originalPlanHash,{clock=Date.now}={}){
   const state=assess((await tx.getAll(...s.refs)).map(value),r,command,s,clock());
   return {status:'checkout-recovery-observed',writes:false,eligible:state.eligible,stateHash:state.stateHash,
    receiptConfirmed:!!state.receipt,receiptHash:state.receipt?digest(state.receipt):null,
-   originalOperationRetired:!!state.receipt&&state.account?.checkout?.operationId!==command.operationId};
+   originalOperationRetired:!!state.receipt&&state.account?.uid===command.uid&&state.account.binding===s.binding&&
+    state.account.customerId===command.evidence.customerId&&state.account.checkout?.operationId!==command.operationId};
  },{readOnly:true});
 }
 

@@ -89,6 +89,10 @@ test('FIN-02 retires exactly the observed candidate, preserves consent and fence
  assert.equal(posts,1);
  assert.equal(f.docs.get(f.account).checkout.operationId,nextId);
  assert.deepEqual(f.docs.get(f.operation),before.find(([key])=>key===f.operation)[1]);
+ f.docs.delete(f.account);
+ assert.equal((await f.read()).originalOperationRetired,false);
+ f.docs.delete(f.operation);
+ await assert.rejects(f.read(),/recibo/);
 });
 
 test('retirement rejects changed state, competing commands, effect, wrong scope and changed window',async t=>{

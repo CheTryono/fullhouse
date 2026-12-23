@@ -81,7 +81,7 @@ credenciales Sandbox sigue siendo una aceptación independiente.
 5. Cualquier nuevo intento requiere consentimiento propio, nuevo ID,
    nueva autorización de la release y una ventana vigente. No trasladar
    consentimientos ni volver a usar la clave del 400 con un cuerpo cambiado.
-   Si FIN-02 venció, limitar este procedimiento a conciliación y cierre.
+   Si FIN-02 venció, limitar este procedimiento a la inspección y al cierre.
    No cambiar fechas, resetear cuotas ni recrear las cuentas para continuar.
 
 ## Preparar la actualización
@@ -168,7 +168,8 @@ FULLHOUSE_APPROVED_FINANCIAL_COMMAND="$FIN_CLOSE_OK" fin_action close --command 
 
 Omitir el comando de cierre si ya está verificado. Deben quedar cerradas las
 cuatro banderas y los dos accesos FIN. Confirmar que ha terminado el último
-intento y que no hay turno activo. Recopilar la evidencia de Workbench con
+intento y que no hay turno activo. Dejar las dos sesiones de datos inactivas
+durante la conciliación para evitar cambios de estado después de aprobar su huella. Recopilar la evidencia de Workbench con
 finanzas cerradas. Conservar datos y mantener las admisiones externas cerradas.
 
 Con consentimiento de lectura para cada destino:
