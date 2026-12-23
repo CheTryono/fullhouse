@@ -3,6 +3,7 @@ const {randomUUID}=require('node:crypto');
 const {identity,fields,hash,fail,isId}=require('../remote/contract.cjs');
 const policy=require('./policy.cjs'),DEFAULTS=require('./settings.json'),BETA=require('../beta/settings.json'),commercialPolicy=require('./commercial-policy.cjs'),{notices}=require('./notices.cjs');
 const account=uid=>'billingAccounts/'+uid,grant=uid=>'billingEntitlements/'+uid,op=(uid,id)=>account(uid)+'/operations/'+id;
+const retiredCheckout=(uid,id)=>account(uid)+'/checkoutRecoveries/'+id;
 const CHECKOUT_REQUEST='endive-allowed-card-v1';
 function checkPendingCheckout(checkout,operationId){
  if(!checkout||checkout.sessionId)return;
@@ -63,14 +64,23 @@ function createBilling({db,provider,settings=DEFAULTS,clock=Date.now,operational
  async function call(request){
   enabled();const uid=identity(request.auth);if(request.app?.appId!==settings.appId||request.app.alreadyConsumed)fail('permission-denied','Aplicación no verificada.');fields(request.data,['method','input']);const{method,input}=request.data;
   if(!['status','checkout','portal','reconcile'].includes(method))fail('invalid-argument','Operación de pago no admitida.');fields(input,method==='checkout'&&sandbox?['operationId','consent']:['checkout','portal'].includes(method)?['operationId']:[]);if(sandbox&&method==='checkout'){require('./legal.cjs').approval(settings.legal);commercialPolicy.consent(input.consent,settings.legal);};if(['checkout','portal'].includes(method)&&!isId(input.operationId))fail('invalid-argument','Identificador de operación inválido.');
-  await transaction(refs(uid),(rows,set)=>{const s=state(rows[0],uid);authorize(rows,uid,method);if(method==='checkout')checkPendingCheckout(s.checkout,input.operationId);const minute=Math.floor(operationalClock()/60000);s.rate={minute,count:s.rate?.minute===minute?s.rate.count+1:1};if(s.rate.count>settings.requestLimitMinute)fail('resource-exhausted','Demasiadas consultas de pago. Espera antes de reintentar.');set(account(uid),s);});
+  const retirement=method==='checkout'?[retiredCheckout(uid,input.operationId)]:[];
+  const checkRetired=record=>{if(record)fail('failed-precondition','Este intento de Checkout fue retirado. Conserva su recibo.');};
+  await transaction([...refs(uid),...retirement],(rows,set)=>{
+   const s=state(rows[0],uid);authorize(rows,uid,method);
+   if(method==='checkout'){checkRetired(rows[offset]);checkPendingCheckout(s.checkout,input.operationId);}
+   const minute=Math.floor(operationalClock()/60000);
+   s.rate={minute,count:s.rate?.minute===minute?s.rate.count+1:1};
+   if(s.rate.count>settings.requestLimitMinute)fail('resource-exhausted','Demasiadas consultas de pago. Espera antes de reintentar.');
+   set(account(uid),s);
+  });
   if(method==='status')return transaction(refs(uid),(rows)=>policy.view(state(rows[0],uid),rows[1],settings,clock(),authorize(rows,uid,method)));
   await provider.verifyConfiguration(method);
   return locked(uid,async(s,commit)=>{
    if(method==='reconcile'){await reconcileLocked(uid,s,commit);return callStatus(uid);}
    if(method==='checkout')checkPendingCheckout(s.checkout,input.operationId);
    const operation=op(uid,input.operationId),fingerprint=hash(JSON.stringify([method,settings.priceId,settings.monthlyAmount,settings.portalConfigurationId,...(sandbox&&method==='checkout'?[commercialPolicy.policyHash,settings.legal.documentHash]:[])]));
-   await commit([operation],(rows,v,set)=>{const previous=rows[offset];const a=authorize(rows,uid,method);if(!sandbox&&(!a.open||!a.writes))fail('unavailable','El backend está cerrado o pausado. No se abrirá un nuevo pago.');if(previous&&(previous.method!==method||previous.fingerprint!==fingerprint))fail('already-exists','El identificador pertenece a otro comando.');if(!previous)set(operation,{version:1,method,fingerprint,createdAtMs:operationalClock(),...(sandbox&&method==='checkout'?{consent:{...commercialPolicy.consent(input.consent,settings.legal),acceptedAtMs:clock(),amount:settings.monthlyAmount,currency:settings.currency,interval:settings.interval,binding:v.binding}}:{})});});
+   await commit([operation,...retirement],(rows,v,set)=>{if(method==='checkout')checkRetired(rows[offset+1]);const previous=rows[offset];const a=authorize(rows,uid,method);if(!sandbox&&(!a.open||!a.writes))fail('unavailable','El backend está cerrado o pausado. No se abrirá un nuevo pago.');if(previous&&(previous.method!==method||previous.fingerprint!==fingerprint))fail('already-exists','El identificador pertenece a otro comando.');if(!previous)set(operation,{version:1,method,fingerprint,createdAtMs:operationalClock(),...(sandbox&&method==='checkout'?{consent:{...commercialPolicy.consent(input.consent,settings.legal),acceptedAtMs:clock(),amount:settings.monthlyAmount,currency:settings.currency,interval:settings.interval,binding:v.binding}}:{})});});
    if(method==='portal'&&!s.customerId)fail('failed-precondition','No hay una relación financiera que administrar.');
    await customer(uid,s,commit);
    if(method==='portal'){const prior=await read(operation);if(operationalClock()-prior.createdAtMs>settings.idempotencyMaxMs)fail('failed-precondition','Operación de portal antigua; solicita una nueva explícitamente.');const result=await provider.portal(s.customerId,'portal_'+hash(s.binding+':'+input.operationId));return{url:result.url,mode:simulation?'simulated':'test'};}
