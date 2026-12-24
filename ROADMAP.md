@@ -8,6 +8,7 @@ No es un compromiso de fechas ni autorización de despliegue.
 
 | Estado | Trabajo | Evidencia / siguiente paso |
 | --- | --- | --- |
+| 🔄 | Aldante Live y lanzamiento comercial | FIN-02 aceptado en Sandbox y controles financieros cerrados según el propietario. Verificar retirada de superficies de ensayo, requisitos legales/fiscales, avisos entregados, cancelación, perfil Live aislado, soporte y primera aceptación autorizada. Guía: docs/COMMERCIAL_ALDANTE_LAUNCH_READINESS.md. |
 | ✅ | Transición pública a Aldante · PR58 fusionada | Main7532968; nombre visible en presentación, acceso, bienvenida, Planner, informes nuevos y panel Premium. Pages solo workflow_dispatch, sin publicación por push. Identificadores internos y datos conservados; sin migraciones. Textos legales aceptados y recursos Stripe/Firebase externos intactos; resolver identidad, documentos y consentimiento antes de cobrar. Pruebas focalizadas y límites: docs/COMMERCIAL_ALDANTE_IDENTITY.md |
 | ✅ | PR comercial 1: protección mínima del historial v1 | PR #19 fusionada; main d159fe6. Mitigación por bloqueo/copia, sin v2 |
 | ✅ | PR comercial 2: cuentas y Hosting de pruebas | PR #20 fusionada; staging publicado por el propietario; autenticación real manual en curso |
