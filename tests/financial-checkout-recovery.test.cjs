@@ -16,17 +16,17 @@ function reseal(plan){
  body.releaseHash=digest({files:body.files,settings:body.settings,config:body.config,env:body.env,sources:body.sourceHashes,commit:body.commit});
  return {...body,planHash:digest(body)};
 }
-async function fixture(t){
+async function fixture(t,{endiveTerms=false}={}){
  const out=fs.mkdtempSync(path.join(os.tmpdir(),'fin02-recovery-'));
  t.after(()=>fs.rmSync(out,{recursive:true,force:true}));
  const c=H.config(),r=P.prepare(c,{out}),original=reseal({...r.plan,commit:'1'.repeat(40)});
- const originalHash=R.continuation(original,r),uid=c.testUIDs[0],s=r.plan.settings;
+ const originalHash=endiveTerms?r.plan.planHash:R.continuation(original,r),uid=c.testUIDs[0],s=r.plan.settings;
  const {db,docs}=memoryPorts();
  db.projectId=r.plan.project;
  const atMs=Date.now()-5,operationId='synthetic_rejected_id',customerId='cus_synthetic',binding=policy.binding(s,uid);
  const account='billingAccounts/'+uid,operation=account+'/operations/'+operationId;
  const command={action:'retire-rejected-checkout',originalPlanHash:originalHash,uid,operationId,expectedStateHash:'0'.repeat(64),evidence:{
-  disposition:'sandbox-inventory-complete-no-effect',httpStatus:400,parameter:'payment_method_types',
+  disposition:'sandbox-inventory-complete-no-effect',httpStatus:400,parameter:endiveTerms?'public_details.terms_of_service_url':'payment_method_types',
   requestId:'req_synthetic',customerId,idempotencyKey:'checkout_'+P.hash(binding+':'+operationId),stripeAccountId:c.stripeAccountId,
   inventoryHash:'a'.repeat(64),observedAtMs:Date.now()
  }};
@@ -34,12 +34,12 @@ async function fixture(t){
  for(const u of c.testUIDs)docs.set('billingAccess/'+u,{version:1,trialId:c.trialId,synthetic:true,enabled:false});
  docs.set('privateBeta/control',{version:1,enabled:true,writesEnabled:true,admissionsEnabled:false,externalUsersAuthorized:false,policyHash:P.hash(JSON.stringify(require('../beta/settings.json').proposal))});
  docs.set('privateBetaMembers/'+uid,{version:1,synthetic:true,enabled:true,admissionId:'synthetic_admission'});
- docs.set(account,{version:1,uid,binding,customerId,epoch:1,lease:null,checkout:{operationId,atMs,sessionId:null}});
+ docs.set(account,{version:1,uid,binding,customerId,epoch:1,lease:null,checkout:{operationId,atMs,sessionId:null,...(endiveTerms?{requestContract:'endive-allowed-card-v1',reviewRequired:true}:{})}});
  docs.set('billingCustomers/'+customerId,{version:1,uid,binding});
  docs.set(operation,{version:1,method:'checkout',createdAtMs:atMs,fingerprint:P.hash(JSON.stringify(['checkout',s.priceId,s.monthlyAmount,s.portalConfigurationId,commercial.policyHash,r.plan.legalHash])),
   consent:{accepted:true,binding,policyHash:commercial.policyHash,legalHash:r.plan.legalHash,amount:s.monthlyAmount,currency:s.currency,interval:s.interval}});
  docs.set('users/'+c.protectedUIDs[0]+'/storage/head',{revisionId:'protected'});
- const read=()=>R.observe(db,r,command,originalHash),apply=()=>R.retire(db,r,command,originalHash);
+ const read=()=>R.observe(db,r,command,originalHash,{endiveTerms}),apply=()=>R.retire(db,r,command,originalHash,{endiveTerms});
  const observed=await read();
  assert.equal(observed.eligible,true);
  command.expectedStateHash=observed.stateHash;
@@ -136,4 +136,87 @@ test('administrative action requires both plans and independently approved comma
  assert.equal((await f.read()).receiptConfirmed,false);
  const report=await Ops.act(action,f.r,options);
  assert.equal(report.writes,true);
+});
+
+const Terms=require('../scripts/fin02-terms-recovery.cjs');
+function dashboardFor(r){
+ return {stripeAccountId:r.privateConfig.stripeAccountId,mode:'test',
+  websiteURL:r.plan.settings.returnOrigin+'/',termsURL:r.plan.settings.legal.urls.terms,privacyURL:r.plan.settings.legal.urls.privacy,
+  webhookURL:r.plan.functions.find(f=>f.name==='billingWebhookV1').endpoint,webhookEnabled:true,
+  webhookApiVersion:r.plan.settings.apiVersion,webhookEvents:['*'],checkoutPortalReviewComplete:true,
+  hostingSHA256:Object.fromEntries(['index','terms','privacy','subscriptions','refunds','support'].map(k=>[k,P.hash('synthetic')]))};
+}
+test('FIN-02 Terms preflight reports all blockers and inventories every resource with only reads',async t=>{
+ const {r,command}=await fixture(t,{endiveTerms:true}),s=r.plan.settings,proof=dashboardFor(r);
+ const calls=[],rows={has_more:false,data:[]},list=name=>async args=>{
+  assert.equal(args.customer,command.evidence.customerId);calls.push(name);return rows;
+ };
+ const api={accounts:{retrieve:async()=>({id:s.stripeAccountId,charges_enabled:true,capabilities:{card_payments:'active'}})},
+  prices:{retrieve:async()=>({id:s.priceId,product:s.productId,active:true,livemode:false,currency:s.currency,unit_amount:s.monthlyAmount,
+   type:'recurring',recurring:{interval:'month',interval_count:1,usage_type:'licensed'},billing_scheme:'per_unit',tax_behavior:'inclusive'})},
+  products:{retrieve:async()=>({id:s.productId,active:true,livemode:false})},
+  paymentMethodConfigurations:{list:async()=>({has_more:false,data:[{is_default:true,application:null,livemode:false,active:true,card:{available:true,display_preference:{value:'on'}}}]})},
+  customers:{retrieve:async id=>({id,livemode:false,metadata:{fullhouse_binding:policy.binding(s,command.uid)}})},
+  checkout:{sessions:{list:list('checkout')}},subscriptions:{list:list('subscriptions')},
+  invoices:{list:list('invoices')},paymentIntents:{list:list('intents')},charges:{list:list('charges')}};
+ const ports={api,adapter:{verifyConfiguration:async kind=>assert.equal(kind,'portal')},
+  fetcher:async(url,options)=>{assert.equal(options.method,'GET');return new Response('synthetic',{headers:{'content-type':'text/html'}});}};
+ assert.equal((await Terms.preflight(r,command,proof,ports)).verified,true);
+ assert.equal(Terms.dashboard(r,{...proof,websiteURL:'https://example.test/'}),false);
+ assert.deepEqual(calls.sort(),['charges','checkout','intents','invoices','subscriptions']);
+ api.invoices.list=async()=>({has_more:false,data:[{}]});api.charges.list=async()=>({has_more:true,data:[]});
+ const report=await Terms.preflight(r,command,{...proof,termsURL:null},ports);
+ assert.deepEqual(report.checks.filter(x=>!x.verified).map(x=>x.label),
+  ['public-details-and-webhook-dashboard','no-invoices','no-charges']);
+});
+
+test('Terms retirement rechecks Stripe before an atomic write and a lost ack is observed without credentials to Stripe',async t=>{
+ const f=await fixture(t,{endiveTerms:true}),ctx={r:f.r,toolHash:'b'.repeat(64)},proof=dashboardFor(f.r);
+ let ready=false,inspections=0,inventory=0;
+ const opts=action=>({node:'22.23.5',dirty:()=>'',portsFor:()=>({db:f.db,close:async()=>{}}),
+  operator:()=>({token:'synthetic'}),
+  env:{
+   ALDANTE_AUTHORIZE_FIN02_TERMS:'fullhouse-staging:'+action,
+   ALDANTE_APPROVED_FIN02_TOOL:ctx.toolHash,ALDANTE_APPROVED_FIN02_PLAN:f.r.plan.planHash,
+   ALDANTE_APPROVED_FIN02_COMMAND:digest(f.command),ALDANTE_APPROVED_FIN02_DASHBOARD:digest(proof)
+  },
+  inspect:async(token,r,name)=>{inspections++;return require('../scripts/financial-staging-observe.cjs').assess(
+   require('./helpers/financial-metadata.cjs').metadata(r,name),r,name);},
+  check:async()=>{inventory++;return {verified:ready};},getStripe:()=>({})
+ });
+ await assert.rejects(Terms.execute('--retire',ctx,f.command,proof,{...opts('inspect'),operator:()=>assert.fail('token requested')}));
+ assert.equal((await Terms.execute('--retire',ctx,f.command,proof,opts('retire'))).verified,false);
+ assert.equal((await f.read()).receiptConfirmed,false);
+ ready=true;
+ const base=f.db.runTransaction;
+ f.db.runTransaction=async(fn,opt)=>{const result=await base(fn);if(opt?.maxAttempts===1)throw Error('lost ack');return result;};
+ await assert.rejects(Terms.execute('--retire',ctx,f.command,proof,opts('retire')),/lost ack/);
+ const report=await Terms.execute('--receipt',ctx,f.command,null,{...opts('receipt'),getStripe:()=>assert.fail('Stripe key requested')});
+ assert.equal(report.originalOperationRetired,true);
+ assert.equal(report.receiptConfirmed,true);
+ assert.equal(inspections,4);
+ assert.equal(inventory,2);
+ assert.equal(f.docs.get(f.account+'/checkoutRecoveries/'+f.command.operationId).checkout.reviewRequired,true);
+ f.docs.get(f.account).checkout=f.docs.get(f.account+'/checkoutRecoveries/'+f.command.operationId).checkout;
+ const inconsistent=await Terms.execute('--retire',ctx,f.command,proof,{...opts('retire'),getStripe:()=>assert.fail('Stripe key requested')});
+ assert.equal(inconsistent.receiptConfirmed,true);
+ assert.equal(inconsistent.verified,false);
+});
+
+test('independent offline plan binds saved bytes without regenerating them or requiring its Git commit',async t=>{
+ const f=await fixture(t,{endiveTerms:true}),dir=path.dirname(f.r.plan.artifact);
+ const planFile=path.join(dir,'plan.private.json'),config=path.join(dir,'config.private.json');
+ const command=path.join(dir,'command.private.json'),dashboard=path.join(dir,'dashboard.private.json');
+ // Re-seal fixture metadata to model an earlier deployment checkout.
+ const saved=reseal({...f.r.plan,commit:'2'.repeat(40)});
+ fs.writeFileSync(planFile,JSON.stringify(saved),{mode:0o600});
+ fs.writeFileSync(config,JSON.stringify(f.c),{mode:0o600});
+ fs.writeFileSync(command,JSON.stringify({...f.command,originalPlanHash:saved.planHash}),{mode:0o600});
+ fs.writeFileSync(dashboard,JSON.stringify(dashboardFor(f.r)),{mode:0o600});
+ const before=fs.statSync(planFile).mtimeMs,result=await Terms.main(['--plan',planFile,config,command,dashboard]);
+ assert.equal(result.planHash,saved.planHash);
+ assert.equal(result.mode,'PLAN_ONLY_NO_NETWORK');
+ assert.equal(fs.statSync(planFile).mtimeMs,before);
+ fs.appendFileSync(path.join(f.r.plan.artifact,'index.cjs'),'changed');
+ await assert.rejects(Terms.main(['--plan',planFile,config,command,dashboard]),/Bytes/);
 });
