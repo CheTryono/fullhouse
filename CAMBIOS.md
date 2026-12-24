@@ -1,3 +1,11 @@
+# Comercial · cierre de FIN-02 y preparación de Aldante Live
+
+- El propietario confirmó el ciclo Sandbox y el cierre financiero de FIN-02.
+  La retirada restante y los bloqueos de Live se documentan por separado.
+- Checklist local sin red para revisar evidencias de lanzamiento. No habilita
+  Stripe Live, admisiones, publicación legal ni despliegues.
+  Guía: docs/COMMERCIAL_ALDANTE_LAUNCH_READINESS.md.
+
 # Comercial · FIN-02, renovación flexible de Stripe Endive
 
 - Reconoce cancelación mediante cancel_at o cancel_at_period_end desde la lectura
