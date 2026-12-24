@@ -50,3 +50,28 @@ test('Checkout rejects missing or non-card effective methods on creation and ret
  f.cs.allowed_payment_method_types=null;
  assert.equal((await f.adapter.checkout(f.cs.id)).url,f.cs.url);
 });
+
+test('FIN-02 Endive flexible cancel_at is projected from canonical Stripe with the v1 renewal flag',async()=>{
+ const {evaluate}=require('../billing/policy.cjs'),f=setup();
+ const end=1800775290,start=1798096890,now=1798097381*1000;
+ Object.assign(f.sub,{status:'active',billing_mode:{type:'flexible'},cancel_at:end,cancel_at_period_end:false,
+  canceled_at:1798097380,cancellation_details:{reason:'cancellation_requested'},ended_at:null});
+ f.sub.items.data[0].current_period_start=start;
+ f.sub.items.data[0].current_period_end=end;
+ f.inv.lines.data[0].period={start,end};
+ const current=async()=>evaluate(await f.adapter.snapshot(f.customer.id),
+  {customerId:f.customer.id,binding:'synthetic_binding'},f.s,now);
+ const canceled=await current();
+ assert.equal(canceled.cancelAtPeriodEnd,true);
+ assert.equal(canceled.paidUntilMs,end*1000);
+ assert.equal(canceled.benefitsAllowed,true);
+ // canceled_at alone isn't a schedule when Stripe has cleared cancel_at.
+ f.sub.cancel_at=null;
+ assert.equal((await current()).cancelAtPeriodEnd,false);
+ f.sub.cancel_at_period_end=true;
+ assert.equal((await current()).cancelAtPeriodEnd,true);
+ f.sub.cancel_at_period_end=false;f.sub.cancel_at=start+1000;
+ assert.equal((await current()).paidUntilMs,(start+1000)*1000);
+ f.sub.cancel_at='1800775290';
+ await assert.rejects(current(),{code:'data-loss'});
+});

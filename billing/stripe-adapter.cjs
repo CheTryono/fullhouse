@@ -96,7 +96,8 @@ function createStripe({settings:s,secretKey,sdk,role='user'}){
    for(const raw of all){const x=test(raw);if(!id(x.id,'sub')||key(x.customer)!==customerId)fail('data-loss','Suscripción ajena.');
     if(['canceled','incomplete_expired'].includes(x.status)){subscriptions.push({id:x.id,customerId,livemode:false,status:x.status,endedAtMs:x.ended_at*1000});continue;}
     const items=list(x.items);if(items.length!==1)fail('failed-precondition','Solo una línea mensual por suscripción.');const item=items[0];
-    const n={id:x.id,customerId,livemode:false,status:x.status,quantity:item.quantity,price:{...test(item.price),product:key(item.price.product)},hasDiscount:!!x.discounts?.length||!!item.discounts?.length,hasTrial:!!x.trial_start||!!x.trial_end,cancelAtPeriodEnd:x.cancel_at_period_end,cancelAtMs:x.cancel_at?x.cancel_at*1000:null,periodEndMs:item.current_period_end*1000,invoices:[]};
+    if(x.cancel_at!=null&&(!Number.isSafeInteger(x.cancel_at)||x.cancel_at<=0))fail('data-loss','Fecha de cancelación de Stripe inválida.');
+    const n={id:x.id,customerId,livemode:false,status:x.status,quantity:item.quantity,price:{...test(item.price),product:key(item.price.product)},hasDiscount:!!x.discounts?.length||!!item.discounts?.length,hasTrial:!!x.trial_start||!!x.trial_end,cancelAtPeriodEnd:x.cancel_at_period_end,cancelAtMs:x.cancel_at==null?null:x.cancel_at*1000,periodEndMs:item.current_period_end*1000,invoices:[]};
     if(x.latest_invoice){await addInvoice(key(x.latest_invoice),n);n.invoice=n.invoices[0];}
     if(previous?.subscriptionId===x.id&&previous.invoiceId)await addInvoice(previous.invoiceId,n);
     subscriptions.push(n);

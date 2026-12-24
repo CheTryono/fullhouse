@@ -1,3 +1,10 @@
+# Comercial · FIN-02, renovación flexible de Stripe Endive
+
+- Reconoce cancelación mediante cancel_at o cancel_at_period_end desde la lectura
+  canónica. Conserva el contrato v1 y el acceso pagado hasta su límite acreditado.
+- Regresiones de webhook, reconciliación, aislamiento e interfaz. Procedimiento
+  para validar la suscripción ya pagada en docs/COMMERCIAL_FIN02_ENDIVE_RENEWAL.md.
+
 # Comercial · FIN-02, conciliación del requisito de términos en Stripe
 
 - Herramienta administrativa separada para el segundo HTTP 400 de Checkout.

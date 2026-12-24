@@ -9,3 +9,39 @@ test('expanded documents and version bind consent; draft approval and changed le
 
 test('a previously verified subscription missing from the canonical inventory is attention, never a fresh acquisition',async()=>{const f=H.fixture(),x=await f.checkout(),id=new URL(x.url).pathname.split('/').pop();await f.event('beta_A','pay',id);const customer=f.docs.get('billingAccounts/beta_A').customerId;f.sim.states.get(customer).subscriptions=[];const v=await f.call('beta_A','reconcile');assert.equal(v.financialState,'subscription');assert.equal(v.paymentState,'attention');assert.equal(v.canCheckout,false);assert.equal(v.canManage,true);});
 test('commercial drafts expose navigation, dates, numbered sections and escaped content without remote resources; version changes invalidate old consent',async()=>{const L=require('../commercial/legal-content.cjs'),draft=L.legalBundle();assert.equal(L.VERSION,'sandbox-terms-v2');assert.equal(draft.material.updated,'2026-12-12');for(const [key,d]of Object.entries(L.DOCUMENTS)){assert(d.sections.length>=5);const html=L.html(draft,key);assert(html.includes('aria-label="Índice de este documento"'));assert(html.includes('id="seccion-1"'));assert(!/<(?:script|iframe|img)\b|https?:\/\//.test(html));assert(html.includes('BORRADOR'));}const previous={...draft.material,version:'sandbox-terms-v1'};assert.notEqual(require('../remote/contract.cjs').hash(JSON.stringify(previous)),draft.documentHash);const f=H.fixture();await assert.rejects(f.call('beta_A','checkout',{operationId:crypto.randomUUID(),consent:{...H.consent,legalHash:'0'.repeat(64)}}));assert.equal(f.sim.customers.size,0);});
+
+test('reconciliation and delayed signed events use the current schedule, keep paid access and isolate FIN-2',async()=>{
+ const Stripe=require('../billing/node_modules/stripe'),f=H.fixture(),uid='beta_A';
+ const checkout=await f.checkout(),session=new URL(checkout.url).pathname.split('/').pop();
+ await f.event(uid,'pay',session);
+ const customer=f.docs.get('billingAccounts/'+uid).customerId;
+ const sub=f.sim.states.get(customer).subscriptions[0],end=sub.periodEndMs;
+ assert.equal((await f.call(uid,'status')).cancelAtPeriodEnd,false);
+ sub.cancelAtMs=end;
+ sub.cancelAtPeriodEnd=false;
+ const send=async(data,eventId=crypto.randomUUID().replaceAll('-',''))=>{
+  const raw=JSON.stringify({id:'evt_'+eventId,type:'customer.subscription.updated',api_version:f.s.apiVersion,livemode:false,
+   data:{object:{customer, ...data}}});
+  return f.gateway.webhook(Buffer.from(raw),Stripe.webhooks.generateTestHeaderString({payload:raw,secret:f.secret}));
+ };
+ const old={cancel_at:null,cancel_at_period_end:false};
+ await send(old);
+ let v=await f.call(uid,'reconcile');
+ assert.deepEqual([v.plan,v.cancelAtPeriodEnd,v.periodEndMs],['premium',true,end]);
+ assert.equal((await f.call('beta_B','status')).plan,'free');
+ assert(f.docs.get('billingAccounts/'+uid).notices.some(n=>n.type==='renewal-canceled'));
+ const late={cancel_at:end/1000,cancel_at_period_end:false};
+ sub.cancelAtMs=null;
+ const eventId=crypto.randomUUID().replaceAll('-','');
+ await send(late,eventId);
+ assert.equal((await send(late,eventId)).duplicate,true);
+ v=await f.call(uid,'status');
+ assert.deepEqual([v.plan,v.cancelAtPeriodEnd,v.periodEndMs],['premium',false,end]);
+ sub.cancelAtMs=end;
+ await f.call(uid,'reconcile');
+ f.advance(end);
+ v=await f.call(uid,'status');
+ assert.deepEqual([v.plan,v.paymentState,v.cancelAtPeriodEnd],['free','expired',false]);
+ await f.event(uid,'expire');
+ assert.equal((await f.call(uid,'status')).financialState,'history');
+});
