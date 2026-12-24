@@ -1,3 +1,7 @@
+# Aldante · base comercial Live y cierre de FIN-02
+
+El propietario confirmó la retirada operativa de FIN-02. Se añadieron validadores aislados de identidad y catálogo Live, barreras por acción y un modelo de avisos que separa aceptación de entrega. El runtime sigue sin vía Live. Véase [base comercial](docs/COMMERCIAL_ALDANTE_LIVE_FOUNDATION.md).
+
 # Comercial · cierre de FIN-02 y preparación de Aldante Live
 
 - El propietario confirmó el ciclo Sandbox y el cierre financiero de FIN-02.

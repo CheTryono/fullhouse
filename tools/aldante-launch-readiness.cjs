@@ -5,8 +5,9 @@ const {privatePath}=require('../scripts/legal-publication-review.cjs');
 const {privateJSON}=require('../commercial/legal-publication.cjs');
 const settings=require('../billing/settings.json');
 const sandbox=require('../billing/sandbox.json');
+const live=require('../commercial/live/policy.cjs');
+const renewal=require('../commercial/live/renewal.cjs');
 
-const MIN_RENEWAL_NOTICE_DAYS=5; // Review criterion from the owner-provided LFPC reference.
 const REQUIRED=Object.freeze({
  'legal-publication':'Textos Live exactos, identidad y aprobación de publicación',
  'privacy-and-support':'ARCO, limitación, cambios del aviso y soporte operativo',
@@ -27,11 +28,13 @@ function report(evidence={}){
     Object.keys(evidence).some(name=>!Object.hasOwn(REQUIRED,name)||!hex(evidence[name])))
   throw Error('Usa solo identificadores del checklist y huellas privadas completas.');
  const closed=settings.enabled===false&&settings.clientEnabled===false&&settings.mode==='test'&&
-  sandbox.deploymentAuthorized===false&&sandbox.secretMountAuthorized===false&&sandbox.testUIDs.length===0;
+  sandbox.deploymentAuthorized===false&&sandbox.secretMountAuthorized===false&&sandbox.testUIDs.length===0&&
+  Object.entries(live.DEFAULTS).every(([key,value])=>key==='mode'?value==='live':value===false);
  const checks=Object.entries(REQUIRED).map(([id,criterion])=>({id,criterion,status:Object.hasOwn(evidence,id)?'reference-for-review':'pending'}));
  return {mode:'OFFLINE_REVIEW_ONLY',closed,liveImplemented:false,activationAuthorized:false,
-  renewal:{minimumCalendarDaysForLegalReview:MIN_RENEWAL_NOTICE_DAYS,
-   targetCalendarDays:require('../billing/commercial-policy.cjs').POLICY.renewalNoticeDays,
+  preparation:{identityAndCatalogValidator:true,exactActionGate:true,renewalStateMachine:true},
+  renewal:{minimumCalendarDaysForLegalReview:renewal.REVIEW_MINIMUM_DAYS,
+   targetCalendarDays:renewal.TARGET_DAYS,
    providerEventIsDelivery:false},checks};
 }
 function main(args){
