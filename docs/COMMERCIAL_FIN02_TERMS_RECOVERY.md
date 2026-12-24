@@ -218,3 +218,41 @@ FULLHOUSE_APPROVED_FINANCIAL_COMMAND="$FIN_CLOSE_OK" \
 
 Confirmar cuatro banderas y los dos accesos cerrados. No trasladar estas
 aprobaciones ni credenciales a Live.
+
+## Actualizar únicamente el diagnóstico de Hosting
+
+Los dos diagnósticos integrales reportados por el propietario dieron 15/18 y
+17/18. La lectura independiente secuencial comprobó 6/6 con HTTP 200 y SHA-256
+idéntico. El ejecutor anterior lanzaba los seis GET junto con Stripe en un mismo
+`Promise.all`, sin reintentos y con errores reducidos a `verified:false`.
+Ese diseño amplificaba fallos transitorios y ocultaba su origen. La evidencia
+disponible es compatible con esa fragilidad, pero no distingue un timeout de
+un cierre de conexión o HTTP transitorio en las ejecuciones originales.
+
+El ejecutor ahora termina las comprobaciones de Stripe antes de leer las seis
+páginas en orden. Hace hasta tres intentos por página ante HTTP 408, 425, 429,
+500, 502, 503 y 504, timeout o códigos transitorios de red conocidos. El informe
+incluye `attempts`, `failures` y, si procede, `httpStatus`. Los motivos
+`redirect`, `hash-mismatch`, `invalid-content` y los HTTP permanentes bloquean
+al primer intento. Las redirecciones no se siguen. Nunca se muestran cuerpos,
+ubicaciones de redirección, excepciones del proveedor ni credenciales.
+
+Conservar las rutas, el comando y la evidencia aprobada. En un checkout
+separado y limpio de la herramienta actualizada:
+
+1. Ejecutar el mismo bloque `--plan` de arriba. Aprobar el **nuevo toolHash** y
+   asignarlo a `ALDANTE_APPROVED_FIN02_TOOL`. Verificar que plan y Dashboard
+   conservan sus huellas. Reutilizar las aprobaciones de archivos intactos
+   cuando el propietario mantenga su alcance. No reconstruir el candidato.
+2. Ejecutar `--inspect` con autorización de lectura. Exigir `eligible:true`,
+   `preflight.verified:true` y las 18 comprobaciones verificadas. Si una página
+   agota sus intentos o difiere el hash, detenerse. No sustituir la evidencia
+   ni eludir el fallo con la lectura independiente.
+3. Confirmar el estado esperado y comprobar la ventana original con
+   `fin02_window`. Ejecutar el bloque `--retire` con su autorización específica.
+   El ejecutor vuelve a revisar ambas Functions y el inventario antes de escribir.
+   El tope existente de 120 segundos para la inspección previa al retiro sigue
+   vigente. Si se pierde el acuse, usar `--receipt` con el mismo comando.
+4. Confirmado el recibo, usar los bloques de gestión y Checkout desde el
+   checkout operativo original, con autorizaciones separadas y ventana vigente.
+   Si vence, limitarse a lectura y cierre autorizado. No modificar fechas.

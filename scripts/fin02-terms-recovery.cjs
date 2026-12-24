@@ -48,22 +48,51 @@ function dashboard(r,v){
   PAGES.every(name=>hex(v.hostingSHA256?.[name]));
 }
 
+const transientHTTP=new Set([408,425,429,500,502,503,504]);
+const transientTransport=new Set(['ECONNRESET','ECONNREFUSED','EPIPE','EAI_AGAIN','ENETUNREACH','EHOSTUNREACH','UND_ERR_SOCKET']);
+const timeoutCodes=new Set(['ETIMEDOUT','UND_ERR_CONNECT_TIMEOUT','UND_ERR_HEADERS_TIMEOUT','UND_ERR_BODY_TIMEOUT']);
+
 async function publicHTML(fetcher,target,wanted){
- if(!hex(wanted))return false;
- const res=await fetcher(target,{method:'GET',redirect:'error',credentials:'omit',signal:AbortSignal.timeout(12000)});
- if(res.status!==200||!/^text\/html(?:;|$)/i.test(res.headers.get('content-type')||'')){
-  await res.body?.cancel();return false;
- }
- if(!res.body)return false;
- const reader=res.body.getReader(),chunks=[];let size=0;
- try{
-  for(;;){
-   const {done,value}=await reader.read();if(done)break;
-   size+=value.length;if(size>2*1024*1024){await reader.cancel();return false;}
-   chunks.push(Buffer.from(value));
+ if(!hex(wanted))return {verified:false,reason:'invalid-expected-hash',attempts:0};
+ const failures=[];
+ for(let attempts=1;attempts<=3;attempts++){
+  let failure,retry=false;
+  const signal=AbortSignal.timeout(12000);
+  try{
+   // Manual mode exposes the status without following the Location header.
+   const res=await fetcher(target,{method:'GET',redirect:'manual',credentials:'omit',signal});
+   if(res.redirected||res.status!==200){
+    const redirected=res.redirected||res.status>=300&&res.status<400;
+    failure={reason:redirected?'redirect':'http',httpStatus:res.status};
+    retry=!redirected&&transientHTTP.has(res.status);
+    try{await res.body?.cancel();}catch{}
+   }else if(!res.body||!/^text\/html(?:;|$)/i.test(res.headers.get('content-type')||'')){
+    try{await res.body?.cancel();}catch{}
+    failure={reason:'invalid-content'};
+   }else{
+    const reader=res.body.getReader(),chunks=[];let size=0;
+    try{
+     for(;;){
+      const {done,value}=await reader.read();if(done)break;
+      size+=value.length;
+      if(size>2*1024*1024){try{await reader.cancel();}catch{}failure={reason:'size-limit'};break;}
+      chunks.push(Buffer.from(value));
+     }
+    }finally{reader.releaseLock();}
+    if(!failure){
+     if(P.hash(Buffer.concat(chunks))===wanted)return {verified:true,attempts,failures};
+     failure={reason:'hash-mismatch'};
+    }
+   }
+  }catch(error){
+   const code=error?.cause?.code||error?.code;
+   const timeout=signal.aborted||error?.name==='TimeoutError'||timeoutCodes.has(code);
+   failure={reason:timeout?'timeout':'transport'};
+   retry=timeout||transientTransport.has(code);
   }
- }finally{reader.releaseLock();}
- return P.hash(Buffer.concat(chunks))===wanted;
+  failures.push(failure);
+  if(!retry||attempts===3)return {verified:false,attempts,...failure,failures};
+ }
 }
 
 // Only retrieve/list calls. Any object or incomplete page blocks this narrow
@@ -104,13 +133,18 @@ async function preflight(r,command,proof,{api,adapter,fetcher=fetch}){
   check('no-subscriptions',async()=>empty(await api.subscriptions.list({...filter,status:'all'}))),
   check('no-invoices',async()=>empty(await api.invoices.list(filter))),
   check('no-payment-intents',async()=>empty(await api.paymentIntents.list(filter))),
-  check('no-charges',async()=>empty(await api.charges.list(filter))),
-  ...PAGES.map(name=>check('public-'+name,async()=>{
-   const target=new URL(name==='index'?s.returnOrigin+'/index.html':s.legal.urls[name]);
-   if(target.protocol!=='https:'||target.origin!==s.returnOrigin)return false;
-   return publicHTML(fetcher,target,proof?.hostingSHA256?.[name]);
-  }))
+  check('no-charges',async()=>empty(await api.charges.list(filter)))
  ]);
+ for(const name of PAGES){
+  const label='public-'+name;
+  let target;
+  try{target=new URL(name==='index'?s.returnOrigin+'/index.html':s.legal.urls[name]);}catch{}
+  if(!target||target.protocol!=='https:'||target.origin!==s.returnOrigin||target.username||target.password){
+   results.push({label,verified:false,reason:'invalid-url',attempts:0});
+   continue;
+  }
+  results.push({label,...await publicHTML(fetcher,target,proof?.hostingSHA256?.[name])});
+ }
  return {verified:results.every(x=>x.verified),checks:results};
 }
 
@@ -184,7 +218,7 @@ async function main(args){
   }
  });
 }
-module.exports={context,dashboard,preflight,gate,execute,main};
+module.exports={context,dashboard,publicHTML,preflight,gate,execute,main};
 if(require.main===module)main(process.argv.slice(2)).then(result=>{
  console.log(JSON.stringify(result,null,2));
  if(result.verified===false||process.argv[2]==='--receipt'&&!result.originalOperationRetired)process.exitCode=2;

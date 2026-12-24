@@ -159,9 +159,11 @@ test('FIN-02 Terms preflight reports all blockers and inventories every resource
   customers:{retrieve:async id=>({id,livemode:false,metadata:{fullhouse_binding:policy.binding(s,command.uid)}})},
   checkout:{sessions:{list:list('checkout')}},subscriptions:{list:list('subscriptions')},
   invoices:{list:list('invoices')},paymentIntents:{list:list('intents')},charges:{list:list('charges')}};
+ let active=0;const pages=[];
  const ports={api,adapter:{verifyConfiguration:async kind=>assert.equal(kind,'portal')},
-  fetcher:async(url,options)=>{assert.equal(options.method,'GET');return new Response('synthetic',{headers:{'content-type':'text/html'}});}};
+  fetcher:async(url,options)=>{assert.equal(options.method,'GET');assert.equal(++active,1);pages.push(url.pathname);await new Promise(resolve=>setImmediate(resolve));active--;return new Response('synthetic',{headers:{'content-type':'text/html'}});}};
  assert.equal((await Terms.preflight(r,command,proof,ports)).verified,true);
+ assert.deepEqual(pages,['/index.html','/terms/','/privacy/','/subscriptions/','/refunds/','/support/']);
  assert.equal(Terms.dashboard(r,{...proof,websiteURL:'https://example.test/'}),false);
  assert.deepEqual(calls.sort(),['charges','checkout','intents','invoices','subscriptions']);
  api.invoices.list=async()=>({has_more:false,data:[{}]});api.charges.list=async()=>({has_more:true,data:[]});
@@ -219,4 +221,37 @@ test('independent offline plan binds saved bytes without regenerating them or re
  assert.equal(fs.statSync(planFile).mtimeMs,before);
  fs.appendFileSync(path.join(f.r.plan.artifact,'index.cjs'),'changed');
  await assert.rejects(Terms.main(['--plan',planFile,config,command,dashboard]),/Bytes/);
+});
+
+test('Hosting retries transient HTTP, timeout and transport with a three-attempt ceiling',async()=>{
+ const target=new URL('https://fullhouse-staging.web.app/terms/');
+ const expected=P.hash('correct'),ok=()=>new Response('correct',{headers:{'content-type':'text/html'}});
+ const timeout=()=>{throw Object.assign(Error('private detail'),{name:'TimeoutError'});};
+ const transport=()=>{throw new TypeError('private detail',{cause:{code:'ECONNRESET'}});};
+ for(const failure of [()=>new Response('',{status:503}),timeout,transport]){
+  let calls=0;
+  const report=await Terms.publicHTML(async(u,opts)=>{
+   assert.equal(opts.redirect,'manual');return ++calls<3?failure():ok();
+  },target,expected);
+  assert.equal(report.verified,true);
+  assert.equal(report.attempts,3);
+  assert.equal(report.failures.length,2);
+  assert(!JSON.stringify(report).includes('private detail'));
+ }
+ const exhausted=await Terms.publicHTML(async()=>new Response('',{status:429}),target,expected);
+ assert.deepEqual([exhausted.verified,exhausted.attempts,exhausted.reason,exhausted.httpStatus],[false,3,'http',429]);
+});
+
+test('Hosting stops immediately on redirects, permanent HTTP errors and hash mismatches',async()=>{
+ const target=new URL('https://fullhouse-staging.web.app/terms/');
+ for(const [response,reason] of [
+  [new Response('',{status:302,headers:{location:'https://example.test/private'}}),'redirect'],
+  [new Response('',{status:404}),'http'],
+  [new Response('wrong',{headers:{'content-type':'text/html'}}),'hash-mismatch']
+ ]){
+  let calls=0;
+  const report=await Terms.publicHTML(async()=>{calls++;return response;},target,P.hash('correct'));
+  assert.deepEqual([report.verified,report.reason,calls],[false,reason,1]);
+  assert(!JSON.stringify(report).includes('example.test'));
+ }
 });
