@@ -41,7 +41,7 @@ function context(planFile,configFile){
 function dashboard(r,v){
  const expected=r.plan.settings.legal.urls,hook=r.plan.functions.find(f=>f.name==='billingWebhookV1').endpoint;
  const events=['checkout.session.completed','invoice.paid','customer.subscription.updated','customer.subscription.deleted'];
- return v?.stripeAccountId===r.privateConfig.stripeAccountId&&v.mode==='test'&&v.termsURL===expected.terms&&
+ return v?.stripeAccountId===r.privateConfig.stripeAccountId&&v.mode==='test'&&v.websiteURL===r.plan.settings.returnOrigin+'/'&&v.termsURL===expected.terms&&
   v.privacyURL===expected.privacy&&v.webhookURL===hook&&v.webhookEnabled===true&&
   v.webhookApiVersion===r.plan.settings.apiVersion&&Array.isArray(v.webhookEvents)&&
   events.every(type=>v.webhookEvents.includes(type)||v.webhookEvents.includes('*'))&&v.checkoutPortalReviewComplete===true&&
@@ -145,7 +145,7 @@ async function execute(action,ctx,command,proof,{
  const {token}=operator(cliEnv,(args,o)=>execFileSync('gcloud',args,o)),ports=portsFor(token);
  try{
   const state=await Recovery.observe(ports.db,r,command,planHash,opts);
-  if(action==='--receipt'||state.receiptConfirmed)return state;
+  if(action==='--receipt'||state.receiptConfirmed)return {...state,verified:state.originalOperationRetired};
   if(action==='--inspect'){
    const preflight=await check(r,command,proof,getStripe());
    return {...state,preflight,verified:state.eligible&&preflight.verified};

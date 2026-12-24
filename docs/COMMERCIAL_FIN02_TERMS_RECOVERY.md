@@ -6,6 +6,12 @@ de la cuenta Stripe Sandbox. La herramienta separada trabaja sobre el plan
 corregido que ya está desplegado. Conserva también el plan previo a la corrección
 y todos los artefactos y consentimientos originales.
 
+El propietario confirmó estas URL en **Sandbox**. Website es
+`https://fullhouse-staging.web.app/`, Terms es
+`https://fullhouse-staging.web.app/terms/` y Privacy es
+`https://fullhouse-staging.web.app/privacy/`. Usar esa evidencia en la ficha
+privada. La activación comunicada de Stripe Live queda fuera de FIN-02.
+
 La recuperación exige un candidato sin sesión, `requestContract:
 endive-allowed-card-v1` y `reviewRequired:true`. Reutiliza la transacción
 de PR71 y el mismo formato de recibo que ya reconoce el backend. Lee bajo
@@ -24,13 +30,11 @@ de transacción y el ID retirado queda bloqueado por la release ya desplegada.
   originales del **plan Endive desplegado**, su configuración y artefactos.
   Ejecutar cierre y aperturas únicamente desde el checkout operativo del plan
   desplegado. Conservar ese checkout y sus dependencias.
-- Con la autorización del propietario, cerrar finanzas si siguen abiertas.
-  Conservar las admisiones y datos. Dejar terminar los procesos en vuelo. Si
-  Public details todavía falla, establecer en Stripe Dashboard **Sandbox** la
-  URL exacta de términos que figura en el plan. Esta modificación de Dashboard
-  requiere su propia autorización y queda fuera del ejecutor. Verificar en
-  la misma revisión el aviso de privacidad, Portal, configuración de tarjeta,
-  recibos y el endpoint de webhook con la versión y eventos aprobados.
+- Si finanzas sigue abierta, cerrarla bajo autorización específica y esperar a
+  que terminen los procesos en vuelo. Conservar admisiones y datos. Reutilizar
+  la evidencia de las tres URL que confirmó el propietario. En la misma ficha
+  registrar Portal, tarjeta y webhook Sandbox con su versión y eventos
+  aprobados. Si algo difiere, detener la secuencia antes del retiro.
 - En Workbench cotejar el **segundo** Request ID, fecha, cuenta, cliente,
   clave de idempotencia, modo Test y rechazo de la URL, sin reenviar el POST.
   Conservar la evidencia privada y calcular su SHA-256. El inventario directo
@@ -61,8 +65,9 @@ huellas de los seis HTML del manifiesto de Hosting **ya aprobado**, incluido el
 {
   "stripeAccountId": "<cuenta Sandbox del plan>",
   "mode": "test",
-  "termsURL": "<URL exacta de términos en Public details>",
-  "privacyURL": "<URL exacta de privacidad>",
+  "websiteURL": "https://fullhouse-staging.web.app/",
+  "termsURL": "https://fullhouse-staging.web.app/terms/",
+  "privacyURL": "https://fullhouse-staging.web.app/privacy/",
   "webhookURL": "<URL exacta de billingWebhookV1>",
   "webhookEnabled": true,
   "webhookApiVersion": "2026-11-18.endive",
@@ -94,6 +99,17 @@ TERMS_TOOL=scripts/fin02-terms-recovery.cjs
 # Rutas absolutas locales ya definidas por el operador:
 # FIN_DEPLOYED, FIN_CONFIG, FIN_COMMAND, FIN_DASHBOARD
 node "$TERMS_TOOL" --plan "$FIN_DEPLOYED" "$FIN_CONFIG" "$FIN_COMMAND" "$FIN_DASHBOARD"
+```
+
+El límite operativo es el primero entre `expiresAtMs` del plan y el **24 de
+diciembre de 2026 a las 16:24 de Ciudad de México**. Este chequeo local puede
+reutilizarse antes del retiro, de cada apertura y antes del nuevo Checkout.
+
+```bash
+fin02_window() {
+  node -e 'const p=JSON.parse(require("node:fs").readFileSync(process.argv[1])); const end=Math.min(p.expiresAtMs,Date.parse("2026-12-24T16:24:00-06:00")); const now=Date.now(); if(!Number.isSafeInteger(p.createdAtMs)||!Number.isSafeInteger(p.expiresAtMs)||now<p.createdAtMs||now>=end){console.error("FIN-02 fuera de ventana");process.exit(2)}' "$FIN_DEPLOYED"
+}
+fin02_window
 ```
 
 Aprobar el plan, la herramienta, el comando y la evidencia de Dashboard
@@ -128,7 +144,7 @@ de retiro. Las demás huellas y la sesión se reutilizan.
 ```bash
 node "$TERMS_TOOL" --plan "$FIN_DEPLOYED" "$FIN_CONFIG" "$FIN_COMMAND" "$FIN_DASHBOARD"
 export ALDANTE_APPROVED_FIN02_COMMAND='<commandHash definitivo autorizado para retiro>'
-ALDANTE_AUTHORIZE_FIN02_TERMS=fullhouse-staging:retire \
+fin02_window && ALDANTE_AUTHORIZE_FIN02_TERMS=fullhouse-staging:retire \
   node "$TERMS_TOOL" --retire "$FIN_DEPLOYED" "$FIN_CONFIG" "$FIN_COMMAND" "$FIN_DASHBOARD"
 unset ALDANTE_FIN02_CATALOG_CREDENTIAL
 ```
@@ -147,12 +163,58 @@ unset ALDANTE_APPROVED_FIN02_PLAN ALDANTE_APPROVED_FIN02_TOOL \
 ```
 
 Exigir `receiptConfirmed:true` y `originalOperationRetired:true`. Un recibo
-ausente deja la operación en revisión. Con la ventana todavía vigente,
-retomar gestión y luego Checkout con aprobaciones separadas desde el
-checkout del plan desplegado, siguiendo [los pasos de apertura y pago
-Sandbox](COMMERCIAL_FIN02_CHECKOUT_ENDIVE.md#secuencia-operativa-preparada-para-fin-02).
-Saltar toda preparación y despliegue de Functions de esa guía. Para el nuevo
-intento, conservar el perfil y la exportación anteriores, y usar la misma
-cuenta en otro perfil de prueba para evitar recuperar el ID retirado.
-Registrar el pago, factura, webhook y Premium en el servidor y comprobar que
-FIN-2 sigue en Gratis antes de ejecutar el cierre autorizado.
+ausente deja la operación en revisión.
+
+## Apertura, pago y cierre
+
+Volver al checkout operativo del plan desplegado. Reutilizar las rutas del
+mismo plan, configuración y selección. Mantener las huellas y comandos
+aprobados en variables privadas. Para cada apertura usar un comando con
+su ID administrativo, acción y `expectedStateHash` observado en el paso
+anterior. El helper usa el verificador del plan original.
+
+```bash
+fin02_controls() {
+  local action="$1"
+  shift
+  FULLHOUSE_AUTHORIZE_FINANCIAL="fullhouse-staging:$action" \
+  FULLHOUSE_APPROVED_FINANCIAL_PLAN="$ALDANTE_PLAN_DEPLOYED_OK" \
+    node scripts/financial-staging-ops.cjs "--$action" \
+    --saved-plan "$FIN_DEPLOYED" --config "$FIN_CONFIG" --selection "$FIN_SELECTION" "$@"
+}
+fin02_controls inspect-controls
+# Tras aprobación de gestión y su comando:
+fin02_window && FULLHOUSE_APPROVED_FINANCIAL_COMMAND="$FIN_MANAGE_OK" \
+  fin02_controls open-management --command "$FIN_MANAGE"
+# Tras confirmar gestión, obtener el estado nuevo para el comando de Checkout:
+fin02_controls inspect-controls
+# Tras aprobación independiente de Checkout y su comando:
+fin02_window && FULLHOUSE_APPROVED_FINANCIAL_COMMAND="$FIN_CHECKOUT_OK" \
+  fin02_controls open-checkout --command "$FIN_CHECKOUT"
+```
+
+`ALDANTE_PLAN_DEPLOYED_OK` es el hash completo del plan Endive desplegado.
+Si una acción falla o no confirma su estado, detenerse. Gestión también
+habilita webhooks y ambos accesos financieros. Cada apertura vuelve a exigir
+7/7 en ambas Functions.
+
+Tras confirmar la reapertura, volver a comprobar la ventana y autorizar un
+solo Checkout Sandbox. Conservar el perfil previo y la exportación. Usar otro
+perfil de ensayo con la misma cuenta para que el diario no recupere el ID
+retirado. Verificar tarjeta como método efectivo y 99 MXN mensuales, completar
+con tarjeta de prueba y seguir el mismo ID hasta la sesión completada, factura
+pagada y webhook. Confirmar Premium desde el servidor y FIN-2 en Gratis.
+Usar el Portal para probar cancelación de renovación y comprobar el período
+pagado. Si se pierde un acuse, conservar el ID y conciliar antes de decidir.
+
+Conciliar el estado del proveedor y cerrar finanzas con un comando nuevo y
+autorización propia. El cierre sigue disponible si vence la ventana.
+
+```bash
+fin02_controls inspect-controls
+FULLHOUSE_APPROVED_FINANCIAL_COMMAND="$FIN_CLOSE_OK" \
+  fin02_controls close --command "$FIN_CLOSE"
+```
+
+Confirmar cuatro banderas y los dos accesos cerrados. No trasladar estas
+aprobaciones ni credenciales a Live.

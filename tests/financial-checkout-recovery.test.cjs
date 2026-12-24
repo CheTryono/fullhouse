@@ -141,7 +141,7 @@ test('administrative action requires both plans and independently approved comma
 const Terms=require('../scripts/fin02-terms-recovery.cjs');
 function dashboardFor(r){
  return {stripeAccountId:r.privateConfig.stripeAccountId,mode:'test',
-  termsURL:r.plan.settings.legal.urls.terms,privacyURL:r.plan.settings.legal.urls.privacy,
+  websiteURL:r.plan.settings.returnOrigin+'/',termsURL:r.plan.settings.legal.urls.terms,privacyURL:r.plan.settings.legal.urls.privacy,
   webhookURL:r.plan.functions.find(f=>f.name==='billingWebhookV1').endpoint,webhookEnabled:true,
   webhookApiVersion:r.plan.settings.apiVersion,webhookEvents:['*'],checkoutPortalReviewComplete:true,
   hostingSHA256:Object.fromEntries(['index','terms','privacy','subscriptions','refunds','support'].map(k=>[k,P.hash('synthetic')]))};
@@ -162,6 +162,7 @@ test('FIN-02 Terms preflight reports all blockers and inventories every resource
  const ports={api,adapter:{verifyConfiguration:async kind=>assert.equal(kind,'portal')},
   fetcher:async(url,options)=>{assert.equal(options.method,'GET');return new Response('synthetic',{headers:{'content-type':'text/html'}});}};
  assert.equal((await Terms.preflight(r,command,proof,ports)).verified,true);
+ assert.equal(Terms.dashboard(r,{...proof,websiteURL:'https://example.test/'}),false);
  assert.deepEqual(calls.sort(),['charges','checkout','intents','invoices','subscriptions']);
  api.invoices.list=async()=>({has_more:false,data:[{}]});api.charges.list=async()=>({has_more:true,data:[]});
  const report=await Terms.preflight(r,command,{...proof,termsURL:null},ports);
@@ -196,6 +197,10 @@ test('Terms retirement rechecks Stripe before an atomic write and a lost ack is 
  assert.equal(inspections,4);
  assert.equal(inventory,2);
  assert.equal(f.docs.get(f.account+'/checkoutRecoveries/'+f.command.operationId).checkout.reviewRequired,true);
+ f.docs.get(f.account).checkout=f.docs.get(f.account+'/checkoutRecoveries/'+f.command.operationId).checkout;
+ const inconsistent=await Terms.execute('--retire',ctx,f.command,proof,{...opts('retire'),getStripe:()=>assert.fail('Stripe key requested')});
+ assert.equal(inconsistent.receiptConfirmed,true);
+ assert.equal(inconsistent.verified,false);
 });
 
 test('independent offline plan binds saved bytes without regenerating them or requiring its Git commit',async t=>{
