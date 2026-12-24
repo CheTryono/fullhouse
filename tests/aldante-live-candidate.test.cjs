@@ -8,7 +8,7 @@ const {stripeBinding,verifyWebhook}=require('../commercial/live/stripe.cjs');
 const {createService}=require('../commercial/live/service.cjs');
 const {approvalBytes}=require('../commercial/live/approval.cjs');
 const {closed,handlers}=require('../commercial/live/runtime.cjs');
-const {dispatch,recordDelivery,holdRenewal}=require('../commercial/live/worker.cjs');
+const {dispatch,recordDelivery,holdRenewal,runDue}=require('../commercial/live/worker.cjs');
 
 function database(){
  let rows=new Map(),tail=Promise.resolve();
@@ -112,7 +112,16 @@ test('mail acceptance is distinct from authenticated delivery and absent evidenc
   mail:{send:async()=>({status:'accepted',id:'mail_fixture'})}});
  assert.equal((await s.store.get('notices',row.id)).state,'provider-accepted');
  await assert.rejects(recordDelivery({store:s.store,noticeId:row.id,attempt:1,verify:async()=>null,clock:()=>now}));
- const input={store:s.store,provider:s.provider,clock:()=>now+86400000,binding:s.binding,customerId:s.customerId,renewalAt,cutoff:now+86400000};
+ const cutoff=now+86400000;
+ const {publicKey,privateKey}=generateKeyPairSync('ed25519');
+ const authority={trustedKey:publicKey.export({type:'spki',format:'pem'}),identityHash:hash('identity'),releaseHash:hash('release')};
+ const approval={id:'103456789abcdef0103456789abcdef0',action:'stop-renewal',identityHash:authority.identityHash,
+  releaseHash:authority.releaseHash,stateHash:hash(JSON.stringify([2,'provider-accepted',false])),
+  commandHash:hash(JSON.stringify([row.id,s.binding,s.customerId,renewalAt,cutoff])),issuedAt:cutoff-100,expiresAt:cutoff+1000};
+ approval.signature=sign(null,approvalBytes(approval),privateKey).toString('base64');
+ const input={store:s.store,operator:s.provider,clock:()=>cutoff,binding:s.binding,customerId:s.customerId,renewalAt,cutoff,approval,authority};
+ await assert.rejects(holdRenewal({...input,operator:{}}),/authority/);
+ await assert.rejects(holdRenewal({...input,approval:{...approval,signature:'invalid'}}),/authenticated/);
  assert.equal((await holdRenewal(input)).invoiceRaceUnverified,true);
  assert.equal((await holdRenewal(input)).state,'subscription-stop-observed');
 });
@@ -182,4 +191,120 @@ test('Live Stripe adapter uses Endive and scoped idempotency, rejects Sandbox an
  assert.deepEqual(payload.allowed_payment_method_types,['card']);
  assert.equal(Object.hasOwn(payload,'payment_method_types'),false);
  assert.equal(createStripe({...params,role:'reconcile'}).checkout,undefined);
+});
+
+test('lost Checkout stays fenced until exact canonical evidence and cannot be retired twice',async()=>{
+ const s=await scenario();
+ s.lose();
+ await assert.rejects(s.service.command('A',s.checkout),/Lost response/);
+ await assert.rejects(s.service.command('A',{...s.checkout,id:'77890000-1111-2222-3333-444444444444'}),/Another operation/);
+ s.provider.checkoutEvidence=async(customer,binding,key)=>{
+  assert.equal(customer,s.customerId);
+  assert.equal(binding,s.binding);
+  assert.equal(key,hash(JSON.stringify([binding,s.checkout.id])));
+  return {status:'expired-unpaid',id:'cs_fixture'};
+ };
+ await assert.rejects(s.service.recoverCheckout('B',s.checkout.id));
+ const results=await Promise.all([s.service.recoverCheckout('A',s.checkout.id),s.service.recoverCheckout('A',s.checkout.id)]);
+ assert.deepEqual(results,[{status:'expired-unpaid',id:'cs_fixture'},{status:'expired-unpaid',id:'cs_fixture'}]);
+ assert.deepEqual(await s.service.command('A',s.checkout),{status:'expired-unpaid',id:'cs_fixture'});
+ assert.equal(s.sessions(),1);
+});
+
+test('ambiguous canonical observations preserve only verified unexpired access until a definitive outcome',async()=>{
+ const s=await scenario();
+ await s.service.command('A',s.checkout);
+ s.provider.snapshot=async()=>({state:'paid',subscriptionId:'sub_fixture',paidUntilMs:renewalAt,renews:true});
+ assert.equal((await s.service.membership('A',true)).plan,'premium');
+ s.provider.snapshot=async()=>({state:'dispute-review',subscriptionId:'sub_fixture',paidUntilMs:0,accessCapMs:renewalAt-86400000});
+ const reviewing=await s.service.membership('A',true);
+ assert.equal(reviewing.plan,'premium');
+ assert.equal(reviewing.payment.paidUntilMs,renewalAt-86400000);
+ s.provider.snapshot=async()=>({state:'refunded',subscriptionId:'sub_fixture',paidUntilMs:0});
+ assert.equal((await s.service.membership('A',true)).plan,'free');
+ s.provider.snapshot=async()=>({state:'attention',subscriptionId:'sub_fixture',paidUntilMs:0});
+ assert.equal((await s.service.membership('A',true)).plan,'free');
+ assert.equal((await s.service.membership('B')).plan,'free');
+});
+
+test('authentic delivery before the send response is retained and conflicting callbacks require review',async()=>{
+ const s=await scenario();
+ const row=await s.service.notice('A',renewalAt);
+ const delivery={providerId:'message-fixture',status:'delivered',deliveredAt:now};
+ const receive=(evidence)=>recordDelivery({store:s.store,verify:async()=>evidence,clock:()=>now});
+ const sent=await dispatch({store:s.store,noticeId:row.id,clock:()=>now,recipient:'a@example.test',render:()=>({}),
+  mail:{send:async()=>{
+   assert.equal((await receive(delivery)).state,'awaiting-send-receipt');
+   return {status:'accepted',id:delivery.providerId};
+  }}});
+ assert.equal(sent.state,'delivered');
+ assert.equal((await receive(delivery)).revision,sent.revision);
+ await receive({providerId:delivery.providerId,status:'bounced'});
+ assert.equal((await s.store.get('notices',row.id)).deliveryReview,true);
+});
+
+test('scheduler claims once across concurrent ticks and an uncertain worker result stays claimed',async()=>{
+ const store=database();
+ store.dueJobs=async()=>[{id:'job'}];
+ await store.transaction(tx=>tx.put('jobs','job',{state:'queued',dueAt:now}));
+ let attempts=0;
+ const worker={store,clock:()=>now,execute:async()=>{attempts++;throw Error('Uncertain effect.');}};
+ const results=await Promise.allSettled([runDue(worker),runDue(worker)]);
+ assert.equal(results.filter(value=>value.status==='rejected').length,1);
+ await runDue(worker);
+ assert.equal(attempts,1);
+ assert.equal((await store.get('jobs','job')).state,'claimed');
+});
+
+test('event with no direct Customer uses canonical resolver and rejects a contradictory owner',async()=>{
+ const s=await scenario();
+ await s.service.command('A',s.checkout);
+ s.provider.eventCustomer=async()=>s.customerId;
+ const event={id:'evt_refundfixture',type:'refund.updated',livemode:true,data:{object:{id:'re_fixture',livemode:true}}};
+ await s.service.event(event,Buffer.from(JSON.stringify(event)));
+ const altered={...event,data:{object:{...event.data.object,customer:'cus_foreign'}}};
+ await assert.rejects(s.service.event(altered,Buffer.from(JSON.stringify(altered))),/customer differs/);
+});
+
+test('settlement is disabled without policy and signed scope then fenced against concurrent execution',async()=>{
+ const s=await scenario();
+ await s.service.command('A',s.checkout);
+ const input={id:'103456789abcdef0103456789abcdef0',action:'refund',target:'in_fixture',amount:9900,policyHash:hash('policy')};
+ const {publicKey,privateKey}=generateKeyPairSync('ed25519');
+ const identityHash=hash('identity'),releaseHash=hash('release');
+ let calls=0;
+ const operator={refund:async()=>{calls++;return {refundId:'re_fixture',status:'succeeded'};}};
+ const options={identityHash,releaseHash,trustedKey:publicKey.export({type:'spki',format:'pem'}),operator};
+ await assert.rejects(s.service.settlement('A',input,null,options),/disabled/);
+ await s.store.transaction(tx=>tx.put('control','active',{settlementEnabled:true,settlementPolicyHash:input.policyHash}));
+ const key=hash(JSON.stringify(['settlement-v1',s.binding,input.id]));
+ const approval={id:'209456789abcdef0103456789abcdef0',action:'refund',identityHash,releaseHash,
+  stateHash:hash(JSON.stringify([0,s.customerId,input.policyHash])),commandHash:hash(JSON.stringify([key,'refund',input.target,9900])),
+  issuedAt:now-100,expiresAt:now+1000};
+ approval.signature=sign(null,approvalBytes(approval),privateKey).toString('base64');
+ await assert.rejects(s.service.settlement('A',{...input,amount:1},approval,options),/scope/);
+ const results=await Promise.allSettled([s.service.settlement('A',input,approval,options),s.service.settlement('A',input,approval,options)]);
+ assert.equal(results.filter(result=>result.status==='fulfilled').length,1);
+ assert.equal(calls,1);
+});
+
+test('renewal-only credential cannot operate on a changed period or execute refunds',async()=>{
+ const {createStripe}=require('../commercial/live/stripe.cjs');
+ let writes=0;
+ class SDK {
+  accounts={retrieve:async()=>({id:config.accountId})};
+  customers={retrieve:async()=>({id:'cus_fixture',livemode:true,metadata:{aldante_binding:'bound'}})};
+  subscriptions={
+   list:async()=>({has_more:false,data:[{id:'sub_fixture',customer:'cus_fixture',status:'active',livemode:true,
+    metadata:{aldante_binding:'bound'},items:{has_more:false,data:[{price:{id:'price_fixture',livemode:true},quantity:1,current_period_end:renewalAt/1000}]}}]}),
+   update:async()=>{writes++;}
+  };
+ }
+ const operator=createStripe({config:{...config,priceId:'price_fixture'},secretKey:'rk_live_fixture',role:'renewal-operator',Stripe:SDK});
+ assert.equal(operator.checkout,undefined);
+ assert.equal(operator.refund,undefined);
+ await assert.rejects(operator.stopRenewal('cus_fixture','bound','stable',renewalAt-1000),/period changed/);
+ assert.equal(writes,0);
+ await assert.rejects(operator.stopRenewal('cus_fixture','bound','stable',renewalAt),/unverified/);
+ assert.equal(writes,1);
 });

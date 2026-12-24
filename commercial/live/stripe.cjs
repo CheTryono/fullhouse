@@ -32,7 +32,7 @@ function verifyWebhook(raw,header,secret,now){
  return event;
 }
 function createStripe({config,secretKey,role,Stripe=require('stripe')}){
- if(!['user','reconcile'].includes(role)||!/^rk_live_[A-Za-z0-9]+$/.test(secretKey||''))throw Error('Restricted Live key required.');
+ if(!['user','reconcile','renewal-operator','settlement-operator'].includes(role)||!/^rk_live_[A-Za-z0-9]+$/.test(secretKey||''))throw Error('Restricted Live key required.');
  const api=new Stripe(secretKey,{apiVersion:API,maxNetworkRetries:0,timeout:15000});
  async function account(){
   const value=await api.accounts.retrieve();
@@ -82,7 +82,7 @@ function createStripe({config,secretKey,role,Stripe=require('stripe')}){
   if(!sub)return {state:'free',paidUntilMs:0,renews:false};
   const periodEnd=sub.items.data[0].current_period_end*1000;
   const end=Math.min(periodEnd,sub.cancel_at==null?periodEnd:sub.cancel_at*1000);
-  const base={paidUntilMs:0,renews:sub.cancel_at==null&&!sub.cancel_at_period_end,subscriptionId:sub.id};
+  const base={paidUntilMs:0,accessCapMs:end,renews:sub.cancel_at==null&&!sub.cancel_at_period_end,subscriptionId:sub.id};
   if(sub.status!=='active'||end<=now)return {...base,state:'attention'};
   const invoice=live(sub.latest_invoice);
   const line=invoice.lines?.data?.[0];
@@ -105,7 +105,14 @@ function createStripe({config,secretKey,role,Stripe=require('stripe')}){
      charge.amount!==9900||charge.status!=='succeeded'||charge.paid!==true||
      charge.payment_method_details?.type!=='card'||!Number.isSafeInteger(charge.amount_refunded)||
      charge.amount_refunded<0||charge.amount_refunded>9900)return {...base,state:'attention'};
-  if(charge.disputed!==false)return {...base,state:'disputed'};
+  if(charge.disputed!==false){
+   const result=await api.disputes.list({charge:charge.id,limit:20});
+   if(result.has_more!==false||!Array.isArray(result.data)||result.data.length!==1)return {...base,state:'dispute-review'};
+   const dispute=live(result.data[0]);
+   if(dispute.charge!==charge.id||dispute.payment_intent!==intent.id)return {...base,state:'dispute-review'};
+   if(dispute.status==='lost')return {...base,state:'disputed'};
+   if(!['won','warning_closed'].includes(dispute.status))return {...base,state:'dispute-review'};
+  }
   const refunds=await api.refunds.list({charge:charge.id,limit:20});
   if(refunds.has_more!==false||!Array.isArray(refunds.data))return {...base,state:'attention'};
   const seen=new Set();
@@ -121,10 +128,95 @@ function createStripe({config,secretKey,role,Stripe=require('stripe')}){
   if(refunded!==charge.amount_refunded||charge.refunded!==(refunded===9900))return {...base,state:'attention'};
   if(refunded===9900)return {...base,state:'refunded',invoiceId:invoice.id};
   return {...base,state:refunded>0?'partially-refunded':'paid',invoiceId:invoice.id,
-   paidUntilMs:Math.min(end,line.period.end*1000),periodEndMs:periodEnd};
+   paidUntilMs:Math.min(end,line.period.end*1000),periodEndMs:periodEnd,chargeId:charge.id,refundedAmount:refunded};
  }
- const read={subscription,snapshot,customer:owned};
+ async function eventCustomer(event){
+  const object=event.data?.object;
+  const type=event.type;
+  if(typeof type!=='string'||!object)throw Error('Unknown event family.');
+  if(type.startsWith('charge.dispute.')||type.startsWith('refund.')||type.startsWith('charge.refund.')){
+   await account();
+   const dispute=type.startsWith('charge.dispute.');
+   const objectId=requireId(object.id,dispute?'dp':'re');
+   const related=live(await (dispute?api.disputes:api.refunds).retrieve(objectId));
+   if(related.id!==objectId||object.charge!=null&&object.charge!==related.charge)throw Error('Event charge differs.');
+   const chargeId=requireId(related.charge,'ch');
+   const charge=live(await api.charges.retrieve(chargeId));
+   if(charge.id!==chargeId||related.payment_intent!=null&&related.payment_intent!==charge.payment_intent)throw Error('Charge relation differs.');
+   return requireId(charge.customer,'cus');
+  }
+  if(type==='charge.refunded'){
+   await account();
+   const chargeId=requireId(object.id,'ch');
+   const charge=live(await api.charges.retrieve(chargeId));
+   if(charge.id!==chargeId||object.customer!=null&&object.customer!==charge.customer)throw Error('Event customer differs.');
+   return requireId(charge.customer,'cus');
+  }
+  if(/^(checkout\.session\.|customer\.subscription\.|invoice\.)/.test(type))return requireId(object.customer,'cus');
+  throw Error('Unsupported Stripe event.');
+ }
+ async function checkoutEvidence(customerId,binding,key,createdAt){
+  await owned(customerId,binding);
+  const listed=await api.checkout.sessions.list({customer:customerId,limit:20});
+  if(listed.has_more!==false||!Array.isArray(listed.data)||listed.data.length>20)throw Error('Incomplete Checkout inventory.');
+  const sessions=listed.data.map(live);
+  if(sessions.some(value=>value.customer!==customerId))throw Error('Unexpected session owner.');
+  const matches=sessions.filter(value=>value.client_reference_id===key);
+  if(matches.length!==1)throw Error('Checkout effect remains uncertain.');
+  const sessionId=requireId(matches[0].id,'cs');
+  const session=live(await api.checkout.sessions.retrieve(sessionId));
+  if(session.id!==sessionId||session.customer!==customerId||session.client_reference_id!==key||
+     session.mode!=='subscription'||session.payment_method_types?.join(',')!=='card')throw Error('Checkout evidence differs.');
+  if(session.status==='open'&&session.payment_status==='unpaid'&&!session.subscription&&!session.payment_intent&&!session.invoice)
+   return {status:'open',id:sessionId,url:redirect(session.url,'checkout.stripe.com')};
+  if(session.status==='expired'&&session.payment_status==='unpaid'&&!session.subscription&&!session.payment_intent&&!session.invoice){
+   if(!Number.isSafeInteger(createdAt)||createdAt<=0)throw Error('Checkout attempt time missing.');
+   const query={customer:customerId,created:{gte:Math.floor(createdAt/1000)},limit:20};
+   const inventories=await Promise.all([api.invoices.list(query),api.paymentIntents.list(query),api.subscriptions.list({...query,status:'all'})]);
+   if(inventories.some(inventory=>inventory.has_more!==false||!Array.isArray(inventory.data)||inventory.data.length!==0))throw Error('Unresolved Checkout payment inventory.');
+   return {status:'expired-unpaid',id:sessionId};
+  }
+  if(session.status==='complete'&&session.payment_status==='paid'&&valid(session.subscription,'sub')){
+   const payment=await snapshot(customerId,binding,Date.now());
+   if(payment.subscriptionId!==session.subscription||!payment.invoiceId||
+      !['paid','partially-refunded','refunded'].includes(payment.state))throw Error('Checkout payment remains uncertain.');
+   return {status:'completed-paid',id:sessionId,subscriptionId:session.subscription,invoiceId:payment.invoiceId};
+  }
+  throw Error('Checkout payment remains uncertain.');
+ }
+ async function stopRenewal(customerId,binding,key,renewalAt){
+  const sub=await subscription(customerId,binding);
+  if(!sub)throw Error('No current subscription.');
+  if(role==='renewal-operator'&&(!Number.isSafeInteger(renewalAt)||sub.items.data[0].current_period_end*1000!==renewalAt||
+     sub.cancel_at!=null&&sub.cancel_at*1000>renewalAt))throw Error('Renewal period changed.');
+  if(sub.cancel_at==null&&!sub.cancel_at_period_end)await api.subscriptions.update(requireId(sub.id,'sub'),{cancel_at_period_end:true},{idempotencyKey:key});
+  const next=await subscription(customerId,binding);
+  if(next?.id!==sub.id||(next.cancel_at==null&&!next.cancel_at_period_end)||
+     role==='renewal-operator'&&(next.items.data[0].current_period_end*1000!==renewalAt||
+      next.cancel_at!=null&&next.cancel_at*1000>renewalAt))throw Error('Renewal stop unverified.');
+  return next;
+ }
+ const read={subscription,snapshot,customer:owned,eventCustomer,checkoutEvidence};
  if(role==='reconcile')return read;
+ if(role==='renewal-operator')return {stopRenewal};
+ if(role==='settlement-operator')return {
+  async terminate({customerId,binding,subscriptionId,key}){
+   const sub=await subscription(customerId,binding);
+   if(sub?.id!==subscriptionId)throw Error('Termination scope differs.');
+   await api.subscriptions.cancel(requireId(subscriptionId,'sub'),{invoice_now:false,prorate:false},{idempotencyKey:key});
+   const observed=live(await api.subscriptions.retrieve(subscriptionId));
+   if(observed.customer!==customerId||observed.id!==subscriptionId||observed.status!=='canceled')throw Error('Termination unverified.');
+   return {subscriptionId,status:'canceled'};
+  },
+  async refund({customerId,binding,invoiceId,amount,key}){
+   const state=await snapshot(customerId,binding,Date.now());
+   if(state.invoiceId!==invoiceId||!state.chargeId||!['paid','partially-refunded'].includes(state.state)||
+      !Number.isSafeInteger(amount)||amount<=0||amount>9900-state.refundedAmount)throw Error('Refund scope differs.');
+   const result=live(await api.refunds.create({charge:state.chargeId,amount},{idempotencyKey:key}));
+   if(result.charge!==state.chargeId||result.amount!==amount)throw Error('Refund unverified.');
+   return {refundId:requireId(result.id,'re'),status:result.status,amount};
+  }
+ };
  return {...read,
   async createCustomer(binding,key){
    await account();
@@ -135,7 +227,7 @@ function createStripe({config,secretKey,role,Stripe=require('stripe')}){
    await catalog();
    if(await subscription(customerId,binding))throw Error('Existing subscription.');
    const session=live(await api.checkout.sessions.create({
-    mode:'subscription',customer:customerId,line_items:[{price:config.priceId,quantity:1}],
+    mode:'subscription',customer:customerId,client_reference_id:key,line_items:[{price:config.priceId,quantity:1}],
     allowed_payment_method_types:['card'],allow_promotion_codes:false,consent_collection:{terms_of_service:'required'},
     expires_at:expiresAt,success_url:config.origin+'/?billing=return',cancel_url:config.origin+'/?billing=cancel',
     subscription_data:{metadata:{aldante_binding:binding,aldante_legal:legalHash},billing_mode:{type:'flexible'}}
@@ -150,14 +242,7 @@ function createStripe({config,secretKey,role,Stripe=require('stripe')}){
    if(session.customer!==customerId)throw Error('Unexpected Portal session.');
    return {url:redirect(session.url,'billing.stripe.com')};
   },
-  async stopRenewal(customerId,binding,key){
-   const sub=await subscription(customerId,binding);
-   if(!sub)throw Error('No current subscription.');
-   if(sub.cancel_at==null&&!sub.cancel_at_period_end)await api.subscriptions.update(requireId(sub.id,'sub'),{cancel_at_period_end:true},{idempotencyKey:key});
-   const next=await subscription(customerId,binding);
-   if(next?.id!==sub.id||(next.cancel_at==null&&!next.cancel_at_period_end))throw Error('Renewal stop unverified.');
-   return next;
-  }
+  stopRenewal
  };
 }
 const stripeBinding=(config,uid)=>hash(JSON.stringify(['aldante-live',config.projectId,config.accountId,uid]));

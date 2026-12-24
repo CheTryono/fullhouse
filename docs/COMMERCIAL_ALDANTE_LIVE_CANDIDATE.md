@@ -20,7 +20,9 @@ Es también el artefacto seco de reversión. El módulo `candidate.cjs` contiene
 conexión de servicios, separada del entrypoint cerrado. Ninguna variable
 de entorno convierte el artefacto en una release abierta.
 
-## Cobertura y límites
+## Cobertura del primer candidato
+
+La [revisión funcional](#revisión-funcional-de-pr77) actualiza los pendientes iniciales.
 
 - Las fábricas Live validan proyecto, aplicación, identidad y catálogo. La
   ruta de usuario exige Auth revocación incluida, App Check, origen exacto,
@@ -98,3 +100,45 @@ la prueba con emulador de persistencia real, la recuperación administrativa,
 los recibos de salida y el ensayo del mecanismo de protección contra
 renovaciones. No reabrir FIN-02. La fecha de lanzamiento depende de esta
 aceptación y de las decisiones jurídicas y fiscales.
+
+## Revisión funcional de PR77
+
+- La ejecución de bloqueo de renovación usa una identidad distinta
+  (`aldante-billing-renewal` en el proyecto Live) y una aprobación Ed25519
+  de uso único vinculada al aviso, Customer, plazo y estado. La aprobación también fija el período que debe coincidir con la lectura canónica antes y después de la escritura. La clave
+  restringida de conciliación sigue siendo de lectura. El operador de
+  renovación necesita lectura de cuenta, Customer y suscripción, y escritura
+  de suscripción. No recibe capacidad de crear Checkout ni reembolsos.
+  El operador de liquidación tiene una identidad diferente para terminación y
+  devolución bajo política aprobada y firma específica.
+- `subscription-stop-observed` acredita solo la lectura posterior de la
+  cancelación. Conserva `invoiceRaceUnverified:true`. Antes de abrir, probar
+  el bloqueo preventivo ante factura en borrador o finalizada, PaymentIntent ya
+  iniciado, tarea no ejecutada y recuperación del operador. Una tarea vencida
+  o un resultado incierto no habilitan cobros ni reactivan nada.
+- La recuperación administrativa busca el identificador de la operación
+  original en Checkout. Solo libera una reserva por sesión expirada sin pago
+  tras inventarios completos y vacíos de facturas, suscripciones e intents
+  desde el intento. Una sesión abierta recupera su recibo y conserva su
+  identidad. Un resultado ausente o contradictorio mantiene la reserva. Las
+  devoluciones y disputas pueden resolver Customer a través de su cargo
+  canónico, con revisión de coherencia. Una observación ambigua no extiende la
+  vigencia de derechos ni revoca el período ya acreditado por sí sola.
+- Los eventos de correo autenticados pueden permanecer en la bandeja de
+  entrada hasta que se confirme su Message ID. Los duplicados son inocuos.
+  Evidencia contradictoria requiere revisión. El scheduler local persiste
+  cola y reclamo, y deja en revisión cualquier efecto incierto. Quedan por
+  aprobar y configurar el disparador, monitorización de vencidas y el
+  mecanismo anterior a facturación.
+- El panel aislado se genera con
+  `node scripts/build-aldante-live-account.cjs --out CARPETA_NUEVA`. La
+  compilación cerrada no toma credenciales ni contiene URL financiera.
+  La conexión del panel a una sesión real del Planner queda pendiente de la
+  configuración Live aprobada. El cliente histórico conserva su ruta.
+- El test del emulador está en
+  `tests/emulator/aldante-live-firestore.test.cjs`. Arrancar exclusivamente
+  un Firestore Emulator local para el proyecto `demo-aldante-live` y ejecutar
+  `FIRESTORE_EMULATOR_HOST=127.0.0.1:8080 node --test tests/emulator/aldante-live-firestore.test.cjs`.
+  Usa una guarda de loopback y un proyecto ficticio fijado. En este entorno
+  la CLI no pudo descargar el JAR 1.22.0. La prueba queda pendiente, separada
+  de la simulación transaccional en memoria.

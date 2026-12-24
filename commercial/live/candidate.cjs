@@ -21,4 +21,13 @@ function makeWebhook({config,project,db,secretKey,webhookSecret}){
  const service=createService({config,provider,store:firestoreStore(db)});
  return handlers({config,project,service,webhookSecret}).webhook;
 }
-module.exports={makeUser,makeWebhook,...require('./worker.cjs'),...require('./mail.cjs')};
+function makeOperator({config,project,db,reconcileKey,operatorKey,serviceAccount,kind}){
+ validateIdentity(config,project);
+ if(!['renewal','settlement'].includes(kind)||operatorKey===reconcileKey||
+    serviceAccount!=='aldante-billing-'+kind+'@'+project+'.iam.gserviceaccount.com')throw Error('Operator identity differs.');
+ const store=firestoreStore(db);
+ const provider=createStripe({config,secretKey:reconcileKey,role:'reconcile'});
+ const operator=createStripe({config,secretKey:operatorKey,role:kind+'-operator'});
+ return {store,operator,service:createService({config,store,provider})};
+}
+module.exports={makeUser,makeWebhook,makeOperator,...require('./worker.cjs'),...require('./mail.cjs')};
