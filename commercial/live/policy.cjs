@@ -41,6 +41,8 @@ function validateCatalog(config,{account,product,price,portal}){
  assert(portal?.id===config.portalId&&portal.livemode===true&&portal.active===true&&portal.default_return_url===config.origin+'/','Live portal not verified.');
 }
 
+// Called after signature, Stripe origin and Customer/UID verification. Scope
+// validation never replaces canonical reconciliation before an effect.
 function requireEventScope(event,config,customerId){
  assert(event?.livemode===true&&(!Object.hasOwn(event,'account')||event.account===config.accountId)&&ID(event.id,'evt')&&ID(customerId,'cus'),'Live event scope not verified.');
  const object=event.data?.object;
@@ -48,6 +50,8 @@ function requireEventScope(event,config,customerId){
  return digest([config.projectId,config.accountId,customerId,event.id]);
 }
 
+// Integrity only. Verify approval authority, authenticity and replay protection
+// independently before the executor relies on this check.
 function operationAllowed({action,flags=DEFAULTS,identityHash,releaseHash,evidence,approvals,stateHash}){
  assert(ACTIONS.includes(action)&&keys(flags,Object.keys(DEFAULTS))&&flags.mode==='live'&&ACTIONS.every(key=>typeof flags[key]==='boolean'),'Invalid Live controls.');
  if(!flags[action])return false;

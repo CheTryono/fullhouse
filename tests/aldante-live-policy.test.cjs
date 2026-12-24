@@ -63,7 +63,7 @@ test('default is closed and exact, independent approvals bind all prerequisites'
 
 const stamp=value=>Date.parse(value+'T07:00:00Z');
 const due=stamp('2027-01-08');
-const add=(row,type,at,attempt=row.attempt)=>transition(row,{type,at,attempt,expectedRevision:row.revision});
+const add=(row,type,at,attempt=row.attempt)=>transition(row,{type,at,attempt,expectedRevision:row.revision,...(type==='delivered'?{deliveredAt:at}:{})});
 
 test('renewal notices use Mexico City calendar days and delivery is independent of acceptance',()=>{
  let row=schedule(hash('subscription scope'),due,stamp('2026-12-30'));
@@ -103,4 +103,46 @@ test('canonical cancellation can withdraw an unsent notice without losing its re
  assert.throws(()=>add(withdrawn,'begin',stamp('2027-01-01')));
  const sending=add(row,'begin',stamp('2027-01-01'));
  assert.throws(()=>add(sending,'withdraw',stamp('2027-01-01')));
+});
+
+test('invalid instants, numeric counters and inconsistent persisted histories fail closed',()=>{
+ const scope=hash('scope'), now=stamp('2027-01-01');
+ const scheduled=schedule(scope,due,now);
+ const sending=add(scheduled,'begin',now);
+ const cmd={type:'delivered',at:now,deliveredAt:now,attempt:1,expectedRevision:1};
+ for(const invalid of [undefined,null,NaN,Infinity,-Infinity,'1',{},0,-1,0.5,8640000000000001]){
+  assert.throws(()=>schedule(scope,due,invalid));
+  assert.throws(()=>schedule(scope,invalid,now));
+  for(const key of ['at','deliveredAt','attempt','expectedRevision']){
+   assert.throws(()=>transition(sending,{...cmd,[key]:invalid}));
+  }
+  for(const key of ['createdAt','lastAt','renewalAt','attemptStartedAt']){
+   assert.throws(()=>transition({...sending,[key]:invalid},cmd));
+  }
+ }
+ assert.throws(()=>schedule(scope,due,due));
+ assert.throws(()=>transition(sending,{...cmd,at:now-1}));
+ assert.throws(()=>transition(sending,{...cmd,deliveredAt:now-1}));
+ assert.throws(()=>transition(sending,{...cmd,deliveredAt:now+1}));
+ assert.throws(()=>transition(sending,{...cmd,type:'accepted'}));
+ for(const patch of [{state:'unknown'},{revision:10},{attempt:0},{lastAt:now-1},
+  {createdAt:due},{scheduledDay:NaN},{attemptStartedAt:now+1},{deliveredAt:now}]){
+  assert.throws(()=>transition({...sending,...patch},cmd));
+ }
+ assert.equal(schedule(scope,8640000000000000,now).state,'scheduled');
+});
+
+test('delivery uses its accredited time across midnight and can arrive before acceptance',()=>{
+ const now=stamp('2027-01-01'), cutoff=Date.parse('2027-01-04T06:00:00Z');
+ let row=add(schedule(hash('scope'),due,now),'begin',now);
+ const observed=due+86400000;
+ const command={type:'delivered',at:observed,attempt:1,expectedRevision:row.revision};
+ const delivered=transition(row,{...command,deliveredAt:cutoff-1});
+ assert.equal(delivered.delivery,'before-review-threshold');
+ assert.equal(delivered.lastAt,observed);
+ assert.equal(delivered.deliveredAt,cutoff-1);
+ assert.throws(()=>add(delivered,'accepted',observed));
+ row=add(row,'accepted',observed);
+ assert.equal(transition(row,{...command,expectedRevision:row.revision,deliveredAt:cutoff}).delivery,'late');
+ assert.equal(transition(row,{...command,expectedRevision:row.revision,deliveredAt:cutoff-1}).delivery,'before-review-threshold');
 });

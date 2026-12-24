@@ -93,3 +93,100 @@ y decisiones, sin nombres legales privados, credenciales ni datos de clientes.
 Tras aprobarlas, preparar el candidato de producción con datos privados fuera
 de Git. Autorizar separadamente publicación legal, montaje de secretos,
 despliegue, gestión/webhooks, Checkout y admisiones. No reabrir FIN-02.
+
+## Decisiones operativas del propietario para Live
+
+El propietario aprobó implementar estas políticas. Sigue pendiente su revisión
+jurídica y fiscal definitiva. La aprobación de implementación deja cerradas
+la publicación legal, la activación, las admisiones y los cobros.
+
+- Precio objetivo de $99 MXN mensuales, impuestos incluidos, sujeto a validación fiscal.
+- Avisar con siete días naturales de anticipación. Validar jurídicamente el
+  umbral de cinco días naturales. Ante prueba insuficiente o entrega tardía,
+  impedir la renovación automática hasta que exista una solución válida y
+  verificar que Stripe efectivamente quedó sin posibilidad de cobrar esa
+  renovación. Una marca interna solo identifica el caso. Evitar cobros
+  retroactivos y cualquier reactivación automática sin la base y el
+  consentimiento exigibles.
+- Cancelar la renovación de inmediato y sin penalización. Conservar Premium
+  durante el período pagado. Ofrecer la terminación inmediata del servicio
+  como operación diferenciada, con efectos económicos sujetos a las
+  condiciones y derechos aplicables.
+- Separar reembolso parcial, total y disputa. Conciliar el estado canónico,
+  conservar recibos idempotentes y derivar los casos ambiguos a revisión.
+  Preservar datos y avances ante incidencias financieras.
+- Disponer de soporte y de un procedimiento operativo ARCO. Verificar
+  monitorización, recuperación y capacidad de detener nuevos cobros antes
+  de abrir al público.
+
+### Matriz documental Live
+
+Usar los [cinco borradores v3](legal-v3/README.md) como punto de partida para
+otra revisión. Conservar las versiones y aprobaciones de FIN-02.
+
+| Documento | Cambios a revisar para la versión Live |
+| --- | --- |
+| Términos | Sustituir alcance Sandbox por oferta comercial, identificar responsable y domicilio autorizado, explicar precio total, impuestos, CFDI y acceso. |
+| Privacidad | Revisar datos reales, finalidades, proveedores y transferencias, ARCO y verificación de identidad, limitación de uso o divulgación, cambios del aviso y retención. |
+| Suscripciones | Explicar consentimiento, calendario y entrega del aviso, bloqueo por falta de evidencia, cancelación de renovación, término del acceso pagado y terminación inmediata. |
+| Reembolsos | Definir supuestos, efectos, plazos, derechos y solicitud. Separar parcial, total y disputa. Explicar los efectos sobre acceso y datos. |
+| Soporte | Confirmar canal y capacidad operativa para facturación, bajas, privacidad y recuperación. Publicar horarios y plazos solo tras confirmarlos. |
+
+### Ficha de decisiones para completar en privado
+
+Partir de la ficha v3 privada y de las respuestas ya registradas en su guía.
+Mantener el nombre, domicilio exacto, RFC y documentación de identidad en el
+archivo privado del propietario. Compartir por PR solo decisiones, campos
+pendientes y referencias de aprobación. Esta guía no leyó ni generó la ficha.
+
+| Grupo | Dato disponible | Confirmar o completar |
+| --- | --- | --- |
+| Fiscal y CFDI | Persona física prevista en México. Precio objetivo inclusivo aprobado. La preparación v3 dejó abierta la clasificación SaaS. | Validar actividad y régimen aplicables, tratamiento fiscal, importe final, emisión de CFDI, responsable y flujo de correcciones con asesoría fiscal. Referenciar la identidad existente sin volver a copiarla. |
+| Domicilio e identidad pública | Se propuso el domicilio habitual y una persona que puede comprobar correspondencia. La ficha v3 se revisó en privado. | Confirmar que la información sigue vigente y es adecuada y autorizada para publicación Live, o aprobar una alternativa real. Verificar datos públicos y contacto requerido por Stripe. |
+| Soporte y privacidad | El propietario confirmó `contacto.aldante@gmail.com` para soporte y privacidad durante v3 y comprobó el buzón. | Confirmar continuidad y responsables de atención. Definir autenticación, seguimiento y prueba de respuesta ARCO, limitación y cambios del aviso. Aprobar horarios o plazos solo si se pueden cumplir. |
+| Retención y operación | Existe separación entre archivo de actividades, copias, historial técnico y evidencia financiera. | Aprobar plazos por categoría, custodia, proveedor, registros fiscales, borrado y excepciones. Designar operador de alertas, bajas, reembolsos y disputas. Validar proveedor de avisos, prueba aceptable de entrega y plazos jurídicos. |
+
+### Contrato técnico de la siguiente PR integrada
+
+1. **Conectar un runtime cerrado y aislado.** Usar proyecto, catálogo,
+   credenciales, secretos, colecciones y eventos Live separados. Validar
+   identidad y catálogo contra lecturas autenticadas. Exigir Auth y App Check
+   en el acceso de usuario, admisión explícita y límites.
+2. **Autenticar cada transición.** `operationAllowed` comprueba integridad.
+   El ejecutor debe autenticar al aprobador, verificar rol, origen y vigencia
+   de cada autorización con registro auditable, vincularla a una acción y al
+   estado leído, y consumirla de modo transaccional con protección contra
+   replay. Comparar las huellas de configuración, evidencias y release
+   realmente verificados. Para cierre, habilitar una ruta independiente que
+   siga disponible cuando venza una apertura o fallen los prerrequisitos.
+3. **Procesar únicamente eventos verificados.** Antes de efectos en Live,
+   verificar firma sobre el cuerpo original, tolerancia temporal, procedencia
+   y modo/cuenta Stripe. Comprobar la relación Customer/UID en el almacén
+   interno, sin aceptar UID ni catálogo aportados por el navegador. Leer estado
+   canónico y verificar el período afectado antes de cambiar derechos.
+   Guardar recibos, hash del cuerpo, operaciones y avisos bajo ámbito de cuenta
+   en transacciones. Reconciliar duplicados, datos desordenados y pérdida de
+   acuse sin reintentos de escritura a ciegas.
+4. **Acreditar avisos y detener cobros.** Programar por fecha civil y
+   persistir bajo revisión esperada antes del envío. Verificar autenticidad
+   del proveedor de correo y correlacionar mensaje, aviso e intento. Guardar
+   por separado recepción y entrega acreditada. Una entrega fuera de orden
+   puede acreditarse si es posterior al inicio del intento y anterior o igual
+   a la recepción. Nunca retroceder un estado por un acuse tardío. Diseñar una
+   barrera preventiva que impida que Stripe cobre si no hay evidencia suficiente
+   a tiempo, con lectura canónica posterior, margen antes de facturación y
+   alerta si el bloqueo queda incierto. Probar carreras con factura y cobro,
+   errores del proveedor y recuperación. No levantar la barrera en automático.
+5. **Cerrar el ciclo y probarlo.** Implementar cancelación de renovación,
+   terminación inmediata, reembolsos parciales y totales y disputas con
+   confirmación y efectos auditablemente distintos. Garantizar conservación
+   de datos, apagado de Checkout/admisiones, reconciliación de pendientes y
+   parada efectiva de nuevos cobros. Antes de abrir, exigir aceptación
+   independiente del circuito Live y de las cinco versiones legales exactas.
+
+La selección de un mecanismo Stripe verificable para impedir renovaciones,
+el proveedor con evidencia autenticada de entrega y la fuente de
+autorizaciones válidas son dependencias concretas del ejecutor. Las decisiones
+legales y fiscales pendientes bloquean la apertura comercial. El adaptador,
+la persistencia y las pruebas sintéticas pueden desarrollarse con defaults
+cerrados mientras se revisan.
