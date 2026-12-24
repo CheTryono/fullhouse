@@ -1,5 +1,10 @@
 # Aldante · cierre de FIN-02 y preparación para el lanzamiento
 
+El propietario confirmó posteriormente la retirada operativa de FIN-02. Véase
+la [evidencia final](COMMERCIAL_ALDANTE_LIVE_FOUNDATION.md#cierre-histórico-de-fin-02).
+Los comandos siguientes se conservan como registro del procedimiento de PR #75.
+
+
 ## Evidencia de FIN-02
 
 El propietario confirmó en Staging el pago Sandbox original de 99 MXN, Premium

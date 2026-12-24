@@ -1,5 +1,10 @@
 # Roadmap de Aldante
 
+## Lanzamiento Aldante · requisitos Live
+
+FIN-02 está cerrado según evidencia del propietario. El siguiente paso es resolver identidad fiscal y catálogo, aprobar documentos y privacidad, y decidir avisos, bajas y reembolsos antes de integrar y aceptar Live. Véase [base comercial](docs/COMMERCIAL_ALDANTE_LIVE_FOUNDATION.md).
+
+
 Documento vivo. Actualizar al cerrar cada etapa con PR y comprobaciones realizadas.
 Estados: ✅ completado comprobado · 🔄 en curso · ⬜ pendiente.
 No es un compromiso de fechas ni autorización de despliegue.
