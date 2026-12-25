@@ -1,0 +1,82 @@
+'use strict';
+const assert=require('node:assert/strict');
+const path=require('node:path');
+const {chromium}=require('playwright');
+const {buildSync}=require('esbuild');
+
+async function main(){
+ const artifact=path.resolve(process.argv[2]);
+ const browser=await chromium.launch({executablePath:process.env.CHROMIUM_PATH||'/usr/bin/chromium',args:['--no-sandbox']});
+ try{
+  for(const width of [390,1440]){
+   const page=await browser.newPage({viewport:{width,height:900}});
+   const errors=[],unexpected=[];
+   page.on('pageerror',error=>errors.push(error.message));
+   await page.route('**/*',async route=>{
+    const url=new URL(route.request().url());
+    const paths={'/':'index.html','/auth.css':'auth.css','/styles.css':'styles.css','/logo.svg':'logo.svg','/live-planner.js':'live-planner.js'};
+    if(url.origin!=='https://aldante.example'||!paths[url.pathname]){
+     unexpected.push(url.origin+url.pathname);
+     return route.abort();
+    }
+    return route.fulfill({path:path.join(artifact,paths[url.pathname])});
+   });
+   await page.goto('https://aldante.example/');
+   await page.getByText('La cuenta comercial todavía está cerrada.').waitFor();
+   assert.equal(await page.locator('#live-account').isVisible(),false);
+   assert.equal(await page.locator('#workspace').isVisible(),false);
+   assert.equal(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth),true);
+   await page.reload();
+   await page.getByText('La cuenta comercial todavía está cerrada.').waitFor();
+   assert.deepEqual(errors,[]);
+   assert.deepEqual(unexpected,[]);
+   await page.close();
+   console.log(width+'px: closed, reload, no external requests');
+  }
+  const page=await browser.newPage({viewport:{width:390,height:900}});
+  const server='https://us-central1-aldante-example.cloudfunctions.net/aldanteBillingLiveV1';
+  const requests=[];
+  const fixture=buildSync({stdin:{contents:`
+    import {mountPlannerAccount} from './commercial/live/planner-account';
+    const initial={uid:'owner-a',emailVerified:true,getIdToken:async()=> 'owner-a'};
+    let notify;
+    const port={user:initial,watch(listener){notify=listener;listener(this.user);return ()=>{};}};
+    window.changeAccount=()=>{port.user={uid:'owner-b',emailVerified:true,getIdToken:async()=> 'owner-b'};notify(port.user);};
+    const transport=async(url,request)=>{
+      window.testRequests.push({url,headers:request.headers,body:JSON.parse(request.body)});
+      return new Response('{}',{status:503});
+    };
+    mountPlannerAccount(document.querySelector('main'),port,{origin:location.origin,projectId:'aldante-example',
+      endpoint:'${server}',legalHash:'a'.repeat(64),legalURL:'/terms/'},async()=> 'synthetic-check',transport);
+  `,resolveDir:path.resolve(__dirname,'../..'),sourcefile:'fixture.ts'},bundle:true,write:false,format:'iife'}).outputFiles[0].text;
+  await page.route('https://aldante.example/synthetic',route=>route.fulfill({contentType:'text/html',
+   body:'<!doctype html><html lang="es"><meta name="viewport" content="width=device-width"><main></main></html>'}));
+  async function load(){
+   await page.goto('https://aldante.example/synthetic');
+   await page.evaluate(()=>{window.testRequests=[];});
+   await page.addScriptTag({content:fixture});
+  }
+  async function attempt(){
+   await page.getByRole('checkbox').check();
+   await page.getByRole('button',{name:'Obtener Premium'}).click();
+   await page.getByText(/El resultado requiere revisión/).waitFor();
+   const seen=await page.evaluate(()=>window.testRequests.at(-1));
+   assert.equal(seen.url,server);
+   assert.equal(seen.headers['X-Firebase-AppCheck'],'synthetic-check');
+   requests.push(seen);
+  }
+  await load();
+  await attempt();
+  await load();
+  await attempt();
+  assert.equal(requests[0].body.id,requests[1].body.id);
+  await page.evaluate(()=>window.changeAccount());
+  await attempt();
+  assert.equal(requests[2].headers.Authorization,'Bearer owner-b');
+  assert.notEqual(requests[2].body.id,requests[0].body.id);
+  assert.equal(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth),true);
+  await page.close();
+  console.log('Synthetic Planner account: durable ID, account switching and closed error state');
+ }finally{await browser.close();}
+}
+main().catch(error=>{console.error(error);process.exitCode=1;});

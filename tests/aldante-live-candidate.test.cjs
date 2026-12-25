@@ -495,3 +495,88 @@ test('uncertain settlement readback is scoped, concurrency-safe and never repeat
  assert.equal((await s.store.get('accounts',s.binding)).head,1);
  assert.equal(writes,1);
 });
+
+test('private first purchase is independent of public controls and binds this UID, consent and signed command once',async()=>{
+ const {privatePurchase}=require('../commercial/live/first-purchase.cjs');
+ const s=await scenario(),legalHash=s.checkout.legalHash;
+ const controls={privateAcceptance:true,admissions:false,publicOpening:false,checkout:false,legalHash};
+ const {publicKey,privateKey}=generateKeyPairSync('ed25519');
+ const authority={trustedKey:publicKey.export({type:'spki',format:'pem'}),identityHash:hash('identity'),releaseHash:hash('release')};
+ const receipt=hash('approved-private-acceptance');
+ await s.store.transaction(tx=>{
+  tx.put('control','active',controls);
+  tx.put('members',s.binding,{enabled:true,privatePurchase:true});
+  tx.put('acceptance','private',{identityHash:authority.identityHash,releaseHash:authority.releaseHash,receipt});
+ });
+ let writes=0;
+ const provider={firstPurchase:async({binding,operation})=>{writes++;return {scope:binding,operation};}};
+ const purchase=privatePurchase({store:s.store,provider,config,authority,clock:()=>now});
+ const operation=hash(JSON.stringify(['private-purchase-v1',s.binding,s.checkout.id]));
+ const approval={id:'103456789abcdef0103456789abcdef0',action:'private-first-purchase',...authority,
+  stateHash:hash(JSON.stringify([controls,receipt,s.binding])),
+  commandHash:hash(JSON.stringify([operation,s.binding,legalHash,9900,'mxn'])),issuedAt:now-1,expiresAt:now+1000};
+ approval.signature=sign(null,approvalBytes(approval),privateKey).toString('base64');
+ await assert.rejects(purchase.run('A',s.checkout),/denied/);
+ await assert.rejects(purchase.prepare('B',s.checkout,approval));
+ await purchase.prepare('A',s.checkout,approval);
+ await assert.rejects(purchase.prepare('A',s.checkout,approval));
+ await assert.rejects(purchase.run('B',s.checkout),/denied/);
+ const result=await Promise.allSettled([purchase.run('A',s.checkout),purchase.run('A',s.checkout)]);
+ assert.ok(result.some(row=>row.status==='fulfilled'));
+ assert.equal(writes,1);
+ assert.equal((await purchase.run('A',s.checkout)).operation,operation);
+ assert.deepEqual(await s.store.get('control','active'),controls);
+});
+
+test('scheduler verifies exact invoker and heartbeat reports a failed worker without replaying a claimed job',async()=>{
+ const {makeScheduler}=require('../commercial/live/scheduler.cjs');
+ const store=database();
+ store.dueJobs=async()=>[{id:'scheduled'}];
+ await store.transaction(tx=>tx.put('jobs','scheduled',{state:'queued',dueAt:now}));
+ const audience='https://example.test/scheduler',principal='scheduler@example.test';
+ let effects=0,status;
+ const res={set(){},status(value){status=value;return this;},json(value){return value;}};
+ const handler=makeScheduler({store,clock:()=>now,audience,principal,
+  verifyToken:async token=>({iss:'https://accounts.google.com',aud:audience,email:token==='valid'?principal:'other@example.test',email_verified:true}),
+  execute:async()=>{effects++;throw Error('Lost worker result.');}});
+ await handler({method:'POST',headers:{authorization:'Bearer wrong'}},res);
+ assert.equal(status,403);
+ assert.equal(effects,0);
+ await handler({method:'POST',headers:{authorization:'Bearer valid'}},res);
+ assert.equal(status,503);
+ assert.equal((await store.get('scheduler','heartbeat')).state,'review');
+ await handler({method:'POST',headers:{authorization:'Bearer valid'}},res);
+ assert.equal(effects,1);
+ assert.equal((await store.get('jobs','scheduled')).state,'claimed');
+});
+
+test('pause candidate rejects auto-resume, existing intents and automatic advancement in Sandbox',()=>{
+ const {pauseCollection,observePreventiveHold,testClockParams}=require('../commercial/live/renewal-sandbox.cjs');
+ const scope={customerId:'cus_fixture',subscriptionId:'sub_fixture',invoiceId:'in_fixture'};
+ const subscription={livemode:false,id:scope.subscriptionId,customer:scope.customerId,collection_method:'charge_automatically',
+  pause_collection:{behavior:'keep_as_draft',resumes_at:null}};
+ const invoice={livemode:false,id:scope.invoiceId,customer:scope.customerId,parent:{subscription_details:{subscription:scope.subscriptionId}},
+  billing_reason:'subscription_cycle',status:'draft',auto_advance:false,automatically_finalizes_at:null,status_transitions:{finalized_at:null},
+  next_payment_attempt:null,attempted:false,attempt_count:0,amount_due:9900,currency:'mxn'};
+ const evidence={...scope,subscription,invoice,payments:{has_more:false,data:[]}};
+ assert.deepEqual(pauseCollection(subscription),{pause_collection:{behavior:'keep_as_draft'}});
+ assert.equal(observePreventiveHold(evidence).externalAccepted,false);
+ assert.throws(()=>observePreventiveHold({...evidence,invoice:{...invoice,status:'open'}}));
+ assert.throws(()=>observePreventiveHold({...evidence,subscription:{...subscription,pause_collection:{behavior:'keep_as_draft',resumes_at:now/1000}}}));
+ assert.throws(()=>observePreventiveHold({...evidence,payments:{has_more:false,data:[{payment_intent:'pi_fixture'}]}}));
+ assert.deepEqual(testClockParams({frozenTime:now/1000,clockId:'clock_fixture'}).customer,{test_clock:'clock_fixture'});
+});
+
+test('retry scheduling requires confirmed failure and preserves the exact notice revision',async()=>{
+ const {enqueueConfirmedRetry}=require('../commercial/live/scheduler.cjs');
+ const s=await scenario();
+ const notice=await s.service.notice('A',renewalAt);
+ const args={store:s.store,noticeId:notice.id,clock:()=>now,recipient:'a@example.test',render:()=>({})};
+ await assert.rejects(enqueueConfirmedRetry({store:s.store,noticeId:notice.id,revision:0,dueAt:now}));
+ const failed=await dispatch({...args,mail:{send:async()=>({status:'transient'})}});
+ const scheduled={store:s.store,noticeId:notice.id,revision:failed.revision,dueAt:now+60000};
+ const jobs=await Promise.all([enqueueConfirmedRetry(scheduled),enqueueConfirmedRetry(scheduled)]);
+ assert.equal(jobs[0],jobs[1]);
+ assert.equal((await s.store.get('jobs',jobs[0])).expectedRevision,failed.revision);
+ await assert.rejects(dispatch({...args,expectedRevision:0,mail:{send:async()=>{throw Error('Unexpected send');}}}),/changed/);
+});

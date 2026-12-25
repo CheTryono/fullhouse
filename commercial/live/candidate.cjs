@@ -31,4 +31,4 @@ function makeOperator({config,project,db,reconcileKey,operatorKey,serviceAccount
  const operator=createStripe({config,secretKey:operatorKey,role:kind+'-operator'});
  return {store,operator,service:createService({config,store,provider})};
 }
-module.exports={makeUser,makeWebhook,makeOperator,...require('./worker.cjs'),...require('./mail.cjs'),...require('./operations.cjs'),...require('./collection.cjs')};
+module.exports={makeUser,makeWebhook,makeOperator,...require('./worker.cjs'),...require('./mail.cjs'),...require('./operations.cjs'),...require('./collection.cjs'),...require('./scheduler.cjs'),...require('./first-purchase.cjs')};
