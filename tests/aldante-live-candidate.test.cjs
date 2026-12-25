@@ -355,3 +355,110 @@ test('private acceptance is independent and public opening needs its own signatu
  assert.equal((await store.get('control','active')).publicOpening,true);
  assert.equal((await store.get('control','active')).checkout,undefined);
 });
+
+test('collection review rejects automatic charges, running intents and missing delivery before a one-use claim',async()=>{
+ const {claimRelease,verifyPreventiveState,POLICY}=require('../commercial/live/collection.cjs');
+ const s=await scenario();
+ await s.service.command('A',s.checkout);
+ const notice=await s.service.notice('A',renewalAt);
+ const scope={customerId:s.customerId,invoiceId:'in_fixture',renewalAt};
+ const observed={...scope,livemode:true,collectionMethod:'send_invoice',status:'draft',autoAdvance:false,
+  paymentIntent:null,attempted:false,attemptCount:0,amountDue:9900,currency:'mxn'};
+ for(const patch of [{collectionMethod:'charge_automatically'},{status:'open'},{paymentIntent:'pi_fixture'},
+  {autoAdvance:true},{attempted:true},{attemptCount:1}]){
+  assert.throws(()=>verifyPreventiveState({...observed,...patch},scope));
+ }
+ assert.equal(POLICY.externalAccepted,false);
+ const invoiceHash=verifyPreventiveState(observed,scope);
+ const {publicKey,privateKey}=generateKeyPairSync('ed25519');
+ const authority={trustedKey:publicKey.export({type:'spki',format:'pem'}),identityHash:hash('i'),releaseHash:hash('r')};
+ const operation=hash(JSON.stringify(['aldante-collection-v1',s.binding,scope.invoiceId,renewalAt]));
+ const approval={id:'103456789abcdef0103456789abcdef0',action:'release-renewal-invoice',...authority,
+  stateHash:hash(JSON.stringify([notice.id,2,now,invoiceHash])),
+  commandHash:hash(JSON.stringify([operation,invoiceHash,5])),issuedAt:renewalAt-1,expiresAt:renewalAt+1000};
+ approval.signature=sign(null,approvalBytes(approval),privateKey).toString('base64');
+ const info={...scope,store:s.store,binding:s.binding,clock:()=>renewalAt,observed,approval,authority};
+ await assert.rejects(claimRelease(info),/delivery/);
+ assert.equal(await s.store.get('collection',operation),null);
+ await s.store.transaction(tx=>tx.put('notices',notice.id,{...notice,state:'delivered',delivery:'before-review-threshold',deliveredAt:now,revision:2}));
+ const result=await Promise.allSettled([claimRelease(info),claimRelease(info)]);
+ assert.equal(result.filter(x=>x.status==='fulfilled').length,1);
+ assert.equal((await s.store.get('collection',operation)).status,'reserved-for-review');
+ await assert.rejects(claimRelease({...info,clock:()=>renewalAt+600001}),/window/);
+});
+
+test('uncertain cancellation recovers by canonical readback and never sends a replacement write',async()=>{
+ const s=await scenario();
+ await s.service.command('A',s.checkout);
+ let writes=0;
+ s.provider.stopRenewal=async()=>{writes++;throw Error('Lost reply');};
+ const command={id:'77890000-1111-2222-3333-444444444444',action:'cancel-renewal',accepted:true};
+ await assert.rejects(s.service.command('A',command),/Lost reply/);
+ s.provider.subscription=async()=>({id:'sub_fixture',cancel_at:null});
+ await assert.rejects(s.service.recoverCancellation('A',command.id),/uncertain/);
+ s.provider.subscription=async()=>({id:'sub_fixture',cancel_at:renewalAt/1000});
+ s.provider.snapshot=async()=>({state:'paid',subscriptionId:'sub_fixture',paidUntilMs:renewalAt,renews:false});
+ const receipt=await s.service.recoverCancellation('A',command.id);
+ assert.equal(receipt.renews,false);
+ assert.equal(writes,1);
+ assert.equal(await s.store.get('cancellations',s.binding),null);
+});
+
+test('lost mail receipt recovers with canonical correlation and consumes already stored delivery',async()=>{
+ const {recoverMail,statusReport}=require('../commercial/live/operations.cjs');
+ const s=await scenario();
+ const row=await s.service.notice('A',renewalAt);
+ await assert.rejects(dispatch({store:s.store,noticeId:row.id,clock:()=>now,recipient:'a@example.test',render:()=>({}),
+  mail:{send:async()=>{throw Error('Unknown transport');}}}),/transport/);
+ const providerId='mail_fixture';
+ await recordDelivery({store:s.store,clock:()=>now,verify:async()=>({providerId,status:'delivered',deliveredAt:now})});
+ const options={store:s.store,noticeId:row.id,attempt:1,providerId,clock:()=>now};
+ await assert.rejects(recoverMail({...options,observe:async()=>({id:providerId,accepted:true})}),/attributable/);
+ const accepted=await recoverMail({...options,observe:async(id,key)=>({id,idempotencyKey:key,accepted:true})});
+ assert.equal(accepted.state,'delivered');
+ assert.equal(statusReport(now,{overdue:0,uncertain:1,failedDelivery:0}).operatorReview,true);
+});
+
+test('new subscription needs retirement of the exact ended Checkout and preserves the original receipt',async()=>{
+ const s=await scenario();
+ await s.service.command('A',s.checkout);
+ const old=await s.store.get('checkout',s.binding);
+ const next={...s.checkout,id:'77890000-1111-2222-3333-444444444444'};
+ await assert.rejects(s.service.command('A',next),/Previous Checkout/);
+ const evidence={sessionId:old.sessionId,subscriptionId:'sub_fixture',endedAtMs:now-1000};
+ s.provider.endedCheckout=async()=>evidence;
+ const {publicKey,privateKey}=generateKeyPairSync('ed25519');
+ const authority={trustedKey:publicKey.export({type:'spki',format:'pem'}),identityHash:hash('i'),releaseHash:hash('r')};
+ const approval={id:'103456789abcdef0103456789abcdef0',action:'retire-ended-checkout',...authority,
+  stateHash:hash(JSON.stringify([s.binding,s.customerId,0,old.operation,old.sessionId])),
+  commandHash:hash(JSON.stringify([evidence.sessionId,evidence.subscriptionId,evidence.endedAtMs])),
+  issuedAt:now-1,expiresAt:now+1000};
+ approval.signature=sign(null,approvalBytes(approval),privateKey).toString('base64');
+ await assert.rejects(s.service.retireEndedCheckout('B',approval,authority));
+ await s.service.retireEndedCheckout('A',approval,authority);
+ assert.equal((await s.store.get('operations',old.operation)).result.status,'subscription-ended');
+ assert.equal((await s.service.command('A',s.checkout)).status,'subscription-ended');
+ await s.service.command('A',next);
+ assert.equal(s.sessions(),2);
+});
+
+test('authenticated production-shaped request cannot reach Checkout with external prevention unverified',async()=>{
+ const project='aldante-example';
+ const config={mode:'live',projectId:project,appId:'1:123456789:web:abcdef123456',origin:'https://aldante.example',
+  accountId:'acct_livefixture',productId:'prod_livefixture',priceId:'price_livefixture',portalId:'bpc_livefixture',
+  userSecret:'projects/aldante-example/secrets/ALDANTE_STRIPE_LIVE_USER/versions/1',
+  reconcileSecret:'projects/aldante-example/secrets/ALDANTE_STRIPE_LIVE_RECONCILE/versions/2',
+  webhookSecret:'projects/aldante-example/secrets/ALDANTE_STRIPE_LIVE_WEBHOOK/versions/3',
+  userAccount:'aldante-billing-user@aldante-example.iam.gserviceaccount.com',
+  webhookAccount:'aldante-billing-webhook@aldante-example.iam.gserviceaccount.com'};
+ let invoked=0,status;
+ const handler=handlers({config,project,service:{command:async()=>{invoked++;}},
+  verifyAuth:async()=>({aud:project,iss:'https://securetoken.google.com/'+project,email_verified:true,uid:'synthetic'}),
+  verifyAppCheck:async()=>({appId:config.appId})});
+ const res={set(){},status(value){status=value;return this;},json(value){return value;}};
+ const result=await handler.user({headers:{origin:config.origin,authorization:'Bearer token','x-firebase-appcheck':'check'},
+  method:'POST',is:()=>true,rawBody:Buffer.from('{}'),body:{action:'checkout'}},res);
+ assert.equal(status,503);
+ assert.equal(result.error,'RENEWAL_PREVENTION_UNVERIFIED');
+ assert.equal(invoked,0);
+});

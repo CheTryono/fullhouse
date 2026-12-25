@@ -14,6 +14,20 @@ function firestoreStore(db){
    return snapshot.docs.map(doc=>({id:doc.id}));
   },
   // Firestore requires a Promise even for synchronous transaction callbacks.
+  monitor:async({now,limit})=>{
+   if(!Number.isSafeInteger(now)||!Number.isSafeInteger(limit)||limit<1||limit>20)throw Error('Invalid monitor range.');
+   const jobs=db.collection('aldanteLiveV1_jobs');
+   const notices=db.collection('aldanteLiveV1_notices');
+   const [overdue,claimed,failed,conflicts]=await Promise.all([
+    jobs.where('state','==','queued').where('dueAt','<=',now).limit(limit).get(),
+    jobs.where('state','==','claimed').limit(limit).get(),
+    notices.where('state','in',['failed-transient','review']).limit(limit).get(),
+    notices.where('deliveryReview','==',true).limit(limit).get()
+   ]);
+   const failedIds=new Set([...failed.docs,...conflicts.docs].map(doc=>doc.id));
+   return {overdue:overdue.size,uncertain:claimed.size,failedDelivery:failedIds.size,
+    bounded:[overdue,claimed,failed,conflicts].some(snapshot=>snapshot.size===limit)};
+  },
   transaction:callback=>db.runTransaction(async tx=>callback({
    get:async(type,id)=>(await tx.get(ref(type,id))).data()??null,
    put:(type,id,data)=>data===null?tx.delete(ref(type,id)):tx.set(ref(type,id),data)
@@ -152,6 +166,31 @@ function createService({config,store,provider,clock=Date.now}){
   });
   return result;
  }
+ // Read-only reconciliation for the original cancellation key. No new
+ // Stripe write is attempted even if the first command returned ambiguously.
+ async function recoverCancellation(uid,operationId){
+  const binding=scope(uid),key=hash(JSON.stringify([binding,operationId]));
+  const before=await store.get('operations',key);
+  if(before?.action!=='cancel-renewal')throw Error('No cancellation receipt.');
+  if(before.status==='complete')return before.result;
+  const account=await store.get('accounts',binding);
+  if(account?.customerId!==before.customerId||(await store.get('customers',before.customerId))?.binding!==binding)
+   throw Error('Cancellation Customer changed.');
+  const observation=await provider.subscription(before.customerId,binding);
+  if(!observation||(observation.cancel_at==null&&observation.cancel_at_period_end!==true))throw Error('Cancellation remains uncertain.');
+  const result=await reconcile(binding);
+  if(result?.subscriptionId!==observation.id||result.renews!==false)throw Error('Cancellation changed during readback.');
+  return store.transaction(async tx=>{
+   const lock=await tx.get('cancellations',binding);
+   const current=await tx.get('operations',key);
+   if(current?.action!=='cancel-renewal'||current.customerId!==before.customerId)throw Error('Cancellation receipt changed.');
+   if(current.status==='complete')return current.result;
+   if(lock?.key!==key)throw Error('Cancellation fence changed.');
+   tx.put('operations',key,{...current,status:'complete',result,recovered:true});
+   tx.put('cancellations',binding,null);
+   return result;
+  });
+ }
  async function reconcile(binding,event){
   const previous=await store.get('accounts',binding);
   if(!previous)return null;
@@ -210,6 +249,32 @@ function createService({config,store,provider,clock=Date.now}){
    return {status:evidence.status,id:evidence.id};
   });
  }
+ async function retireEndedCheckout(uid,approval,{trustedKey,identityHash,releaseHash}){
+  const binding=scope(uid);
+  const [active,account]=await Promise.all([store.get('checkout',binding),store.get('accounts',binding)]);
+  if(!active||!account)throw Error('No previous Checkout to review.');
+  const evidence=await provider.endedCheckout(account.customerId,binding,active.sessionId,active.operation,clock());
+  if(evidence?.sessionId!==active.sessionId)throw Error('Checkout retirement scope differs.');
+  const stateHash=hash(JSON.stringify([binding,account.customerId,account.head,active.operation,active.sessionId]));
+  const commandHash=hash(JSON.stringify([evidence.sessionId,evidence.subscriptionId,evidence.endedAtMs]));
+  return store.transaction(async tx=>{
+   const current=await tx.get('checkout',binding);
+   const customer=await tx.get('accounts',binding);
+   const pending=await tx.get('pending',binding);
+   const cancellation=await tx.get('cancellations',binding);
+   const original=await tx.get('operations',active.operation);
+   const receipt=verifyApproval(approval,{trustedKey,now:clock(),context:{
+    action:'retire-ended-checkout',identityHash,releaseHash,stateHash,commandHash}});
+   const used=await tx.get('approvals',receipt);
+   if(used||pending||cancellation||current?.operation!==active.operation||current.sessionId!==active.sessionId||
+      customer?.head!==account.head||customer.customerId!==account.customerId||original?.status!=='complete')
+    throw Error('Checkout retirement is fenced.');
+   tx.put('approvals',receipt,{action:'retire-ended-checkout',at:clock(),stateHash});
+   tx.put('operations',active.operation,{...original,retirement:evidence,result:{id:active.sessionId,status:'subscription-ended'}});
+   tx.put('checkout',binding,null);
+   return evidence;
+  });
+ }
  async function settlement(uid,input,approval,{trustedKey,identityHash,releaseHash,operator}){
   if(!['terminate','refund'].includes(input?.action)||!hex(input?.policyHash)||
      typeof input.id!=='string'||!(/^[a-f0-9]{32}$/).test(input.id)||typeof input.target!=='string'||
@@ -261,7 +326,7 @@ function createService({config,store,provider,clock=Date.now}){
    return result;
   });
  }
- return {command,event,commitApproval,notice,recoverCheckout,settlement,
+ return {command,event,commitApproval,notice,recoverCheckout,recoverCancellation,retireEndedCheckout,settlement,
   async membership(uid,refresh=false){
    await admitted(uid,'management');
    await limit(uid);

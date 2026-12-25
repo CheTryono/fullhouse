@@ -2,7 +2,7 @@
 const {validateIdentity,DEFAULTS}=require('./policy.cjs');
 const {verifyWebhook}=require('./stripe.cjs');
 
-function handlers({config,project,service,verifyAuth,verifyAppCheck,webhookSecret,clock=Date.now}={}){
+function handlers({config,project,service,verifyAuth,verifyAppCheck,webhookSecret,clock=Date.now,commercialPayments=false}={}){
  if(config)validateIdentity(config,project);
  const endpoint=(req,res)=>{
   res.set('Cache-Control','no-store');
@@ -33,6 +33,7 @@ function handlers({config,project,service,verifyAuth,verifyAppCheck,webhookSecre
    }catch{return res.status(401).json({error:'AUTH_OR_APP_CHECK'});}
    try{
     const {action, ...data}=req.body||{};
+    if(!commercialPayments&&action==='checkout')return res.status(503).json({error:'RENEWAL_PREVENTION_UNVERIFIED'});
     const result=action==='membership'||action==='reconcile'?await service.membership(uid,action==='reconcile'):await service.command(uid,{...data,action});
     return res.status(200).json({result});
    }catch{return res.status(409).json({error:'LIVE_REVIEW_REQUIRED'});}

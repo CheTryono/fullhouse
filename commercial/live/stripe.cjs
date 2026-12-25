@@ -184,6 +184,26 @@ function createStripe({config,secretKey,role,Stripe=require('stripe')}){
   }
   throw Error('Checkout payment remains uncertain.');
  }
+ async function endedCheckout(customerId,binding,sessionId,operation,now){
+  await owned(customerId,binding);
+  const session=live(await api.checkout.sessions.retrieve(requireId(sessionId,'cs')));
+  if(session.id!==sessionId||session.customer!==customerId||session.client_reference_id!==operation||
+     session.status!=='complete'||session.payment_status!=='paid')throw Error('Checkout history differs.');
+  const subId=requireId(session.subscription,'sub');
+  const ended=live(await api.subscriptions.retrieve(subId));
+  if(ended.id!==subId||ended.customer!==customerId||ended.metadata?.aldante_binding!==binding||
+     ended.status!=='canceled'||!Number.isSafeInteger(ended.ended_at)||ended.ended_at<=0||
+     ended.ended_at*1000>now||await subscription(customerId,binding))throw Error('End of subscription unverified.');
+  const query={customer:customerId,limit:20};
+  const inventories=await Promise.all([api.checkout.sessions.list(query),api.invoices.list(query),api.paymentIntents.list(query)]);
+  if(inventories.some(value=>value.has_more!==false||!Array.isArray(value.data)||value.data.length>20||
+    value.data.some(entry=>live(entry).customer!==customerId)))throw Error('Incomplete financial history.');
+  const [sessions,invoices,intents]=inventories;
+  if(sessions.data.some(row=>!['complete','expired'].includes(row.status))||
+     invoices.data.some(row=>!['paid','void'].includes(row.status))||
+     intents.data.some(row=>!['succeeded','canceled'].includes(row.status)))throw Error('Unresolved financial history.');
+  return {sessionId,subscriptionId:subId,endedAtMs:ended.ended_at*1000};
+ }
  async function stopRenewal(customerId,binding,key,renewalAt){
   const sub=await subscription(customerId,binding);
   if(!sub)throw Error('No current subscription.');
@@ -196,7 +216,7 @@ function createStripe({config,secretKey,role,Stripe=require('stripe')}){
       next.cancel_at!=null&&next.cancel_at*1000>renewalAt))throw Error('Renewal stop unverified.');
   return next;
  }
- const read={subscription,snapshot,customer:owned,eventCustomer,checkoutEvidence};
+ const read={subscription,snapshot,customer:owned,eventCustomer,checkoutEvidence,endedCheckout};
  if(role==='reconcile')return read;
  if(role==='renewal-operator')return {stopRenewal};
  if(role==='settlement-operator')return {
