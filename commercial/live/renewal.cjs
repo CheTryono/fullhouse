@@ -16,13 +16,18 @@ function dayAt(ms){
  const parts=Object.fromEntries(calendar.formatToParts(ms).map(({type,value})=>[type,value]));
  return Date.UTC(Number(parts.year),Number(parts.month)-1,Number(parts.day))/DAY;
 }
-function schedule(scope,renewalAt,now){
+function noticeId(scope,renewalAt){
  if(typeof scope!=='string'||!/^([a-f0-9]{64})$/.test(scope))throw Error('Invalid subscription scope.');
+ checkTime(renewalAt);
+ return hash(JSON.stringify(['live-renewal-v1',scope,renewalAt]));
+}
+function schedule(scope,renewalAt,now){
+ const id=noticeId(scope,renewalAt);
  const renewalDay=dayAt(renewalAt);
  const today=dayAt(now);
  if(now>=renewalAt)throw Error('Renewal already reached.');
  const remaining=renewalDay-today;
- return {id:hash(JSON.stringify(['live-renewal-v1',scope,renewalAt])),renewalAt,scheduledDay:renewalDay-TARGET_DAYS,
+ return {id,renewalAt,scheduledDay:renewalDay-TARGET_DAYS,
   state:remaining<REVIEW_MINIMUM_DAYS?'review':'scheduled',attempt:0,revision:0,createdAt:now,lastAt:now,attemptStartedAt:null,deliveredAt:null,delivery:null};
 }
 
@@ -92,4 +97,4 @@ function transition(row,command){
  throw Error('Invalid notice transition.');
 }
 
-module.exports={ZONE,TARGET_DAYS,REVIEW_MINIMUM_DAYS,schedule,transition};
+module.exports={ZONE,TARGET_DAYS,REVIEW_MINIMUM_DAYS,noticeId,schedule,transition};

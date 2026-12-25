@@ -4,7 +4,7 @@ const {hash}=require('../../remote/contract.cjs');
 const sandbox=require('../../billing/settings.json');
 const {POLICY}=require('../../billing/commercial-policy.cjs');
 
-const DEFAULTS=Object.freeze({mode:'live',deployment:false,secrets:false,management:false,webhooks:false,checkout:false,admissions:false});
+const DEFAULTS=Object.freeze({mode:'live',deployment:false,secrets:false,management:false,webhooks:false,checkout:false,admissions:false,privateAcceptance:false,publicOpening:false,cancelRenewal:false});
 const ACTIONS=Object.keys(DEFAULTS).filter(key=>key!=='mode');
 const APPROVALS=['legal','fiscal','privacySupport','renewalDelivery','cancellationRefunds','operationalAcceptance'];
 const HEX=/^[a-f0-9]{64}$/;
@@ -50,16 +50,25 @@ function requireEventScope(event,config,customerId){
  return digest([config.projectId,config.accountId,customerId,event.id]);
 }
 
-// Integrity only. Verify approval authority, authenticity and replay protection
-// independently before the executor relies on this check.
+const PREREQUISITES=Object.freeze({
+ deployment:[],secrets:['deployment'],management:['secrets'],webhooks:['secrets'],
+ privateAcceptance:['management','webhooks'],
+ publicOpening:['privateAcceptance','management','webhooks'],
+ cancelRenewal:['secrets'],admissions:['publicOpening'],checkout:['publicOpening','management','webhooks']
+});
+
+// Integrity only. Prior approvals are consumed individually under their own
+// state. The executor checks persisted prerequisites in the same transaction.
 function operationAllowed({action,flags=DEFAULTS,identityHash,releaseHash,evidence,approvals,stateHash}){
  assert(ACTIONS.includes(action)&&keys(flags,Object.keys(DEFAULTS))&&flags.mode==='live'&&ACTIONS.every(key=>typeof flags[key]==='boolean'),'Invalid Live controls.');
  if(!flags[action])return false;
  assert([identityHash,releaseHash,stateHash].every(value=>typeof value==='string'&&HEX.test(value)),'Expected exact Live fingerprints.');
- assert(keys(evidence,APPROVALS)&&APPROVALS.every(key=>typeof evidence[key]==='string'&&HEX.test(evidence[key])),'Live evidence incomplete.');
- const prerequisites={deployment:[],secrets:['deployment'],management:['deployment','secrets'],webhooks:['deployment','secrets'],admissions:['deployment','secrets','management','webhooks'],checkout:['deployment','secrets','management','webhooks','admissions']};
- const required=[...prerequisites[action],action];
- return required.every(key=>flags[key]&&approvals&&Object.hasOwn(approvals,key)&&approvals[key]===digest(['aldante-live-v1',key,identityHash,releaseHash,stateHash,ACTIONS.map(name=>flags[name]),APPROVALS.map(name=>evidence[name])]));
+ const requiredEvidence=['publicOpening','admissions','checkout'].includes(action)?APPROVALS:
+  APPROVALS.filter(key=>!['operationalAcceptance','renewalDelivery'].includes(key));
+ assert(evidence&&typeof evidence==='object'&&Object.keys(evidence).every(key=>APPROVALS.includes(key)&&typeof evidence[key]==='string'&&HEX.test(evidence[key]))&&
+  requiredEvidence.every(key=>Object.hasOwn(evidence,key)),'Live evidence incomplete.');
+ return PREREQUISITES[action].every(key=>flags[key])&&approvals&&Object.hasOwn(approvals,action)&&
+  approvals[action]===digest(['aldante-live-v1',action,identityHash,releaseHash,stateHash,ACTIONS.map(name=>flags[name]),APPROVALS.map(name=>evidence[name])]);
 }
 
-module.exports={DEFAULTS,validateIdentity,validateCatalog,requireEventScope,operationAllowed};
+module.exports={DEFAULTS,PREREQUISITES,validateIdentity,validateCatalog,requireEventScope,operationAllowed};
