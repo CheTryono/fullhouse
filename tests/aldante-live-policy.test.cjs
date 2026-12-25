@@ -55,7 +55,7 @@ test('default is closed and exact, independent approvals bind all prerequisites'
  const approvals=Object.fromEntries(actions.map(key=>[key,hash(JSON.stringify(['aldante-live-v1',key,identityHash,releaseHash,stateHash,actions.map(name=>flags[name]),Object.values(evidence)]))]));
  const input={action:'checkout',flags,identityHash,releaseHash,stateHash,evidence,approvals};
  assert.equal(operationAllowed(input),true);
- assert.equal(operationAllowed({...input,approvals:{checkout:approvals.checkout}}),false);
+ assert.equal(operationAllowed({...input,approvals:{checkout:approvals.checkout}}),true);
  assert.equal(operationAllowed({...input,flags:{...flags,webhooks:false}}),false);
  assert.equal(operationAllowed({...input,stateHash:hash('changed')}),false);
  assert.equal(operationAllowed({...input,evidence:{...evidence,legal:hash('changed')}}),false);

@@ -142,3 +142,76 @@ aceptación y de las decisiones jurídicas y fiscales.
   Usa una guarda de loopback y un proyecto ficticio fijado. En este entorno
   la CLI no pudo descargar el JAR 1.22.0. La prueba queda pendiente, separada
   de la simulación transaccional en memoria.
+
+## Cierre técnico y aceptación local
+
+La prueba carga los exports públicos de Firebase Admin mediante
+`createRequire` anclado a `remote/package.json`. Es el mismo SDK que instala
+el lock existente. La ruta relativa a `node_modules/firebase-admin/app` no
+atraviesa el mapa de exports del paquete.
+
+Desde la raíz del checkout revisado en Cloud Shell, con Node 22.23.5, Firebase
+CLI 15.37.0 y el JAR 1.22.0 ya disponible:
+
+```sh
+npm ci --prefix remote --engine-strict --ignore-scripts
+live_test_tmp="$(mktemp -d)"
+cp commercial/live/firestore.rules commercial/live/firestore.indexes.json "$live_test_tmp/"
+cat > "$live_test_tmp/firebase.json" <<'JSON'
+{
+  "firestore": {"rules": "firestore.rules", "indexes": "firestore.indexes.json"},
+  "emulators": {"firestore": {"host": "127.0.0.1", "port": 8080},
+                "ui": {"enabled": false}, "singleProjectMode": true}
+}
+JSON
+firebase emulators:exec --only firestore --project demo-aldante-live \
+  --config "$live_test_tmp/firebase.json" \
+  'node --test tests/emulator/aldante-live-firestore.test.cjs'
+```
+
+Se esperan dos pruebas aprobadas y salida 0. El test exige loopback y fija el
+proyecto ficticio. Comprueba el adaptador Firestore con contención, CAS, un
+recibo lógico por evento o autorización, recuperación de Checkout, una única
+ejecución del job y evidencia de correo anterior al acuse. Los proveedores
+Stripe y Resend están simulados. Un guard de contexto comprueba que sus
+efectos sucedan fuera de los callbacks transaccionales. Un fallo de descarga
+del JAR en el entorno de Codex impidió ejecutar esta prueba aquí.
+
+La cancelación de renovación usa un bloqueo propio por Customer vinculado y
+un presupuesto separado. Requiere identidad verificada en el controlador y
+confirmación expresa. Una reserva Checkout pendiente sigue intacta. El
+control específico `cancelRenewal` permite mantener esa vía habilitada para
+clientes existentes aunque se cierren nuevas contrataciones, admisiones o
+gestión general. Una cancelación sin resultado confirmado mantiene su propio
+bloqueo para conciliación. No reintentar con otro ID.
+
+La aceptación privada requiere gestión y verificación de eventos aprobadas,
+con recibo firmado de la release y la identidad. No necesita apertura pública,
+Checkout ni acreditación comercial de la entrega de avisos. La apertura
+pública exige ese recibo previo de la misma release, evidencia operacional,
+prevención de renovaciones verificada y una firma separada. Checkout y
+admisiones tienen sus controles propios y dependen de esa apertura. Cada firma
+queda vinculada al estado observado de su propia transición. El ejecutor
+verifica las transiciones antecedentes en el estado persistido.
+
+Revisión de privilegios: consulta de Stripe, cancelación de renovación y
+liquidación conservan interfaces y credenciales separadas. La ruta de usuario
+puede solicitar cancelación de su propio Customer y no tiene las mutaciones
+del operador de liquidación. Conservación del acceso a cancelación ante
+cierre significa conservar únicamente esa capacidad y sus lecturas. Las
+identidades, el acceso real a secretos y los roles por recurso aún requieren
+aprobación y verificación independiente.
+
+### Condición de salida para Live
+
+Evaluar como diseño alternativo una renovación **sin cobro automático por
+defecto** en el proveedor. Por ejemplo, un ciclo con factura de cobro manual
+o una autorización de cobro separada y emitida únicamente tras evidencia
+válida de aviso. Acreditar qué configuración Stripe garantiza el bloqueo
+antes de finalizar la factura, qué ocurre con reintentos, suscripciones
+ya configuradas, PaymentIntents en curso y worker caído. Un cambio de
+experiencia o de consentimiento requiere decisión expresa del propietario.
+El candidato conserva el modelo comercial existente y la apertura bloqueada.
+También quedan por acreditar entrega externa autenticada de Resend,
+scheduler y monitorización, sesión de Mi cuenta en el Planner y revisiones
+jurídica, fiscal y operativa.

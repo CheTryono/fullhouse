@@ -91,7 +91,7 @@ async function holdRenewal({store,operator,clock,binding,customerId,renewalAt,cu
   if(existing)return existing;
   if(notice?.state==='delivered'&&notice.delivery==='before-review-threshold'&&!notice.deliveryReview)return {state:'delivery-evidenced'};
   const stateHash=hash(JSON.stringify([notice?.revision??null,notice?.state??null,notice?.deliveryReview===true]));
-  const receipt=verifyApproval(approval,{now, trustedKey:authority.trustedKey,context:{
+  const receipt=verifyApproval(approval,{now:clock(), trustedKey:authority.trustedKey,context:{
    action:'stop-renewal',identityHash:authority.identityHash,releaseHash:authority.releaseHash,stateHash,commandHash}});
   if(await tx.get('approvals',receipt))throw Error('Renewal approval already used.');
   tx.put('approvals',receipt,{action:'stop-renewal',stateHash,at:now});

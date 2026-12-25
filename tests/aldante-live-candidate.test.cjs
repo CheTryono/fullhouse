@@ -46,7 +46,7 @@ async function scenario(){
  const binding=stripeBinding(config,'A');
  const customerId=await provider.createCustomer(binding);
  await store.transaction(async tx=>{
-  tx.put('control','active',{management:true,checkout:true,webhooks:true,legalHash,renewalGateVerified:true});
+  tx.put('control','active',{management:true,checkout:true,webhooks:true,legalHash,renewalGateVerified:true,publicOpening:true});
   tx.put('members',binding,{enabled:true});
   tx.put('members',stripeBinding(config,'B'),{enabled:true});
  });
@@ -80,7 +80,7 @@ test('missing renewal evidence closes Checkout and an uncertain write fences all
  const s=await scenario();
  await s.store.transaction(tx=>tx.put('control','active',{checkout:true,legalHash:s.checkout.legalHash}));
  await assert.rejects(s.service.command('A',s.checkout),/capability/);
- await s.store.transaction(tx=>tx.put('control','active',{checkout:true,legalHash:s.checkout.legalHash,renewalGateVerified:true}));
+ await s.store.transaction(tx=>tx.put('control','active',{checkout:true,legalHash:s.checkout.legalHash,renewalGateVerified:true,publicOpening:true}));
  s.lose();
  await assert.rejects(s.service.command('A',s.checkout),/Lost response/);
  await assert.rejects(s.service.command('A',s.checkout),/Pending/);
@@ -307,4 +307,51 @@ test('renewal-only credential cannot operate on a changed period or execute refu
  assert.equal(writes,0);
  await assert.rejects(operator.stopRenewal('cus_fixture','bound','stable',renewalAt),/unverified/);
  assert.equal(writes,1);
+});
+
+test('existing Customer can stop renewal while Checkout is uncertain and management or admissions are closed',async()=>{
+ const s=await scenario();
+ s.lose();
+ await assert.rejects(s.service.command('A',s.checkout),/Lost response/);
+ const pending=await s.store.get('pending',s.binding);
+ await s.store.transaction(tx=>tx.put('control','active',{cancelRenewal:true,admissions:false,management:false}));
+ const confirmation={id:'77890000-1111-2222-3333-444444444444',action:'cancel-renewal',accepted:true};
+ await assert.rejects(s.service.command('B',confirmation),/unavailable/);
+ await assert.rejects(s.service.command('A',{...confirmation,accepted:false}),/confirmation/);
+ assert.equal((await s.service.command('A',confirmation)).renews,false);
+ assert.deepEqual(await s.store.get('pending',s.binding),pending);
+ assert.equal((await s.service.command('A',confirmation)).renews,false);
+});
+
+test('private acceptance is independent and public opening needs its own signature and prevention proof',async()=>{
+ const store=database(),service=createService({store,config,provider:{},clock:()=>now});
+ const {publicKey,privateKey}=generateKeyPairSync('ed25519');
+ const trustedKey=publicKey.export({type:'spki',format:'pem'});
+ const identityHash=hash('identity'),releaseHash=hash('release');
+ const approved={management:true,webhooks:true};
+ await store.transaction(tx=>tx.put('control','active',approved));
+ const names=['legal','fiscal','privacySupport','renewalDelivery','cancellationRefunds','operationalAcceptance'];
+ async function request(action){
+  const prior=await store.get('control','active');
+  const flags={...DEFAULTS,...Object.fromEntries(Object.keys(DEFAULTS).filter(key=>prior[key]===true).map(key=>[key,true])),[action]:true};
+  const evidence=Object.fromEntries(names.filter(k=>action==='publicOpening'||!['renewalDelivery','operationalAcceptance'].includes(k)).map(k=>[k,hash(k)]));
+  const stateHash=hash(JSON.stringify(prior));
+  const commandHash=hash(JSON.stringify(['aldante-live-v1',action,identityHash,releaseHash,stateHash,Object.values(flags).slice(1),names.map(k=>evidence[k])]));
+  const signed={id:require('node:crypto').randomUUID().replaceAll('-',''),action,identityHash,releaseHash,stateHash,commandHash,issuedAt:now-1,expiresAt:now+1000};
+  signed.signature=sign(null,approvalBytes(signed),privateKey).toString('base64');
+  return [signed,{flags,evidence,action,identityHash,releaseHash,stateHash,approvals:{[action]:commandHash}},trustedKey];
+ }
+ const privateGrant=await request('privateAcceptance');
+ await service.commitApproval(...privateGrant);
+ assert.equal((await store.get('control','active')).publicOpening,undefined);
+ const publicGrant=await request('publicOpening');
+ await assert.rejects(service.commitApproval(privateGrant[0],publicGrant[1],trustedKey),/scope/);
+ await assert.rejects(service.commitApproval(...publicGrant),/verified renewal/);
+ await store.transaction(async tx=>{
+  const current=await tx.get('control','active');
+  tx.put('control','active',{...current,renewalGateVerified:true});
+ });
+ await service.commitApproval(...await request('publicOpening'));
+ assert.equal((await store.get('control','active')).publicOpening,true);
+ assert.equal((await store.get('control','active')).checkout,undefined);
 });

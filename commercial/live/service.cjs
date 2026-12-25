@@ -1,7 +1,7 @@
 'use strict';
 const {hash}=require('../../remote/contract.cjs');
 const {stripeBinding}=require('./stripe.cjs');
-const {requireEventScope}=require('./policy.cjs');
+const {requireEventScope,PREREQUISITES}=require('./policy.cjs');
 const {authorize,verifyApproval}=require('./approval.cjs');
 const {noticeId,schedule,transition}=require('./renewal.cjs');
 
@@ -28,8 +28,9 @@ function createService({config,store,provider,clock=Date.now}){
   if(settings?.[flag]!==true||member?.enabled!==true)throw Error('Live operation closed.');
   return settings;
  }
- async function limit(uid){
-  const id=scope(uid),minute=Math.floor(clock()/60000);
+ async function limit(uid,lane='financial'){
+  const id=lane==='financial'?scope(uid):hash(JSON.stringify([scope(uid),lane]));
+  const minute=Math.floor(clock()/60000);
   await store.transaction(async tx=>{
    const row=await tx.get('limits',id);
    if(row&&row.minute>minute)throw Error('Request clock moved backwards.');
@@ -43,7 +44,14 @@ function createService({config,store,provider,clock=Date.now}){
   const receipt=authorize(value,{trustedKey,now,context});
   return store.transaction(async tx=>{
    const previous=await tx.get('control','active');
-   if(hash(JSON.stringify(previous))!==context.stateHash||await tx.get('approvals',receipt))throw Error('Stale or reused authorization.');
+   if(clock()>=value.expiresAt||hash(JSON.stringify(previous))!==context.stateHash||await tx.get('approvals',receipt))throw Error('Stale or reused authorization.');
+   if(PREREQUISITES[context.action].some(key=>previous?.[key]!==true))throw Error('Live prerequisite has not been approved.');
+   const accepted=await tx.get('acceptance','private');
+   if(context.action==='publicOpening'&&(!accepted||accepted.identityHash!==context.identityHash||
+      accepted.releaseHash!==context.releaseHash||previous.renewalGateVerified!==true))throw Error('Public opening requires separate acceptance and verified renewal protection.');
+   if(context.action==='privateAcceptance')tx.put('acceptance','private',{
+    identityHash:context.identityHash,releaseHash:context.releaseHash,receipt
+   });
    tx.put('approvals',receipt,{action:context.action,at:now,stateHash:context.stateHash});
    tx.put('control','active',{...previous,[context.action]:true});
   });
@@ -67,12 +75,12 @@ function createService({config,store,provider,clock=Date.now}){
  async function command(uid,input){
   if(!input||!['checkout','portal','cancel-renewal'].includes(input.action)||typeof input.id!=='string'||
     !/^[a-f0-9]{8}-(?:[a-f0-9]{4}-){3}[a-f0-9]{12}$/.test(input.id))throw Error('Invalid financial operation.');
+  if(input.action==='cancel-renewal')return cancelRenewal(uid,input);
   const checkout=input.action==='checkout',flag=checkout?'checkout':'management';
   const settings=await admitted(uid,flag);
   await limit(uid);
   if(checkout&&(!hex(settings.legalHash)||input.legalHash!==settings.legalHash||input.accepted!==true||
-    settings.renewalGateVerified!==true))throw Error('Checkout consent or renewal capability missing.');
-  if(input.action==='cancel-renewal'&&input.accepted!==true)throw Error('Cancellation needs confirmation.');
+    (settings.renewalGateVerified!==true||settings.publicOpening!==true)))throw Error('Checkout consent or renewal capability missing.');
   const binding=scope(uid),key=hash(JSON.stringify([binding,input.id])),now=clock();
   const payloadHash=hash(JSON.stringify([input.action,input.legalHash??null,input.accepted??null]));
   const started=await store.transaction(async tx=>{
@@ -80,7 +88,7 @@ function createService({config,store,provider,clock=Date.now}){
    const active=await tx.get('pending',binding);
    const live=await tx.get('control','active');
    const member=await tx.get('members',binding);
-   if(live?.[flag]!==true||member?.enabled!==true||checkout&&(live.legalHash!==settings.legalHash||live.renewalGateVerified!==true))throw Error('Live controls changed.');
+   if(live?.[flag]!==true||member?.enabled!==true||checkout&&(live.legalHash!==settings.legalHash||(live.renewalGateVerified!==true||live.publicOpening!==true)))throw Error('Live controls changed.');
    if(existing){
     if(existing.payloadHash!==payloadHash)throw Error('Conflicting payload.');
     if(existing.status==='complete')return existing;
@@ -97,20 +105,49 @@ function createService({config,store,provider,clock=Date.now}){
   const customerId=checkout?await customer(uid):(await store.get('accounts',binding))?.customerId;
   if(!customerId)throw Error('Customer unavailable. Operation retained.');
   const fresh=await admitted(uid,flag);
-  if(checkout&&(fresh.legalHash!==settings.legalHash||fresh.renewalGateVerified!==true))throw Error('Checkout authorization changed.');
+  if(checkout&&(fresh.legalHash!==settings.legalHash||(fresh.renewalGateVerified!==true||fresh.publicOpening!==true)))throw Error('Checkout authorization changed.');
   let result;
   if(checkout)result=await provider.checkout(customerId,binding,key,settings.legalHash,Math.floor(now/1000)+3600);
-  else if(input.action==='portal')result=await provider.portal(customerId,binding,key);
-  else{
-   await provider.stopRenewal(customerId,binding,key);
-   result=await reconcile(binding);
-  }
+  else result=await provider.portal(customerId,binding,key);
   await store.transaction(async tx=>{
    const existing=await tx.get('operations',key);
    if(existing?.status!=='pending'||(await tx.get('pending',binding))?.key!==key)throw Error('Operation changed.');
    tx.put('operations',key,{...existing,status:'complete',result});
    if(checkout)tx.put('checkout',binding,{operation:key,sessionId:result.id});
    tx.put('pending',binding,null);
+  });
+  return result;
+ }
+ // This lane never creates a charge or releases the reservation of another
+ // operation. The same cancellation receipt is fenced while its outcome is uncertain.
+ async function cancelRenewal(uid,input){
+  if(input.accepted!==true)throw Error('Cancellation needs confirmation.');
+  await limit(uid,'cancel-renewal');
+  const binding=scope(uid),key=hash(JSON.stringify([binding,input.id]));
+  const reserve=await store.transaction(async tx=>{
+   const settings=await tx.get('control','active');
+   const account=await tx.get('accounts',binding);
+   const reverse=account&&await tx.get('customers',account.customerId);
+   const existing=await tx.get('operations',key);
+   const lock=await tx.get('cancellations',binding);
+   if(!account||reverse?.binding!==binding||(settings?.management!==true&&settings?.cancelRenewal!==true))throw Error('Cancellation unavailable.');
+   if(existing&&(existing.action!=='cancel-renewal'||existing.customerId!==account.customerId))throw Error('Conflicting payload.');
+   if(existing?.status==='complete')return existing;
+   if(lock)throw Error('Cancellation requires reconciliation.');
+   const row={action:'cancel-renewal',customerId:account.customerId,status:'pending',createdAt:clock()};
+   tx.put('operations',key,row);
+   tx.put('cancellations',binding,{key});
+   return row;
+  });
+  if(reserve.status==='complete')return reserve.result;
+  await provider.stopRenewal(reserve.customerId,binding,key);
+  const result=await reconcile(binding);
+  await store.transaction(async tx=>{
+   const lock=await tx.get('cancellations',binding);
+   const current=await tx.get('operations',key);
+   if(lock?.key!==key||current?.status!=='pending')throw Error('Cancellation fence changed.');
+   tx.put('operations',key,{...current,status:'complete',result});
+   tx.put('cancellations',binding,null);
   });
   return result;
  }
@@ -191,7 +228,7 @@ function createService({config,store,provider,clock=Date.now}){
    const live=await tx.get('control','active');
    const used=await tx.get('approvals',receipt);
    if(existing?.commandHash===commandHash&&existing.status==='complete')return existing.result;
-   if(active||existing||used||canonical?.head!==account.head||canonical?.customerId!==account.customerId||
+   if(clock()>=approval.expiresAt||active||existing||used||canonical?.head!==account.head||canonical?.customerId!==account.customerId||
       live?.settlementEnabled!==true||live.settlementPolicyHash!==input.policyHash)throw Error('Settlement state changed or pending.');
    tx.put('approvals',receipt,{action,at:clock(),stateHash});
    tx.put('settlements',key,{commandHash,status:'pending'});
