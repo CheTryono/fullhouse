@@ -1,3 +1,4 @@
+import {operationJournal} from './operation-journal';
 import type {AuthPort} from '../../auth/firebase';
 import {mountLiveAccount,type LiveAccountView} from './account';
 
@@ -12,7 +13,7 @@ function externalURL(value:string,hostname:string):string{
 // For an explicitly reviewed Live Planner entry only. Neither the historical
 // Planner nor the standalone closed account build supplies these options.
 export function mountPlannerAccount(root:HTMLElement,port:AuthPort,options:LiveOptions,
-  appCheck:()=>Promise<string>,fetcher:typeof fetch=fetch){
+  appCheck:()=>Promise<string>,fetcher:typeof fetch=fetch,factory?:IDBFactory){
   if(location.origin!==options.origin||!(/^[a-z][a-z0-9-]{4,28}[a-z0-9]$/).test(options.projectId)||
     /(?:staging|sandbox|test|demo)/i.test(options.projectId)||
     options.endpoint!=='https://us-central1-'+options.projectId+'.cloudfunctions.net/aldanteBillingLiveV1'||
@@ -51,8 +52,9 @@ export function mountPlannerAccount(root:HTMLElement,port:AuthPort,options:LiveO
     const feedback=document.createElement('p');
     feedback.setAttribute('role','status');
     const buttons:HTMLButtonElement[]=[];
-    const ids=new Map<string,string>();
-    const actionButton=(label:string,name:string,host?:string)=>{
+    let journal:ReturnType<typeof operationJournal>|undefined;
+    try{journal=operationJournal(factory??globalThis.indexedDB,options.projectId,user.uid);}catch{/* Fail closed before a write. */}
+    const actionButton=(label:string,name:'checkout'|'portal'|'cancel-renewal',host?:string)=>{
       const button=document.createElement('button');
       button.type='button';
       button.textContent=label;
@@ -62,19 +64,31 @@ export function mountPlannerAccount(root:HTMLElement,port:AuthPort,options:LiveO
         if(!current())return;
         if(name==='checkout'&&!check.checked){feedback.textContent='Revisa y acepta las condiciones antes de contratar.';return;}
         if(name==='cancel-renewal'&&!confirm('¿Cancelar la próxima renovación? Conservas Premium durante el período pagado.'))return;
-        const id=ids.get(name)??crypto.randomUUID();
-        ids.set(name,id);
+        let id:string|undefined;
         buttons.forEach(control=>{control.disabled=true;});
         feedback.textContent='Comprobando el resultado.';
         try{
-          const data=await call<{url?:string}>(name,{id,
+          if(!journal)throw Error('Registro financiero no disponible.');
+          id=await journal.acquire(name,name==='checkout'?options.legalHash:null);
+          if(!current())return;
+          const data=await call<{url?:string;status?:string;renews?:boolean}>(name,{id,
             ...(name==='checkout'?{accepted:true,legalHash:options.legalHash}:name==='cancel-renewal'?{accepted:true}:{})});
           if(!current())return;
-          if(host)location.assign(externalURL(data.url??'',host));
-          else feedback.textContent='Renovación cancelada. Comprueba tu plan para ver la vigencia.';
-          ids.delete(name);
+          if(name==='checkout'&&['expired-unpaid','subscription-ended','completed-paid'].includes(data.status??'')){
+            await journal.resolve(name,id);
+            if(current())feedback.textContent='Resultado confirmado. Comprueba tu plan antes de iniciar otra operación.';
+          }else if(host){
+            const target=externalURL(data.url??'',host);
+            if(name==='portal')await journal.resolve(name,id);
+            if(current())location.assign(target);
+          }else{
+            if(data.renews!==false)throw Error('Cancelación sin confirmar.');
+            await journal.resolve(name,id);
+            if(current())feedback.textContent='Renovación cancelada. Comprueba tu plan para ver la vigencia.';
+          }
         }catch{
-          if(current())feedback.textContent='El resultado requiere revisión. Conserva la referencia '+id+' y comprueba tu plan antes de volver a actuar.';
+          if(current())feedback.textContent=id?'El resultado requiere revisión. Conserva la referencia '+id+' y comprueba tu plan antes de volver a actuar.':
+            'No se pudo proteger el identificador en este dispositivo. Revisa el registro local antes de actuar.';
         }finally{
           if(current())buttons.forEach(control=>{control.disabled=false;});
         }

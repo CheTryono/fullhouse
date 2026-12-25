@@ -154,3 +154,83 @@ worker caído, resultados inciertos y baja de renovación.
   de cualquier publicación. No incorporar datos personales al repo.
 
 El 1 de enero de 2027 es una fecha objetivo condicionada a estas barreras.
+
+## Evaluación provisional de facturación manual
+
+El propietario eligió evaluar primero esta modalidad como decisión de
+ingeniería. Sigue pendiente una decisión comercial y de consentimiento.
+La propuesta incluye la contratación inicial y todos los ciclos posteriores.
+
+### Contrato de Endive
+
+El SDK instalado y bloqueado es Stripe 23.3.0 con
+`ApiVersion = 2026-11-18.endive`. Compilar
+`tests/aldante-manual-invoicing-types.ts` verifica los siguientes límites:
+
+| Recurso | Campos verificados en el SDK | Implicación |
+| --- | --- | --- |
+| Suscripción directa, creación | `collection_method: send_invoice`, `days_until_due`, `billing_mode.type: flexible` | No admite `auto_advance`. Puede constar activa aun si su primera factura no está pagada. El estado activo no concede Premium por sí solo. |
+| Checkout, `subscription_data` | Admite `billing_mode`. Los tipos rechazan `collection_method` y `auto_advance`. | No usar Checkout actual para afirmar que nace una suscripción manual. La primera alta debe probarse por una ruta distinta antes de elegirla. |
+| Factura, creación o modificación | `auto_advance:false`, `collection_method:send_invoice`. La creación permite `days_until_due`. Existe `automatically_finalizes_at`. | Una factura creada explícitamente con estos controles no demuestra la configuración de las generadas por una suscripción. Verificar el objeto que efectivamente nace y ausencia de finalización programada. |
+| Finalización de factura | `auto_advance:false` es un parámetro de la acción de finalización. | Finalizada y en borrador son estados diferentes. Desactivar avance después no revierte intentos ya iniciados. |
+| Invoice Payments | Inventario por `invoice`, con paginación | Comprobar asociaciones e intents canónicos. Si el inventario está incompleto o tiene entradas, mantener revisión. |
+
+En este entorno la consulta HTTP a las páginas oficiales no se completó
+(`curl` devolvió código 56 y HTTP 000). Las firmas y comentarios del SDK
+instalado respaldan la comprobación de tipos. La revisión directa de la
+documentación versionada y la prueba del comportamiento de API quedan para
+la aceptación independiente. [Suscripciones](https://docs.stripe.com/api/subscriptions/create?api-version=2026-11-18.endive) ·
+[Facturas](https://docs.stripe.com/api/invoices/create?api-version=2026-11-18.endive) ·
+[Finalización](https://docs.stripe.com/api/invoices/finalize?api-version=2026-11-18.endive) ·
+[Checkout](https://docs.stripe.com/api/checkout/sessions/create?api-version=2026-11-18.endive)
+
+`manual-invoicing.cjs` construye datos para el ensayo y comprueba una
+observación Sandbox de borrador manual, sin finalización programada, intentos
+ni Invoice Payments asociados. No llama a Stripe. La posibilidad de establecer
+ese invariante **desde el nacimiento de cada factura** es un criterio de
+aceptación. Detener una factura en un webhook después de su creación dejaría
+una carrera y no es prueba de protección.
+
+### Matriz de aceptación externa futura
+
+Usar recursos sintéticos y una autorización separada. Preservar cuenta, IDs,
+versión y tiempos de eventos. Registrar IDs y estados sanitizados, sin datos
+de pago ni contenido de usuarios.
+
+| Caso | Evidencia exigida y condición de parada |
+| --- | --- |
+| Primera alta sin autorización de cobro | Crear suscripción manual de prueba. Inspeccionar primera factura, avance, programación y pagos incluso antes de arrancar cualquier worker. Sin intento ni Premium hasta pago canónico. Si la factura se envía o finaliza fuera del flujo aprobado, detener el ensayo. |
+| Renovación siguiente, worker apagado | Atravesar el cambio de período con worker y callbacks fuera de servicio. Demostrar que no aparecen reintentos ni cobros en Stripe ni se confirma un nuevo período pagado. Cualquier avance no previsto bloquea adopción. |
+| Borrador con y sin entrega acreditada | Conservar estado y probar duplicados, rebote y entrega tardía. Solo la entrega oportuna puede permitir una revisión firmada. Aceptación de Resend por sí sola carece de efecto. |
+| Factura finalizada, PaymentIntent existente o reintento programado | Inventariar factura, Invoice Payments, intent, cargos y reintentos. El candidato debe bloquear toda liberación automática. Una bandera local o un update de factura posterior no acreditan que el cobro se detuvo. |
+| Resultado incierto | Simular pérdida de acuse, reinicio y observaciones contradictorias. Volver a leer por el ID original. Ningún POST sustituto, pago retroactivo, reactivación ni cierre de recibo por ausencia de evidencia. |
+| Acción posterior expresamente autorizada | Verificar cuenta, importe, ventana, evidencia, consentimiento y que la forma exacta de cobro coincida con la decisión comercial. Comparar la relación factura/intent/cargo y conceder un único período confirmado. El candidato actual solo reserva para revisión. |
+
+El pago manual implicaría que el cliente abre la factura y paga en cada
+período. Hay que definir fecha de vencimiento, mensajes, impago, interrupción
+y recuperación de Premium y reflejarlos antes de aceptar el consentimiento.
+Para conservar la renovación automática original, evaluar una autorización
+Stripe que permita iniciar el cobro **solo después** de la entrega y de las
+condiciones aprobadas, con autenticación adicional cuando proceda y garantías
+contra carreras y reintentos. No hay aceptación técnica ni comercial de esa
+opción. Live queda cerrado.
+
+### Durabilidad y conciliación
+
+Mi cuenta reserva el ID en IndexedDB antes de enviar, con una transacción
+por proyecto, UID y acción. Checkout conserva además la huella legal que
+acompaña la operación. Cambiar de sesión aborta la llamada y no transfiere
+el ID. El registro no guarda tokens ni URLs de Stripe. Un Checkout conserva
+su ID tras navegar y se retira cuando existe resultado terminal en servidor.
+Correlación de liquidaciones: recuperar el efecto de terminación en la
+suscripción original o el reembolso exacto en la factura y cargo canónicos.
+El reembolso nuevo lleva metadata con la clave de operación. Un reembolso
+anterior sin esa atribución, un estado pendiente, una factura que ya no se
+pueda comprobar o varias coincidencias mantienen la reserva para revisión.
+La terminación canónica acredita el efecto y no qué actor lo causó.
+
+Las pruebas de Firestore ahora tienen tres casos. Para Cloud Shell, seguir la
+[configuración temporal de loopback](COMMERCIAL_ALDANTE_LIVE_CANDIDATE.md#cierre-técnico-y-aceptación-local)
+desde el commit actualizado. Se esperan **3/3** y salida 0, con proveedores
+simulados. El nuevo caso comprueba recuperación de liquidación y reserva
+preventiva concurrentes. El 2/2 anterior del propietario corresponde a PR #77.

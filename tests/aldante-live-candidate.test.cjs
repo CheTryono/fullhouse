@@ -462,3 +462,36 @@ test('authenticated production-shaped request cannot reach Checkout with externa
  assert.equal(result.error,'RENEWAL_PREVENTION_UNVERIFIED');
  assert.equal(invoked,0);
 });
+
+test('uncertain settlement readback is scoped, concurrency-safe and never repeats the write',async()=>{
+ const s=await scenario();
+ await s.service.command('A',s.checkout);
+ const input={id:'103456789abcdef0103456789abcdef0',action:'refund',target:'in_fixture',amount:9900,policyHash:hash('policy')};
+ const {publicKey,privateKey}=generateKeyPairSync('ed25519');
+ const identityHash=hash('identity'),releaseHash=hash('release');
+ const key=hash(JSON.stringify(['settlement-v1',s.binding,input.id]));
+ let writes=0;
+ const authority={identityHash,releaseHash,trustedKey:publicKey.export({type:'spki',format:'pem'}),
+  operator:{refund:async()=>{writes++;throw Error('Lost refund result.');}}};
+ await s.store.transaction(tx=>tx.put('control','active',{settlementEnabled:true,settlementPolicyHash:input.policyHash}));
+ const approval={id:'209456789abcdef0103456789abcdef0',action:'refund',identityHash,releaseHash,
+  stateHash:hash(JSON.stringify([0,s.customerId,input.policyHash])),commandHash:hash(JSON.stringify([key,'refund',input.target,9900])),
+  issuedAt:now-1,expiresAt:now+1000};
+ approval.signature=sign(null,approvalBytes(approval),privateKey).toString('base64');
+ await assert.rejects(s.service.settlement('A',input,approval,authority),/Lost refund/);
+ await assert.rejects(s.service.recoverSettlement('B',input.id),/No settlement/);
+ s.provider.settlementEvidence=async()=>({status:'pending'});
+ await assert.rejects(s.service.recoverSettlement('A',input.id),/uncertain/);
+ assert.equal((await s.store.get('pending',s.binding)).key,key);
+ s.provider.settlementEvidence=async args=>{
+  assert.deepEqual([args.key,args.customerId,args.target,args.amount],[key,s.customerId,input.target,9900]);
+  return {refundId:'re_fixture',status:'succeeded',amount:9900};
+ };
+ s.provider.snapshot=async()=>({state:'refunded',paidUntilMs:0,renews:false});
+ const [a,b]=await Promise.all([s.service.recoverSettlement('A',input.id),s.service.recoverSettlement('A',input.id)]);
+ assert.deepEqual(a,b);
+ assert.equal(a.status,'succeeded');
+ assert.equal(await s.store.get('pending',s.binding),null);
+ assert.equal((await s.store.get('accounts',s.binding)).head,1);
+ assert.equal(writes,1);
+});

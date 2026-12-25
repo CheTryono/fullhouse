@@ -297,7 +297,8 @@ function createService({config,store,provider,clock=Date.now}){
    if(clock()>=approval.expiresAt||active||existing||used||canonical?.head!==account.head||canonical?.customerId!==account.customerId||
       live?.settlementEnabled!==true||live.settlementPolicyHash!==input.policyHash)throw Error('Settlement state changed or pending.');
    tx.put('approvals',receipt,{action,at:clock(),stateHash});
-   tx.put('settlements',key,{commandHash,status:'pending'});
+   tx.put('settlements',key,{commandHash,status:'pending',action,target:input.target,
+    amount:input.amount??null,customerId:account.customerId,startedAt:clock()});
    tx.put('pending',binding,{key});
    return null;
   });
@@ -308,11 +309,39 @@ function createService({config,store,provider,clock=Date.now}){
   await reconcile(binding);
   await store.transaction(async tx=>{
    const active=await tx.get('pending',binding);
-   if(active?.key!==key)throw Error('Settlement fence changed.');
-   tx.put('settlements',key,{commandHash,status:'complete',result});
+   const settlement=await tx.get('settlements',key);
+   if(active?.key!==key||settlement?.status!=='pending'||settlement.commandHash!==commandHash)throw Error('Settlement fence changed.');
+   tx.put('settlements',key,{...settlement,status:'complete',result});
    tx.put('pending',binding,null);
   });
   return result;
+ }
+ async function recoverSettlement(uid,id){
+  if(typeof id!=='string'||!(/^[a-f0-9]{32}$/).test(id))throw Error('Invalid settlement ID.');
+  const binding=scope(uid),key=hash(JSON.stringify(['settlement-v1',binding,id]));
+  const [pending,account]=await Promise.all([store.get('settlements',key),store.get('accounts',binding)]);
+  if(!pending||!account||pending.customerId!==account.customerId)throw Error('No settlement to reconcile.');
+  if(pending.status==='complete')return pending.result;
+  if(pending.status!=='pending'||!['terminate','refund'].includes(pending.action))throw Error('Unknown settlement state.');
+  const args={binding,key,action:pending.action,target:pending.target,amount:pending.amount,customerId:account.customerId,now:clock()};
+  const result=await provider.settlementEvidence(args);
+  if(pending.action==='refund'?(result?.status!=='succeeded'||result.amount!==pending.amount):
+    (result?.status!=='canceled'||result.subscriptionId!==pending.target))throw Error('Settlement remains uncertain.');
+  const payment=await provider.snapshot(account.customerId,binding,clock());
+  return store.transaction(async tx=>{
+   const latest=await tx.get('settlements',key);
+   const fence=await tx.get('pending',binding);
+   const current=await tx.get('accounts',binding);
+   if(latest?.commandHash!==pending.commandHash||latest.customerId!==account.customerId)throw Error('Settlement changed.');
+   if(latest.status==='complete')return latest.result;
+   if(latest.status!=='pending'||fence?.key!==key||current?.head!==account.head||current.customerId!==account.customerId)
+    throw Error('Settlement observation superseded.');
+   if(['attention','dispute-review'].includes(payment.state))throw Error('Entitlement needs independent reconciliation.');
+   tx.put('accounts',binding,{...current,head:current.head+1,payment});
+   tx.put('settlements',key,{...latest,status:'complete',result,recovered:true});
+   tx.put('pending',binding,null);
+   return result;
+  });
  }
  async function notice(uid,renewalAt,cmd){
   const binding=scope(uid);
@@ -326,7 +355,7 @@ function createService({config,store,provider,clock=Date.now}){
    return result;
   });
  }
- return {command,event,commitApproval,notice,recoverCheckout,recoverCancellation,retireEndedCheckout,settlement,
+ return {command,event,commitApproval,notice,recoverCheckout,recoverCancellation,retireEndedCheckout,settlement,recoverSettlement,
   async membership(uid,refresh=false){
    await admitted(uid,'management');
    await limit(uid);

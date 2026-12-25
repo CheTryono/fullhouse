@@ -130,3 +130,54 @@ test('financial receipts, recovery, signed acceptance and delivery contend on re
   await deleteApp(app);
  }
 });
+
+test('settlement recovery and manual renewal review reserve each result once',async()=>{
+ const app=initializeApp({projectId:'demo-aldante-live'},randomUUID());
+ try{
+  const store=firestoreStore(getFirestore(app));
+  const now=Date.UTC(2027,0,8,7),clock=()=>now;
+  const uid=randomUUID(),id=randomUUID().replaceAll('-','');
+  const config={projectId:'demo-aldante-live',accountId:'acct_emulator'};
+  const binding=stripeBinding(config,uid),customerId='cus_'+binding.slice(0,20);
+  const key=hash(JSON.stringify(['settlement-v1',binding,id]));
+  const provider={
+   settlementEvidence:async input=>{
+    assert.equal(input.key,key);
+    return {status:'succeeded',refundId:'re_fixture',amount:9900};
+   },
+   snapshot:async()=>({state:'refunded',paidUntilMs:0,renews:false})
+  };
+  const service=createService({config,store,provider,clock});
+  await store.transaction(tx=>{
+   tx.put('accounts',binding,{customerId,head:0,payment:null});
+   tx.put('settlements',key,{customerId,action:'refund',amount:9900,target:'in_fixture',commandHash:hash('settlement'),status:'pending'});
+   tx.put('pending',binding,{key});
+  });
+  const receipts=await Promise.all([service.recoverSettlement(uid,id),service.recoverSettlement(uid,id)]);
+  assert.deepEqual(receipts[0],receipts[1]);
+  assert.equal((await store.get('accounts',binding)).head,1);
+  assert.equal(await store.get('pending',binding),null);
+
+  const {claimRelease,verifyPreventiveState}=require('../../commercial/live/collection.cjs');
+  const {noticeId}=require('../../commercial/live/renewal.cjs');
+  const scope={customerId,invoiceId:'in_fixture',renewalAt:now};
+  const observed={...scope,livemode:true,collectionMethod:'send_invoice',status:'draft',autoAdvance:false,
+   paymentIntent:null,attempted:false,attemptCount:0,amountDue:9900,currency:'mxn'};
+  const notice=noticeId(binding,now),delivery=now-7*86400000;
+  await store.transaction(tx=>tx.put('notices',notice,{state:'delivered',delivery:'before-review-threshold',renewalAt:now,deliveredAt:delivery,revision:2}));
+  const operation=hash(JSON.stringify(['aldante-collection-v1',binding,scope.invoiceId,now]));
+  const invoiceHash=verifyPreventiveState(observed,scope);
+  const {publicKey,privateKey}=generateKeyPairSync('ed25519');
+  const authority={trustedKey:publicKey.export({type:'spki',format:'pem'}),identityHash:hash('i'),releaseHash:hash('r')};
+  const approval={id:randomUUID().replaceAll('-',''),action:'release-renewal-invoice',...authority,
+   stateHash:hash(JSON.stringify([notice,2,delivery,invoiceHash])),
+   commandHash:hash(JSON.stringify([operation,invoiceHash,5])),issuedAt:now-1,expiresAt:now+1000};
+  approval.signature=sign(null,approvalBytes(approval),privateKey).toString('base64');
+  const options={...scope,store,clock,binding,observed,authority,approval};
+  const outcomes=await Promise.allSettled([claimRelease(options),claimRelease(options)]);
+  assert.equal(outcomes.filter(result=>result.status==='fulfilled').length,1);
+  assert.equal((await store.get('collection',operation)).status,'reserved-for-review');
+ }finally{
+  await deleteApp(app);
+ }
+});
