@@ -13,7 +13,8 @@ function firestoreStore(db){
    const snapshot=await db.collection('aldanteLiveV1_jobs').where('state','==','queued').where('dueAt','<=',now).orderBy('dueAt').limit(limit).get();
    return snapshot.docs.map(doc=>({id:doc.id}));
   },
-  transaction:callback=>db.runTransaction(tx=>callback({
+  // Firestore requires a Promise even for synchronous transaction callbacks.
+  transaction:callback=>db.runTransaction(async tx=>callback({
    get:async(type,id)=>(await tx.get(ref(type,id))).data()??null,
    put:(type,id,data)=>data===null?tx.delete(ref(type,id)):tx.set(ref(type,id),data)
   }))
