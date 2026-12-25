@@ -126,7 +126,7 @@ function createStripe({config,secretKey,role,Stripe=require('stripe')}){
    if(refund.status==='succeeded')refunded+=refund.amount;
   }
   if(refunded!==charge.amount_refunded||charge.refunded!==(refunded===9900))return {...base,state:'attention'};
-  if(refunded===9900)return {...base,state:'refunded',invoiceId:invoice.id};
+  if(refunded===9900)return {...base,state:'refunded',invoiceId:invoice.id,chargeId:charge.id,refundedAmount:refunded};
   return {...base,state:refunded>0?'partially-refunded':'paid',invoiceId:invoice.id,
    paidUntilMs:Math.min(end,line.period.end*1000),periodEndMs:periodEnd,chargeId:charge.id,refundedAmount:refunded};
  }
@@ -184,6 +184,26 @@ function createStripe({config,secretKey,role,Stripe=require('stripe')}){
   }
   throw Error('Checkout payment remains uncertain.');
  }
+ async function endedCheckout(customerId,binding,sessionId,operation,now){
+  await owned(customerId,binding);
+  const session=live(await api.checkout.sessions.retrieve(requireId(sessionId,'cs')));
+  if(session.id!==sessionId||session.customer!==customerId||session.client_reference_id!==operation||
+     session.status!=='complete'||session.payment_status!=='paid')throw Error('Checkout history differs.');
+  const subId=requireId(session.subscription,'sub');
+  const ended=live(await api.subscriptions.retrieve(subId));
+  if(ended.id!==subId||ended.customer!==customerId||ended.metadata?.aldante_binding!==binding||
+     ended.status!=='canceled'||!Number.isSafeInteger(ended.ended_at)||ended.ended_at<=0||
+     ended.ended_at*1000>now||await subscription(customerId,binding))throw Error('End of subscription unverified.');
+  const query={customer:customerId,limit:20};
+  const inventories=await Promise.all([api.checkout.sessions.list(query),api.invoices.list(query),api.paymentIntents.list(query)]);
+  if(inventories.some(value=>value.has_more!==false||!Array.isArray(value.data)||value.data.length>20||
+    value.data.some(entry=>live(entry).customer!==customerId)))throw Error('Incomplete financial history.');
+  const [sessions,invoices,intents]=inventories;
+  if(sessions.data.some(row=>!['complete','expired'].includes(row.status))||
+     invoices.data.some(row=>!['paid','void'].includes(row.status))||
+     intents.data.some(row=>!['succeeded','canceled'].includes(row.status)))throw Error('Unresolved financial history.');
+  return {sessionId,subscriptionId:subId,endedAtMs:ended.ended_at*1000};
+ }
  async function stopRenewal(customerId,binding,key,renewalAt){
   const sub=await subscription(customerId,binding);
   if(!sub)throw Error('No current subscription.');
@@ -196,7 +216,28 @@ function createStripe({config,secretKey,role,Stripe=require('stripe')}){
       next.cancel_at!=null&&next.cancel_at*1000>renewalAt))throw Error('Renewal stop unverified.');
   return next;
  }
- const read={subscription,snapshot,customer:owned,eventCustomer,checkoutEvidence};
+ async function settlementEvidence({customerId,binding,key,action,target,amount,now}){
+  await owned(customerId,binding);
+  if(action==='terminate'){
+   const id=requireId(target,'sub');
+   const sub=live(await api.subscriptions.retrieve(id));
+   if(sub.id!==id||sub.customer!==customerId||sub.metadata?.aldante_binding!==binding||
+     sub.status!=='canceled'||!Number.isSafeInteger(sub.ended_at)||sub.ended_at<=0||sub.ended_at*1000>now)
+    throw Error('Termination effect unverified.');
+   return {subscriptionId:id,status:'canceled',attribution:'observed-effect'};
+  }
+  if(action!=='refund')throw Error('Unknown settlement.');
+  const state=await snapshot(customerId,binding,now);
+  if(state.invoiceId!==target||!state.chargeId||!['paid','partially-refunded','refunded'].includes(state.state))throw Error('Refund charge unverified.');
+  const list=await api.refunds.list({charge:state.chargeId,limit:20});
+  if(list.has_more!==false||!Array.isArray(list.data)||list.data.length>20)throw Error('Incomplete refund inventory.');
+  const matches=list.data.map(live).filter(row=>row.metadata?.aldante_settlement===key);
+  const [refund]=matches;
+  if(matches.length!==1||refund.charge!==state.chargeId||refund.status!=='succeeded'||
+     refund.currency!=='mxn'||refund.amount!==amount)throw Error('Refund effect unverified.');
+  return {refundId:requireId(refund.id,'re'),status:'succeeded',amount};
+ }
+ const read={subscription,snapshot,customer:owned,eventCustomer,checkoutEvidence,endedCheckout,settlementEvidence};
  if(role==='reconcile')return read;
  if(role==='renewal-operator')return {stopRenewal};
  if(role==='settlement-operator')return {
@@ -205,15 +246,15 @@ function createStripe({config,secretKey,role,Stripe=require('stripe')}){
    if(sub?.id!==subscriptionId)throw Error('Termination scope differs.');
    await api.subscriptions.cancel(requireId(subscriptionId,'sub'),{invoice_now:false,prorate:false},{idempotencyKey:key});
    const observed=live(await api.subscriptions.retrieve(subscriptionId));
-   if(observed.customer!==customerId||observed.id!==subscriptionId||observed.status!=='canceled')throw Error('Termination unverified.');
+   if(observed.customer!==customerId||observed.id!==subscriptionId||observed.metadata?.aldante_binding!==binding||observed.status!=='canceled')throw Error('Termination unverified.');
    return {subscriptionId,status:'canceled'};
   },
   async refund({customerId,binding,invoiceId,amount,key}){
    const state=await snapshot(customerId,binding,Date.now());
    if(state.invoiceId!==invoiceId||!state.chargeId||!['paid','partially-refunded'].includes(state.state)||
       !Number.isSafeInteger(amount)||amount<=0||amount>9900-state.refundedAmount)throw Error('Refund scope differs.');
-   const result=live(await api.refunds.create({charge:state.chargeId,amount},{idempotencyKey:key}));
-   if(result.charge!==state.chargeId||result.amount!==amount)throw Error('Refund unverified.');
+   const result=live(await api.refunds.create({charge:state.chargeId,amount,metadata:{aldante_settlement:key}},{idempotencyKey:key}));
+   if(result.charge!==state.chargeId||result.amount!==amount||result.metadata?.aldante_settlement!==key)throw Error('Refund unverified.');
    return {refundId:requireId(result.id,'re'),status:result.status,amount};
   }
  };

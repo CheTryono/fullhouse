@@ -1,6 +1,6 @@
 export type LiveAccountView = {
   plan: 'premium' | 'free';
-  payment: { state: string; renews: boolean; paidUntilMs: number } | null;
+  payment: { state: string; renews: boolean; paidUntilMs: number; periodEndMs?: number } | null;
 };
 
 export function mountLiveAccount(
@@ -32,8 +32,15 @@ export function mountLiveAccount(
       const view = await read();
       if (requested !== generation || !active()) return;
       if (view.plan !== 'premium' && view.plan !== 'free') throw Error('Plan no verificable.');
-      status.textContent = view.plan === 'free' ? 'Plan Gratis.' :
-        view.payment?.renews === false ? 'Premium. Renovación cancelada.' : 'Plan Premium.';
+      const date=(ms:number|undefined)=>Number.isSafeInteger(ms)&&ms!>0&&ms!<=8640000000000000?
+        new Intl.DateTimeFormat('es-MX',{dateStyle:'long',timeZone:'America/Mexico_City'}).format(ms):'';
+      const validUntil=date(view.payment?.paidUntilMs);
+      const renewal=date(view.payment?.periodEndMs);
+      status.textContent = view.plan === 'free' ? 'Plan Gratis.' : [
+        'Plan Premium.',
+        validUntil?'Vigencia confirmada hasta el '+validUntil+'.':'',
+        view.payment?.renews===false?'Renovación cancelada.':view.payment?.renews===true&&renewal?'Renovación prevista para el '+renewal+'.':''
+      ].filter(Boolean).join(' ');
     } catch {
       if (requested === generation && active()) status.textContent = 'No se pudo confirmar tu plan.';
     } finally {

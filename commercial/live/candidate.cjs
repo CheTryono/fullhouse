@@ -3,6 +3,7 @@ const {validateIdentity}=require('./policy.cjs');
 const {createStripe}=require('./stripe.cjs');
 const {createService,firestoreStore}=require('./service.cjs');
 const {handlers}=require('./runtime.cjs');
+const {POLICY:collectionPolicy}=require('./collection.cjs');
 
 // Buildable candidate wiring. The closed Functions entry never calls this.
 // A future authorized entry must attest project and service identities
@@ -11,7 +12,7 @@ function makeUser({config,project,db,auth,appCheck,secretKey}){
  validateIdentity(config,project);
  const provider=createStripe({config,secretKey,role:'user'});
  const service=createService({config,provider,store:firestoreStore(db)});
- return handlers({config,project,service,
+ return handlers({config,project,service,commercialPayments:collectionPolicy.externalAccepted,
   verifyAuth:(token,revoked)=>auth.verifyIdToken(token,revoked),
   verifyAppCheck:token=>appCheck.verifyToken(token)}).user;
 }
@@ -30,4 +31,4 @@ function makeOperator({config,project,db,reconcileKey,operatorKey,serviceAccount
  const operator=createStripe({config,secretKey:operatorKey,role:kind+'-operator'});
  return {store,operator,service:createService({config,store,provider})};
 }
-module.exports={makeUser,makeWebhook,makeOperator,...require('./worker.cjs'),...require('./mail.cjs')};
+module.exports={makeUser,makeWebhook,makeOperator,...require('./worker.cjs'),...require('./mail.cjs'),...require('./operations.cjs'),...require('./collection.cjs')};
