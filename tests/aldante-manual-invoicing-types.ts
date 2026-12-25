@@ -19,3 +19,12 @@ const invalidCheckout:NonNullable<Stripe.Checkout.SessionCreateParams['subscript
 // @ts-expect-error Checkout subscription_data cannot disable invoice advancement.
 const invalidCheckoutHold:NonNullable<Stripe.Checkout.SessionCreateParams['subscription_data']> = {auto_advance:false};
 void [subscription,standaloneInvoice,hold,finalize,listPayments,invalidSubscription,invalidCheckout,invalidCheckoutHold];
+
+const pause = {pause_collection:{behavior:'keep_as_draft'}} satisfies Stripe.SubscriptionUpdateParams;
+const clearPause = {pause_collection:''} satisfies Stripe.SubscriptionUpdateParams;
+const clock = {frozen_time:1800000000,name:'Aldante renewal acceptance'} satisfies Stripe.TestHelpers.TestClockCreateParams;
+const clockAdvance = {frozen_time:1800000300} satisfies Stripe.TestHelpers.TestClockAdvanceParams;
+const clockCustomer = {test_clock:'clock_fixture'} satisfies Stripe.CustomerCreateParams;
+// @ts-expect-error Endive's subscription creation params do not accept pause_collection.
+const invalidInitialPause:Stripe.SubscriptionCreateParams = {pause_collection:{behavior:'keep_as_draft'}};
+void [pause,clearPause,clock,clockAdvance,clockCustomer,invalidInitialPause];

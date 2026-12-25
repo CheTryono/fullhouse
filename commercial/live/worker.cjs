@@ -5,11 +5,11 @@ const {noticeId,transition}=require('./renewal.cjs');
 
 // Claim before sending. Only a transport/provider result known to have no
 // side effect may use the transient path. Unknown outcomes retain the claim.
-async function dispatch({store,noticeId,clock,mail,recipient,render}){
+async function dispatch({store,noticeId,clock,mail,recipient,render,expectedRevision}){
  const at=clock();
  const claim=await store.transaction(async tx=>{
   const row=await tx.get('notices',noticeId);
-  if(!row)throw Error('Unknown notice.');
+  if(!row||expectedRevision!==undefined&&row.revision!==expectedRevision)throw Error('Unknown or changed notice.');
   const changed=transition(row,{type:'begin',at,attempt:row.attempt,expectedRevision:row.revision});
   tx.put('notices',noticeId,changed);
   return changed;

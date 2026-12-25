@@ -181,3 +181,47 @@ test('settlement recovery and manual renewal review reserve each result once',as
   await deleteApp(app);
  }
 });
+
+test('private first purchase and the retry queue have one Firestore claim under contention',async()=>{
+ const app=initializeApp({projectId:'demo-aldante-live'},randomUUID());
+ try{
+  const {privatePurchase}=require('../../commercial/live/first-purchase.cjs');
+  const {enqueueConfirmedRetry}=require('../../commercial/live/scheduler.cjs');
+  const store=firestoreStore(getFirestore(app)),uid=randomUUID(),id=randomUUID();
+  const now=Date.UTC(2027,0,1,7),clock=()=>now;
+  const config={projectId:'demo-aldante-live',accountId:'acct_emulator'};
+  const binding=stripeBinding(config,uid),legalHash=hash('legal'),receipt=hash(uid);
+  const controls={privateAcceptance:true,checkout:false,admissions:false,publicOpening:false,legalHash};
+  const {publicKey,privateKey}=generateKeyPairSync('ed25519');
+  const authority={trustedKey:publicKey.export({type:'spki',format:'pem'}),identityHash:hash('i'),releaseHash:hash('r')};
+  await store.transaction(tx=>{
+   tx.put('control','active',controls);
+   tx.put('members',binding,{enabled:true,privatePurchase:true});
+   tx.put('acceptance','private',{identityHash:authority.identityHash,releaseHash:authority.releaseHash,receipt});
+  });
+  const operation=hash(JSON.stringify(['private-purchase-v1',binding,id]));
+  const approval={id:randomUUID().replaceAll('-',''),action:'private-first-purchase',...authority,
+   stateHash:hash(JSON.stringify([await store.get('control','active'),receipt,binding])),
+   commandHash:hash(JSON.stringify([operation,binding,legalHash,9900,'mxn'])),issuedAt:now-1,expiresAt:now+1000};
+  approval.signature=sign(null,approvalBytes(approval),privateKey).toString('base64');
+  let calls=0;
+  const cap=privatePurchase({store,config,authority,clock,provider:{firstPurchase:async request=>{
+   calls++;
+   return {scope:request.binding,operation:request.operation};
+  }}});
+  await cap.prepare(uid,{id,legalHash},approval);
+  const results=await Promise.allSettled([cap.run(uid,{id,legalHash,accepted:true}),cap.run(uid,{id,legalHash,accepted:true})]);
+  assert.equal(calls,1);
+  assert.ok(results.some(row=>row.status==='fulfilled'));
+  assert.equal((await store.get('control','active')).admissions,false);
+  const service=createService({config,store,provider:{},clock});
+  const notice=await service.notice(uid,now+7*86400000);
+  const failed=await dispatch({store,noticeId:notice.id,clock,recipient:'test@example.test',render:()=>({}),mail:{send:async()=>({status:'transient'})}});
+  const args={store,noticeId:notice.id,revision:failed.revision,dueAt:now+60000};
+  const jobs=await Promise.all([enqueueConfirmedRetry(args),enqueueConfirmedRetry(args)]);
+  assert.equal(jobs[0],jobs[1]);
+  assert.equal((await store.get('jobs',jobs[0])).expectedRevision,failed.revision);
+ }finally{
+  await deleteApp(app);
+ }
+});
