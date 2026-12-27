@@ -152,6 +152,7 @@ function createService({config,store,provider,clock=Date.now}){
    const row={action:'cancel-renewal',customerId:account.customerId,status:'pending',createdAt:clock()};
    tx.put('operations',key,row);
    tx.put('cancellations',binding,{key});
+   tx.put('renewalVeto',binding,{operation:key,at:row.createdAt});
    return row;
   });
   if(reserve.status==='complete')return reserve.result;
@@ -195,11 +196,11 @@ function createService({config,store,provider,clock=Date.now}){
   const previous=await store.get('accounts',binding);
   if(!previous)return null;
   const now=clock();
-  const observation=await provider.snapshot(previous.customerId,binding,now);
+  const observation=await provider.snapshot(previous.customerId,binding,now,previous.payment);
   const paidUntil=previous.payment?.paidUntilMs;
   const ambiguous=['attention','dispute-review'].includes(observation.state);
   const payment=ambiguous&&paidUntil>now&&previous.payment.subscriptionId===observation.subscriptionId?
-   {...observation,paidUntilMs:Math.min(paidUntil,observation.accessCapMs??paidUntil),reviewRequired:true}:observation;
+   {...observation,invoiceId:previous.payment.invoiceId??null,paidUntilMs:Math.min(paidUntil,observation.accessCapMs??paidUntil),reviewRequired:true}:observation;
   return store.transaction(async tx=>{
    const latest=await tx.get('accounts',binding);
    const receipt=event&&await tx.get('events',event.key);
@@ -209,6 +210,12 @@ function createService({config,store,provider,clock=Date.now}){
    }
    if(latest.head!==previous.head||latest.customerId!==previous.customerId)throw Error('Canonical observation superseded.');
    tx.put('accounts',binding,{...latest,head:latest.head+1,payment});
+   if(observation.invoiceId&&['paid','partially-refunded','refunded','disputed'].includes(observation.state)){
+    const period=hash(JSON.stringify([binding,observation.invoiceId]));
+    const history=hash(JSON.stringify([period,latest.head+1]));
+    tx.put('paidPeriodEvidence',history,{binding,invoiceId:observation.invoiceId,subscriptionId:observation.subscriptionId??null,
+     paidUntilMs:observation.paidUntilMs,state:observation.state,at:now});
+   }
    if(event)tx.put('events',event.key,{payloadHash:event.payloadHash,head:latest.head+1});
    return payment;
   });

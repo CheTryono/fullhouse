@@ -225,3 +225,51 @@ test('private first purchase and the retry queue have one Firestore claim under 
   await deleteApp(app);
  }
 });
+
+test('protected renewal has a single durable finalization reservation and read-only recovery',async()=>{
+ const app=initializeApp({projectId:'demo-aldante-live'},randomUUID());
+ try{
+  const {createRenewalMotor,scopeFor}=require('../../commercial/live/protected-renewal.cjs');
+  const {schedule,transition}=require('../../commercial/live/renewal.cjs');
+  const store=firestoreStore(getFirestore(app)),uid=randomUUID();
+  const now=Date.UTC(2027,0,8,7),clock=()=>now,deliveredAt=now-7*86400000;
+  const config={projectId:'demo-aldante-live',accountId:'acct_emulator',priceId:'price_fixture'};
+  const input={uid,customerId:'cus_renewal',subscriptionId:'sub_renewal',invoiceId:'in_renewal',periodStart:now,periodEnd:now+30*86400000};
+  const scope=scopeFor(config,input),legalHash=hash('terms');
+  let notice=schedule(scope.binding,now,deliveredAt);
+  notice=transition(notice,{type:'begin',at:deliveredAt,attempt:0,expectedRevision:0});
+  notice=transition(notice,{type:'delivered',at:deliveredAt,attempt:1,expectedRevision:1,deliveredAt});
+  await store.transaction(tx=>{
+   tx.put('control','active',{protectedRenewals:true,legalHash});
+   tx.put('accounts',scope.binding,{customerId:scope.customerId});
+   tx.put('renewalConsents',scope.binding,{active:true,legalHash,priceId:scope.priceId,subscriptionId:scope.subscriptionId,acceptedAt:deliveredAt-1});
+   tx.put('notices',notice.id,notice);
+  });
+  const {publicKey,privateKey}=generateKeyPairSync('ed25519');
+  const authority={trustedKey:publicKey.export({type:'spki',format:'pem'}),identityHash:hash('i'),releaseHash:hash('r')};
+  let effects=0;
+  const remote={...scope,status:'draft',protected:true,cancelled:false,amount:9900,currency:'mxn',
+   autoAdvance:false,scheduledAt:null,nextAttemptAt:null,attempted:false,attemptCount:0,intent:null};
+  const provider={
+   observe:async()=>structuredClone(remote),
+   finalize:async()=>{
+    effects++;
+    remote.status='open';
+    remote.intent={id:'pi_fixture',status:'requires_confirmation',received:0,charge:null};
+    throw Error('Lost response.');
+   }
+  };
+  const start=()=>createRenewalMotor({config,store,authority,clock,provider,executionAccepted:true});
+  const plan=await start().examine(input,'finalize');
+  const approval={id:randomUUID().replaceAll('-',''),action:'protected-renewal-finalize',identityHash:authority.identityHash,
+   releaseHash:authority.releaseHash,commandHash:plan.commandHash,stateHash:plan.stateHash,issuedAt:now-1,expiresAt:now+1000};
+  approval.signature=sign(null,approvalBytes(approval),privateKey).toString('base64');
+  const results=await Promise.allSettled([start().execute(input,'finalize',approval),start().execute(input,'finalize',approval)]);
+  assert.equal(results.every(result=>result.status==='rejected'),true);
+  assert.equal(effects,1);
+  const [first,second]=await Promise.all([start().recover(input),start().recover(input)]);
+  assert.deepEqual(first,second);
+  assert.deepEqual([first.status,first.intent,first.charge],['prepared','pi_fixture',null]);
+  assert.equal(effects,1);
+ }finally{await deleteApp(app);}
+});

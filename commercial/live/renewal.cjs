@@ -64,6 +64,11 @@ function checkRow(row){
  }else if(row.deliveredAt!==null||row.delivery!==null)throw Error('Unexpected delivery evidence.');
 }
 
+function isTimelyDelivery(row){
+ checkRow(row);
+ return row.state==='delivered'&&row.delivery==='before-review-threshold'&&!row.deliveryReview;
+}
+
 // Persist with compare-and-set before sending. 'at' is the monotonic recorded
 // receipt time. 'deliveredAt' is supplied only from authenticated evidence.
 function transition(row,command){
@@ -97,4 +102,4 @@ function transition(row,command){
  throw Error('Invalid notice transition.');
 }
 
-module.exports={ZONE,TARGET_DAYS,REVIEW_MINIMUM_DAYS,noticeId,schedule,transition};
+module.exports={ZONE,TARGET_DAYS,REVIEW_MINIMUM_DAYS,noticeId,schedule,transition,isTimelyDelivery};
