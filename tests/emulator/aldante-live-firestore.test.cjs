@@ -273,3 +273,48 @@ test('protected renewal has a single durable finalization reservation and read-o
   assert.equal(effects,1);
  }finally{await deleteApp(app);}
 });
+
+test('first Checkout recovers one paid period without creating a subscription or replaying the write',async()=>{
+ const app=initializeApp({projectId:'demo-aldante-live'},randomUUID());
+ try{
+  const {createInitialCheckout,scopeFor,commandHash,decisionHash}=require('../../commercial/live/initial-checkout.cjs');
+  const now=Date.UTC(2027,0,1,7),clock=()=>now;
+  const uid=randomUUID(),store=firestoreStore(getFirestore(app));
+  const config={projectId:'demo-aldante-live',accountId:'acct_emulator',productId:'prod_fixture',
+   oneTimePriceId:'price_once',priceId:'price_recurring'};
+  const legalHash=hash('legal');
+  const input={id:randomUUID(),customerId:'cus_initial',legalHash,saveForRenewal:false,
+   accepted:true,fromMs:now-1000,untilMs:now+30*86400000};
+  const scope=scopeFor(config,uid,input);
+  const {publicKey,privateKey}=generateKeyPairSync('ed25519');
+  const authority={trustedKey:publicKey.export({type:'spki',format:'pem'}),identityHash:hash('i'),releaseHash:hash('r')};
+  const acceptance={identityHash:authority.identityHash,releaseHash:authority.releaseHash,receipt:hash(uid)};
+  const control={privateAcceptance:true,management:true,legalHash};
+  await store.transaction(tx=>{
+   tx.put('control','active',control);
+   tx.put('acceptance','private',acceptance);
+   tx.put('members',scope.binding,{enabled:true,privatePurchase:true});
+  });
+  const approval={action:'initial-checkout-one-period',id:randomUUID().replaceAll('-',''),identityHash:authority.identityHash,
+   releaseHash:authority.releaseHash,stateHash:decisionHash(control,acceptance),commandHash:commandHash(scope),
+   issuedAt:now-1,expiresAt:now+1000};
+  approval.signature=sign(null,approvalBytes(approval),privateKey).toString('base64');
+  let effects=0;
+  const provider={
+   create:async()=>{effects++;throw Error('Lost checkout response.');},
+   observe:async()=>({operation:scope.operation,customerId:scope.customerId,sessionId:'cs_fixture',status:'paid',
+    invoiceId:'in_fixture',intentId:'pi_fixture',chargeId:'ch_fixture',paidAt:now,refunded:0,definitiveDisputeLoss:false})
+  };
+  const make=()=>createInitialCheckout({config,store,provider,authority,clock,executionAccepted:true});
+  await make().prepare(uid,input,approval);
+  const attempted=await Promise.allSettled([make().open(uid,input),make().open(uid,input)]);
+  assert.equal(attempted.every(item=>item.status==='rejected'),true);
+  assert.equal(effects,1);
+  const [a,b]=await Promise.all([make().recover(uid),make().recover(uid)]);
+  assert.deepEqual(a,b);
+  assert.equal((await store.get('initialPaidPeriods',scope.binding)).untilMs,input.untilMs);
+  assert.equal(await store.get('initialRecurrencePlans',scope.binding),null);
+  assert.equal(await store.get('pending',scope.binding),null);
+  assert.equal(effects,1);
+ }finally{await deleteApp(app);}
+});

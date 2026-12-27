@@ -1,0 +1,146 @@
+'use strict';
+
+const API='2026-11-18.endive';
+const historical=require('../../billing/settings.json');
+const id=(value,prefix)=>typeof value==='string'&&new RegExp('^'+prefix+'_[A-Za-z0-9]{3,120}$').test(value);
+
+function checkoutParams(scope,origin){
+ const metadata={aldante_initial:scope.operation,aldante_binding:scope.binding};
+ return {
+  mode:'payment',customer:scope.customerId,client_reference_id:scope.operation,metadata,
+  allowed_payment_method_types:['card'],allow_promotion_codes:false,
+  line_items:[{price:scope.priceId,quantity:1}],consent_collection:{terms_of_service:'required'},
+  invoice_creation:{enabled:true,invoice_data:{metadata}},
+  payment_intent_data:{metadata,...(scope.saveForRenewal?{setup_future_usage:'off_session'}:{})},
+  success_url:origin+'/?billing=return',cancel_url:origin+'/?billing=cancel'
+ };
+}
+
+function createInitialStripe({config,secretKey,Stripe=require('stripe')}){
+ // Acceptance adapter is Sandbox-only and independent of historic trials.
+ if(config.mode!=='first-sandbox'||!/^rk_test_[A-Za-z0-9]+$/.test(secretKey||'')||
+    !id(config.accountId,'acct')||config.accountId==='acct_1Ukyj3JZxBh02Pkh'||
+    config.projectId===historical.projectId||config.projectId==='demo-fullhouse-remote'||
+    config.productId===historical.productId||config.oneTimePriceId===historical.priceId||
+    !id(config.oneTimePriceId,'price')||config.oneTimePriceId===config.priceId||
+    !id(config.productId,'prod')||new URL(config.origin).origin!==config.origin||!config.origin.startsWith('https://'))
+  throw Error('Independent FIRST Sandbox configuration required.');
+ const api=new Stripe(secretKey,{apiVersion:API,maxNetworkRetries:0,timeout:15000});
+ function sandbox(object){
+  if(object?.livemode!==false||object.deleted)throw Error('FIRST Sandbox scope differs.');
+  return object;
+ }
+ function inventory(list){
+  if(list?.has_more!==false||!Array.isArray(list.data)||list.data.length>20)throw Error('Incomplete first purchase inventory.');
+  return list.data;
+ }
+ const bound=(scope,metadata)=>metadata?.aldante_initial===scope.operation&&metadata.aldante_binding===scope.binding;
+ async function ownership(scope){
+  if(scope.projectId!==config.projectId||scope.accountId!==config.accountId||
+     scope.productId!==config.productId||scope.priceId!==config.oneTimePriceId)throw Error('FIRST scope differs.');
+  const account=await api.accounts.retrieve();
+  const customer=sandbox(await api.customers.retrieve(scope.customerId));
+  if(account.id!==scope.accountId||customer.id!==scope.customerId||customer.metadata?.aldante_binding!==scope.binding)
+   throw Error('FIRST Customer differs.');
+ }
+ function checkSession(scope,session){
+  sandbox(session);
+  if(!id(session.id,'cs')||session.mode!=='payment'||session.customer!==scope.customerId||
+     session.subscription!==null||session.currency!=='mxn'||session.amount_total!==9900||
+     session.client_reference_id!==scope.operation||!bound(scope,session.metadata)||
+     session.payment_method_types?.join(',')!=='card')throw Error('First Checkout differs.');
+ }
+ function open(scope,session){
+  const url=new URL(session.url);
+  if(url.origin!=='https://checkout.stripe.com'||url.username||url.password||session.status!=='open'||session.payment_status!=='unpaid')
+   throw Error('First Checkout is not open.');
+  return {operation:scope.operation,customerId:scope.customerId,sessionId:session.id,status:'open',url:url.href};
+ }
+ async function create(scope){
+  await ownership(scope);
+  const [product,price,subscriptions]=await Promise.all([
+   api.products.retrieve(scope.productId),api.prices.retrieve(scope.priceId),api.subscriptions.list({customer:scope.customerId,status:'all',limit:20})
+  ]);
+  sandbox(product);sandbox(price);
+  if(product.id!==scope.productId||product.active!==true||price.id!==scope.priceId||
+     price.product!==scope.productId||price.type!=='one_time'||price.active!==true||price.currency!=='mxn'||
+     price.unit_amount!==9900||price.tax_behavior!=='inclusive'||inventory(subscriptions).length!==0)
+   throw Error('Initial one-time catalog differs.');
+  const session=await api.checkout.sessions.create(checkoutParams(scope,config.origin),{idempotencyKey:scope.operation});
+  checkSession(scope,session);
+  return open(scope,session);
+ }
+ async function observe(scope,sessionId){
+  await ownership(scope);
+  if(sessionId===null){
+   const sessions=inventory(await api.checkout.sessions.list({customer:scope.customerId,limit:20}));
+   const matches=sessions.map(sandbox).filter(row=>row.client_reference_id===scope.operation);
+   if(matches.length!==1)throw Error('First session remains uncertain.');
+   sessionId=matches[0].id;
+  }
+  if(!id(sessionId,'cs'))throw Error('Invalid first session ID.');
+  const session=await api.checkout.sessions.retrieve(sessionId);
+  checkSession(scope,session);
+  if(session.id!==sessionId)throw Error('First session ID differs.');
+  if(session.status==='open')return open(scope,session);
+  const base={operation:scope.operation,customerId:scope.customerId,sessionId};
+  if(session.status==='expired'&&session.payment_status==='unpaid'&&session.payment_intent===null&&session.invoice===null)
+   return {...base,status:'expired'};
+  if(session.status!=='complete'||session.payment_status!=='paid'||session.consent?.terms_of_service!=='accepted'||!id(session.invoice,'in')||!id(session.payment_intent,'pi'))
+   throw Error('First payment requires confirmation.');
+  const [invoice,intent,items]=await Promise.all([
+   api.invoices.retrieve(session.invoice),api.paymentIntents.retrieve(session.payment_intent),
+   api.checkout.sessions.listLineItems(sessionId,{limit:20})
+  ]);
+  sandbox(invoice);sandbox(intent);
+  const lines=inventory(items);
+  if(lines.length!==1||lines[0].quantity!==1||lines[0].price?.id!==scope.priceId||
+     invoice.id!==session.invoice||invoice.customer!==scope.customerId||invoice.status!=='paid'||invoice.currency!=='mxn'||
+     invoice.amount_paid!==9900||invoice.parent?.subscription_details||!bound(scope,invoice.metadata)||
+     intent.id!==session.payment_intent||intent.customer!==scope.customerId||intent.status!=='succeeded'||
+     intent.amount_received!==9900||intent.currency!=='mxn'||!bound(scope,intent.metadata)||
+     (intent.setup_future_usage??null)!==(scope.saveForRenewal?'off_session':null)||!id(intent.latest_charge,'ch'))
+   throw Error('Initial invoice or PaymentIntent differs.');
+  const [invoicePayments,charge,refunds]=await Promise.all([
+   api.invoicePayments.list({invoice:invoice.id,limit:20}),api.charges.retrieve(intent.latest_charge),
+   api.refunds.list({charge:intent.latest_charge,limit:20})
+  ]);
+  const [payment,...other]=inventory(invoicePayments);
+  sandbox(payment);sandbox(charge);
+  if(other.length||payment.invoice!==invoice.id||payment.status!=='paid'||payment.currency!=='mxn'||payment.amount_paid!==9900||
+     payment.payment?.type!=='payment_intent'||payment.payment.payment_intent!==intent.id||
+     charge.id!==intent.latest_charge||charge.customer!==scope.customerId||charge.payment_intent!==intent.id||
+     charge.amount!==9900||charge.currency!=='mxn'||charge.paid!==true||charge.status!=='succeeded'||
+     charge.payment_method_details?.type!=='card')throw Error('Initial charge differs.');
+  let refunded=0;
+  const seen=new Set();
+  for(const refund of inventory(refunds).map(sandbox)){
+   if(!id(refund.id,'re')||seen.has(refund.id)||refund.charge!==charge.id||refund.payment_intent!==intent.id||
+      refund.currency!=='mxn'||!Number.isSafeInteger(refund.amount)||refund.amount<=0||
+      !['succeeded','failed','canceled'].includes(refund.status))throw Error('Initial refund requires review.');
+   seen.add(refund.id);
+   if(refund.status==='succeeded')refunded+=refund.amount;
+  }
+  if(refunded>9900||refunded!==charge.amount_refunded||charge.refunded!==(refunded===9900))throw Error('Initial refund inventory differs.');
+  let definitiveDisputeLoss=false;
+  if(charge.disputed!==false){
+   const [dispute,...more]=inventory(await api.disputes.list({charge:charge.id,limit:20}));
+   sandbox(dispute);
+   if(more.length||dispute.charge!==charge.id||dispute.payment_intent!==intent.id||
+      !['won','warning_closed','lost'].includes(dispute.status))throw Error('Initial dispute requires review.');
+   definitiveDisputeLoss=dispute.status==='lost';
+  }
+  const paidAt=invoice.status_transitions?.paid_at;
+  if(!Number.isSafeInteger(paidAt)||paidAt<=0)throw Error('Initial payment time missing.');
+  return {...base,status:'paid',invoiceId:invoice.id,intentId:intent.id,chargeId:charge.id,paidAt:paidAt*1000,
+   refunded,definitiveDisputeLoss};
+ }
+ async function expire(scope,sessionId,key){
+  const current=await observe(scope,sessionId);
+  if(current.status!=='open')throw Error('First session is no longer open.');
+  await api.checkout.sessions.expire(sessionId,{},{idempotencyKey:key});
+ }
+ return {create,observe,expire};
+}
+
+module.exports={checkoutParams,createInitialStripe};
