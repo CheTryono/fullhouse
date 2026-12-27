@@ -763,3 +763,181 @@ test('active subscription with only an unpaid invoice has no Premium access afte
  const account=await s.store.get('accounts',s.binding),period=hash(JSON.stringify([s.binding,'in_previous']));
  assert.equal((await s.store.get('paidPeriodEvidence',hash(JSON.stringify([period,account.head-1])))).paidUntilMs,renewalAt);
 });
+
+async function initialFixture(){
+ const {createInitialCheckout,scopeFor,commandHash,decisionHash}=require('../commercial/live/initial-checkout.cjs');
+ const store=database(),uid='first-owner',legalHash=hash('initial legal'),renewalConsentHash=hash('renewal legal');
+ const firstConfig={...config,productId:'prod_fixture',oneTimePriceId:'price_once',priceId:'price_recurring'};
+ const input={id:operation,customerId:'cus_initial',legalHash,saveForRenewal:true,renewalConsentHash,
+  fromMs:now-1000,untilMs:renewalAt,accepted:true};
+ const scope=scopeFor(firstConfig,uid,input);
+ const control={management:true,privateAcceptance:true,legalHash,renewalConsentHash};
+ const {publicKey,privateKey}=generateKeyPairSync('ed25519');
+ const authority={trustedKey:publicKey.export({type:'spki',format:'pem'}),identityHash:hash('i'),releaseHash:hash('r')};
+ const acceptance={identityHash:authority.identityHash,releaseHash:authority.releaseHash,receipt:hash('acceptance')};
+ await store.transaction(tx=>{
+  tx.put('control','active',control);
+  tx.put('acceptance','private',acceptance);
+  tx.put('members',scope.binding,{enabled:true,privatePurchase:true});
+ });
+ const signed=(action,stateHash,command,id=1)=>{
+  const value={id:String(id).padStart(32,'0'),action,stateHash,commandHash:command,identityHash:authority.identityHash,
+   releaseHash:authority.releaseHash,issuedAt:now-1,expiresAt:now+1000};
+  value.signature=sign(null,approvalBytes(value),privateKey).toString('base64');
+  return value;
+ };
+ const approval=signed('initial-checkout-one-period',decisionHash(control,acceptance),commandHash(scope));
+ const session={operation:scope.operation,customerId:scope.customerId,sessionId:'cs_initial',status:'open',
+  url:'https://checkout.stripe.com/fixture'};
+ let writes=0;
+ const provider={
+  async create(){writes++;return session;},
+  async observe(){return session;}
+ };
+ const make=(executionAccepted=true)=>createInitialCheckout({config:firstConfig,store,authority,provider,clock:()=>now,executionAccepted});
+ const paid={...session,status:'paid',invoiceId:'in_initial',intentId:'pi_initial',chargeId:'ch_initial',
+  paidAt:now,refunded:0,definitiveDisputeLoss:false};
+ return {store,uid,input,scope,approval,provider,make,session,paid,signed,control,writes:()=>writes,
+  membership:()=>createService({config:firstConfig,store,clock:()=>now,provider:{}}).membership(uid)};
+}
+
+test('one-time checkout survives lost creation reply and missing webhook without a second purchase',async()=>{
+ const f=await initialFixture();
+ await f.make().prepare(f.uid,f.input,f.approval);
+ await assert.rejects(f.make(false).open(f.uid,f.input),/acceptance/);
+ const create=f.provider.create;
+ f.provider.create=async()=>{await create();throw Error('Lost session reply.');};
+ const res=await Promise.allSettled([f.make().open(f.uid,f.input),f.make().open(f.uid,f.input)]);
+ assert.equal(res.every(x=>x.status==='rejected'),true);
+ assert.equal(f.writes(),1);
+ assert.equal(await f.store.get('initialPaidPeriods',f.scope.binding),null);
+ f.provider.observe=async()=>f.paid;
+ const [a,b]=await Promise.all([f.make().recover(f.uid),f.make().recover(f.uid)]);
+ assert.deepEqual(a,b);
+ assert.equal(a.status,'paid');
+ assert.equal(a.recurrenceEnabled,false);
+ assert.equal((await f.membership()).payment.paidUntilMs,renewalAt);
+ await assert.rejects(f.make().prepare(f.uid,{...f.input,id:'77890000-1111-2222-3333-444444444444'},f.approval));
+ assert.equal(f.writes(),1);
+});
+
+test('cancel and revocation fence a first purchase and never erase a reconciled payment',async()=>{
+ const before=await initialFixture();
+ await before.make().prepare(before.uid,before.input,before.approval);
+ await before.make().cancel(before.uid);
+ await assert.rejects(before.make().open(before.uid,before.input),/consent/);
+ assert.equal(before.writes(),0);
+ const after=await initialFixture();
+ await after.make().prepare(after.uid,after.input,after.approval);
+ await after.make().open(after.uid,after.input);
+ assert.equal((await after.make().cancel(after.uid)).checkoutReconciliationRequired,true);
+ after.provider.observe=async()=>after.paid;
+ await after.make().recover(after.uid);
+ await assert.rejects(after.make().planRecurrence(after.uid,null),/independent review/);
+ assert.equal((await after.membership()).plan,'premium');
+ after.provider.observe=async()=>({...after.paid,refunded:9900});
+ await after.make().recover(after.uid);
+ assert.equal((await after.membership()).plan,'free');
+ after.provider.observe=async()=>after.paid;
+ await assert.rejects(after.make().recover(after.uid),/stale/);
+ const revoked=await initialFixture();
+ await revoked.make().prepare(revoked.uid,revoked.input,revoked.approval);
+ await revoked.store.transaction(tx=>tx.put('control','active',{...revoked.control,renewalConsentHash:hash('revoked')}));
+ await assert.rejects(revoked.make().open(revoked.uid,revoked.input),/consent/);
+ assert.equal(revoked.writes(),0);
+});
+
+test('post-purchase recurrence planning needs a separate signature and schedules no charge for the paid period',async()=>{
+ const f=await initialFixture();
+ await f.make().prepare(f.uid,f.input,f.approval);
+ await f.make().open(f.uid,f.input);
+ f.provider.observe=async()=>f.paid;
+ await f.make().recover(f.uid);
+ const state=hash(JSON.stringify([f.scope.operation,f.paid.invoiceId,renewalAt,f.scope.renewalConsentHash,0]));
+ const command=hash(JSON.stringify([f.scope.binding,'individual-cycle-candidate',renewalAt,9900,'mxn']));
+ await assert.rejects(f.make().planRecurrence(f.uid,f.approval));
+ const signature=f.signed('plan-initial-recurrence',state,command,2);
+ const plan=await f.make().planRecurrence(f.uid,signature);
+ assert.deepEqual(plan,{operation:f.scope.operation,earliestCycleMs:renewalAt,status:'review-only',enabled:false});
+ await assert.rejects(f.make().planRecurrence(f.uid,signature));
+ assert.equal(f.writes(),1);
+ assert.equal((await f.membership()).plan,'premium');
+});
+
+test('FIRST Checkout uses payment mode and off-session setup only with explicitly authorized scope',async()=>{
+ const {checkoutParams,createInitialStripe}=require('../commercial/live/initial-stripe.cjs');
+ const f=await initialFixture();
+ const origin='https://aldante.example';
+ const params=checkoutParams(f.scope,origin);
+ assert.equal(params.mode,'payment');
+ assert.equal(params.payment_intent_data.setup_future_usage,'off_session');
+ assert.equal(params.invoice_creation.enabled,true);
+ assert.deepEqual(params.allowed_payment_method_types,['card']);
+ assert.equal(Object.hasOwn(params,'subscription_data'),false);
+ assert.equal(Object.hasOwn(checkoutParams({...f.scope,saveForRenewal:false},origin).payment_intent_data,'setup_future_usage'),false);
+ const firstConfig={mode:'first-sandbox',accountId:f.scope.accountId,projectId:f.scope.projectId,
+  productId:f.scope.productId,oneTimePriceId:f.scope.priceId,priceId:'price_recurring',origin};
+ const metadata=params.metadata;
+ const session={id:'cs_initial',livemode:false,mode:'payment',customer:f.scope.customerId,currency:'mxn',
+  amount_total:9900,subscription:null,client_reference_id:f.scope.operation,metadata,payment_method_types:['card'],
+  status:'open',payment_status:'unpaid',url:f.session.url};
+ let calls=0;
+ class SDK{
+  constructor(key,options){assert.equal(key,'rk_test_fixture');assert.equal(options.maxNetworkRetries,0);}
+  accounts={retrieve:async()=>({id:firstConfig.accountId})};
+  customers={retrieve:async()=>({id:f.scope.customerId,livemode:false,metadata:{aldante_binding:f.scope.binding}})};
+  products={retrieve:async()=>({id:f.scope.productId,livemode:false,active:true})};
+  prices={retrieve:async()=>({id:f.scope.priceId,product:f.scope.productId,livemode:false,active:true,currency:'mxn',
+   type:'one_time',unit_amount:9900,tax_behavior:'inclusive'})};
+  subscriptions={list:async()=>({has_more:false,data:[]})};
+  checkout={sessions:{create:async(payload,options)=>{
+   assert.deepEqual(payload,params);assert.equal(options.idempotencyKey,f.scope.operation);calls++;return session;
+  },retrieve:async()=>session,listLineItems:async()=>({has_more:false,data:[{quantity:1,price:{id:f.scope.priceId}}]})}};
+  invoices={retrieve:async()=>({id:'in_initial',livemode:false,customer:f.scope.customerId,status:'paid',currency:'mxn',
+   amount_paid:9900,parent:null,metadata,status_transitions:{paid_at:now/1000}})};
+  paymentIntents={retrieve:async()=>({id:'pi_initial',livemode:false,customer:f.scope.customerId,status:'succeeded',
+   amount_received:9900,currency:'mxn',metadata,setup_future_usage:'off_session',latest_charge:'ch_initial'})};
+  invoicePayments={list:async()=>({has_more:false,data:[{livemode:false,invoice:'in_initial',status:'paid',
+   currency:'mxn',amount_paid:9900,payment:{type:'payment_intent',payment_intent:'pi_initial'}}]})};
+  charges={retrieve:async()=>({id:'ch_initial',livemode:false,customer:f.scope.customerId,payment_intent:'pi_initial',
+   currency:'mxn',amount:9900,paid:true,status:'succeeded',payment_method_details:{type:'card'},
+   amount_refunded:0,refunded:false,disputed:false})};
+  refunds={list:async()=>({has_more:false,data:[]})};
+ }
+ assert.throws(()=>createInitialStripe({config:firstConfig,secretKey:'rk_live_fixture',Stripe:SDK}));
+ assert.throws(()=>createInitialStripe({config:{...firstConfig,accountId:'acct_1Ukyj3JZxBh02Pkh'},secretKey:'rk_test_fixture',Stripe:SDK}));
+ const adapter=createInitialStripe({config:firstConfig,secretKey:'rk_test_fixture',Stripe:SDK});
+ await adapter.create(f.scope);
+ assert.equal((await adapter.observe(f.scope,session.id)).status,'open');
+ Object.assign(session,{status:'complete',payment_status:'unpaid',payment_intent:'pi_pending'});
+ await assert.rejects(adapter.observe(f.scope,session.id),/confirmation/);
+ Object.assign(session,{payment_status:'paid',consent:{terms_of_service:'accepted'},invoice:'in_initial',payment_intent:'pi_initial'});
+ const observation=await adapter.observe(f.scope,session.id);
+ assert.deepEqual([observation.status,observation.invoiceId,observation.chargeId],['paid','in_initial','ch_initial']);
+ session.amount_total=9800;
+ await assert.rejects(adapter.observe(f.scope,session.id),/differs/);
+ assert.equal(calls,1);
+});
+
+test('lost expiration acknowledgment preserves the original session and does not expire twice',async()=>{
+ const f=await initialFixture();
+ await f.make().prepare(f.uid,f.input,f.approval);
+ await f.make().open(f.uid,f.input);
+ await f.make().cancel(f.uid);
+ const state=hash(JSON.stringify([f.scope.operation,f.session.sessionId,'open',true]));
+ const command=hash(JSON.stringify([f.scope.binding,f.scope.customerId,f.session.sessionId,'expire-open']));
+ const approval=f.signed('expire-initial-checkout',state,command,2);
+ let expirations=0;
+ f.provider.expire=async(_,sessionId,key)=>{
+  assert.equal(sessionId,f.session.sessionId);
+  assert.equal(key,f.scope.operation+'_expire');
+  expirations++;
+  throw Error('Lost expiration acknowledgment.');
+ };
+ await assert.rejects(f.make().expireCanceledSession(f.uid,approval),/Lost expiration/);
+ await assert.rejects(f.make().expireCanceledSession(f.uid,approval),/reconciliation/);
+ f.provider.observe=async()=>({...f.session,status:'expired'});
+ assert.equal((await f.make().recover(f.uid)).status,'expired');
+ assert.equal(expirations,1);
+ assert.equal(await f.store.get('pending',f.scope.binding),null);
+});

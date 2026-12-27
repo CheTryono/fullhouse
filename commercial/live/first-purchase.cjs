@@ -19,6 +19,7 @@ function privatePurchase({store,config,provider,authority,clock=Date.now}){
    const accepted=await tx.get('acceptance','private');
    const member=await tx.get('members',binding);
    const previous=await tx.get('privatePurchases',binding);
+   const initial=await tx.get('initialPurchases',binding);
    const account=await tx.get('accounts',binding);
    const pending=await tx.get('pending',binding);
    const checkout=await tx.get('checkout',binding);
@@ -29,7 +30,7 @@ function privatePurchase({store,config,provider,authority,clock=Date.now}){
    if(controls?.privateAcceptance!==true||controls.legalHash!==input.legalHash||controls.publicOpening===true||
       controls.admissions===true||controls.checkout===true||accepted?.identityHash!==authority.identityHash||
       accepted?.releaseHash!==authority.releaseHash||member?.enabled!==true||member.privatePurchase!==true||
-      previous||account||pending||checkout||used)throw Error('Private purchase unavailable.');
+      previous||initial||account||pending||checkout||used)throw Error('Private purchase unavailable.');
    tx.put('approvals',receipt,{action:'private-first-purchase',stateHash,at:clock()});
    tx.put('privatePurchases',binding,{operation,legalHash:input.legalHash,expiresAt:approval.expiresAt,status:'approved'});
    return operation;

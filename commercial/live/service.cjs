@@ -110,7 +110,8 @@ function createService({config,store,provider,clock=Date.now}){
     throw Error('Pending result requires reconciliation.');
    }
    if(active)throw Error('Another operation needs reconciliation.');
-   if(checkout&&await tx.get('checkout',binding))throw Error('Previous Checkout requires reconciliation.');
+   if(checkout&&(await tx.get('checkout',binding)||await tx.get('initialPurchases',binding)))
+    throw Error('Previous Checkout requires reconciliation.');
    const record={status:'pending',payloadHash,action:input.action,createdAt:now,legalHash:checkout?input.legalHash:null};
    tx.put('operations',key,record);
    tx.put('pending',binding,{key});
@@ -368,7 +369,12 @@ function createService({config,store,provider,clock=Date.now}){
    await limit(uid);
    const binding=scope(uid);
    const payment=refresh?await reconcile(binding):(await store.get('accounts',binding))?.payment;
-   return {plan:payment?.paidUntilMs>clock()?'premium':'free',payment:payment??null};
+   const initial=await store.get('initialPaidPeriods',binding);
+   const now=clock();
+   if(payment?.paidUntilMs>now)return {plan:'premium',payment};
+   if(initial?.fromMs<=now&&now<initial.untilMs&&initial.refunded<9900&&!initial.definitiveDisputeLoss)
+    return {plan:'premium',payment:{state:'paid',paidUntilMs:initial.untilMs,renewalState:'pending-evidence'}};
+   return {plan:'free',payment:payment??(initial?{state:'ended',paidUntilMs:0,renews:false}:null)};
   }
  };
 }

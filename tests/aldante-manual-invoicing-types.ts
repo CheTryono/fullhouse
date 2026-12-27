@@ -32,3 +32,14 @@ void [pause,clearPause,clock,clockAdvance,clockCustomer,invalidInitialPause];
 const endiveFinalize = {auto_advance:false} satisfies Stripe.InvoiceFinalizeInvoiceParams;
 const endivePay:Omit<Stripe.InvoicePayParams,'paid_out_of_band'> = {};
 void [endiveFinalize,endivePay];
+
+const oneTime = {
+  mode:'payment', customer:'cus_fixture', allowed_payment_method_types:['card'],
+  line_items:[{price:'price_fixture',quantity:1}],
+  invoice_creation:{enabled:true},
+  payment_intent_data:{setup_future_usage:'off_session'},
+} satisfies Stripe.Checkout.SessionCreateParams;
+const scheduled = {customer:'cus_fixture',phases:[{collection_method:'send_invoice',items:[{price:'price_fixture'}]}]} satisfies Stripe.SubscriptionScheduleCreateParams;
+// @ts-expect-error No pause_collection on a Subscription Schedule phase.
+const invalidSchedule:Stripe.SubscriptionScheduleCreateParams.Phase = {pause_collection:{behavior:'keep_as_draft'}};
+void [oneTime,scheduled,invalidSchedule];
