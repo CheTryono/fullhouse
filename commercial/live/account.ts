@@ -1,6 +1,6 @@
 export type LiveAccountView = {
   plan: 'premium' | 'free';
-  payment: { state: string; renews: boolean; paidUntilMs: number; periodEndMs?: number } | null;
+  payment: { state: string; renews: boolean; paidUntilMs: number; periodEndMs?: number; renewalState?: 'canceled' | 'pending-evidence' | 'scheduled' } | null;
 };
 
 export function mountLiveAccount(
@@ -36,10 +36,14 @@ export function mountLiveAccount(
         new Intl.DateTimeFormat('es-MX',{dateStyle:'long',timeZone:'America/Mexico_City'}).format(ms):'';
       const validUntil=date(view.payment?.paidUntilMs);
       const renewal=date(view.payment?.periodEndMs);
-      status.textContent = view.plan === 'free' ? 'Plan Gratis.' : [
+      const renewalMessage=view.payment?.renewalState==='pending-evidence'?'Renovación pendiente de acreditación.':
+        view.payment?.renews===false?'Renovación cancelada.':
+        view.payment?.renews===true&&renewal?'Renovación prevista para el '+renewal+'.':'';
+      status.textContent = view.plan === 'free' ? view.payment?.state==='ended'?'Membresía finalizada. Plan Gratis.':
+        ['Plan Gratis.',view.payment?.renewalState==='pending-evidence'?renewalMessage:''].filter(Boolean).join(' ') : [
         'Plan Premium.',
         validUntil?'Vigencia confirmada hasta el '+validUntil+'.':'',
-        view.payment?.renews===false?'Renovación cancelada.':view.payment?.renews===true&&renewal?'Renovación prevista para el '+renewal+'.':''
+        renewalMessage
       ].filter(Boolean).join(' ');
     } catch {
       if (requested === generation && active()) status.textContent = 'No se pudo confirmar tu plan.';

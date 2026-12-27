@@ -44,6 +44,9 @@ async function main(){
     window.changeAccount=()=>{port.user={uid:'owner-b',emailVerified:true,getIdToken:async()=> 'owner-b'};notify(port.user);};
     const transport=async(url,request)=>{
       window.testRequests.push({url,headers:request.headers,body:JSON.parse(request.body)});
+      if(JSON.parse(request.body).action==='reconcile')return new Response(JSON.stringify({
+        result:{plan:'premium',payment:{renews:true,renewalState:'pending-evidence',paidUntilMs:1800000000000}}
+      }),{status:200});
       return new Response('{}',{status:503});
     };
     mountPlannerAccount(document.querySelector('main'),port,{origin:location.origin,projectId:'aldante-example',
@@ -66,6 +69,8 @@ async function main(){
    requests.push(seen);
   }
   await load();
+  await page.getByRole('button',{name:'Comprobar plan'}).click();
+  await page.getByText(/Premium.*Renovación pendiente de acreditación/).waitFor();
   await attempt();
   await load();
   await attempt();

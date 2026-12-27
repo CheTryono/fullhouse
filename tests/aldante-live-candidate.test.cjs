@@ -580,3 +580,186 @@ test('retry scheduling requires confirmed failure and preserves the exact notice
  assert.equal((await s.store.get('jobs',jobs[0])).expectedRevision,failed.revision);
  await assert.rejects(dispatch({...args,expectedRevision:0,mail:{send:async()=>{throw Error('Unexpected send');}}}),/changed/);
 });
+
+async function renewalFixture(options={}){
+ const {createRenewalMotor,scopeFor,operationId}=require('../commercial/live/protected-renewal.cjs');
+ const {schedule,transition}=require('../commercial/live/renewal.cjs');
+ const liveConfig={...config,priceId:'price_fixture'};
+ const store=options.store??database();
+ const input={uid:options.uid??'renewal-fixture',customerId:'cus_renewal',subscriptionId:'sub_renewal',
+  invoiceId:'in_renewal',periodStart:now,periodEnd:now+30*86400000};
+ const scope=scopeFor(liveConfig,input);
+ const noticeTime=now-7*86400000;
+ let notice=schedule(scope.binding,now,noticeTime);
+ notice=transition(notice,{type:'begin',at:noticeTime,attempt:0,expectedRevision:0});
+ notice=transition(notice,{type:'delivered',at:noticeTime,deliveredAt:noticeTime,attempt:1,expectedRevision:1});
+ const legalHash=hash('terms');
+ await store.transaction(tx=>{
+  tx.put('control','active',{protectedRenewals:true,legalHash});
+  tx.put('accounts',scope.binding,{customerId:input.customerId,head:0,payment:null});
+  tx.put('renewalConsents',scope.binding,{active:true,legalHash,priceId:scope.priceId,subscriptionId:scope.subscriptionId,acceptedAt:noticeTime-1});
+  tx.put('notices',notice.id,notice);
+ });
+ const {publicKey,privateKey}=generateKeyPairSync('ed25519');
+ const authority={trustedKey:publicKey.export({type:'spki',format:'pem'}),identityHash:hash('identity'),releaseHash:hash('release')};
+ const writes=[];
+ const row={...scope,status:'draft',protected:true,cancelled:false,amount:9900,currency:'mxn',autoAdvance:false,
+  scheduledAt:null,nextAttemptAt:null,attempted:false,attemptCount:0,intent:null};
+ const provider={
+  async observe(){return structuredClone(row);},
+  async finalize(_,key){
+   writes.push(key);
+   row.status='open';
+   row.intent={id:'pi_renewal',status:'requires_confirmation',charge:null,received:0};
+   if(options.loseFinalize)throw Error('Finalize response lost.');
+  },
+  async pay(_,key,intent){
+   assert.equal(intent,'pi_renewal');
+   writes.push(key);
+   row.status='paid';
+   row.intent={id:'pi_renewal',status:'succeeded',charge:'ch_renewal',received:9900,chargeVerified:true};
+   if(options.losePay)throw Error('Pay response lost.');
+  }
+ };
+ const motor=()=>createRenewalMotor({store,config:liveConfig,authority,provider,clock:()=>now,executionAccepted:options.allowed!==false});
+ const signed=(offer,phase,id)=> {
+  const approval={id:String(id).padStart(32,'0'),action:'protected-renewal-'+phase,identityHash:authority.identityHash,
+   releaseHash:authority.releaseHash,stateHash:offer.stateHash,commandHash:offer.commandHash,issuedAt:now-1,expiresAt:now+1000};
+  approval.signature=sign(null,approvalBytes(approval),privateKey).toString('base64');
+  return approval;
+ };
+ return {store,input,scope,notice,provider,row,writes,motor,signed,operation:operationId(scope)};
+}
+
+test('protected renewal recovers lost finalization and payment replies with the same intent and no second POST',async()=>{
+ const f=await renewalFixture({loseFinalize:true,losePay:true});
+ const plan=await f.motor().examine(f.input,'finalize');
+ const approval=f.signed(plan,'finalize',1);
+ const settled=await Promise.allSettled([f.motor().execute(f.input,'finalize',approval),f.motor().execute(f.input,'finalize',approval)]);
+ assert.equal(settled.filter(x=>x.status==='rejected').length,2);
+ assert.deepEqual(f.writes,[f.operation+'_finalize']);
+ const prepared=await f.motor().recover(f.input);
+ assert.equal(prepared.status,'prepared');
+ assert.equal(prepared.charge,null);
+ const pay=await f.motor().examine(f.input,'pay');
+ assert.notEqual(pay.commandHash,plan.commandHash);
+ await assert.rejects(f.motor().execute(f.input,'pay',approval),/scope/);
+ await assert.rejects(f.motor().execute(f.input,'pay',f.signed(pay,'pay',2)),/Pay response lost/);
+ await assert.rejects(f.motor().execute(f.input,'pay',f.signed(pay,'pay',2)));
+ const paid=await Promise.all([f.motor().recover(f.input),f.motor().recover(f.input)]);
+ assert.deepEqual(paid[0],paid[1]);
+ assert.equal(paid[0].intent,'pi_renewal');
+ assert.equal(paid[0].charge,'ch_renewal');
+ assert.deepEqual(f.writes,[f.operation+'_finalize',f.operation+'_pay']);
+});
+
+test('protected renewal fails closed without evidence, consent, identity or protection and worker inactivity has no effect',async()=>{
+ const f=await renewalFixture({allowed:false});
+ const saved=structuredClone(f.row);
+ const offer=await f.motor().examine(f.input,'finalize');
+ await assert.rejects(f.motor().execute(f.input,'finalize',f.signed(offer,'finalize',1)),/not accepted/);
+ assert.equal(f.writes.length,0);
+ assert.equal(await f.store.get('protectedRenewals',f.operation),null);
+ for(const patch of [{protected:false},{autoAdvance:true},{scheduledAt:now},{nextAttemptAt:now},
+  {attemptCount:1},{status:'open'},{amount:9901},{currency:'usd'},{periodEnd:now},
+  {customerId:'cus_other'},{cancelled:true},{intent:{id:'pi_wrong',status:'processing'}}]){
+  Object.assign(f.row,saved,patch);
+  await assert.rejects(f.motor().examine(f.input,'finalize'));
+ }
+ Object.assign(f.row,saved);
+ await assert.rejects(f.motor().examine({...f.input,uid:'other'},'finalize'));
+ for(const bad of [null,{...f.notice,deliveryReview:true},{...f.notice,state:'review',delivery:null,deliveredAt:null},
+  {...f.notice,delivery:'late',deliveredAt:now-86400000,lastAt:now-86400000}]){
+  await f.store.transaction(tx=>tx.put('notices',f.notice.id,bad));
+  await assert.rejects(f.motor().examine(f.input,'finalize'));
+ }
+ await f.store.transaction(tx=>{
+  tx.put('notices',f.notice.id,f.notice);
+  tx.put('renewalConsents',f.scope.binding,{active:false});
+ });
+ await assert.rejects(f.motor().examine(f.input,'finalize'));
+ assert.equal(f.writes.length,0);
+});
+
+test('cancellation after reservation fences renewal without finalizing or sending a replacement operation',async()=>{
+ const f=await renewalFixture(),offer=await f.motor().examine(f.input,'finalize');
+ const observed=f.provider.observe;
+ let reads=0;
+ f.provider.observe=async()=>{
+  if(++reads===2)await f.store.transaction(tx=>tx.put('renewalVeto',f.scope.binding,{at:now}));
+  return observed();
+ };
+ await assert.rejects(f.motor().execute(f.input,'finalize',f.signed(offer,'finalize',1)),/review/);
+ assert.equal((await f.store.get('protectedRenewals',f.operation)).status,'finalize-pending');
+ await assert.rejects(f.motor().recover(f.input),/uncertain/);
+ assert.equal(f.writes.length,0);
+});
+
+test('cancellation during uncertain payment preserves its evidence and never starts another charge',async()=>{
+ const f=await renewalFixture({losePay:true});
+ const initial=await f.motor().examine(f.input,'finalize');
+ await f.motor().execute(f.input,'finalize',f.signed(initial,'finalize',1));
+ const pay=await f.motor().examine(f.input,'pay');
+ await assert.rejects(f.motor().execute(f.input,'pay',f.signed(pay,'pay',2)),/response lost/);
+ f.row.cancelled=true;
+ await f.store.transaction(tx=>tx.put('renewalVeto',f.scope.binding,{at:now}));
+ const receipt=await f.motor().recover(f.input);
+ assert.equal(receipt.status,'paid');
+ assert.equal(receipt.cancelledAtReadback,true);
+ await assert.rejects(f.motor().execute(f.input,'pay',f.signed(pay,'pay',2)));
+ assert.equal(f.writes.length,2);
+});
+
+test('Endive operator finalizes once with auto_advance false and pays the exact preparatory intent without paid_out_of_band',async()=>{
+ const {createStripe}=require('../commercial/live/stripe.cjs');
+ const f=await renewalFixture();
+ const {scope}=f,wire=[];
+ let state='draft';
+ const line={quantity:1,pricing:{price_details:{price:scope.priceId}},
+  parent:{subscription_item_details:{proration:false}},period:{start:scope.periodStart/1000,end:scope.periodEnd/1000}};
+ const invoice=()=>({id:scope.invoiceId,customer:scope.customerId,livemode:true,collection_method:'charge_automatically',
+  billing_reason:'subscription_cycle',parent:{subscription_details:{subscription:scope.subscriptionId}},
+  lines:{has_more:false,data:[line]},status:state,amount_due:9900,amount_paid:0,currency:'mxn',auto_advance:false,
+  automatically_finalizes_at:null,next_payment_attempt:null,attempted:false,attempt_count:0});
+ class SDK{
+  accounts={retrieve:async()=>({id:scope.accountId})};
+  customers={retrieve:async()=>({id:scope.customerId,livemode:true,metadata:{aldante_binding:scope.binding}})};
+  subscriptions={list:async()=>({has_more:false,data:[{id:scope.subscriptionId,customer:scope.customerId,livemode:true,
+   status:'active',metadata:{aldante_binding:scope.binding},collection_method:'charge_automatically',
+   pause_collection:{behavior:'keep_as_draft',resumes_at:null},cancel_at:null,cancel_at_period_end:false,
+   items:{has_more:false,data:[{quantity:1,price:{livemode:true,id:scope.priceId},current_period_start:scope.periodStart/1000,
+    current_period_end:scope.periodEnd/1000}]}}]})};
+  invoices={
+   retrieve:async()=>invoice(),list:async()=>({has_more:false,data:[invoice()]}),
+   finalizeInvoice:async(...args)=>{wire.push(['finalize',...args]);state='open';},
+   pay:async(...args)=>wire.push(['pay',...args])
+  };
+  invoicePayments={list:async()=>({has_more:false,data:state==='draft'?[]:[{livemode:true,invoice:scope.invoiceId,
+   currency:'mxn',amount_requested:9900,status:'open',payment:{type:'payment_intent',payment_intent:'pi_renewal'}}]})};
+  paymentIntents={retrieve:async()=>({id:'pi_renewal',livemode:true,customer:scope.customerId,amount:9900,currency:'mxn',
+   status:'requires_confirmation',amount_received:0,latest_charge:null})};
+ }
+ const adapter=createStripe({config:{...config,priceId:scope.priceId},secretKey:'rk_live_fixture',role:'protected-renewal-operator',Stripe:SDK});
+ await adapter.finalize(scope,'finalize-key');
+ await assert.rejects(adapter.pay(scope,'wrong-key','pi_wrong'));
+ await adapter.pay(scope,'pay-key','pi_renewal');
+ assert.deepEqual(wire,[['finalize',scope.invoiceId,{auto_advance:false},{idempotencyKey:'finalize-key'}],
+  ['pay',scope.invoiceId,{},{idempotencyKey:'pay-key'}]]);
+});
+
+test('active subscription with only an unpaid invoice has no Premium access after an older credit expires',async()=>{
+ const s=await scenario();
+ await s.service.command('A',s.checkout);
+ s.provider.snapshot=async()=>({state:'paid',subscriptionId:'sub_fixture',invoiceId:'in_previous',paidUntilMs:renewalAt,renews:true});
+ const original=await s.service.membership('A',true);
+ assert.equal(original.plan,'premium');
+ const later=createService({config,store:s.store,clock:()=>renewalAt,provider:{
+  snapshot:async()=>({state:'attention',subscriptionId:'sub_fixture',paidUntilMs:0,accessCapMs:renewalAt+7*86400000,
+   renewalState:'pending-evidence',renews:true})
+ }});
+ const next=await later.membership('A',true);
+ assert.equal(next.plan,'free');
+ assert.equal(next.payment.renewalState,'pending-evidence');
+ const account=await s.store.get('accounts',s.binding),period=hash(JSON.stringify([s.binding,'in_previous']));
+ assert.equal((await s.store.get('paidPeriodEvidence',hash(JSON.stringify([period,account.head-1])))).paidUntilMs,renewalAt);
+});

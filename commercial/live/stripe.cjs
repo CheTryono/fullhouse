@@ -32,7 +32,7 @@ function verifyWebhook(raw,header,secret,now){
  return event;
 }
 function createStripe({config,secretKey,role,Stripe=require('stripe')}){
- if(!['user','reconcile','renewal-operator','settlement-operator'].includes(role)||!/^rk_live_[A-Za-z0-9]+$/.test(secretKey||''))throw Error('Restricted Live key required.');
+ if(!['user','reconcile','renewal-operator','settlement-operator','protected-renewal-operator'].includes(role)||!/^rk_live_[A-Za-z0-9]+$/.test(secretKey||''))throw Error('Restricted Live key required.');
  const api=new Stripe(secretKey,{apiVersion:API,maxNetworkRetries:0,timeout:15000});
  async function account(){
   const value=await api.accounts.retrieve();
@@ -77,14 +77,26 @@ function createStripe({config,secretKey,role,Stripe=require('stripe')}){
    item.current_period_end<=0||sub.cancel_at!=null&&(!Number.isSafeInteger(sub.cancel_at)||sub.cancel_at<=0))throw Error('Unexpected subscription terms.');
   return sub;
  }
- async function snapshot(customerId,binding,now){
+ async function snapshot(customerId,binding,now,prior){
   const sub=await subscription(customerId,binding);
-  if(!sub)return {state:'free',paidUntilMs:0,renews:false};
+  if(!sub){
+   if(!prior?.subscriptionId)return {state:'free',paidUntilMs:0,renews:false};
+   const ended=live(await api.subscriptions.retrieve(requireId(prior.subscriptionId,'sub')));
+   if(ended.id!==prior.subscriptionId||ended.customer!==customerId||ended.metadata?.aldante_binding!==binding||
+      !['canceled','incomplete_expired'].includes(ended.status))throw Error('End of membership unverified.');
+   return {state:'ended',paidUntilMs:0,renews:false,renewalState:'canceled',subscriptionId:ended.id};
+  }
   const periodEnd=sub.items.data[0].current_period_end*1000;
   const end=Math.min(periodEnd,sub.cancel_at==null?periodEnd:sub.cancel_at*1000);
-  const base={paidUntilMs:0,accessCapMs:end,renews:sub.cancel_at==null&&!sub.cancel_at_period_end,subscriptionId:sub.id};
+  const renews=sub.cancel_at==null&&!sub.cancel_at_period_end;
+  const newest=live(sub.latest_invoice);
+  const base={paidUntilMs:0,accessCapMs:end,renews,subscriptionId:sub.id,
+   renewalState:!renews?'canceled':['draft','open'].includes(newest.status)?'pending-evidence':'scheduled'};
   if(sub.status!=='active'||end<=now)return {...base,state:'attention'};
-  const invoice=live(sub.latest_invoice);
+  const previousId=prior?.subscriptionId===sub.id&&prior.paidUntilMs>now?prior.invoiceId:null;
+  const invoice=newest.status!=='paid'&&previousId&&previousId!==newest.id?
+   live(await api.invoices.retrieve(requireId(previousId,'in'))):newest;
+  if(invoice!==newest&&invoice.id!==previousId)throw Error('Paid period identity differs.');
   const line=invoice.lines?.data?.[0];
   if(invoice.customer!==customerId||invoice.parent?.subscription_details?.subscription!==sub.id||
      invoice.status!=='paid'||invoice.currency!=='mxn'||invoice.amount_paid!==9900||
@@ -237,6 +249,67 @@ function createStripe({config,secretKey,role,Stripe=require('stripe')}){
      refund.currency!=='mxn'||refund.amount!==amount)throw Error('Refund effect unverified.');
   return {refundId:requireId(refund.id,'re'),status:'succeeded',amount};
  }
+ async function observeRenewal(scope){
+  const {customerId,binding,subscriptionId,invoiceId,periodStart,periodEnd}=scope;
+  if(scope.projectId!==config.projectId||scope.accountId!==config.accountId||scope.priceId!==config.priceId)
+   throw Error('Renewal belongs to another environment.');
+  const sub=await subscription(customerId,binding);
+  if(sub?.id!==subscriptionId||sub.status!=='active'||sub.collection_method!=='charge_automatically'||
+     sub.pause_collection?.behavior!=='keep_as_draft'||sub.pause_collection.resumes_at!==null||
+     sub.items.data[0].current_period_start*1000!==periodStart||sub.items.data[0].current_period_end*1000!==periodEnd)
+   throw Error('Persistent subscription protection unverified.');
+  const invoice=live(await api.invoices.retrieve(requireId(invoiceId,'in')));
+  const line=invoice.lines?.data?.[0];
+  const duplicate=await api.invoices.list({subscription:subscriptionId,limit:20});
+  if(duplicate.has_more!==false||!Array.isArray(duplicate.data)||duplicate.data.length>20||
+     duplicate.data.some(other=>live(other).customer!==customerId||other.lines?.has_more!==false))
+   throw Error('Invoice period inventory incomplete.');
+  const inPeriod=duplicate.data.filter(other=>other.lines.data.some(entry=>entry.period?.start*1000===periodStart));
+  if(inPeriod.length!==1||inPeriod[0].id!==invoiceId)throw Error('Invoice period inventory differs.');
+  if(invoice.id!==invoiceId||invoice.customer!==customerId||invoice.parent?.subscription_details?.subscription!==subscriptionId||
+     invoice.collection_method!=='charge_automatically'||invoice.billing_reason!=='subscription_cycle'||
+     invoice.lines?.has_more!==false||invoice.lines.data.length!==1||line.quantity!==1||
+     line.pricing?.price_details?.price!==config.priceId||line.parent?.subscription_item_details?.proration!==false||
+     line.period?.start*1000!==periodStart||line.period?.end*1000!==periodEnd||
+     invoice.amount_due!==9900||invoice.currency!=='mxn')throw Error('Renewal invoice scope differs.');
+  const payments=await api.invoicePayments.list({invoice:invoiceId,limit:20});
+  if(payments.has_more!==false||!Array.isArray(payments.data)||payments.data.length>1)throw Error('Invoice payment inventory differs.');
+  let intent=null;
+  if(payments.data.length){
+   const p=live(payments.data[0]);
+   if(p.invoice!==invoiceId||p.currency!=='mxn'||p.amount_requested!==9900||p.payment?.type!=='payment_intent'||
+      p.status!==(invoice.status==='paid'?'paid':'open'))throw Error('Invoice payment scope differs.');
+   const intentId=requireId(p.payment.payment_intent,'pi');
+   const pi=live(await api.paymentIntents.retrieve(intentId));
+   if(pi.id!==intentId||pi.customer!==customerId||pi.currency!=='mxn'||pi.amount!==9900)throw Error('Preparatory intent scope differs.');
+   intent={id:pi.id,status:pi.status,received:pi.amount_received,charge:pi.latest_charge};
+   if(pi.latest_charge){
+    const charge=live(await api.charges.retrieve(requireId(pi.latest_charge,'ch')));
+    intent.chargeVerified=charge.id===pi.latest_charge&&charge.customer===customerId&&charge.payment_intent===pi.id&&
+     charge.currency==='mxn'&&charge.amount===9900&&charge.paid===true&&charge.status==='succeeded'&&
+     charge.payment_method_details?.type==='card'&&p.amount_paid===9900&&invoice.amount_paid===9900;
+   }
+  }
+  return {...scope,status:invoice.status,protected:true,cancelled:sub.cancel_at!=null||sub.cancel_at_period_end===true,
+   amount:invoice.amount_due,currency:invoice.currency,autoAdvance:invoice.auto_advance,
+   scheduledAt:invoice.automatically_finalizes_at,nextAttemptAt:invoice.next_payment_attempt,
+   attempted:invoice.attempted,attemptCount:invoice.attempt_count,intent};
+ }
+ if(role==='protected-renewal-operator')return {
+  observe:observeRenewal,
+  async finalize(scope,key){
+   const row=await observeRenewal(scope);
+   if(row.cancelled||require('./protected-renewal.cjs').classify(scope,row)!=='draft')throw Error('Invoice not eligible for finalization.');
+   await api.invoices.finalizeInvoice(scope.invoiceId,{auto_advance:false},{idempotencyKey:key});
+  },
+  async pay(scope,key,intent){
+   const row=await observeRenewal(scope);
+   if(row.cancelled||require('./protected-renewal.cjs').classify(scope,row)!=='prepared'||row.intent.id!==intent)
+    throw Error('Preparatory payment changed.');
+   // Endive rejected paid_out_of_band=false in REN-01. Do not send it.
+   await api.invoices.pay(scope.invoiceId,{},{idempotencyKey:key});
+  }
+ };
  const read={subscription,snapshot,customer:owned,eventCustomer,checkoutEvidence,endedCheckout,settlementEvidence};
  if(role==='reconcile')return read;
  if(role==='renewal-operator')return {stopRenewal};

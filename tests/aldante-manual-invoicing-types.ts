@@ -28,3 +28,7 @@ const clockCustomer = {test_clock:'clock_fixture'} satisfies Stripe.CustomerCrea
 // @ts-expect-error Endive's subscription creation params do not accept pause_collection.
 const invalidInitialPause:Stripe.SubscriptionCreateParams = {pause_collection:{behavior:'keep_as_draft'}};
 void [pause,clearPause,clock,clockAdvance,clockCustomer,invalidInitialPause];
+
+const endiveFinalize = {auto_advance:false} satisfies Stripe.InvoiceFinalizeInvoiceParams;
+const endivePay:Omit<Stripe.InvoicePayParams,'paid_out_of_band'> = {};
+void [endiveFinalize,endivePay];
