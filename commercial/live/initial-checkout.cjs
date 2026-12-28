@@ -32,9 +32,11 @@ const decisionHash=(control,acceptance)=>digest([
 ]);
 
 function createInitialCheckout({config,store,provider,authority,clock=Date.now,executionAccepted=false}){
+ const commercial=config.mode==='live';
  const lookup=uid=>preparedBinding(config,uid)??stripeBinding(config,uid);
  async function prepare(uid,input,approval){
   const scope=scopeFor(config,uid,input);
+  if(commercial&&scope.saveForRenewal)throw Error('Commercial card retention is closed.');
   const {binding}=scope;
   return store.transaction(async tx=>{
    const control=await tx.get('control','active');
@@ -55,14 +57,14 @@ function createInitialCheckout({config,store,provider,authority,clock=Date.now,e
       acceptance?.releaseHash!==authority.releaseHash||used||prior||legacy||account||checkout||pending||veto||
       scope.untilMs<=clock())throw Error('First purchase approval unavailable.');
    tx.put('approvals',receipt,{action:'initial-checkout-one-period',at:clock(),stateHash});
-   tx.put('initialPurchases',binding,{scope,status:'approved',expiresAt:approval.expiresAt,stateHash});
+   tx.put('initialPurchases',binding,{scope,status:'approved',expiresAt:approval.expiresAt,stateHash,...(commercial?{approvedId:input.id}:{})});
    return scope.operation;
   });
  }
  function eligible(control,member,scope){
   return control?.privateAcceptance===true&&control.publicOpening!==true&&control.admissions!==true&&control.checkout!==true&&
    control.legalHash===scope.legalHash&&(!scope.saveForRenewal||control.renewalConsentHash===scope.renewalConsentHash)&&
-   member?.enabled===true&&member.privatePurchase===true;
+   member?.enabled===true&&member.privatePurchase===true&&(!commercial||control.management===true);
  }
  async function open(uid,input){
   if(executionAccepted!==true)throw Error('First purchase provider acceptance pending.');
@@ -86,16 +88,21 @@ function createInitialCheckout({config,store,provider,authority,clock=Date.now,e
    tx.put('pending',binding,{key:row.scope.operation});
    return row;
   });
-  if(claimed.status==='open')return {id:claimed.sessionId,url:claimed.url};
-  const [latest,control,member]=await Promise.all([
-   store.get('initialPurchases',binding),store.get('control','active'),store.get('members',binding)
+  if(claimed.status==='open'){
+   if(commercial)throw Error('Recover the existing commercial session by canonical read.');
+   return {id:claimed.sessionId,url:claimed.url};
+  }
+  const [latest,control,member,acceptance]=await Promise.all([
+   store.get('initialPurchases',binding),store.get('control','active'),store.get('members',binding),store.get('acceptance','private')
   ]);
-  if(latest?.status!=='pending'||latest.cancelRequested||!eligible(control,member,latest.scope))throw Error('First purchase changed before creation.');
+  if(latest?.status!=='pending'||latest.cancelRequested||!eligible(control,member,latest.scope)||
+     commercial&&(latest.expiresAt<=clock()||decisionHash(control,acceptance)!==latest.stateHash))
+   throw Error('First purchase changed before creation.');
   const result=await provider.create(claimed.scope);
   return settle(binding,claimed.scope,result);
  }
  async function settle(binding,scope,result){
-  if(!result||result.operation!==scope.operation||result.customerId!==scope.customerId||!checkoutId(result.sessionId,'test')||
+  if(!result||result.operation!==scope.operation||result.customerId!==scope.customerId||!checkoutId(result.sessionId,commercial?'live':'test')||
      !['open','paid','expired'].includes(result.status))throw Error('Initial purchase result unverified.');
   if(result.status==='open'){
    const url=new URL(result.url);
@@ -195,7 +202,21 @@ function createInitialCheckout({config,store,provider,authority,clock=Date.now,e
   await provider.expire(row.scope,row.sessionId,row.scope.operation+'_expire');
   return recover(uid);
  }
- return {prepare,open,recover,cancel,planRecurrence,expireCanceledSession};
+ async function status(uid){
+  const binding=lookup(uid);
+  return store.transaction(async tx=>{
+   const row=await tx.get('initialPurchases',binding);
+   const control=await tx.get('control','active');
+   const acceptance=await tx.get('acceptance','private');
+   const member=await tx.get('members',binding);
+   const veto=await tx.get('renewalVeto',binding);
+   const ready=executionAccepted===true&&row?.status==='approved'&&!veto&&row.expiresAt>clock()&&
+    row.scope.untilMs>clock()&&eligible(control,member,row.scope)&&decisionHash(control,acceptance)===row.stateHash;
+   return {state:row?.status??null,checkout:!!ready,recover:['pending','open','paid','expired'].includes(row?.status),
+    cancel:!!row&&!veto&&row.status!=='approved',legalHash:ready?row.scope.legalHash:null,approvedId:ready&&commercial?row.approvedId:null};
+  });
+ }
+ return {prepare,open,recover,cancel,status,planRecurrence,expireCanceledSession};
 
 }
 

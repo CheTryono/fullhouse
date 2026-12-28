@@ -274,14 +274,15 @@ test('protected renewal has a single durable finalization reservation and read-o
  }finally{await deleteApp(app);}
 });
 
-test('first Checkout recovers one paid period without creating a subscription or replaying the write',async()=>{
+for(const commercial of [false,true])test((commercial?'Commercial':'First')+
+ ' Checkout recovers one paid period without creating a subscription or replaying the write',async()=>{
  const app=initializeApp({projectId:'demo-aldante-live'},randomUUID());
  try{
   const {createInitialCheckout,scopeFor,commandHash,decisionHash}=require('../../commercial/live/initial-checkout.cjs');
   const now=Date.UTC(2027,0,1,7),clock=()=>now;
   const uid=randomUUID(),store=firestoreStore(getFirestore(app));
   const config={projectId:'demo-aldante-live',accountId:'acct_emulator',productId:'prod_fixture',
-   oneTimePriceId:'price_once',priceId:'price_recurring'};
+   oneTimePriceId:'price_once',priceId:'price_recurring',...(commercial?{mode:'live'}:{})};
   const legalHash=hash('legal');
   const input={id:randomUUID(),customerId:'cus_initial',legalHash,saveForRenewal:false,
    accepted:true,fromMs:now-1000,untilMs:now+30*86400000};
@@ -302,10 +303,17 @@ test('first Checkout recovers one paid period without creating a subscription or
   let effects=0;
   const provider={
    create:async()=>{effects++;throw Error('Lost checkout response.');},
-   observe:async()=>({operation:scope.operation,customerId:scope.customerId,sessionId:'cs_test_fixtureABC123',status:'paid',
+   observe:async()=>({operation:scope.operation,customerId:scope.customerId,sessionId:commercial?'cs_live_fixtureABC123':'cs_test_fixtureABC123',status:'paid',
     invoiceId:'in_fixture',intentId:'pi_fixture',chargeId:'ch_fixture',paidAt:now,refunded:0,definitiveDisputeLoss:false})
   };
-  const make=()=>createInitialCheckout({config,store,provider,authority,clock,executionAccepted:true});
+  const make=()=>{
+   const options={config,store,provider,authority,clock,executionAccepted:true};
+   if(!commercial)return createInitialCheckout(options);
+   const {commercialPurchase}=require('../../commercial/live/commercial-purchase.cjs');
+   const purchase=commercialPurchase(options);
+   return {prepare:purchase.prepare,open:(uid,input)=>purchase.command(uid,'initial-open',input),
+    recover:uid=>purchase.command(uid,'initial-recover',{})};
+  };
   await make().prepare(uid,input,approval);
   const attempted=await Promise.allSettled([make().open(uid,input),make().open(uid,input)]);
   assert.equal(attempted.every(item=>item.status==='rejected'),true);

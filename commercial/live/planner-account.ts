@@ -41,64 +41,88 @@ export function mountPlannerAccount(root:HTMLElement,port:AuthPort,options:LiveO
     };
     const unmount=mountLiveAccount(root,()=>call<LiveAccountView>('reconcile'),current);
     const price=document.createElement('p');
-    price.textContent='Precio propuesto de Premium: $99 MXN al mes, impuestos incluidos.';
+    price.textContent='Precio propuesto por un período de Premium: $99 MXN, impuestos incluidos. Sin renovación automática.';
     const terms=document.createElement('a');
     terms.href=options.legalURL;
     terms.textContent='Consultar condiciones vigentes';
     const consent=document.createElement('label');
     const check=document.createElement('input');
     check.type='checkbox';
-    consent.append(check,document.createTextNode(' Acepto las condiciones vigentes para contratar.'));
+    consent.append(check,document.createTextNode(' Acepto las condiciones vigentes para este pago.'));
     const feedback=document.createElement('p');
     feedback.setAttribute('role','status');
-    const buttons:HTMLButtonElement[]=[];
+    type Purchase = {state:string|null;checkout:boolean;recover:boolean;cancel:boolean;legalHash:string|null;approvedId:string|null};
+    let purchase:Purchase|undefined;
     let journal:ReturnType<typeof operationJournal>|undefined;
     try{journal=operationJournal(factory??globalThis.indexedDB,options.projectId,user.uid);}catch{/* Fail closed before a write. */}
-    const actionButton=(label:string,name:'checkout'|'portal'|'cancel-renewal',host?:string)=>{
-      const button=document.createElement('button');
-      button.type='button';
-      button.textContent=label;
-      buttons.push(button);
-      root.append(button);
-      button.onclick=async()=>{
-        if(!current())return;
-        if(name==='checkout'&&!check.checked){feedback.textContent='Revisa y acepta las condiciones antes de contratar.';return;}
-        if(name==='cancel-renewal'&&!confirm('¿Cancelar la próxima renovación? Conservas Premium durante el período pagado.'))return;
-        let id:string|undefined;
-        buttons.forEach(control=>{control.disabled=true;});
-        feedback.textContent='Comprobando el resultado.';
-        try{
-          if(!journal)throw Error('Registro financiero no disponible.');
-          id=await journal.acquire(name,name==='checkout'?options.legalHash:null);
-          if(!current())return;
-          const data=await call<{url?:string;status?:string;renews?:boolean}>(name,{id,
-            ...(name==='checkout'?{accepted:true,legalHash:options.legalHash}:name==='cancel-renewal'?{accepted:true}:{})});
-          if(!current())return;
-          if(name==='checkout'&&['expired-unpaid','subscription-ended','completed-paid'].includes(data.status??'')){
-            await journal.resolve(name,id);
-            if(current())feedback.textContent='Resultado confirmado. Comprueba tu plan antes de iniciar otra operación.';
-          }else if(host){
-            const target=externalURL(data.url??'',host);
-            if(name==='portal')await journal.resolve(name,id);
-            if(current())location.assign(target);
-          }else{
-            if(data.renews!==false)throw Error('Cancelación sin confirmar.');
-            await journal.resolve(name,id);
-            if(current())feedback.textContent='Renovación cancelada. Comprueba tu plan para ver la vigencia.';
-          }
-        }catch{
-          if(current())feedback.textContent=id?'El resultado requiere revisión. Conserva la referencia '+id+' y comprueba tu plan antes de volver a actuar.':
-            'No se pudo proteger el identificador en este dispositivo. Revisa el registro local antes de actuar.';
-        }finally{
-          if(current())buttons.forEach(control=>{control.disabled=false;});
-        }
-      };
+    const button=(label:string)=>{
+      const item=document.createElement('button');
+      item.type='button';
+      item.textContent=label;
+      return item;
     };
-    root.append(price,terms,consent);
-    actionButton('Obtener Premium','checkout','checkout.stripe.com');
-    actionButton('Gestionar suscripción','portal','billing.stripe.com');
-    actionButton('Cancelar renovación','cancel-renewal');
-    root.append(feedback);
+    const open=button('Obtener Premium');
+    const recover=button('Comprobar pago');
+    const cancel=button('Mantener renovación desactivada');
+    const refresh=button('Consultar compra');
+    const messages:Record<string,string>={
+      approved:'Hay una compra disponible para tu cuenta.',
+      pending:'La compra está pendiente de comprobación.',
+      open:'Hay una sesión de pago pendiente.',
+      paid:'El pago está confirmado. Comprueba tu plan para consultar su vigencia.',
+      expired:'La sesión de pago venció.'
+    };
+    const returnStatus=new URL(location.href).searchParams.get('billing');
+    feedback.textContent=returnStatus==='return'||returnStatus==='cancel'?
+      'Has vuelto de Checkout. Consulta la compra para comprobar su estado.':'';
+    function render(){
+      open.hidden=consent.hidden=!(journal&&purchase?.checkout&&purchase.legalHash===options.legalHash&&purchase.approvedId);
+      recover.hidden=purchase?.recover!==true;
+      cancel.hidden=purchase?.cancel!==true;
+    }
+    async function update(){
+      purchase=await call<Purchase>('initial-status');
+      if(current())feedback.textContent=messages[purchase.state??'']??'No hay una compra disponible para esta cuenta.';
+    }
+    function bind(control:HTMLButtonElement,run:()=>Promise<void>){
+      control.onclick=async()=>{
+        if(!current())return;
+        const buttons=[open,recover,cancel,refresh];
+        buttons.forEach(item=>{item.disabled=true;});
+        try{await run();}
+        catch{if(current())feedback.textContent='No se pudo confirmar el resultado. Consulta tu compra antes de intentar otro pago.';}
+        finally{if(current()){render();buttons.forEach(item=>{item.disabled=false;});}}
+      };
+    }
+    bind(refresh,update);
+    bind(open,async()=>{
+      if(!check.checked){feedback.textContent='Revisa y acepta las condiciones antes de pagar.';return;}
+      const approvedId=purchase?.approvedId;
+      if(!approvedId||purchase?.legalHash!==options.legalHash||!journal)throw Error('Compra no autorizada.');
+      const id=await journal.acquire('initial-checkout',options.legalHash,approvedId);
+      if(!current())return;
+      const data=await call<{url:string}>('initial-open',{id,accepted:true,legalHash:options.legalHash});
+      if(current())location.assign(externalURL(data.url,'checkout.stripe.com'));
+    });
+    bind(recover,async()=>{
+      const data=await call<{url?:string;status:string}>('initial-recover');
+      if(!current())return;
+      await update();
+      if(data.url&&current()){
+        const link=document.createElement('a');
+        link.href=externalURL(data.url,'checkout.stripe.com');
+        link.textContent='Volver al pago pendiente';
+        feedback.append(' ',link);
+      }
+    });
+    bind(cancel,async()=>{
+      if(!confirm('¿Mantener desactivada la renovación? Si el pago ya se confirmó, conservarás el período pagado.'))return;
+      await call('initial-cancel',{accepted:true});
+      await update();
+      if(current())feedback.textContent='La renovación seguirá desactivada. Si existe un pago pendiente, comprueba su estado.';
+    });
+    render();
+    root.append(price,terms,consent,refresh,open,recover,cancel,feedback);
     dispose=()=>{calls.abort();unmount();};
   },clear);
   return ()=>{stop();clear();};

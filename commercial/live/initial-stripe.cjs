@@ -19,9 +19,16 @@ function checkoutParams(scope,origin,expiresAt){
  };
 }
 
-function createInitialStripe({config,secretKey,role='read',Stripe=require('stripe')}){
+function stripeForInitialPurchase({config,secretKey,role='read',Stripe=require('stripe')},commercial){
+ const mode=commercial?'live':'test';
  // Acceptance adapter is Sandbox-only and independent of historic trials.
- if(!['read','checkout','expire'].includes(role)||config.mode!=='first-sandbox'||!/^rk_test_[A-Za-z0-9]+$/.test(secretKey||'')||
+ if(commercial){
+  const {oneTimePriceId,...identity}=config;
+  require('./policy.cjs').validateIdentity(identity,identity.projectId);
+  if(!['read','checkout'].includes(role)||!/^rk_live_[A-Za-z0-9]+$/.test(secretKey||'')||
+     !id(oneTimePriceId,'price')||oneTimePriceId===identity.priceId||oneTimePriceId===historical.priceId)
+   throw Error('Independent commercial one-time catalog required.');
+ }else if(!['read','checkout','expire'].includes(role)||config.mode!=='first-sandbox'||!/^rk_test_[A-Za-z0-9]+$/.test(secretKey||'')||
     !id(config.accountId,'acct')||config.accountId==='acct_1Ukyj3JZxBh02Pkh'||
     config.projectId===historical.projectId||config.projectId==='demo-fullhouse-remote'||
     config.productId===historical.productId||config.oneTimePriceId===historical.priceId||
@@ -30,7 +37,7 @@ function createInitialStripe({config,secretKey,role='read',Stripe=require('strip
   throw Error('Independent FIRST Sandbox configuration required.');
  const api=new Stripe(secretKey,{apiVersion:API,maxNetworkRetries:0,timeout:15000});
  function sandbox(object){
-  if(object?.livemode!==false||object.deleted)throw Error('FIRST Sandbox scope differs.');
+  if(object?.livemode!==(mode==='live')||object.deleted)throw Error('FIRST Sandbox scope differs.');
   return object;
  }
  function inventory(list){
@@ -39,16 +46,17 @@ function createInitialStripe({config,secretKey,role='read',Stripe=require('strip
  }
  const bound=(scope,metadata)=>metadata?.aldante_initial===scope.operation&&metadata.aldante_binding===scope.binding;
  async function ownership(scope){
+  if(commercial&&scope.saveForRenewal!==false)throw Error('Commercial Checkout cannot store a payment method.');
   if(scope.projectId!==config.projectId||scope.accountId!==config.accountId||
      scope.productId!==config.productId||scope.priceId!==config.oneTimePriceId)throw Error('FIRST scope differs.');
   const account=await api.accounts.retrieve();
   const customer=sandbox(await api.customers.retrieve(scope.customerId));
-  if(account.id!==scope.accountId||customer.id!==scope.customerId||customer.metadata?.aldante_binding!==scope.binding)
+  if(account.id!==scope.accountId||commercial&&(account.charges_enabled!==true||account.details_submitted!==true)||customer.id!==scope.customerId||customer.metadata?.aldante_binding!==scope.binding)
    throw Error('FIRST Customer differs.');
  }
  function checkSession(scope,session){
   sandbox(session);
-  if(!checkoutId(session.id,'test')||session.mode!=='payment'||session.customer!==scope.customerId||
+  if(!checkoutId(session.id,mode)||session.mode!=='payment'||session.customer!==scope.customerId||
      session.subscription!==null||session.currency!=='mxn'||session.amount_total!==9900||
      session.client_reference_id!==scope.operation||!bound(scope,session.metadata)||
      !cardCheckout(session)||(session.consent_collection?.terms_of_service!=null&&session.consent_collection.terms_of_service!=='required'))throw Error('First Checkout differs.');
@@ -73,6 +81,7 @@ function createInitialStripe({config,secretKey,role='read',Stripe=require('strip
    api.products.retrieve(scope.productId),api.prices.retrieve(scope.priceId),api.subscriptions.list({customer:scope.customerId,status:'all',limit:20})
   ]);
   verifyCatalog(scope,product,price);
+  if(commercial)await noSavedCards(scope);
   if(inventory(subscriptions).length!==0)throw Error('Customer already has a subscription.');
   if(config.checkoutExpiresAt!==undefined){
    const remaining=config.checkoutExpiresAt-Math.floor(Date.now()/1000);
@@ -90,7 +99,7 @@ function createInitialStripe({config,secretKey,role='read',Stripe=require('strip
   if(intent){
    if(!id(intent.payment_method,'pm'))throw Error('Paid card reference missing.');
    const method=await api.paymentMethods.retrieve(intent.payment_method);
-   if(method?.id!==intent.payment_method||method.livemode!==false||method.type!=='card'||method.customer!==null)
+   if(method?.id!==intent.payment_method||method.livemode!==(mode==='live')||method.type!=='card'||method.customer!==null)
     throw Error('Paid card attachment unverified.');
   }
  }
@@ -102,7 +111,7 @@ function createInitialStripe({config,secretKey,role='read',Stripe=require('strip
    if(matches.length!==1)throw Error('First session remains uncertain.');
    sessionId=matches[0].id;
   }
-  if(!checkoutId(sessionId,'test'))throw Error('Invalid first session ID.');
+  if(!checkoutId(sessionId,mode))throw Error('Invalid first session ID.');
   const session=await api.checkout.sessions.retrieve(sessionId);
   checkSession(scope,session);
   if(session.id!==sessionId)throw Error('First session ID differs.');
@@ -185,7 +194,7 @@ function createInitialStripe({config,secretKey,role='read',Stripe=require('strip
   const groups={subscriptions,schedules,invoices,intents,charges,sessions};
   const rows=Object.fromEntries(Object.entries(groups).map(([name,list])=>[name,inventory(list).map(sandbox)]));
   if(Object.values(rows).flat().some(value=>value.customer!==scope.customerId)||
-     rows.sessions.some(value=>!checkoutId(value.id,'test')))throw Error('Inventory scope differs.');
+     rows.sessions.some(value=>!checkoutId(value.id,mode)))throw Error('Inventory scope differs.');
   if(paid){
    const [session]=rows.sessions;
    checkSession(scope,session);
@@ -213,4 +222,12 @@ function createInitialStripe({config,secretKey,role='read',Stripe=require('strip
  return {observe,inspect,...(role==='checkout'?{create}:role==='expire'?{expire}:{})};
 }
 
-module.exports={checkoutParams,createInitialStripe};
+const createInitialStripe=options=>stripeForInitialPurchase(options,false);
+// Only canonical reads and one-time Checkout, with independent restricted keys.
+function createCommercialInitialStripe(options){
+ const reader=stripeForInitialPurchase({...options,secretKey:options.readKey,role:'read'},true);
+ if(options.checkoutKey===options.readKey)throw Error('Distinct Checkout and reconciliation credentials required.');
+ const writer=stripeForInitialPurchase({...options,secretKey:options.checkoutKey,role:'checkout'},true);
+ return {observe:reader.observe,create:writer.create};
+}
+module.exports={checkoutParams,createInitialStripe,createCommercialInitialStripe};

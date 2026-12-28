@@ -460,6 +460,25 @@ test('authenticated production-shaped request cannot reach Checkout with externa
   method:'POST',is:()=>true,rawBody:Buffer.from('{}'),body:{action:'checkout'}},res);
  assert.equal(status,503);
  assert.equal(result.error,'RENEWAL_PREVENTION_UNVERIFIED');
+ const request={headers:{origin:config.origin,authorization:'Bearer token','x-firebase-appcheck':'check'},
+  method:'POST',is:()=>true,rawBody:Buffer.from('{}'),body:{action:'initial-open'}};
+ assert.equal((await handler.user(request,res)).error,'INITIAL_PURCHASE_CLOSED');
+ assert.equal(status,503);
+ const scope=[];
+ const privateHandler=handlers({config,project,service:{authorizeInitialPurchase:async uid=>scope.push(uid)},
+  verifyAuth:async(token,revoked)=>{
+   assert.equal(revoked,true);
+   return {aud:project,iss:'https://securetoken.google.com/'+project,email_verified:true,uid:'authenticated'};
+  },
+  verifyAppCheck:async token=>({appId:token==='check'?config.appId:'wrong'}),
+  initialPurchase:{command:async(uid,action)=>({verified:uid==='authenticated'&&action==='initial-open'})}});
+ request.body.uid='injected';
+ assert.deepEqual(await privateHandler.user(request,res),{result:{verified:true}});
+ assert.deepEqual(scope,['authenticated']);
+ request.headers['x-firebase-appcheck']='invalid';
+ assert.equal((await privateHandler.user(request,res)).error,'AUTH_OR_APP_CHECK');
+ assert.equal(status,401);
+ assert.deepEqual(scope,['authenticated']);
  assert.equal(invoked,0);
 });
 
@@ -764,11 +783,11 @@ test('active subscription with only an unpaid invoice has no Premium access afte
  assert.equal((await s.store.get('paidPeriodEvidence',hash(JSON.stringify([period,account.head-1])))).paidUntilMs,renewalAt);
 });
 
-async function initialFixture(){
+async function initialFixture(commercial=false){
  const {createInitialCheckout,scopeFor,commandHash,decisionHash}=require('../commercial/live/initial-checkout.cjs');
  const store=database(),uid='first-owner',legalHash=hash('initial legal'),renewalConsentHash=hash('renewal legal');
- const firstConfig={...config,productId:'prod_fixture',oneTimePriceId:'price_once',priceId:'price_recurring'};
- const input={id:operation,customerId:'cus_initial',legalHash,saveForRenewal:true,renewalConsentHash,
+ const firstConfig={...config,productId:'prod_fixture',oneTimePriceId:'price_once',priceId:'price_recurring',...(commercial?{mode:'live'}:{})};
+ const input={id:operation,customerId:'cus_initial',legalHash,saveForRenewal:!commercial,renewalConsentHash:commercial?null:renewalConsentHash,
   fromMs:now-1000,untilMs:renewalAt,accepted:true};
  const scope=scopeFor(firstConfig,uid,input);
  const control={management:true,privateAcceptance:true,legalHash,renewalConsentHash};
@@ -787,7 +806,7 @@ async function initialFixture(){
   return value;
  };
  const approval=signed('initial-checkout-one-period',decisionHash(control,acceptance),commandHash(scope));
- const session={operation:scope.operation,customerId:scope.customerId,sessionId:'cs_test_initialABC123',status:'open',
+ const session={operation:scope.operation,customerId:scope.customerId,sessionId:commercial?'cs_live_initialABC123':'cs_test_initialABC123',status:'open',
   url:'https://checkout.stripe.com/fixture'};
  let writes=0;
  const provider={
@@ -797,7 +816,7 @@ async function initialFixture(){
  const make=(executionAccepted=true)=>createInitialCheckout({config:firstConfig,store,authority,provider,clock:()=>now,executionAccepted});
  const paid={...session,status:'paid',invoiceId:'in_initial',intentId:'pi_initial',chargeId:'ch_initial',
   paidAt:now,refunded:0,definitiveDisputeLoss:false};
- return {store,uid,input,scope,approval,provider,make,session,paid,signed,control,writes:()=>writes,
+ return {firstConfig,authority,store,uid,input,scope,approval,provider,make,session,paid,signed,control,writes:()=>writes,
   membership:()=>createService({config:firstConfig,store,clock:()=>now,provider:{}}).membership(uid)};
 }
 
@@ -970,4 +989,35 @@ test('lost expiration acknowledgment preserves the original session and does not
  assert.equal((await f.make().recover(f.uid)).status,'expired');
  assert.equal(expirations,1);
  assert.equal(await f.store.get('pending',f.scope.binding),null);
+});
+
+
+test('commercial one-time purchase is authorized separately and recovers without another POST',async()=>{
+ const {commercialPurchase}=require('../commercial/live/commercial-purchase.cjs');
+ const f=await initialFixture(true);
+ const make=executionAccepted=>commercialPurchase({config:f.firstConfig,authority:f.authority,
+  store:f.store,provider:f.provider,clock:()=>now,executionAccepted});
+ await make(false).prepare(f.uid,f.input,f.approval);
+ assert.equal((await make(false).command(f.uid,'initial-status',{})).checkout,false);
+ await assert.rejects(make(false).command(f.uid,'initial-open',f.input),/acceptance/);
+ assert.equal((await make(true).command(f.uid,'initial-status',{})).approvedId,f.input.id);
+ assert.equal((await make(true).command('other','initial-status',{})).approvedId,null);
+ await assert.rejects(make(true).command('other','initial-open',f.input));
+ await assert.rejects(make(true).command(f.uid,'initial-open',{...f.input,accepted:false}));
+ const create=f.provider.create;
+ f.provider.create=async()=>{await create();throw Error('Lost response.');};
+ await Promise.all([1,2].map(()=>assert.rejects(make(true).command(f.uid,'initial-open',f.input))));
+ assert.equal(f.writes(),1);
+ assert.equal((await f.membership()).plan,'free');
+ f.provider.observe=async()=>({...f.paid,sessionId:'cs_test_invalidMode99'});
+ await assert.rejects(make(true).command(f.uid,'initial-recover',{}),/unverified/);
+ f.provider.observe=async()=>f.paid;
+ assert.deepEqual(await make(true).command(f.uid,'initial-recover',{}),{status:'paid'});
+ assert.deepEqual(await make(true).command(f.uid,'initial-recover',{}),{status:'paid'});
+ assert.equal((await f.membership()).plan,'premium');
+ await assert.rejects(make(true).command(f.uid,'initial-cancel',{}));
+ await make(true).command(f.uid,'initial-cancel',{accepted:true});
+ assert.equal((await f.membership()).payment.renewalState,'not-scheduled');
+ await assert.rejects(make(true).prepare(f.uid,f.input,f.approval));
+ assert.equal(f.writes(),1);
 });
