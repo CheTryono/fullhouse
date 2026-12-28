@@ -302,7 +302,7 @@ test('first Checkout recovers one paid period without creating a subscription or
   let effects=0;
   const provider={
    create:async()=>{effects++;throw Error('Lost checkout response.');},
-   observe:async()=>({operation:scope.operation,customerId:scope.customerId,sessionId:'cs_fixture',status:'paid',
+   observe:async()=>({operation:scope.operation,customerId:scope.customerId,sessionId:'cs_test_fixtureABC123',status:'paid',
     invoiceId:'in_fixture',intentId:'pi_fixture',chargeId:'ch_fixture',paidAt:now,refunded:0,definitiveDisputeLoss:false})
   };
   const make=()=>createInitialCheckout({config,store,provider,authority,clock,executionAccepted:true});
@@ -317,4 +317,14 @@ test('first Checkout recovers one paid period without creating a subscription or
   assert.equal(await store.get('pending',scope.binding),null);
   assert.equal(effects,1);
  }finally{await deleteApp(app);}
+});
+
+test('FIRST-01 executor recovers the original charge and cancels against the actual Firestore store',async()=>{
+ const {exercise}=require('../aldante-first01.test.cjs');
+ const app=initializeApp({projectId:'demo-aldante-live'},randomUUID());
+ // Separate emulator database for the runner, whose trial-wide guard must
+ // start empty. The outer file already requires loopback.
+ const db=getFirestore(app,'first01-'+randomUUID());
+ try{await exercise(firestoreStore(db));}
+ finally{await db.terminate();await deleteApp(app);}
 });

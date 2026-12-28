@@ -1,10 +1,11 @@
 'use strict';
 
+const {checkoutId,cardCheckout}=require('./checkout-contract.cjs');
 const API='2026-11-18.endive';
 const historical=require('../../billing/settings.json');
 const id=(value,prefix)=>typeof value==='string'&&new RegExp('^'+prefix+'_[A-Za-z0-9]{3,120}$').test(value);
 
-function checkoutParams(scope,origin){
+function checkoutParams(scope,origin,expiresAt){
  const metadata={aldante_initial:scope.operation,aldante_binding:scope.binding};
  return {
   mode:'payment',customer:scope.customerId,client_reference_id:scope.operation,metadata,
@@ -12,13 +13,16 @@ function checkoutParams(scope,origin){
   line_items:[{price:scope.priceId,quantity:1}],consent_collection:{terms_of_service:'required'},
   invoice_creation:{enabled:true,invoice_data:{metadata}},
   payment_intent_data:{metadata,...(scope.saveForRenewal?{setup_future_usage:'off_session'}:{})},
+  ...(!scope.saveForRenewal?{saved_payment_method_options:{payment_method_save:'disabled'},
+   payment_method_options:{card:{setup_future_usage:'none'}}}:{}),
+  ...(expiresAt!==undefined?{expires_at:expiresAt}:{}),
   success_url:origin+'/?billing=return',cancel_url:origin+'/?billing=cancel'
  };
 }
 
-function createInitialStripe({config,secretKey,Stripe=require('stripe')}){
+function createInitialStripe({config,secretKey,role='read',Stripe=require('stripe')}){
  // Acceptance adapter is Sandbox-only and independent of historic trials.
- if(config.mode!=='first-sandbox'||!/^rk_test_[A-Za-z0-9]+$/.test(secretKey||'')||
+ if(!['read','checkout','expire'].includes(role)||config.mode!=='first-sandbox'||!/^rk_test_[A-Za-z0-9]+$/.test(secretKey||'')||
     !id(config.accountId,'acct')||config.accountId==='acct_1Ukyj3JZxBh02Pkh'||
     config.projectId===historical.projectId||config.projectId==='demo-fullhouse-remote'||
     config.productId===historical.productId||config.oneTimePriceId===historical.priceId||
@@ -45,10 +49,10 @@ function createInitialStripe({config,secretKey,Stripe=require('stripe')}){
  }
  function checkSession(scope,session){
   sandbox(session);
-  if(!id(session.id,'cs')||session.mode!=='payment'||session.customer!==scope.customerId||
+  if(!checkoutId(session.id,'test')||session.mode!=='payment'||session.customer!==scope.customerId||
      session.subscription!==null||session.currency!=='mxn'||session.amount_total!==9900||
      session.client_reference_id!==scope.operation||!bound(scope,session.metadata)||
-     session.payment_method_types?.join(',')!=='card')throw Error('First Checkout differs.');
+     !cardCheckout(session)||session.consent_collection?.terms_of_service!=='required')throw Error('First Checkout differs.');
  }
  function open(scope,session){
   const url=new URL(session.url);
@@ -56,17 +60,25 @@ function createInitialStripe({config,secretKey,Stripe=require('stripe')}){
    throw Error('First Checkout is not open.');
   return {operation:scope.operation,customerId:scope.customerId,sessionId:session.id,status:'open',url:url.href};
  }
+ function verifyCatalog(scope,product,price){
+  sandbox(product);sandbox(price);
+  if(product.id!==scope.productId||product.active!==true||price.id!==scope.priceId||
+     price.product!==scope.productId||price.type!=='one_time'||price.active!==true||price.currency!=='mxn'||
+     price.unit_amount!==9900||price.tax_behavior!=='inclusive')throw Error('Initial one-time catalog differs.');
+ }
  async function create(scope){
+  if(role!=='checkout')throw Error('Checkout capability denied.');
   await ownership(scope);
   const [product,price,subscriptions]=await Promise.all([
    api.products.retrieve(scope.productId),api.prices.retrieve(scope.priceId),api.subscriptions.list({customer:scope.customerId,status:'all',limit:20})
   ]);
-  sandbox(product);sandbox(price);
-  if(product.id!==scope.productId||product.active!==true||price.id!==scope.priceId||
-     price.product!==scope.productId||price.type!=='one_time'||price.active!==true||price.currency!=='mxn'||
-     price.unit_amount!==9900||price.tax_behavior!=='inclusive'||inventory(subscriptions).length!==0)
-   throw Error('Initial one-time catalog differs.');
-  const session=await api.checkout.sessions.create(checkoutParams(scope,config.origin),{idempotencyKey:scope.operation});
+  verifyCatalog(scope,product,price);
+  if(inventory(subscriptions).length!==0)throw Error('Customer already has a subscription.');
+  if(config.checkoutExpiresAt!==undefined){
+   const remaining=config.checkoutExpiresAt-Math.floor(Date.now()/1000);
+   if(!Number.isSafeInteger(config.checkoutExpiresAt)||remaining<1860||remaining>86400)throw Error('Invalid Checkout expiration window.');
+  }
+  const session=await api.checkout.sessions.create(checkoutParams(scope,config.origin,config.checkoutExpiresAt),{idempotencyKey:scope.operation});
   checkSession(scope,session);
   return open(scope,session);
  }
@@ -78,7 +90,7 @@ function createInitialStripe({config,secretKey,Stripe=require('stripe')}){
    if(matches.length!==1)throw Error('First session remains uncertain.');
    sessionId=matches[0].id;
   }
-  if(!id(sessionId,'cs'))throw Error('Invalid first session ID.');
+  if(!checkoutId(sessionId,'test'))throw Error('Invalid first session ID.');
   const session=await api.checkout.sessions.retrieve(sessionId);
   checkSession(scope,session);
   if(session.id!==sessionId)throw Error('First session ID differs.');
@@ -136,11 +148,43 @@ function createInitialStripe({config,secretKey,Stripe=require('stripe')}){
    refunded,definitiveDisputeLoss};
  }
  async function expire(scope,sessionId,key){
+  if(role!=='expire')throw Error('Expiration capability denied.');
   const current=await observe(scope,sessionId);
   if(current.status!=='open')throw Error('First session is no longer open.');
   await api.checkout.sessions.expire(sessionId,{},{idempotencyKey:key});
  }
- return {create,observe,expire};
+ async function inspect(scope){
+  await ownership(scope);
+  const [product,price,customer,subscriptions,schedules,invoices,intents,charges,sessions,clocks]=await Promise.all([
+   api.products.retrieve(scope.productId),api.prices.retrieve(scope.priceId),api.customers.retrieve(scope.customerId),
+   api.subscriptions.list({customer:scope.customerId,status:'all',limit:20}),
+   api.subscriptionSchedules.list({customer:scope.customerId,limit:20}),
+   api.invoices.list({customer:scope.customerId,limit:20}),
+   api.paymentIntents.list({customer:scope.customerId,limit:20}),
+   api.charges.list({customer:scope.customerId,limit:20}),
+   api.checkout.sessions.list({customer:scope.customerId,limit:20}),api.testHelpers.testClocks.list({limit:20})
+  ]);
+  verifyCatalog(scope,product,price);
+  sandbox(customer);
+  if(customer.id!==scope.customerId||customer.metadata?.aldante_binding!==scope.binding||
+     customer.test_clock!==null||customer.email!==null)throw Error('Synthetic Customer scope differs.');
+  const groups={subscriptions,schedules,invoices,intents,charges,sessions};
+  const rows=Object.fromEntries(Object.entries(groups).map(([name,list])=>[name,inventory(list).map(sandbox)]));
+  if(Object.values(rows).flat().some(value=>value.customer!==scope.customerId)||
+     rows.sessions.some(value=>!checkoutId(value.id,'test')))throw Error('Inventory scope differs.');
+  const readLists=async(items,read)=>(await Promise.all(items.map(async item=>inventory(await read(item)).map(sandbox)))).flat();
+  const [payments,refunds,disputes]=await Promise.all([
+   readLists(rows.invoices,row=>api.invoicePayments.list({invoice:row.id,limit:20})),
+   readLists(rows.charges,row=>api.refunds.list({charge:row.id,limit:20})),
+   readLists(rows.charges,row=>api.disputes.list({charge:row.id,limit:20}))
+  ]);
+  if(payments.some(row=>!rows.invoices.some(invoice=>invoice.id===row.invoice))||
+     [...refunds,...disputes].some(row=>!rows.charges.some(charge=>charge.id===row.charge)))
+   throw Error('Related inventory scope differs.');
+  return {...Object.fromEntries(Object.entries(rows).map(([name,items])=>[name,items.length])),
+   invoicePayments:payments.length,refunds:refunds.length,disputes:disputes.length,testClocks:inventory(clocks).length};
+ }
+ return {observe,inspect,...(role==='checkout'?{create}:role==='expire'?{expire}:{})};
 }
 
 module.exports={checkoutParams,createInitialStripe};

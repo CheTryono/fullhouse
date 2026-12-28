@@ -1,4 +1,5 @@
 'use strict';
+const {checkoutId}=require('./checkout-contract.cjs');
 const {hash}=require('../../remote/contract.cjs');
 const {stripeBinding}=require('./stripe.cjs');
 const {verifyApproval}=require('./approval.cjs');
@@ -93,14 +94,14 @@ function createInitialCheckout({config,store,provider,authority,clock=Date.now,e
   return settle(binding,claimed.scope,result);
  }
  async function settle(binding,scope,result){
-  if(!result||result.operation!==scope.operation||result.customerId!==scope.customerId||!id(result.sessionId,'cs')||
+  if(!result||result.operation!==scope.operation||result.customerId!==scope.customerId||!checkoutId(result.sessionId,'test')||
      !['open','paid','expired'].includes(result.status))throw Error('Initial purchase result unverified.');
   if(result.status==='open'){
    const url=new URL(result.url);
    if(url.origin!=='https://checkout.stripe.com'||url.username||url.password)throw Error('Invalid Checkout destination.');
   }
   if(result.status==='paid'&&(!id(result.invoiceId,'in')||!id(result.intentId,'pi')||!id(result.chargeId,'ch')||
-     !Number.isSafeInteger(result.paidAt)||result.paidAt<scope.fromMs||result.paidAt>=scope.untilMs||
+     !Number.isSafeInteger(result.paidAt)||result.paidAt<scope.fromMs||result.paidAt>=Math.min(scope.untilMs,config.checkoutExpiresAt?config.checkoutExpiresAt*1000:scope.untilMs)||
      !Number.isSafeInteger(result.refunded)||result.refunded<0||result.refunded>9900||
      typeof result.definitiveDisputeLoss!=='boolean'))throw Error('Paid period requires reconciliation.');
   return store.transaction(async tx=>{
@@ -116,7 +117,7 @@ function createInitialCheckout({config,store,provider,authority,clock=Date.now,e
     throw Error('First purchase fence changed.');
    if(result.status==='paid'){
     const next={operation:scope.operation,invoiceId:result.invoiceId,intentId:result.intentId,chargeId:result.chargeId,
-     fromMs:scope.fromMs,untilMs:scope.untilMs,refunded:result.refunded,definitiveDisputeLoss:result.definitiveDisputeLoss};
+     fromMs:scope.fromMs,untilMs:scope.untilMs,paidAt:result.paidAt,refunded:result.refunded,definitiveDisputeLoss:result.definitiveDisputeLoss};
     if(existing&&(existing.intentId!==next.intentId||existing.chargeId!==next.chargeId||
        existing.refunded>next.refunded||existing.definitiveDisputeLoss&&!next.definitiveDisputeLoss))
      throw Error('Paid evidence is stale.');
