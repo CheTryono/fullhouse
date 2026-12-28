@@ -1,5 +1,7 @@
 'use strict';
+const {checkoutId}=require('./checkout-contract.cjs');
 const {hash}=require('../../remote/contract.cjs');
+const {preparedBinding}=require('./first01-scope.cjs');
 const {stripeBinding}=require('./stripe.cjs');
 const {verifyApproval}=require('./approval.cjs');
 
@@ -16,7 +18,7 @@ function scopeFor(config,uid,input){
     ![input.fromMs,input.untilMs].every(n=>Number.isSafeInteger(n)&&n>0&&n<=8640000000000000)||
     input.untilMs<=input.fromMs||input.saveForRenewal&&!hex(input.renewalConsentHash)||
     !input.saveForRenewal&&input.renewalConsentHash!=null)throw Error('Invalid first-period authorization.');
- const binding=stripeBinding(config,uid);
+ const binding=preparedBinding(config,uid,input.customerId)??stripeBinding(config,uid);
  return {operation:digest(['initial-checkout-v1',binding,input.id]),binding,projectId:config.projectId,
   accountId:config.accountId,customerId:input.customerId,productId:config.productId,priceId:config.oneTimePriceId,
   legalHash:input.legalHash,saveForRenewal:input.saveForRenewal,renewalConsentHash:input.renewalConsentHash??null,
@@ -30,7 +32,7 @@ const decisionHash=(control,acceptance)=>digest([
 ]);
 
 function createInitialCheckout({config,store,provider,authority,clock=Date.now,executionAccepted=false}){
- const lookup=uid=>stripeBinding(config,uid);
+ const lookup=uid=>preparedBinding(config,uid)??stripeBinding(config,uid);
  async function prepare(uid,input,approval){
   const scope=scopeFor(config,uid,input);
   const {binding}=scope;
@@ -93,14 +95,14 @@ function createInitialCheckout({config,store,provider,authority,clock=Date.now,e
   return settle(binding,claimed.scope,result);
  }
  async function settle(binding,scope,result){
-  if(!result||result.operation!==scope.operation||result.customerId!==scope.customerId||!id(result.sessionId,'cs')||
+  if(!result||result.operation!==scope.operation||result.customerId!==scope.customerId||!checkoutId(result.sessionId,'test')||
      !['open','paid','expired'].includes(result.status))throw Error('Initial purchase result unverified.');
   if(result.status==='open'){
    const url=new URL(result.url);
    if(url.origin!=='https://checkout.stripe.com'||url.username||url.password)throw Error('Invalid Checkout destination.');
   }
   if(result.status==='paid'&&(!id(result.invoiceId,'in')||!id(result.intentId,'pi')||!id(result.chargeId,'ch')||
-     !Number.isSafeInteger(result.paidAt)||result.paidAt<scope.fromMs||result.paidAt>=scope.untilMs||
+     !Number.isSafeInteger(result.paidAt)||result.paidAt<scope.fromMs||result.paidAt>=Math.min(scope.untilMs,config.checkoutExpiresAt?config.checkoutExpiresAt*1000:scope.untilMs)||
      !Number.isSafeInteger(result.refunded)||result.refunded<0||result.refunded>9900||
      typeof result.definitiveDisputeLoss!=='boolean'))throw Error('Paid period requires reconciliation.');
   return store.transaction(async tx=>{
@@ -116,7 +118,7 @@ function createInitialCheckout({config,store,provider,authority,clock=Date.now,e
     throw Error('First purchase fence changed.');
    if(result.status==='paid'){
     const next={operation:scope.operation,invoiceId:result.invoiceId,intentId:result.intentId,chargeId:result.chargeId,
-     fromMs:scope.fromMs,untilMs:scope.untilMs,refunded:result.refunded,definitiveDisputeLoss:result.definitiveDisputeLoss};
+     fromMs:scope.fromMs,untilMs:scope.untilMs,paidAt:result.paidAt,refunded:result.refunded,definitiveDisputeLoss:result.definitiveDisputeLoss};
     if(existing&&(existing.intentId!==next.intentId||existing.chargeId!==next.chargeId||
        existing.refunded>next.refunded||existing.definitiveDisputeLoss&&!next.definitiveDisputeLoss))
      throw Error('Paid evidence is stale.');

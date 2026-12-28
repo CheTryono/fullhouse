@@ -1,5 +1,6 @@
 'use strict';
 const {hash}=require('../../remote/contract.cjs');
+const {preparedBinding}=require('./first01-scope.cjs');
 const {stripeBinding}=require('./stripe.cjs');
 const {requireEventScope,PREREQUISITES}=require('./policy.cjs');
 const {authorize,verifyApproval}=require('./approval.cjs');
@@ -36,7 +37,7 @@ function firestoreStore(db){
 }
 const hex=value=>typeof value==='string'&&/^[a-f0-9]{64}$/.test(value);
 function createService({config,store,provider,clock=Date.now}){
- const scope=uid=>stripeBinding(config,uid);
+ const scope=uid=>preparedBinding(config,uid)??stripeBinding(config,uid);
  const control=()=>store.get('control','active');
  async function admitted(uid,flag){
   const [settings,member]=await Promise.all([control(),store.get('members',scope(uid))]);

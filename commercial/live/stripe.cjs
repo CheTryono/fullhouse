@@ -1,4 +1,5 @@
 'use strict';
+const {requireCheckoutId,cardCheckout}=require('./checkout-contract.cjs');
 const {validateCatalog}=require('./policy.cjs');
 const {createHmac,timingSafeEqual}=require('node:crypto');
 const {hash}=require('../../remote/contract.cjs');
@@ -164,6 +165,7 @@ function createStripe({config,secretKey,role,Stripe=require('stripe')}){
    if(charge.id!==chargeId||object.customer!=null&&object.customer!==charge.customer)throw Error('Event customer differs.');
    return requireId(charge.customer,'cus');
   }
+  if(type.startsWith('checkout.session.'))requireCheckoutId(object.id,'live');
   if(/^(checkout\.session\.|customer\.subscription\.|invoice\.)/.test(type))return requireId(object.customer,'cus');
   throw Error('Unsupported Stripe event.');
  }
@@ -175,10 +177,10 @@ function createStripe({config,secretKey,role,Stripe=require('stripe')}){
   if(sessions.some(value=>value.customer!==customerId))throw Error('Unexpected session owner.');
   const matches=sessions.filter(value=>value.client_reference_id===key);
   if(matches.length!==1)throw Error('Checkout effect remains uncertain.');
-  const sessionId=requireId(matches[0].id,'cs');
+  const sessionId=requireCheckoutId(matches[0].id,'live');
   const session=live(await api.checkout.sessions.retrieve(sessionId));
   if(session.id!==sessionId||session.customer!==customerId||session.client_reference_id!==key||
-     session.mode!=='subscription'||session.payment_method_types?.join(',')!=='card')throw Error('Checkout evidence differs.');
+     session.mode!=='subscription'||!cardCheckout(session))throw Error('Checkout evidence differs.');
   if(session.status==='open'&&session.payment_status==='unpaid'&&!session.subscription&&!session.payment_intent&&!session.invoice)
    return {status:'open',id:sessionId,url:redirect(session.url,'checkout.stripe.com')};
   if(session.status==='expired'&&session.payment_status==='unpaid'&&!session.subscription&&!session.payment_intent&&!session.invoice){
@@ -198,7 +200,7 @@ function createStripe({config,secretKey,role,Stripe=require('stripe')}){
  }
  async function endedCheckout(customerId,binding,sessionId,operation,now){
   await owned(customerId,binding);
-  const session=live(await api.checkout.sessions.retrieve(requireId(sessionId,'cs')));
+  const session=live(await api.checkout.sessions.retrieve(requireCheckoutId(sessionId,'live')));
   if(session.id!==sessionId||session.customer!==customerId||session.client_reference_id!==operation||
      session.status!=='complete'||session.payment_status!=='paid')throw Error('Checkout history differs.');
   const subId=requireId(session.subscription,'sub');
@@ -346,8 +348,8 @@ function createStripe({config,secretKey,role,Stripe=require('stripe')}){
     expires_at:expiresAt,success_url:config.origin+'/?billing=return',cancel_url:config.origin+'/?billing=cancel',
     subscription_data:{metadata:{aldante_binding:binding,aldante_legal:legalHash},billing_mode:{type:'flexible'}}
    },{idempotencyKey:key}));
-   if(session.customer!==customerId||session.status!=='open'||session.payment_method_types?.join(',')!=='card')throw Error('Unexpected Checkout response.');
-   return {id:requireId(session.id,'cs'),url:redirect(session.url,'checkout.stripe.com')};
+   if(session.customer!==customerId||session.status!=='open'||!cardCheckout(session))throw Error('Unexpected Checkout response.');
+   return {id:requireCheckoutId(session.id,'live'),url:redirect(session.url,'checkout.stripe.com')};
   },
   async portal(customerId,binding,key){
    await catalog();

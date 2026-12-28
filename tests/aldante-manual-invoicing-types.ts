@@ -43,3 +43,16 @@ const scheduled = {customer:'cus_fixture',phases:[{collection_method:'send_invoi
 // @ts-expect-error No pause_collection on a Subscription Schedule phase.
 const invalidSchedule:Stripe.SubscriptionScheduleCreateParams.Phase = {pause_collection:{behavior:'keep_as_draft'}};
 void [oneTime,scheduled,invalidSchedule];
+
+const firstTerms:Stripe.Checkout.SessionCreateParams.ConsentCollection={terms_of_service:'required'};
+const responseCard=(session:Stripe.Checkout.Session)=>({
+  effective:session.payment_method_types, configured:session.allowed_payment_method_types,
+  terms:session.consent?.terms_of_service,
+});
+void [firstTerms,responseCard];
+
+const noFutureCard = {
+  saved_payment_method_options:{payment_method_save:'disabled'},
+  payment_method_options:{card:{setup_future_usage:'none'}},
+} satisfies Partial<Stripe.Checkout.SessionCreateParams>;
+void noFutureCard;

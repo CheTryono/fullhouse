@@ -180,7 +180,7 @@ test('Live Stripe adapter uses Endive and scoped idempotency, rejects Sandbox an
   checkout={sessions:{create:async(input,options)=>{
    payload=input;
    assert.equal(options.idempotencyKey,'stable');
-   return {livemode:true,id:'cs_fixture',status:'open',customer:input.customer,payment_method_types:['card'],url:'https://checkout.stripe.com/simulated'};
+   return {livemode:true,id:'cs_live_fixtureABC123',status:'open',customer:input.customer,payment_method_types:['card'],url:'https://checkout.stripe.com/simulated'};
   }}};
  }
  const params={config:observed,secretKey:'rk_live_fixture',Stripe:SDK};
@@ -787,7 +787,7 @@ async function initialFixture(){
   return value;
  };
  const approval=signed('initial-checkout-one-period',decisionHash(control,acceptance),commandHash(scope));
- const session={operation:scope.operation,customerId:scope.customerId,sessionId:'cs_initial',status:'open',
+ const session={operation:scope.operation,customerId:scope.customerId,sessionId:'cs_test_initialABC123',status:'open',
   url:'https://checkout.stripe.com/fixture'};
  let writes=0;
  const provider={
@@ -874,21 +874,24 @@ test('FIRST Checkout uses payment mode and off-session setup only with explicitl
  assert.equal(params.invoice_creation.enabled,true);
  assert.deepEqual(params.allowed_payment_method_types,['card']);
  assert.equal(Object.hasOwn(params,'subscription_data'),false);
- assert.equal(Object.hasOwn(checkoutParams({...f.scope,saveForRenewal:false},origin).payment_intent_data,'setup_future_usage'),false);
+ const noSave=checkoutParams({...f.scope,saveForRenewal:false},origin);
+ assert.equal(Object.hasOwn(noSave.payment_intent_data,'setup_future_usage'),false);
+ assert.equal(noSave.saved_payment_method_options.payment_method_save,'disabled');
+ assert.equal(noSave.payment_method_options.card.setup_future_usage,'none');
  const firstConfig={mode:'first-sandbox',accountId:f.scope.accountId,projectId:f.scope.projectId,
   productId:f.scope.productId,oneTimePriceId:f.scope.priceId,priceId:'price_recurring',origin};
  const metadata=params.metadata;
- const session={id:'cs_initial',livemode:false,mode:'payment',customer:f.scope.customerId,currency:'mxn',
+ const session={id:'cs_test_initialABC123',livemode:false,mode:'payment',customer:f.scope.customerId,currency:'mxn',
   amount_total:9900,subscription:null,client_reference_id:f.scope.operation,metadata,payment_method_types:['card'],
-  status:'open',payment_status:'unpaid',url:f.session.url};
- let calls=0;
+  status:'open',payment_status:'unpaid',consent_collection:{terms_of_service:'required'},url:f.session.url};
+ let calls=0,accountId=firstConfig.accountId,unitAmount=9900;
  class SDK{
   constructor(key,options){assert.equal(key,'rk_test_fixture');assert.equal(options.maxNetworkRetries,0);}
-  accounts={retrieve:async()=>({id:firstConfig.accountId})};
+  accounts={retrieve:async()=>({id:accountId})};
   customers={retrieve:async()=>({id:f.scope.customerId,livemode:false,metadata:{aldante_binding:f.scope.binding}})};
   products={retrieve:async()=>({id:f.scope.productId,livemode:false,active:true})};
   prices={retrieve:async()=>({id:f.scope.priceId,product:f.scope.productId,livemode:false,active:true,currency:'mxn',
-   type:'one_time',unit_amount:9900,tax_behavior:'inclusive'})};
+   type:'one_time',unit_amount:unitAmount,tax_behavior:'inclusive'})};
   subscriptions={list:async()=>({has_more:false,data:[]})};
   checkout={sessions:{create:async(payload,options)=>{
    assert.deepEqual(payload,params);assert.equal(options.idempotencyKey,f.scope.operation);calls++;return session;
@@ -906,12 +909,26 @@ test('FIRST Checkout uses payment mode and off-session setup only with explicitl
  }
  assert.throws(()=>createInitialStripe({config:firstConfig,secretKey:'rk_live_fixture',Stripe:SDK}));
  assert.throws(()=>createInitialStripe({config:{...firstConfig,accountId:'acct_1Ukyj3JZxBh02Pkh'},secretKey:'rk_test_fixture',Stripe:SDK}));
- const adapter=createInitialStripe({config:firstConfig,secretKey:'rk_test_fixture',Stripe:SDK});
+ const adapter=createInitialStripe({config:firstConfig,secretKey:'rk_test_fixture',role:'checkout',Stripe:SDK});
+ accountId='acct_wrong';
+ await assert.rejects(adapter.create(f.scope),/differs/);
+ accountId=firstConfig.accountId;
+ unitAmount=9800;
+ await assert.rejects(adapter.create(f.scope),/catalog/);
+ unitAmount=9900;
  await adapter.create(f.scope);
+ session.consent_collection=null;
+ assert.equal((await adapter.observe(f.scope,session.id)).status,'open');
+ session.consent_collection={terms_of_service:'none'};
+ await assert.rejects(adapter.observe(f.scope,session.id),/differs/);
+ delete session.consent_collection;
  assert.equal((await adapter.observe(f.scope,session.id)).status,'open');
  Object.assign(session,{status:'complete',payment_status:'unpaid',payment_intent:'pi_pending'});
  await assert.rejects(adapter.observe(f.scope,session.id),/confirmation/);
  Object.assign(session,{payment_status:'paid',consent:{terms_of_service:'accepted'},invoice:'in_initial',payment_intent:'pi_initial'});
+ session.consent={terms_of_service:null};
+ await assert.rejects(adapter.observe(f.scope,session.id),/confirmation/);
+ session.consent={terms_of_service:'accepted'};
  const observation=await adapter.observe(f.scope,session.id);
  assert.deepEqual([observation.status,observation.invoiceId,observation.chargeId],['paid','in_initial','ch_initial']);
  session.amount_total=9800;
