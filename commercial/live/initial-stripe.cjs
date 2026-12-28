@@ -65,7 +65,7 @@ function createInitialStripe({config,secretKey,role='read',Stripe=require('strip
      price.product!==scope.productId||price.type!=='one_time'||price.active!==true||price.currency!=='mxn'||
      price.unit_amount!==9900||price.tax_behavior!=='inclusive')throw Error('Initial one-time catalog differs.');
  }
- async function create(scope,key=scope.operation){
+ async function create(scope,key=scope.operation,{beforePost}={}){
   if(key!==scope.operation&&key!==scope.operation+'_endive_card_v1')throw Error('Checkout idempotency scope differs.');
   if(role!=='checkout')throw Error('Checkout capability denied.');
   await ownership(scope);
@@ -78,6 +78,7 @@ function createInitialStripe({config,secretKey,role='read',Stripe=require('strip
    const remaining=config.checkoutExpiresAt-Math.floor(Date.now()/1000);
    if(!Number.isSafeInteger(config.checkoutExpiresAt)||remaining<1860||remaining>86400)throw Error('Invalid Checkout expiration window.');
   }
+  beforePost?.();
   const session=await api.checkout.sessions.create(checkoutParams(scope,config.origin,config.checkoutExpiresAt),{idempotencyKey:key});
   checkSession(scope,session);
   return open(scope,session);

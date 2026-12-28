@@ -120,9 +120,11 @@ async function main(){
   const [readKey,checkoutKey]=await readKeys(['open','repair'].includes(action)?2:1);
   const Stripe=requireBilling('stripe');
   const observe=createInitialStripe({config:plan.config,secretKey:readKey,Stripe});
-  provider=checkoutKey?{...observe,create:createInitialStripe({
-   config:plan.config,secretKey:checkoutKey,role:'checkout',Stripe
-  }).create}:observe;
+  provider=observe;
+  if(checkoutKey){
+   const checkout=createInitialStripe({config:plan.config,secretKey:checkoutKey,role:'checkout',Stripe});
+   provider={...observe,create:(scope,key)=>checkout.create(scope,key,{beforePost:()=>{stage='checkout-post';}})};
+  }
  }
  const requireAdmin=createRequire(path.join(root,'remote/package.json'));
  const {initializeApp,deleteApp}=requireAdmin('firebase-admin/app');
@@ -154,7 +156,7 @@ main().catch(error=>{
  const grpc=Number.isInteger(error?.code)&&[4,7,9,10,13,14].includes(error.code)?error.code:null;
  const providerError=Number.isInteger(status)&&status>=400&&status<=599;
  const category=exact?'known-endive-rejection':providerError?(status>=500?'provider-uncertain':'provider-rejected'):
-  grpc!==null?'firestore-transaction':error?.type==='StripeConnectionError'?'provider-uncertain':'validation-or-uncertain';
+  grpc!==null?'firestore-transaction':error?.type==='StripeConnectionError'||stage==='checkout-post'?'provider-uncertain':'validation';
  console.error(JSON.stringify({status:'stopped',stage,category,
   ...(providerError?{httpStatus:status}:{}),...(grpc!==null?{firestoreCode:grpc}:{}),
   ...(exact||parameter==='payment_method_options[card][setup_future_usage]'?{parameter:'payment_method_options[card][setup_future_usage]'}:{})}));
