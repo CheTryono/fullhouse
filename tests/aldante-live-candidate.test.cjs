@@ -917,6 +917,11 @@ test('FIRST Checkout uses payment mode and off-session setup only with explicitl
  await assert.rejects(adapter.create(f.scope),/catalog/);
  unitAmount=9900;
  await adapter.create(f.scope);
+ session.consent_collection=null;
+ assert.equal((await adapter.observe(f.scope,session.id)).status,'open');
+ session.consent_collection={terms_of_service:'none'};
+ await assert.rejects(adapter.observe(f.scope,session.id),/differs/);
+ delete session.consent_collection;
  assert.equal((await adapter.observe(f.scope,session.id)).status,'open');
  Object.assign(session,{status:'complete',payment_status:'unpaid',payment_intent:'pi_pending'});
  await assert.rejects(adapter.observe(f.scope,session.id),/confirmation/);

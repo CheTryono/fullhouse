@@ -43,17 +43,31 @@ async function readKeys(count){
   throw Error('Distinct restricted test keys are required on stdin.');
  return keys;
 }
+async function readTerms(url){
+ const response=await fetch(url,{redirect:'error',signal:AbortSignal.timeout(10000),cache:'no-store'});
+ if(!response.ok||!response.body||!/^text\/(?:html|plain)(?:;|$)/i.test(response.headers.get('content-type')||''))
+  throw Error('Published terms unavailable.');
+ const chunks=[];
+ let length=0;
+ for await(const chunk of response.body){
+  length+=chunk.byteLength;
+  if(length>1024*1024)throw Error('Published terms exceed limit.');
+  chunks.push(chunk);
+ }
+ return Buffer.concat(chunks);
+}
+
 async function main(){
  const [action,directory,pinned,phase,...extra]=process.argv.slice(2);
  if(extra.length||!['plan','sign','diagnose','open','recover','accept','close'].includes(action)||
     action!=='sign'&&phase!==undefined||action==='plan'&&pinned!==undefined||
-    action==='sign'&&!phases.includes(phase))throw Error('Unexpected arguments.');
+    action==='sign'&&![...phases,'terms'].includes(phase))throw Error('Unexpected arguments.');
  const files=custody(directory);
  const manifest=JSON.parse(files.read('manifest.local.json'));
  const commit=execFileSync('git',['rev-parse','HEAD'],{cwd:root,encoding:'utf8'}).trim();
  const status=execFileSync('git',['status','--porcelain','--untracked-files=all'],{cwd:root,encoding:'utf8'});
  if(status.trim())throw Error('Use a clean exact checkout.');
- const plan=buildPlan(manifest,files.read('preparation/receipt.local.json'),files.read('signer.public.pem').toString('utf8'),commit);
+ const plan=buildPlan(manifest,files.read('preparation/receipt.local.json'),files.read('preparation/customer-plan.local.json'),files.read('signer.public.pem').toString('utf8'),commit);
  if(action==='plan'){
   console.log(JSON.stringify({status:'plan-only',commit,planHash:plan.planHash,amount:9900,currency:'mxn',
    project:PROJECT,zone:'America/Mexico_City',periodStart:plan.input.fromMs,periodEnd:plan.input.untilMs,
@@ -74,6 +88,7 @@ async function main(){
  }
  requireEmulator(process.env);
  const approval=phases.includes(action)?JSON.parse(files.read(action+'.approval.local.json')):undefined;
+ const termsProof=['diagnose','open'].includes(action)?JSON.parse(files.read('terms.approval.local.json')):undefined;
  const requireBilling=createRequire(path.join(root,'billing/package.json'));
  let provider={};
  if(action!=='close'){
@@ -90,9 +105,9 @@ async function main(){
  const app=initializeApp({projectId:PROJECT});
  const db=getFirestore(app);
  try{
-  const runner=createRunner({plan,store:firestoreStore(db),provider,
+  const runner=createRunner({plan,store:firestoreStore(db),provider,readTerms,
    reserveLocal:planHash=>files.write('checkout-attempt.local.json',{planHash,at:Date.now()})});
-  const result=await runner[action](approval);
+  const result=action==='diagnose'?await runner.diagnose(termsProof):await runner[action](approval,termsProof);
   if(action!=='diagnose')files.write(action+'.'+Date.now()+'.'+randomUUID()+'.receipt.local.json',
    {format:'aldante-first01-operation-receipt-v1',planHash:plan.planHash,...result});
   console.log(JSON.stringify({status:result.status,privateReceipt:action!=='diagnose'}));

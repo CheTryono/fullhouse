@@ -319,7 +319,7 @@ test('first Checkout recovers one paid period without creating a subscription or
  }finally{await deleteApp(app);}
 });
 
-test('FIRST-01 executor recovers the original charge and cancels against the actual Firestore store',async()=>{
+test('FIRST-01 executor uses the original random Customer binding for paid access and cancellation in Firestore',async()=>{
  const {exercise}=require('../aldante-first01.test.cjs');
  const app=initializeApp({projectId:'demo-aldante-live'},randomUUID());
  // Separate emulator database for the runner, whose trial-wide guard must

@@ -1,6 +1,7 @@
 'use strict';
 const {checkoutId}=require('./checkout-contract.cjs');
 const {hash}=require('../../remote/contract.cjs');
+const {preparedBinding}=require('./first01-scope.cjs');
 const {stripeBinding}=require('./stripe.cjs');
 const {verifyApproval}=require('./approval.cjs');
 
@@ -17,7 +18,7 @@ function scopeFor(config,uid,input){
     ![input.fromMs,input.untilMs].every(n=>Number.isSafeInteger(n)&&n>0&&n<=8640000000000000)||
     input.untilMs<=input.fromMs||input.saveForRenewal&&!hex(input.renewalConsentHash)||
     !input.saveForRenewal&&input.renewalConsentHash!=null)throw Error('Invalid first-period authorization.');
- const binding=stripeBinding(config,uid);
+ const binding=preparedBinding(config,uid,input.customerId)??stripeBinding(config,uid);
  return {operation:digest(['initial-checkout-v1',binding,input.id]),binding,projectId:config.projectId,
   accountId:config.accountId,customerId:input.customerId,productId:config.productId,priceId:config.oneTimePriceId,
   legalHash:input.legalHash,saveForRenewal:input.saveForRenewal,renewalConsentHash:input.renewalConsentHash??null,
@@ -31,7 +32,7 @@ const decisionHash=(control,acceptance)=>digest([
 ]);
 
 function createInitialCheckout({config,store,provider,authority,clock=Date.now,executionAccepted=false}){
- const lookup=uid=>stripeBinding(config,uid);
+ const lookup=uid=>preparedBinding(config,uid)??stripeBinding(config,uid);
  async function prepare(uid,input,approval){
   const scope=scopeFor(config,uid,input);
   const {binding}=scope;

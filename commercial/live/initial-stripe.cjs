@@ -52,7 +52,7 @@ function createInitialStripe({config,secretKey,role='read',Stripe=require('strip
   if(!checkoutId(session.id,'test')||session.mode!=='payment'||session.customer!==scope.customerId||
      session.subscription!==null||session.currency!=='mxn'||session.amount_total!==9900||
      session.client_reference_id!==scope.operation||!bound(scope,session.metadata)||
-     !cardCheckout(session)||session.consent_collection?.terms_of_service!=='required')throw Error('First Checkout differs.');
+     !cardCheckout(session)||(session.consent_collection?.terms_of_service!=null&&session.consent_collection.terms_of_service!=='required'))throw Error('First Checkout differs.');
  }
  function open(scope,session){
   const url=new URL(session.url);

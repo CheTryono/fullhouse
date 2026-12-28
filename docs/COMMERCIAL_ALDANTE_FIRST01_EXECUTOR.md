@@ -26,16 +26,28 @@ Un `cs_test_…` se admite exclusivamente en Sandbox y un `cs_live_…` en el
 adaptador Live. La presencia del prefijo no sustituye `livemode`, cuenta,
 Customer, importe, referencia y metadata.
 
-Mantener `consent_collection.terms_of_service='required'` al crear y verificar la
-configuración en el objeto resultante. Al conciliar pago, exigir
-`consent.terms_of_service='accepted'`. Antes de operar, inspeccionar en
-Dashboard del Sandbox exacto la URL pública de Términos del negocio y
-confirmar que coincide con la versión privada aprobada para el ensayo.
-Si falta la URL, si no se puede aprobar su publicación o Stripe rechaza
-el consentimiento, detenerse. El SDK no demuestra qué URL está configurada.
-La consulta web a la documentación oficial falló desde este entorno (HTTP
-000, código 56). Los campos comprobados proceden del SDK, además de las
-pruebas con fixtures, y el comportamiento real sigue pendiente.
+Mantener `consent_collection.terms_of_service='required'` al crear. Si Stripe
+expone ese ajuste en la respuesta, rechazar contradicciones. El objeto de
+respuesta puede omitirlo o devolverlo nulo. Al conciliar pago, exigir siempre
+`consent.terms_of_service='accepted'`. Los parámetros de no conservación son
+`saved_payment_method_options.payment_method_save='disabled'` y
+`payment_method_options.card.setup_future_usage='none'`, validados con el SDK
+fijado. La reconciliación exige intent sin `setup_future_usage` futuro.
+
+Antes de operar, verificar en Dashboard del Sandbox exacto que la URL de
+Términos sea la aprobada. Firmar esa constatación con la fase `terms`.
+Por separado, el diagnóstico y la apertura descargan únicamente la URL
+HTTPS pública exacta y cotejan sus bytes con `termsHash`. Rechazan
+redirecciones, dominios de ejemplo y respuestas que no sean texto. El
+SDK no demuestra el valor guardado en Dashboard. Si aún no hay una URL
+disponible, se puede proponer una URL HTTPS existente autorizada o un alojamiento
+separado para un documento sintético sin datos privados. Ambas opciones
+requieren aprobación independiente y un texto exacto. Esta PR no publica
+ni configura nada. Mantener el ensayo bloqueado hasta contar con esa
+aprobación, la constatación de Dashboard y la comprobación de bytes.
+
+La consulta web oficial no dio respuesta desde este entorno (HTTP 000).
+Los tipos del SDK instalado y los fixtures acreditan el contrato local.
 [Crear Checkout](https://docs.stripe.com/api/checkout/sessions/create?api-version=2026-11-18.endive) ·
 [Objeto Checkout](https://docs.stripe.com/api/checkout/sessions/object?api-version=2026-11-18.endive)
 
@@ -75,7 +87,8 @@ npm ci --prefix billing --ignore-scripts
 umask 077
 private="$HOME/aldante-first01-private"
 chmod 700 "$private"
-chmod 600 "$private/preparation/receipt.local.json"
+chmod 600 "$private/preparation/receipt.local.json" \
+  "$private/preparation/customer-plan.local.json"
 ```
 
 En `manifest.local.json`, fuera de Git con permisos 0600, introducir la
@@ -89,16 +102,17 @@ transcripción propia de alcance aprobado. Las únicas propiedades son:
   `invoicePayments`, `intents`, `charges`, `refunds`, `disputes`, `sessions`
   y `testClocks` todos a cero.
 - `accountId`, `productId`, `oneTimePriceId`, `customerId`, `uid`,
-  `preparedBinding`, `operationId` (UUID sintético estable), y
-  `origin` HTTPS sintético. La huella de los cuatro IDs debe coincidir con
-  la del alcance reportado. Usar el UID y la vinculación de la preparación.
-  El ejecutor exige que `aldante_binding` corresponda al UID y proyecto lógico
-  `demo-aldante-first01`. Si la preparación usó otra derivación, detenerse,
-  conservar el Customer y conciliar el alcance. No modificar metadata para
-  superar el control.
-- `termsURL`, `termsHash` de los bytes exactos aprobados y
-  `dashboardTermsConfirmed: true` solo después de comprobar Dashboard.
-  URL HTTPS del mismo origen. Mantener el contenido legal fuera del repo.
+  `preparedBinding`, `operationId` (UUID sintético estable) y
+  `origin` HTTPS. La huella de los cuatro IDs debe coincidir con la del
+  alcance reportado. Copiar el valor aleatorio preparado desde
+  `preparation/customer-plan.local.json`, sin recalcularlo a partir del UID.
+  Añadir `customerPlanSha256` con la huella de ese archivo exacto. El ejecutor
+  comprueba el binding privado y lo fija para el Customer, cuenta, proyecto
+  sintético y UID de la orden. Stripe debe devolver la misma metadata.
+  Conservar ambos archivos privados y no modificar el Customer.
+- `termsURL` y `termsHash` de los bytes exactos aprobados. Usar HTTPS del
+  mismo origen. La constatación del Dashboard requiere firma `terms`. El
+  manifiesto por sí solo no autoriza ni acredita una publicación.
 - `fromMs`, `untilMs`, `checkoutUntilMs` con milisegundos Unix exactos,
   según la propuesta de período aprobada.
 
@@ -148,6 +162,8 @@ lecturas autenticadas:
 ```sh
 private="$HOME/aldante-first01-private"
 plan_hash=HUELLA_COMPLETA_APROBADA
+# Tras verificar manualmente el Dashboard y autorizar los términos exactos:
+node scripts/aldante-first01.cjs sign "$private" "$plan_hash" terms
 export FIRESTORE_EMULATOR_HOST=127.0.0.1:8080
 unset GOOGLE_APPLICATION_CREDENTIALS FIREBASE_CONFIG GCLOUD_PROJECT GOOGLE_CLOUD_PROJECT GCP_PROJECT
 read -rs -p 'Clave restringida de inventario (Sandbox): ' first_read </dev/tty
@@ -166,6 +182,8 @@ revisar el alcance exacto. No usar clave estándar.
 
 ### 3. Abrir una vez y recuperar
 
+Si la constatación de términos venció, conservar la firma anterior renombrándola
+fuera del nombre activo y firmar de nuevo solo después de confirmar Dashboard.
 Tras **autorización de apertura** independiente, firmar e introducir las
 dos claves en este orden. El marcador `checkout-attempt.local.json` se
 crea antes del POST, además de la reserva Firestore. Un resultado incierto

@@ -4,7 +4,7 @@ const {scopeFor,commandHash,decisionHash,createInitialCheckout}=require('./initi
 const {verifyApproval}=require('./approval.cjs');
 const {createService}=require('./service.cjs');
 
-const PROJECT='demo-aldante-first01';
+const {PROJECT,first01Config}=require('./first01-scope.cjs');
 const API='2026-11-18.endive';
 // Fingerprint of the exact account, product, one-time price and Customer
 // reported by the owner. No identifier values belong in the repository.
@@ -35,13 +35,26 @@ function requireEmulator(env){
     env.GOOGLE_APPLICATION_CREDENTIALS||env.FIREBASE_CONFIG||env.NODE_TLS_REJECT_UNAUTHORIZED==='0')
   throw Error('Independent loopback emulator environment required.');
 }
-function buildPlan(manifest,receiptBytes,publicKey,commit,target=TARGET){
+function readCustomerBinding(bytes){
+ const root=JSON.parse(bytes.toString('utf8')),values=new Set();
+ function visit(node){
+  if(!node||typeof node!=='object')return;
+  for(const [key,value] of Object.entries(node)){
+   if(['aldante_binding','aldanteBinding','binding'].includes(key)&&typeof value==='string')values.add(value);
+   else if(typeof value==='object')visit(value);
+  }
+ }
+ visit(root);
+ if(values.size!==1||!hex([...values][0]))throw Error('Customer plan binding missing or ambiguous.');
+ return [...values][0];
+}
+function buildPlan(manifest,receiptBytes,customerPlanBytes,publicKey,commit,target=TARGET){
  const fields=['format','apiVersion','preparationSha256','inventoryChecks','restrictedKeysVerified','preparedInventory',
-  'termsHash','dashboardTermsConfirmed','termsURL','origin','accountId','productId','oneTimePriceId','customerId',
+  'termsHash','customerPlanSha256','termsURL','origin','accountId','productId','oneTimePriceId','customerId',
   'uid','operationId','fromMs','untilMs','checkoutUntilMs','preparedBinding'];
  if(!manifest||Object.keys(manifest).length!==fields.length||!fields.every(key=>Object.hasOwn(manifest,key))||manifest.format!=='aldante-first01-private-v1'||manifest.apiVersion!==API||
     manifest.preparationSha256!==hash(receiptBytes)||manifest.inventoryChecks!==44||manifest.restrictedKeysVerified!==3||
-    !sameInventory(manifest.preparedInventory,EMPTY)||!hex(manifest.termsHash)||manifest.dashboardTermsConfirmed!==true||
+    !sameInventory(manifest.preparedInventory,EMPTY)||!hex(manifest.termsHash)||manifest.customerPlanSha256!==hash(customerPlanBytes)||
     !/^[a-f0-9]{40}$/.test(commit)||typeof publicKey!=='string'||!publicKey.includes('BEGIN PUBLIC KEY'))
   throw Error('Preparation receipt or private manifest differs.');
  const receipt=JSON.parse(receiptBytes.toString('utf8'));
@@ -49,23 +62,25 @@ function buildPlan(manifest,receiptBytes,publicKey,commit,target=TARGET){
  const terms=new URL(manifest.termsURL);
  const origin=new URL(manifest.origin);
  if(terms.protocol!=='https:'||terms.origin!==origin.origin||origin.origin!==manifest.origin||
-    terms.username||terms.password||terms.search||terms.hash||terms.pathname==='/')throw Error('Terms scope differs.');
+    terms.username||terms.password||terms.search||terms.hash||terms.pathname==='/'||!/^([a-z0-9-]+\.)+[a-z]{2,}$/i.test(terms.hostname)||
+    /\.(?:example|test|invalid|localhost|local)$/i.test(terms.hostname))throw Error('Terms scope differs.');
  const {accountId,productId,oneTimePriceId,customerId,uid,operationId,fromMs,untilMs,checkoutUntilMs}=manifest;
  if(digest([accountId,productId,oneTimePriceId,customerId])!==target||
     ![fromMs,untilMs,checkoutUntilMs].every(value=>Number.isSafeInteger(value)&&value>0&&value%1000===0)||
     checkoutUntilMs-fromMs<1860000||checkoutUntilMs-fromMs>86400000||checkoutUntilMs>=untilMs||
     !monthMatches(fromMs,untilMs))throw Error('FIRST-01 target or owner-proposed dates differ.');
- const config={mode:'first-sandbox',projectId:PROJECT,accountId,productId,oneTimePriceId,origin:origin.origin,
-  checkoutExpiresAt:checkoutUntilMs/1000};
+ const binding=readCustomerBinding(customerPlanBytes);
+ if(binding!==manifest.preparedBinding)throw Error('Prepared Customer binding differs.');
+ const config=first01Config({mode:'first-sandbox',projectId:PROJECT,accountId,productId,oneTimePriceId,origin:origin.origin,
+  checkoutExpiresAt:checkoutUntilMs/1000},{uid,customerId,binding});
  const input={id:operationId,customerId,legalHash:manifest.termsHash,saveForRenewal:false,fromMs,untilMs,accepted:true};
  const scope=scopeFor(config,uid,input);
- if(scope.binding!==manifest.preparedBinding)throw Error('Prepared Customer binding differs.');
  const control={privateAcceptance:true,management:true,publicOpening:false,admissions:false,checkout:false,legalHash:input.legalHash};
- const identityHash=digest([target,PROJECT,commit,manifest.preparationSha256,terms.href,hash(publicKey)]);
+ const identityHash=digest([target,PROJECT,commit,manifest.preparationSha256,manifest.customerPlanSha256,binding,uid,customerId,terms.href,hash(publicKey)]);
  const releaseHash=digest([commit,identityHash,scope.operation,fromMs,untilMs,checkoutUntilMs,input.legalHash]);
  const authority={trustedKey:publicKey,identityHash,releaseHash};
  const acceptance={identityHash,releaseHash,receipt:manifest.preparationSha256};
- return {format:'aldante-first01-plan-v1',config,uid,input,scope,control,acceptance,authority,checkoutUntilMs,
+ return {format:'aldante-first01-plan-v1',config,uid,input,scope,control,acceptance,authority,checkoutUntilMs,termsURL:terms.href,
   planHash:digest([releaseHash,scope.binding,checkoutUntilMs])};
 }
 function approvalContext(plan,phase){
@@ -75,7 +90,7 @@ function approvalContext(plan,phase){
   stateHash:phase==='open'?decisionHash(plan.control,plan.acceptance):digest([plan.planHash,scope.operation,phase]),
   commandHash:phase==='open'?commandHash(scope):digest([plan.planHash,scope.operation,phase,9900,'mxn'])};
 }
-function createRunner({plan,store,provider,clock=Date.now,reserveLocal}){
+function createRunner({plan,store,provider,clock=Date.now,reserveLocal,readTerms}){
  const {uid,input,scope,control,acceptance,authority}=plan;
  const engine=createInitialCheckout({config:plan.config,store,provider,authority,clock,executionAccepted:true});
  const service=createService({config:plan.config,store,provider:{},clock});
@@ -85,15 +100,17 @@ function createRunner({plan,store,provider,clock=Date.now,reserveLocal}){
   if(run?.planHash!==plan.planHash||run.closed)throw Error('Local FIRST-01 run missing or closed.');
   return run;
  }
- async function diagnose(){
+ async function diagnose(termsProof){
+  verify('terms',termsProof);
+  if(!readTerms||hash(await readTerms(plan.termsURL))!==input.legalHash)throw Error('Published terms do not match approval.');
   const observed=await provider.inspect(scope);
   if(!sameInventory(observed,EMPTY))throw Error('FIRST-01 inventory is not empty.');
   return {status:'empty-verified',writes:false};
  }
- async function open(proof){
+ async function open(proof,termsProof){
   verify('open',proof);
   if(clock()<input.fromMs||plan.checkoutUntilMs-clock()<1860000)throw Error('Outside approved Checkout window.');
-  await diagnose();
+  await diagnose(termsProof);
   // Filesystem fence remains even if the emulator is reset.
   reserveLocal(plan.planHash);
   await store.transaction(async tx=>{
