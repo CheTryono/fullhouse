@@ -1,4 +1,4 @@
-type Action = 'checkout' | 'portal' | 'cancel-renewal';
+type Action = 'initial-checkout' | 'checkout' | 'portal' | 'cancel-renewal';
 type Operation = { id:string; legalHash:string|null };
 
 export function operationJournal(factory:IDBFactory,project:string,uid:string,uuid=()=>crypto.randomUUID()){
@@ -31,14 +31,14 @@ export function operationJournal(factory:IDBFactory,project:string,uid:string,uu
     });
   }
   return {
-    acquire(action:Action,legalHash:string|null){
+    acquire(action:Action,legalHash:string|null,approvedId?:string){
       return transact(action,(store,key,existing)=>{
         if(existing!==undefined){
           if(!existing||typeof existing.id!=='string'||!/^[0-9a-f]{8}(?:-[0-9a-f]{4}){3}-[0-9a-f]{12}$/.test(existing.id)||
-             existing.legalHash!==legalHash)throw Error('La operación anterior necesita revisión.');
+             existing.legalHash!==legalHash||approvedId!==undefined&&existing.id!==approvedId)throw Error('La operación anterior necesita revisión.');
           return existing.id;
         }
-        const id=uuid();
+        const id=approvedId??uuid();
         store.add({id,legalHash},key);
         return id;
       });

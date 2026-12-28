@@ -1,6 +1,6 @@
 export type LiveAccountView = {
   plan: 'premium' | 'free';
-  payment: { state: string; renews: boolean; paidUntilMs: number; periodEndMs?: number; renewalState?: 'canceled' | 'pending-evidence' | 'scheduled' } | null;
+  payment: { state: string; renews: boolean; paidUntilMs: number; periodEndMs?: number; renewalState?: 'canceled' | 'pending-evidence' | 'scheduled' | 'not-scheduled' } | null;
 };
 
 export function mountLiveAccount(
@@ -36,7 +36,8 @@ export function mountLiveAccount(
         new Intl.DateTimeFormat('es-MX',{dateStyle:'long',timeZone:'America/Mexico_City'}).format(ms):'';
       const validUntil=date(view.payment?.paidUntilMs);
       const renewal=date(view.payment?.periodEndMs);
-      const renewalMessage=view.payment?.renewalState==='pending-evidence'?'Renovación pendiente de acreditación.':
+      const renewalMessage=view.payment?.renewalState==='not-scheduled'?'Sin renovación automática.':
+        view.payment?.renewalState==='pending-evidence'?'Renovación pendiente de acreditación.':
         view.payment?.renews===false?'Renovación cancelada.':
         view.payment?.renews===true&&renewal?'Renovación prevista para el '+renewal+'.':'';
       status.textContent = view.plan === 'free' ? view.payment?.state==='ended'?'Membresía finalizada. Plan Gratis.':

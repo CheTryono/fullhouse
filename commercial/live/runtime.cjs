@@ -2,7 +2,7 @@
 const {validateIdentity,DEFAULTS}=require('./policy.cjs');
 const {verifyWebhook}=require('./stripe.cjs');
 
-function handlers({config,project,service,verifyAuth,verifyAppCheck,webhookSecret,clock=Date.now,commercialPayments=false,privateFirstPurchase}={}){
+function handlers({config,project,service,verifyAuth,verifyAppCheck,webhookSecret,clock=Date.now,commercialPayments=false,privateFirstPurchase,initialPurchase}={}){
  if(config)validateIdentity(config,project);
  const endpoint=(req,res)=>{
   res.set('Cache-Control','no-store');
@@ -33,6 +33,12 @@ function handlers({config,project,service,verifyAuth,verifyAppCheck,webhookSecre
    }catch{return res.status(401).json({error:'AUTH_OR_APP_CHECK'});}
    try{
     const {action, ...data}=req.body||{};
+    if(typeof action==='string'&&action.startsWith('initial-')){
+     if(!initialPurchase)return res.status(503).json({error:'INITIAL_PURCHASE_CLOSED'});
+     await service.authorizeInitialPurchase(uid);
+     const result=await initialPurchase.command(uid,action,data);
+     return res.status(200).json({result});
+    }
     if(action==='private-checkout'){
      if(typeof privateFirstPurchase!=='function')return res.status(503).json({error:'PRIVATE_PURCHASE_UNVERIFIED'});
      return res.status(200).json({result:await privateFirstPurchase(uid,data)});

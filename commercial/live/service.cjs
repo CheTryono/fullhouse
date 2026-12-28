@@ -364,7 +364,10 @@ function createService({config,store,provider,clock=Date.now}){
    return result;
   });
  }
- return {command,event,commitApproval,notice,recoverCheckout,recoverCancellation,retireEndedCheckout,settlement,recoverSettlement,
+ return {command,event,commitApproval,async authorizeInitialPurchase(uid){
+   await admitted(uid,'management');
+   await limit(uid,'initial-purchase');
+  },notice,recoverCheckout,recoverCancellation,retireEndedCheckout,settlement,recoverSettlement,
   async membership(uid,refresh=false){
    await admitted(uid,'management');
    await limit(uid);
@@ -374,7 +377,7 @@ function createService({config,store,provider,clock=Date.now}){
    const now=clock();
    if(payment?.paidUntilMs>now)return {plan:'premium',payment};
    if(initial?.fromMs<=now&&now<initial.untilMs&&initial.refunded<9900&&!initial.definitiveDisputeLoss)
-    return {plan:'premium',payment:{state:'paid',paidUntilMs:initial.untilMs,renewalState:'pending-evidence'}};
+    return {plan:'premium',payment:{state:'paid',paidUntilMs:initial.untilMs,renewalState:config.mode==='live'?'not-scheduled':'pending-evidence'}};
    return {plan:'free',payment:payment??(initial?{state:'ended',paidUntilMs:0,renews:false}:null)};
   }
  };

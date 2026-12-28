@@ -47,6 +47,11 @@ async function main(){
       if(JSON.parse(request.body).action==='reconcile')return new Response(JSON.stringify({
         result:{plan:'premium',payment:{renews:true,renewalState:'pending-evidence',paidUntilMs:1800000000000}}
       }),{status:200});
+      if(JSON.parse(request.body).action==='initial-status')return new Response(JSON.stringify({result:{
+        state:'approved',checkout:true,recover:true,cancel:true,legalHash:'a'.repeat(64),
+        approvedId:(port.user.uid==='owner-a'?'aa':'bb')+'000000-1111-2222-3333-444444444444'
+      }}),{status:200});
+      if(JSON.parse(request.body).action==='initial-recover')return new Response(JSON.stringify({result:{status:'paid'}}),{status:200});
       return new Response('{}',{status:503});
     };
     mountPlannerAccount(document.querySelector('main'),port,{origin:location.origin,projectId:'aldante-example',
@@ -60,9 +65,10 @@ async function main(){
    await page.addScriptTag({content:fixture});
   }
   async function attempt(){
-   await page.getByRole('checkbox').check();
+   await page.getByRole('button',{name:'Consultar compra'}).click();
+   await page.locator('main').getByRole('checkbox').check();
    await page.getByRole('button',{name:'Obtener Premium'}).click();
-   await page.getByText(/El resultado requiere revisión/).waitFor();
+   await page.getByText(/No se pudo confirmar el resultado/).waitFor();
    const seen=await page.evaluate(()=>window.testRequests.at(-1));
    assert.equal(seen.url,server);
    assert.equal(seen.headers['X-Firebase-AppCheck'],'synthetic-check');
@@ -80,6 +86,8 @@ async function main(){
   assert.equal(requests[2].headers.Authorization,'Bearer owner-b');
   assert.notEqual(requests[2].body.id,requests[0].body.id);
   assert.equal(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth),true);
+  await page.getByRole('button',{name:'Comprobar pago'}).click();
+  await page.waitForFunction(()=>window.testRequests.some(entry=>entry.body.action==='initial-recover'));
   await page.close();
   console.log('Synthetic Planner account: durable ID, account switching and closed error state');
  }finally{await browser.close();}
