@@ -233,3 +233,109 @@ if(require.main===module)test('a separately approved replacement window keeps th
  assert.equal(row.scope.untilMs,end);
 });
 module.exports={exercise,exerciseRepair};
+
+async function exerciseContinuation(store){
+ const {repair}=require('../commercial/live/first01-repair.cjs');
+ const {continuation,createContinuation}=require('../commercial/live/first01-continuation.cjs');
+ const fix=await repairFixture(store),{call,f}=fix;
+ await assert.rejects(repair(call),/Corrected reply lost/);
+ const paid={...fix.result,status:'paid',invoiceId:'in_fixture',intentId:'pi_fixture',chargeId:'ch_fixture',
+  paidAt:f.now,refunded:0,definitiveDisputeLoss:false};
+ call.provider.observe=async()=>paid;
+ call.provider.inspect=async()=>PAID;
+ await createRunner({plan:call.current,store,provider:call.provider,clock:()=>f.now}).recover();
+ const before=await store.get('initialPaidPeriods',call.current.scope.binding);
+ let now=call.current.checkoutUntilMs+1000;
+ const previous=f.approval(call.current,'accept');
+ const expiredBytes=Buffer.from(JSON.stringify(previous));
+ const input={plan:call.current,original:call.original,expiredBytes,commit:'2'.repeat(40),now};
+ assert.throws(()=>continuation({...input,now:f.now}),/not expired/);
+ const chain=continuation(input);
+ assert.notEqual(chain.continuationHash,continuation({...input,commit:'3'.repeat(40)}).continuationHash);
+ const provider={
+  observe:async()=>paid,
+  inspect:async(_,options)=>{assert.deepEqual(options,{paid});return PAID;}
+ };
+ const start=()=>createContinuation({...input,chain,store,provider,clock:()=>now});
+ await store.transaction(tx=>tx.put('approvals',chain.previousReceipt,{action:'first01-accept'}));
+ await assert.rejects(start().check(),error=>error.continuationCode==='prior-acceptance-consumed');
+ await store.transaction(tx=>tx.put('approvals',chain.previousReceipt,null));
+ assert.equal((await start().check()).status,'previous-acceptance-unconsumed');
+ const signature=phase=>f.signed(chain.context(phase),now);
+ const accept=signature('continue-accept');
+ const receipts=await Promise.all([start().runPhase('continue-accept',accept),start().runPhase('continue-accept',accept)]);
+ assert.deepEqual(receipts[0],receipts[1]);
+ assert.equal(receipts[0].status,'first01-accepted');
+ assert.equal((await store.get('renewalVeto',call.current.scope.binding)).operation,call.current.scope.operation);
+ assert.equal((await store.get('first01','run')).observation,undefined);
+ now+=2000;
+ assert.deepEqual(await start().runPhase('continue-accept',accept),receipts[0]);
+ await assert.rejects(start().runPhase('retire',signature('retire')),error=>error.continuationCode==='observation-required');
+ const observation=await start().runPhase('observe-start',signature('observe-start'));
+ assert.equal(observation.startedAt,now);
+ assert.equal(observation.paidAt,f.now);
+ await assert.rejects(start().runPhase('observe-finish',signature('observe-finish')),error=>error.continuationCode==='observation-window');
+ now+=86400000;
+ const originalInspect=provider.inspect;
+ provider.inspect=async()=>({...PAID,charges:2});
+ await assert.rejects(start().runPhase('observe-finish',signature('observe-finish')),error=>error.continuationCode==='inventory');
+ provider.inspect=originalInspect;
+ assert.equal((await start().runPhase('observe-finish',signature('observe-finish'))).finishedAt,now);
+ const close=signature('retire');
+ assert.equal((await start().runPhase('retire',close)).externalRetirementRequired,true);
+ assert.equal((await start().runPhase('retire',close)).status,'first01-local-closed');
+ assert.deepEqual(await store.get('initialPaidPeriods',call.current.scope.binding),before);
+ assert.equal(fix.writes(),1); // Prior simulated repair only. The continuation provider has no write capability.
+}
+if(require.main===module)test('FIRST-01 accepts paid period after Checkout expiry and observes for 24 hours without a new POST',()=>exerciseContinuation(database()));
+module.exports.exerciseContinuation=exerciseContinuation;
+
+if(require.main===module)test('post-payment inventory tolerates a Checkout-provided contact only for the reconciled payment',async()=>{
+ const {createInitialStripe}=require('../commercial/live/initial-stripe.cjs');
+ const {plan}=fixture(),{scope}=plan;
+ const empty=async()=>({data:[],has_more:false});
+ const list=value=>async()=>({data:value,has_more:false});
+ const sandbox=value=>({livemode:false,...value});
+ const resource=id=>sandbox({id,customer:scope.customerId});
+ const paid={status:'paid',sessionId:'cs_test_paidABC123',invoiceId:'in_fixture',intentId:'pi_fixture',chargeId:'ch_fixture'};
+ const sessions=[];
+ const customer=sandbox({id:scope.customerId,metadata:{aldante_binding:scope.binding},email:null,test_clock:null});
+ const invoices=[],intents=[],charges=[],payments=[];
+ class SDK{
+  accounts={retrieve:async()=>({id:scope.accountId})};
+  customers={retrieve:async()=>customer};
+  products={retrieve:async()=>sandbox({id:scope.productId,active:true})};
+  prices={retrieve:async()=>sandbox({id:scope.priceId,product:scope.productId,type:'one_time',active:true,
+   currency:'mxn',unit_amount:9900,tax_behavior:'inclusive'})};
+  subscriptions={list:empty};
+  subscriptionSchedules={list:empty};
+  invoices={list:list(invoices)};
+  paymentIntents={list:list(intents)};
+  charges={list:list(charges)};
+  checkout={sessions:{list:list(sessions)}};
+  testHelpers={testClocks:{list:empty}};
+  paymentMethods={list:empty};
+  invoicePayments={list:list(payments)};
+  refunds={list:empty};
+  disputes={list:empty};
+ }
+ const provider=createInitialStripe({config:plan.config,secretKey:'rk_test_fixture',Stripe:SDK});
+ assert.deepEqual(await provider.inspect(scope),EMPTY);
+ customer.email='checkout@example.test';
+ sessions.push({...resource(paid.sessionId),mode:'payment',subscription:null,client_reference_id:scope.operation,
+  currency:'mxn',amount_total:9900,metadata:{aldante_binding:scope.binding,aldante_initial:scope.operation},
+  payment_method_types:['card'],status:'complete',payment_status:'paid',consent:{terms_of_service:'accepted'},
+  invoice:paid.invoiceId,payment_intent:paid.intentId,customer_details:{email:customer.email}});
+ invoices.push(resource(paid.invoiceId));
+ intents.push(resource(paid.intentId));
+ charges.push(resource(paid.chargeId));
+ payments.push(sandbox({invoice:paid.invoiceId}));
+ await assert.rejects(provider.inspect(scope),/Customer scope/);
+ assert.deepEqual(await provider.inspect(scope,{paid}),PAID);
+ await assert.rejects(provider.inspect(scope,{paid:{...paid,invoiceId:'in_wrong'}}),/identity/);
+ customer.email='another@example.test';
+ await assert.rejects(provider.inspect(scope,{paid}),/contact/);
+ customer.email='checkout@example.test';
+ customer.metadata.aldante_binding='different';
+ await assert.rejects(provider.inspect(scope,{paid}),/Customer differs/);
+});
