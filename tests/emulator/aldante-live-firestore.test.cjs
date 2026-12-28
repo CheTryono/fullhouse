@@ -336,3 +336,11 @@ test('FIRST-01 Endive rejection migrates the original reservation once in Firest
  try{await exerciseRepair(firestoreStore(db));}
  finally{await db.terminate();await deleteApp(app);}
 });
+
+test('FIRST-01 continues a paid migrated run, observes and retires without writing to Stripe',async()=>{
+ const {exerciseContinuation}=require('../aldante-first01.test.cjs');
+ const app=initializeApp({projectId:'demo-aldante-live'},randomUUID());
+ const db=getFirestore(app,'first01-continue-'+randomUUID());
+ try{await exerciseContinuation(firestoreStore(db));}
+ finally{await db.terminate();await deleteApp(app);}
+});

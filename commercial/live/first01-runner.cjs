@@ -137,7 +137,7 @@ function createRunner({plan,store,provider,clock=Date.now,reserveLocal,readTerms
   const first=await recover();
   const repeated=await recover();
   if(first.status!=='paid'||repeated.status!=='paid'||digest(first)!==digest(repeated)||
-     !sameInventory(await provider.inspect(scope),PAID))throw Error('Paid inventory differs.');
+     !sameInventory(await provider.inspect(scope,{paid:{...first.paidEvidence,status:first.status,sessionId:first.id}}),PAID))throw Error('Paid inventory differs.');
   const previous=await service.membership(uid);
   if(previous.plan!=='premium'||previous.payment?.paidUntilMs!==input.untilMs)throw Error('Unverified paid entitlement.');
   await engine.cancel(uid);

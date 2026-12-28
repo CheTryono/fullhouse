@@ -166,7 +166,7 @@ function createInitialStripe({config,secretKey,role='read',Stripe=require('strip
   if(current.status!=='open')throw Error('First session is no longer open.');
   await api.checkout.sessions.expire(sessionId,{},{idempotencyKey:key});
  }
- async function inspect(scope){
+ async function inspect(scope,{paid}={}){
   await ownership(scope);
   await noSavedCards(scope);
   const [product,price,customer,subscriptions,schedules,invoices,intents,charges,sessions,clocks]=await Promise.all([
@@ -181,11 +181,23 @@ function createInitialStripe({config,secretKey,role='read',Stripe=require('strip
   verifyCatalog(scope,product,price);
   sandbox(customer);
   if(customer.id!==scope.customerId||customer.metadata?.aldante_binding!==scope.binding||
-     customer.test_clock!==null||customer.email!==null)throw Error('Synthetic Customer scope differs.');
+     customer.test_clock!==null||(!paid&&customer.email!==null))throw Error('Synthetic Customer scope differs.');
   const groups={subscriptions,schedules,invoices,intents,charges,sessions};
   const rows=Object.fromEntries(Object.entries(groups).map(([name,list])=>[name,inventory(list).map(sandbox)]));
   if(Object.values(rows).flat().some(value=>value.customer!==scope.customerId)||
      rows.sessions.some(value=>!checkoutId(value.id,'test')))throw Error('Inventory scope differs.');
+  if(paid){
+   const [session]=rows.sessions;
+   checkSession(scope,session);
+   if(paid.status!=='paid'||session.id!==paid.sessionId||session.status!=='complete'||session.payment_status!=='paid'||
+      session.consent?.terms_of_service!=='accepted'||session.invoice!==paid.invoiceId||session.payment_intent!==paid.intentId||
+      rows.invoices.length!==1||rows.invoices[0].id!==paid.invoiceId||
+      rows.intents.length!==1||rows.intents[0].id!==paid.intentId||
+      rows.charges.length!==1||rows.charges[0].id!==paid.chargeId)throw Error('Paid inventory identity differs.');
+   const contact=session.customer_details?.email;
+   if(typeof contact==='string'&&typeof customer.email==='string'&&
+      contact.trim().toLowerCase()!==customer.email.trim().toLowerCase())throw Error('Checkout contact differs.');
+  }
   const readLists=async(items,read)=>(await Promise.all(items.map(async item=>inventory(await read(item)).map(sandbox)))).flat();
   const [payments,refunds,disputes]=await Promise.all([
    readLists(rows.invoices,row=>api.invoicePayments.list({invoice:row.id,limit:20})),
