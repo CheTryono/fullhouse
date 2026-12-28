@@ -22,14 +22,14 @@ function fixture(){
   untilMs:Date.UTC(2027,1,28,18)-1000,checkoutUntilMs:now+3600000,
   preparedBinding:randomBinding};
  const {publicKey,privateKey}=generateKeyPairSync('ed25519'),key=publicKey.export({type:'spki',format:'pem'});
- const build=(patch={},bytes=receipt,source=customerPlan)=>
-  buildPlan({...manifest,...patch},bytes,source,key,'1'.repeat(40),hash(JSON.stringify(ids)));
- const approval=(plan,phase)=>{
-  const value={...approvalContext(plan,phase),id:randomUUID().replaceAll('-',''),issuedAt:now-1,expiresAt:now+1000};
+ const build=(patch={},bytes=receipt,source=customerPlan,commit='1'.repeat(40))=>
+  buildPlan({...manifest,...patch},bytes,source,key,commit,hash(JSON.stringify(ids)));
+ const signed=(context,at=now)=>{
+  const value={...context,id:randomUUID().replaceAll('-',''),issuedAt:at-1,expiresAt:at+1000};
   value.signature=sign(null,approvalBytes(value),privateKey).toString('base64');
   return value;
  };
- return {now,build,approval,plan:build()};
+ return {now,build,signed,approval:(plan,phase)=>signed(approvalContext(plan,phase)),plan:build()};
 }
 function database(){
  let rows=new Map(),tail=Promise.resolve();
@@ -141,4 +141,95 @@ async function exercise(store){
  assert.equal(posts,1);
 }
 if(require.main===module)test('FIRST-01 resumes paid Checkout after restart, consumes authorization and closes independently',()=>exercise(database()));
-module.exports={exercise};
+
+
+async function repairFixture(store){
+ const {repairContext,ERROR_TEXT,ORIGINAL_COMMITS}=require('../commercial/live/first01-repair.cjs');
+ const {checkoutParams}=require('../commercial/live/initial-stripe.cjs');
+ const f=fixture();
+ const {now}=f,original=f.build({},undefined,undefined,ORIGINAL_COMMITS[0]),current=f.plan;
+ const originalApproval=f.approval(original,'open');
+ const marker={planHash:original.planHash,at:now};
+ const request=checkoutParams(original.scope,original.config.origin,original.config.checkoutExpiresAt);
+ request.payment_method_options={card:{setup_future_usage:'none'}};
+ const evidence={status:400,type:'invalid_request_error',message:ERROR_TEXT,requestId:'req_4lzlLtqyHN1lTZ',
+  method:'POST',path:'/v1/checkout/sessions',apiVersion:'2026-11-18.endive',request};
+ const rejection=Object.assign(Error(ERROR_TEXT),{statusCode:400,rawType:'invalid_request_error'});
+ let writes=0,reservations=0,sessions=0;
+ const result={operation:original.scope.operation,customerId:original.scope.customerId,
+  sessionId:'cs_test_repairedABC123',status:'open',url:'https://checkout.stripe.com/repaired'};
+ const provider={
+  inspect:async()=>({...EMPTY,sessions}),
+  create:async(_,key)=>{
+   if(!key)throw rejection;
+   writes++;
+   assert.equal(key,original.scope.operation+'_endive_card_v1');
+   sessions=1;
+   throw Error('Corrected reply lost.');
+  },
+  observe:async()=>result
+ };
+ const readTerms=async()=>Buffer.from('terms');
+ await assert.rejects(createRunner({plan:original,store,provider,clock:()=>now,readTerms,reserveLocal:()=>{}})
+  .open(originalApproval,f.approval(original,'terms')),error=>error===rejection);
+ const context={original,current,evidence,marker,originalApproval};
+ const call={...context,store,provider,clock:()=>now,readTerms,termsProof:f.approval(current,'terms'),
+  reserveLocal:()=>{reservations++;},approval:f.signed(repairContext(context).proofContext)};
+ return {call,f,result,writes:()=>writes,reservations:()=>reservations,session:()=>{sessions=1;}};
+}
+
+async function exerciseRepair(store){
+ const {repair,repairContext}=require('../commercial/live/first01-repair.cjs');
+ const fix=await repairFixture(store);
+ const {call,f}=fix;
+ for(const altered of [{status:500},{status:408},{requestId:'req_unknown'},{message:'timeout'},
+  {request:{...call.evidence.request,mode:'subscription'}}]){
+  await assert.rejects(repair({...call,evidence:{...call.evidence,...altered}}),/evidence/);
+ }
+ const expiredAt=call.current.checkoutUntilMs;
+ await assert.rejects(repair({...call,clock:()=>expiredAt,approval:f.signed(repairContext(call).proofContext,expiredAt)}),/window/);
+ await assert.rejects(repair({...call,approval:call.originalApproval}),/scope/);
+ const results=await Promise.allSettled([repair(call),repair(call)]);
+ assert.equal(results.every(x=>x.status==='rejected'),true);
+ assert.equal(fix.writes(),1);
+ assert.equal(fix.reservations(),1);
+ const binding=call.original.scope.binding;
+ assert.equal((await store.get('pending',binding)).key,call.original.scope.operation);
+ const run=await store.get('first01','run');
+ assert.equal(run.originalPlanHash,call.original.planHash);
+ assert.equal(run.planHash,call.current.planHash);
+ assert.equal((await store.get('initialPurchases',binding)).originalScope.operation,call.original.scope.operation);
+ await assert.rejects(repair(call),/unavailable/);
+ const recovered=await createRunner({plan:call.current,store,provider:call.provider,clock:call.clock}).recover();
+ assert.equal(recovered.id,fix.result.sessionId);
+ assert.equal(fix.writes(),1);
+}
+if(require.main===module)test('Endive repair migrates a proven rejection once, leaving an uncertain new POST for recovery',()=>exerciseRepair(database()));
+
+if(require.main===module)test('Endive repair recovers the original matching session before a replacement POST',async()=>{
+ const store=database();
+ const fix=await repairFixture(store);
+ fix.session();
+ const recovered=await require('../commercial/live/first01-repair.cjs').repair(fix.call);
+ assert.equal(recovered.originalSessionRecovered,true);
+ assert.equal(fix.writes(),0);
+ assert.equal(fix.reservations(),0);
+ assert.equal((await store.get('first01','run')).planHash,fix.call.original.planHash);
+});
+if(require.main===module)test('a separately approved replacement window keeps the original order and does not extend the old grant',async()=>{
+ const {repair,repairContext}=require('../commercial/live/first01-repair.cjs');
+ const store=database(),{call,f,writes}=await repairFixture(store);
+ const start=Date.UTC(2027,1,2,18),end=Date.UTC(2027,2,2,18);
+ const current=f.build({fromMs:start,untilMs:end,checkoutUntilMs:start+3600000});
+ const changed={...call,current,clock:()=>start};
+ assert.equal(current.scope.operation,call.original.scope.operation);
+ await assert.rejects(repair(changed),/scope/);
+ const proof=repairContext(changed).proofContext;
+ await assert.rejects(repair({...changed,approval:f.signed(proof,start),
+  termsProof:f.signed(approvalContext(current,'terms'),start)}),/Corrected reply lost/);
+ assert.equal(writes(),1);
+ const row=await store.get('initialPurchases',current.scope.binding);
+ assert.equal(row.originalScope.untilMs,call.original.input.untilMs);
+ assert.equal(row.scope.untilMs,end);
+});
+module.exports={exercise,exerciseRepair};
