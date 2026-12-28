@@ -53,6 +53,8 @@ void [firstTerms,responseCard];
 
 const noFutureCard = {
   saved_payment_method_options:{payment_method_save:'disabled'},
-  payment_method_options:{card:{setup_future_usage:'none'}},
 } satisfies Partial<Stripe.Checkout.SessionCreateParams>;
 void noFutureCard;
+
+const noSavedCardInventory = {customer:'cus_fixture',type:'card',limit:20} satisfies Stripe.PaymentMethodListParams;
+void noSavedCardInventory;

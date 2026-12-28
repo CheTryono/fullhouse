@@ -8,6 +8,7 @@ const {randomUUID,sign,createPrivateKey,createPublicKey}=require('node:crypto');
 const {buildPlan,approvalContext,requireEmulator,createRunner,PROJECT}=require('../commercial/live/first01-runner.cjs');
 const {approvalBytes}=require('../commercial/live/approval.cjs');
 const {createInitialStripe}=require('../commercial/live/initial-stripe.cjs');
+const {repair,repairContext,ORIGINAL_COMMITS,ERROR_TEXT}=require('../commercial/live/first01-repair.cjs');
 const {firestoreStore}=require('../commercial/live/service.cjs');
 
 const root=path.resolve(__dirname,'..');
@@ -18,6 +19,7 @@ function custody(dir){
  const st=fs.statSync(dir);
  if(!st.isDirectory()||(st.mode&0o077)!==0||st.uid!==process.getuid())throw Error('Private directory permissions.');
  return {
+  exists:name=>fs.existsSync(path.join(dir,name)),
   read(name){
    const file=path.join(dir,name);
    if(fs.realpathSync(file)!==file)throw Error('Private file must not use symbolic links.');
@@ -57,19 +59,42 @@ async function readTerms(url){
  return Buffer.concat(chunks);
 }
 
+let stage='arguments';
 async function main(){
  const [action,directory,pinned,phase,...extra]=process.argv.slice(2);
- if(extra.length||!['plan','sign','diagnose','open','recover','accept','close'].includes(action)||
-    action!=='sign'&&phase!==undefined||action==='plan'&&pinned!==undefined||
-    action==='sign'&&![...phases,'terms'].includes(phase))throw Error('Unexpected arguments.');
+ if(extra.length||!['plan','repair-plan','sign','diagnose','open','repair','recover','recover-original','accept','close'].includes(action)||
+    action!=='sign'&&phase!==undefined||['plan','repair-plan'].includes(action)&&pinned!==undefined||
+    action==='sign'&&![...phases,'terms','repair'].includes(phase))throw Error('Unexpected arguments.');
+ stage='private-plan';
  const files=custody(directory);
  const manifest=JSON.parse(files.read('manifest.local.json'));
  const commit=execFileSync('git',['rev-parse','HEAD'],{cwd:root,encoding:'utf8'}).trim();
  const status=execFileSync('git',['status','--porcelain','--untracked-files=all'],{cwd:root,encoding:'utf8'});
  if(status.trim())throw Error('Use a clean exact checkout.');
- const plan=buildPlan(manifest,files.read('preparation/receipt.local.json'),files.read('preparation/customer-plan.local.json'),files.read('signer.public.pem').toString('utf8'),commit);
- if(action==='plan'){
-  console.log(JSON.stringify({status:'plan-only',commit,planHash:plan.planHash,amount:9900,currency:'mxn',
+ const preparation=files.read('preparation/receipt.local.json');
+ const customerPlan=files.read('preparation/customer-plan.local.json');
+ const publicKey=files.read('signer.public.pem').toString('utf8');
+ const build=(source,head)=>buildPlan(source,preparation,customerPlan,publicKey,head);
+ let plan=build(manifest,commit),repairInput=null;
+ if(action!=='plan'&&files.exists('repair-input.local.json')){
+  const request=JSON.parse(files.read('repair-input.local.json'));
+  if(!ORIGINAL_COMMITS.includes(request.originalCommit)||!Object.hasOwn(request,'window')||
+     request.window!==null&&(!request.window||Object.keys(request.window).length!==3||
+      !['fromMs','untilMs','checkoutUntilMs'].every(key=>Object.hasOwn(request.window,key))))throw Error('Repair inputs differ.');
+  const original=build(manifest,request.originalCommit);
+  const current=build({...manifest,...(request.window??{})},commit);
+  repairInput={original,current,evidence:request.evidence,marker:JSON.parse(files.read('checkout-attempt.local.json')),
+   originalApproval:JSON.parse(files.read('open.approval.local.json'))};
+  repairContext(repairInput);
+  const continueOriginal=['recover','accept','close','sign'].includes(action)&&pinned===original.planHash&&phase!=='repair';
+  plan=action==='recover-original'||continueOriginal?original:current;
+ }
+ if(['repair','repair-plan','recover-original'].includes(action)&&!repairInput||repairInput&&action==='open'||
+    phase==='repair'&&!repairInput||repairInput&&phase==='open')throw Error('Repair phase or inputs missing.');
+ const approvalFile=name=>(repairInput?(plan===repairInput.original?'original-stage.':'repair-stage.'):'')+
+  name+'.approval.local.json';
+ if(['plan','repair-plan'].includes(action)){
+  console.log(JSON.stringify({status:action==='plan'?'plan-only':'repair-plan-only',commit,planHash:plan.planHash,amount:9900,currency:'mxn',
    project:PROJECT,zone:'America/Mexico_City',periodStart:plan.input.fromMs,periodEnd:plan.input.untilMs,
    checkoutUntil:plan.checkoutUntilMs,writes:false}));
   return;
@@ -80,24 +105,26 @@ async function main(){
   if(privateKey.asymmetricKeyType!=='ed25519'||
      !createPublicKey(privateKey).export({type:'spki',format:'der'}).equals(createPublicKey(plan.authority.trustedKey).export({type:'spki',format:'der'})))
    throw Error('Signing identity differs.');
-  const now=Date.now(),value={...approvalContext(plan,phase),id:randomUUID().replaceAll('-',''),issuedAt:now,expiresAt:now+600000};
+  const now=Date.now(),value={...(phase==='repair'?repairContext(repairInput).proofContext:approvalContext(plan,phase)),id:randomUUID().replaceAll('-',''),issuedAt:now,expiresAt:now+600000};
   value.signature=sign(null,approvalBytes(value),privateKey).toString('base64');
-  files.write(phase+'.approval.local.json',value);
+  files.write(approvalFile(phase),value);
   console.log(JSON.stringify({status:'signed-locally',phase,expiresAt:value.expiresAt}));
   return;
  }
  requireEmulator(process.env);
- const approval=phases.includes(action)?JSON.parse(files.read(action+'.approval.local.json')):undefined;
- const termsProof=['diagnose','open'].includes(action)?JSON.parse(files.read('terms.approval.local.json')):undefined;
+ const approval=[...phases,'repair'].includes(action)?JSON.parse(files.read(approvalFile(action))):undefined;
+ const termsProof=['diagnose','open','repair'].includes(action)?JSON.parse(files.read(approvalFile('terms'))):undefined;
  const requireBilling=createRequire(path.join(root,'billing/package.json'));
  let provider={};
  if(action!=='close'){
-  const [readKey,checkoutKey]=await readKeys(action==='open'?2:1);
+  const [readKey,checkoutKey]=await readKeys(['open','repair'].includes(action)?2:1);
   const Stripe=requireBilling('stripe');
   const observe=createInitialStripe({config:plan.config,secretKey:readKey,Stripe});
-  provider=checkoutKey?{...observe,create:createInitialStripe({
-   config:plan.config,secretKey:checkoutKey,role:'checkout',Stripe
-  }).create}:observe;
+  provider=observe;
+  if(checkoutKey){
+   const checkout=createInitialStripe({config:plan.config,secretKey:checkoutKey,role:'checkout',Stripe});
+   provider={...observe,create:(scope,key)=>checkout.create(scope,key,{beforePost:()=>{stage='checkout-post';}})};
+  }
  }
  const requireAdmin=createRequire(path.join(root,'remote/package.json'));
  const {initializeApp,deleteApp}=requireAdmin('firebase-admin/app');
@@ -107,7 +134,13 @@ async function main(){
  try{
   const runner=createRunner({plan,store:firestoreStore(db),provider,readTerms,
    reserveLocal:planHash=>files.write('checkout-attempt.local.json',{planHash,at:Date.now()})});
-  const result=action==='diagnose'?await runner.diagnose(termsProof):await runner[action](approval,termsProof);
+  stage=action;
+  let result;
+  if(action==='repair')result=await repair({...repairInput,store:firestoreStore(db),provider,readTerms,approval,termsProof,
+   reserveLocal:value=>files.write('checkout-repair-attempt.local.json',value)});
+  else if(action==='diagnose')result=await runner.diagnose(termsProof);
+  else if(action==='recover-original')result=await runner.recover();
+  else result=await runner[action](approval,termsProof);
   if(action!=='diagnose')files.write(action+'.'+Date.now()+'.'+randomUUID()+'.receipt.local.json',
    {format:'aldante-first01-operation-receipt-v1',planHash:plan.planHash,...result});
   console.log(JSON.stringify({status:result.status,privateReceipt:action!=='diagnose'}));
@@ -116,8 +149,16 @@ async function main(){
   await deleteApp(app);
  }
 }
-main().catch(()=>{
- // Stripe errors and receipt failures can contain credentials, URLs or IDs.
- console.error('FIRST-01 detenido. Revisa la etapa, configuración e inventario privados. Si existe una reserva, conserva el mismo identificador y usa recuperación.');
+main().catch(error=>{
+ const status=error?.statusCode??error?.raw?.statusCode;
+ const parameter=error?.param??error?.raw?.param;
+ const exact=(error?.message===ERROR_TEXT||error?.raw?.message===ERROR_TEXT)&&status===400;
+ const grpc=Number.isInteger(error?.code)&&[4,7,9,10,13,14].includes(error.code)?error.code:null;
+ const providerError=Number.isInteger(status)&&status>=400&&status<=599;
+ const category=exact?'known-endive-rejection':providerError?(status>=500?'provider-uncertain':'provider-rejected'):
+  grpc!==null?'firestore-transaction':error?.type==='StripeConnectionError'||stage==='checkout-post'?'provider-uncertain':'validation';
+ console.error(JSON.stringify({status:'stopped',stage,category,
+  ...(providerError?{httpStatus:status}:{}),...(grpc!==null?{firestoreCode:grpc}:{}),
+  ...(exact||parameter==='payment_method_options[card][setup_future_usage]'?{parameter:'payment_method_options[card][setup_future_usage]'}:{})}));
  process.exitCode=1;
 });

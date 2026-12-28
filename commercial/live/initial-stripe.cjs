@@ -13,8 +13,7 @@ function checkoutParams(scope,origin,expiresAt){
   line_items:[{price:scope.priceId,quantity:1}],consent_collection:{terms_of_service:'required'},
   invoice_creation:{enabled:true,invoice_data:{metadata}},
   payment_intent_data:{metadata,...(scope.saveForRenewal?{setup_future_usage:'off_session'}:{})},
-  ...(!scope.saveForRenewal?{saved_payment_method_options:{payment_method_save:'disabled'},
-   payment_method_options:{card:{setup_future_usage:'none'}}}:{}),
+  ...(!scope.saveForRenewal?{saved_payment_method_options:{payment_method_save:'disabled'}}:{}),
   ...(expiresAt!==undefined?{expires_at:expiresAt}:{}),
   success_url:origin+'/?billing=return',cancel_url:origin+'/?billing=cancel'
  };
@@ -66,7 +65,8 @@ function createInitialStripe({config,secretKey,role='read',Stripe=require('strip
      price.product!==scope.productId||price.type!=='one_time'||price.active!==true||price.currency!=='mxn'||
      price.unit_amount!==9900||price.tax_behavior!=='inclusive')throw Error('Initial one-time catalog differs.');
  }
- async function create(scope){
+ async function create(scope,key=scope.operation,{beforePost}={}){
+  if(key!==scope.operation&&key!==scope.operation+'_endive_card_v1')throw Error('Checkout idempotency scope differs.');
   if(role!=='checkout')throw Error('Checkout capability denied.');
   await ownership(scope);
   const [product,price,subscriptions]=await Promise.all([
@@ -78,9 +78,21 @@ function createInitialStripe({config,secretKey,role='read',Stripe=require('strip
    const remaining=config.checkoutExpiresAt-Math.floor(Date.now()/1000);
    if(!Number.isSafeInteger(config.checkoutExpiresAt)||remaining<1860||remaining>86400)throw Error('Invalid Checkout expiration window.');
   }
-  const session=await api.checkout.sessions.create(checkoutParams(scope,config.origin,config.checkoutExpiresAt),{idempotencyKey:scope.operation});
+  beforePost?.();
+  const session=await api.checkout.sessions.create(checkoutParams(scope,config.origin,config.checkoutExpiresAt),{idempotencyKey:key});
   checkSession(scope,session);
   return open(scope,session);
+ }
+ async function noSavedCards(scope,intent){
+  if(scope.saveForRenewal)return;
+  const attached=inventory(await api.paymentMethods.list({customer:scope.customerId,type:'card',limit:20}));
+  if(attached.length)throw Error('Reusable card inventory is not empty.');
+  if(intent){
+   if(!id(intent.payment_method,'pm'))throw Error('Paid card reference missing.');
+   const method=await api.paymentMethods.retrieve(intent.payment_method);
+   if(method?.id!==intent.payment_method||method.livemode!==false||method.type!=='card'||method.customer!==null)
+    throw Error('Paid card attachment unverified.');
+  }
  }
  async function observe(scope,sessionId){
   await ownership(scope);
@@ -113,6 +125,7 @@ function createInitialStripe({config,secretKey,role='read',Stripe=require('strip
      intent.amount_received!==9900||intent.currency!=='mxn'||!bound(scope,intent.metadata)||
      (intent.setup_future_usage??null)!==(scope.saveForRenewal?'off_session':null)||!id(intent.latest_charge,'ch'))
    throw Error('Initial invoice or PaymentIntent differs.');
+  await noSavedCards(scope,intent);
   const [invoicePayments,charge,refunds]=await Promise.all([
    api.invoicePayments.list({invoice:invoice.id,limit:20}),api.charges.retrieve(intent.latest_charge),
    api.refunds.list({charge:intent.latest_charge,limit:20})
@@ -155,6 +168,7 @@ function createInitialStripe({config,secretKey,role='read',Stripe=require('strip
  }
  async function inspect(scope){
   await ownership(scope);
+  await noSavedCards(scope);
   const [product,price,customer,subscriptions,schedules,invoices,intents,charges,sessions,clocks]=await Promise.all([
    api.products.retrieve(scope.productId),api.prices.retrieve(scope.priceId),api.customers.retrieve(scope.customerId),
    api.subscriptions.list({customer:scope.customerId,status:'all',limit:20}),

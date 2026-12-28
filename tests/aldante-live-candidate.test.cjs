@@ -877,14 +877,14 @@ test('FIRST Checkout uses payment mode and off-session setup only with explicitl
  const noSave=checkoutParams({...f.scope,saveForRenewal:false},origin);
  assert.equal(Object.hasOwn(noSave.payment_intent_data,'setup_future_usage'),false);
  assert.equal(noSave.saved_payment_method_options.payment_method_save,'disabled');
- assert.equal(noSave.payment_method_options.card.setup_future_usage,'none');
+ assert.equal(Object.hasOwn(noSave,'payment_method_options'),false);
  const firstConfig={mode:'first-sandbox',accountId:f.scope.accountId,projectId:f.scope.projectId,
   productId:f.scope.productId,oneTimePriceId:f.scope.priceId,priceId:'price_recurring',origin};
  const metadata=params.metadata;
  const session={id:'cs_test_initialABC123',livemode:false,mode:'payment',customer:f.scope.customerId,currency:'mxn',
   amount_total:9900,subscription:null,client_reference_id:f.scope.operation,metadata,payment_method_types:['card'],
   status:'open',payment_status:'unpaid',consent_collection:{terms_of_service:'required'},url:f.session.url};
- let calls=0,accountId=firstConfig.accountId,unitAmount=9900;
+ let calls=0,accountId=firstConfig.accountId,unitAmount=9900,usage='off_session',attached=null,saved=[];
  class SDK{
   constructor(key,options){assert.equal(key,'rk_test_fixture');assert.equal(options.maxNetworkRetries,0);}
   accounts={retrieve:async()=>({id:accountId})};
@@ -899,13 +899,17 @@ test('FIRST Checkout uses payment mode and off-session setup only with explicitl
   invoices={retrieve:async()=>({id:'in_initial',livemode:false,customer:f.scope.customerId,status:'paid',currency:'mxn',
    amount_paid:9900,parent:null,metadata,status_transitions:{paid_at:now/1000}})};
   paymentIntents={retrieve:async()=>({id:'pi_initial',livemode:false,customer:f.scope.customerId,status:'succeeded',
-   amount_received:9900,currency:'mxn',metadata,setup_future_usage:'off_session',latest_charge:'ch_initial'})};
+   amount_received:9900,currency:'mxn',metadata,setup_future_usage:usage,payment_method:'pm_fixture',latest_charge:'ch_initial'})};
   invoicePayments={list:async()=>({has_more:false,data:[{livemode:false,invoice:'in_initial',status:'paid',
    currency:'mxn',amount_paid:9900,payment:{type:'payment_intent',payment_intent:'pi_initial'}}]})};
   charges={retrieve:async()=>({id:'ch_initial',livemode:false,customer:f.scope.customerId,payment_intent:'pi_initial',
    currency:'mxn',amount:9900,paid:true,status:'succeeded',payment_method_details:{type:'card'},
    amount_refunded:0,refunded:false,disputed:false})};
   refunds={list:async()=>({has_more:false,data:[]})};
+  paymentMethods={list:async params=>{
+   assert.equal(params.customer,f.scope.customerId);assert.equal(params.type,'card');
+   return {has_more:false,data:saved};
+  },retrieve:async id=>({id,livemode:false,customer:attached,type:'card'})};
  }
  assert.throws(()=>createInitialStripe({config:firstConfig,secretKey:'rk_live_fixture',Stripe:SDK}));
  assert.throws(()=>createInitialStripe({config:{...firstConfig,accountId:'acct_1Ukyj3JZxBh02Pkh'},secretKey:'rk_test_fixture',Stripe:SDK}));
@@ -931,6 +935,15 @@ test('FIRST Checkout uses payment mode and off-session setup only with explicitl
  session.consent={terms_of_service:'accepted'};
  const observation=await adapter.observe(f.scope,session.id);
  assert.deepEqual([observation.status,observation.invoiceId,observation.chargeId],['paid','in_initial','ch_initial']);
+ const oneTime={...f.scope,saveForRenewal:false};
+ await assert.rejects(adapter.observe(oneTime,session.id),/differs/);
+ usage=null;
+ assert.equal((await adapter.observe(oneTime,session.id)).status,'paid');
+ attached=f.scope.customerId;
+ await assert.rejects(adapter.observe(oneTime,session.id),/attachment/);
+ attached=null;
+ saved=[{id:'pm_existing'}];
+ await assert.rejects(adapter.observe(oneTime,session.id),/inventory/);
  session.amount_total=9800;
  await assert.rejects(adapter.observe(f.scope,session.id),/differs/);
  assert.equal(calls,1);
