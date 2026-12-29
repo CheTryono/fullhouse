@@ -1,0 +1,155 @@
+'use strict';
+const assert=require('node:assert/strict');
+const test=require('node:test');
+const fs=require('node:fs'),os=require('node:os'),path=require('node:path');
+const {generateKeyPairSync,sign,createHash}=require('node:crypto');
+const {approvalBytes}=require('../commercial/live/approval.cjs');
+const {fileJournal}=require('../scripts/aldante-bootstrap02.cjs');
+const {buildContract,specification,inventory,prepare,context,execute,main}=require('../scripts/aldante-bootstrap03.cjs');
+
+const data='aldante-data',finance='aldante-finance';
+const inputFor=group=>({group,sources:null,deployer:group==='B'?'user:operator@example.test':null});
+const inputA={group:'A',deployer:null,sources:{
+ [data]:{bucket:'gcf-v2-sources-540357680294-us-central1',object:'functions/data.zip',generation:'123'},
+ [finance]:{bucket:'gcf-v2-sources-159565677119-us-central1',object:'functions/finance.zip',generation:'456'}
+}};
+const stateKey=r=>[r.project,r.kind,r.name].join(':');
+
+async function fixture(input=inputFor('C')){
+ const roles=new Map(),policies=new Map(),records=new Map(),writes=[],events=[];
+ let time=1000,hideRole=false,dropPolicy=false,wrongIdentity=false,wrongRepo=false;
+ const ports={
+  project:async projectId=>({projectId,lifecycleState:'ACTIVE',projectNumber:projectId===data?'540357680294':'159565677119'}),
+  database:async p=>({uid:p===data?'2ba7c955-fdb8-4090-b2fa-261f4b7d7130':'9c284e79-d90f-47a5-ab16-d172827a5448',
+   locationId:'us-central1',type:'FIRESTORE_NATIVE',deleteProtectionState:'DELETE_PROTECTION_ENABLED'}),
+  account:async email=>({email,uniqueId:wrongIdentity?'12345678901234':{
+   'aldante-storage@aldante-data.iam.gserviceaccount.com':'103164079720009126647',
+   'aldante-builder@aldante-data.iam.gserviceaccount.com':'115582802913003994001',
+   'aldante-builder@aldante-finance.iam.gserviceaccount.com':'108673863906495381718'
+  }[email]??'12345678901234'}),
+  bucket:async name=>({name,projectNumber:name.includes('159565677119')?'159565677119':'540357680294',
+   location:'US-CENTRAL1',timeCreated:'2026-12-29T20:22:17.458Z',
+   iamConfiguration:{uniformBucketLevelAccess:{enabled:true},publicAccessPrevention:'enforced'}}),
+  repo:async name=>({name,format:wrongRepo?'MAVEN':'DOCKER',mode:'STANDARD_REPOSITORY',createTime:'2026-12-29T20:22:17.458Z'}),
+  source:async s=>({...s,name:s.object,md5Hash:'a'.repeat(22)+'=='}),
+  role:async name=>hideRole?null:roles.get(name)??null,
+  policy:async r=>structuredClone(policies.get(stateKey(r))??{etag:'old',version:3,bindings:[
+   {role:'roles/viewer',members:['user:private@example.test'],condition:{title:'keep',expression:'false'}}
+  ],auditConfigs:[{service:'allServices',auditLogConfigs:[{logType:'ADMIN_READ'}]}]}),
+  async createRole(want){writes.push(want.name);roles.set(want.name,want);},
+  async setPolicy(r,value){
+   const prior=await this.policy(r);
+   assert.equal(value.etag,prior.etag);
+   writes.push(stateKey(r));policies.set(stateKey(r),{...value,etag:'new'});
+   if(dropPolicy)throw Object.assign(Error('private provider response'),{code:'write-uncertain'});
+  }
+ };
+ const observed=await inventory(input,ports),expected=prepare(input,observed,'a'.repeat(64));
+ const keys=generateKeyPairSync('ed25519');
+ const approval={...context(expected,expected),id:'a'.repeat(32),issuedAt:900,expiresAt:2000};
+ approval.signature=sign(null,approvalBytes(approval),keys.privateKey).toString('base64');
+ const journal={
+  read:step=>records.get(step.id),
+  reserve:step=>{assert(!records.has(step.id));records.set(step.id,{});},
+  confirm:(step,value)=>{records.get(step.id).confirmed=value;}
+ };
+ return {ports,writes,roles,policies,expected,observed,events,valid:approval,
+  time:value=>{time=value;},hide:value=>{hideRole=value;},lose:value=>{dropPolicy=value;},
+  wrongIdentity:()=>{wrongIdentity=true;},wrongRepo:()=>{wrongRepo=true;},
+  run:options=>execute(expected,expected,input,{mode:'apply',ports,journal,clock:()=>time,
+   sleep:async()=>{},report:event=>events.push(event),approval,trustedKey:keys.publicKey.export({type:'spki',format:'pem'}),...options})};
+}
+test('Gen2 contracts reuse regional repository and pin dedicated builder and source generation',async()=>{
+ const f=await fixture(inputA),contract=buildContract(data,inputA.sources[data]);
+ assert.equal(contract.buildConfig.dockerRepository,'projects/aldante-data/locations/us-central1/repositories/gcf-artifacts');
+ assert.equal(contract.buildConfig.serviceAccount,'projects/aldante-data/serviceAccounts/aldante-builder@aldante-data.iam.gserviceaccount.com');
+ assert.equal(contract.buildConfig.source.storageSource.generation,'123');
+ assert.equal(contract.deploymentAuthorized,false);
+ assert.throws(()=>buildContract(data,{...inputA.sources[data],object:'a/../private.zip'}),/scope-invalid/);
+ f.wrongRepo();
+ await assert.rejects(f.run(),/resource-unverified/);
+ assert.deepEqual(f.writes,[]);
+});
+
+test('A–E partition grants and do not confer OIDC, secrets or cross-project write access',()=>{
+ const specs=['A','B','C','D','E'].map(group=>specification(group==='A'?inputA:inputFor(group)));
+ const grants=specs.flatMap(s=>s.grants);
+ assert.equal(grants.filter(r=>r.member.includes('@aldante-finance.')&&r.project===data).length,1);
+ const cross=grants.find(r=>r.member.includes('@aldante-finance.')&&r.project===data);
+ assert.equal(cross.role,'AldanteBootstrap03Auth');
+ assert(grants.filter(r=>r.member.startsWith('user:')).every(r=>r.kind==='account'&&r.role==='AldanteBootstrap03ActAs'));
+ assert(grants.filter(r=>r.member.includes('aldante-storage@')).every(r=>r.project===data));
+ assert(!JSON.stringify(grants).match(/secretmanager|run\.invoker|roles\/(owner|editor)/));
+});
+
+test('IAM uses the exact etag, preserves conditions and audit config, and rereads after expiry',async()=>{
+ const f=await fixture(),result=await f.run();
+ assert.equal(result.status,'bootstrap03-verified');
+ assert.equal(result.total,5);
+ for(const policy of f.policies.values()){
+  assert(policy.bindings.some(b=>b.role==='roles/viewer'&&b.condition?.expression==='false'));
+  assert.equal(policy.auditConfigs[0].service,'allServices');
+ }
+ f.time(4000);
+ assert.equal((await f.run({mode:'status'})).status,'bootstrap03-verified');
+ await assert.rejects(f.run(),/approval-expired/);
+ assert.equal(f.writes.length,5);
+});
+
+test('propagation and an uncertain policy write recover without sending it again',async()=>{
+ const f=await fixture();f.hide(true);
+ let slept=0;
+ f.lose(true);
+ await assert.rejects(f.run({sleep:async()=>{slept++;f.hide(false);}}),error=>{
+  assert.equal(error.code,'write-uncertain');
+  return !JSON.stringify(error).includes('private provider response');
+ });
+ assert.equal(slept,1);
+ f.lose(false);
+ assert.equal((await f.run()).status,'bootstrap03-verified');
+ assert.equal(f.writes.length,5);
+});
+
+test('policy etag drift, changed identity, tampered plan and wrong group signatures are rejected',async()=>{
+ const fixtureDrift=await fixture();
+ const first=fixtureDrift.expected.steps.find(step=>step.type==='iam');
+ fixtureDrift.policies.set(stateKey(first.resource),{...first.before,etag:'drifted'});
+ await assert.rejects(fixtureDrift.run(),/etag-drift/);
+ assert.deepEqual(fixtureDrift.writes,[]);
+ const f=await fixture();
+ f.wrongIdentity();
+ await assert.rejects(f.run(),/identity-mismatch/);
+ assert.throws(()=>context({...f.expected,group:'A'},f.expected),/plan-mismatch/);
+ await assert.rejects(f.run({approval:{...f.valid,action:'aldante-bootstrap03-E'}}),/approval-invalid/);
+});
+
+test('unexpected existing condition on the same principal cannot become an unconditional grant',async()=>{
+ const f=await fixture(),input=inputFor('C');
+ const obs=structuredClone(f.observed);
+ const result=Object.values(obs.policies)[0];
+ result.bindings.push({role:'projects/aldante-data/roles/AldanteBootstrap03Db',
+  members:['serviceAccount:aldante-storage@aldante-data.iam.gserviceaccount.com'],condition:{expression:'false',title:'old'}});
+ assert.throws(()=>prepare(input,obs,'a'.repeat(64)),/conditional-conflict/);
+});
+
+test('private nested files, exclusive outputs and on-disk journal survive a process boundary',async t=>{
+ const dir=fs.mkdtempSync(path.join(os.tmpdir(),'aldante03-fixture-'));
+ t.after(()=>fs.rmSync(dir,{recursive:true,force:true}));
+ const nested=path.join(dir,'observed/iam');fs.mkdirSync(nested,{mode:0o700,recursive:true});
+ const f=await fixture(),inputFile=path.join(dir,'input.json'),inv=path.join(nested,'C.json'),plan=path.join(dir,'plan.json');
+ fs.writeFileSync(inputFile,JSON.stringify(inputFor('C')),{mode:0o600});
+ const {sha256}=await main(['inventory',inputFile,inv],{ports:f.ports});
+ await assert.rejects(main(['inventory',inputFile,inv],{ports:f.ports}),/output-exists/);
+ const prepared=await main(['prepare',inputFile,inv,sha256,plan]);
+ const report=await main(['review',inputFile,inv,sha256,plan]);
+ assert.equal(report.scope.releaseHash,prepared.planHash);
+ assert(!JSON.stringify(report).includes('private@example.test'));
+ await assert.rejects(main(['prepare',inputFile,inv,sha256,plan]),/output-exists/);
+ const saved=JSON.parse(fs.readFileSync(plan,'utf8')),step=saved.steps[0];
+ fileJournal(plan,saved,true).reserve(step);
+ assert(fileJournal(plan,saved,false).read(step));
+ assert.throws(()=>fileJournal(plan,saved,true).reserve(step),/journal-conflict/);
+ fs.appendFileSync(inv,'\n');
+ assert.notEqual(createHash('sha256').update(fs.readFileSync(inv)).digest('hex'),sha256);
+ await assert.rejects(main(['review',inputFile,inv,sha256,plan]),/evidence-invalid/);
+});

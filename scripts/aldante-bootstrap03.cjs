@@ -1,0 +1,466 @@
+'use strict';
+
+const fs=require('node:fs'),path=require('node:path');
+const {execFileSync}=require('node:child_process');
+const {createHash,randomBytes,sign}=require('node:crypto');
+const {canonical,privateJSON}=require('../commercial/legal-publication.cjs');
+const {approvalBytes,verifyApproval}=require('../commercial/live/approval.cjs');
+const {fileJournal,durableWrite,PROJECTS}=require('./aldante-bootstrap02.cjs');
+
+const DATA='aldante-data',FIN='aldante-finance',REGION='us-central1';
+const PINS={
+ 'aldante-builder@aldante-data.iam.gserviceaccount.com':'115582802913003994001',
+ 'aldante-builder@aldante-finance.iam.gserviceaccount.com':'108673863906495381718',
+ 'aldante-storage@aldante-data.iam.gserviceaccount.com':'103164079720009126647'
+};
+const DATABASE_UID={[DATA]:'2ba7c955-fdb8-4090-b2fa-261f4b7d7130',[FIN]:'9c284e79-d90f-47a5-ab16-d172827a5448'};
+const BASE='68531595dfe994ed66982da2b095b72e44e4791d';
+const REPO=p=>'projects/'+p+'/locations/'+REGION+'/repositories/gcf-artifacts';
+const ACCOUNT=(p,role)=>'aldante-'+role+'@'+p+'.iam.gserviceaccount.com';
+const hash=value=>createHash('sha256').update(canonical(value)).digest('hex');
+const bytesHash=bytes=>createHash('sha256').update(bytes).digest('hex');
+const err=code=>Object.assign(Error(code),{code});
+const safeCodes=new Set(['scope-invalid','evidence-invalid','plan-mismatch','identity-mismatch','approval-expired',
+ 'approval-invalid','policy-unverified','etag-drift','state-drift','conditional-conflict','role-mismatch',
+ 'resource-unverified','query-failed','permission-denied','write-uncertain','journal-conflict','output-exists','provider-conflict']);
+const safe=error=>safeCodes.has(error?.code)?error.code:'local-or-provider-error';
+const exact=(value,fields)=>value&&Object.keys(value).sort().join(',')===[...fields].sort().join(',');
+const same=(a,b)=>canonical(a)===canonical(b);
+
+const dbPermissions=['datastore.databases.get','datastore.entities.get','datastore.entities.list',
+ 'datastore.entities.create','datastore.entities.update'];
+const custom={
+ AldanteBootstrap03Db:dbPermissions,
+ AldanteBootstrap03Auth:['firebaseauth.users.get'],
+ AldanteBootstrap03Storage:['storage.buckets.get','storage.objects.get','storage.objects.create'],
+ AldanteBootstrap03Source:['storage.objects.get'],
+ AldanteBootstrap03ActAs:['iam.serviceAccounts.actAs'],
+ AldanteBootstrap03Logs:['logging.logEntries.create'],
+ AldanteBootstrap03Images:['artifactregistry.repositories.get','artifactregistry.repositories.downloadArtifacts','artifactregistry.repositories.uploadArtifacts']
+};
+
+function buildContract(p,source){
+ if(!Object.hasOwn(PROJECTS,p)||!exact(source,['bucket','object','generation'])||
+    !/^gcf-v2-sources-[a-z0-9-]+$/.test(source.bucket)||source.bucket==='aldante-data-planner'||
+    !/^[a-zA-Z0-9][a-zA-Z0-9_./-]{0,240}\.zip$/.test(source.object)||
+    source.object.split('/').some(part=>!part||part==='.'||part==='..')||
+    typeof source.generation!=='string'||!/^\d{1,24}$/.test(source.generation))throw err('scope-invalid');
+ return {generation:'GEN_2',project:p,location:REGION,buildConfig:{
+  serviceAccount:'projects/'+p+'/serviceAccounts/'+ACCOUNT(p,'builder'),
+  dockerRepository:REPO(p),source:{storageSource:source}
+ },rollback:{pin:'digest',cleanupDryRunRequired:true},deploymentAuthorized:false};
+}
+
+function specification(input){
+ if(!exact(input,['group','sources','deployer'])||!['A','B','C','D','E'].includes(input.group))throw err('scope-invalid');
+ const {group}=input,grants=[],contracts=[];
+ const add=(p,kind,name,role,member,condition)=>grants.push({project:p,kind,name,role,member,...(condition?{condition}:{})});
+ const as=(p,role)=>'serviceAccount:'+ACCOUNT(p,role);
+ const project=(p,role,member,condition)=>add(p,'project',p,role,member,condition);
+ const db=(p,role)=>project(p,'AldanteBootstrap03Db',as(p,role),{title:'aldante-default-database',
+  expression:"resource.type == 'firestore.googleapis.com/Database' && resource.name == 'projects/"+p+"/databases/(default)'"});
+ if(group==='A'){
+  if(!exact(input.sources,[DATA,FIN])||input.deployer!==null)throw err('scope-invalid');
+  for(const p of [DATA,FIN]){
+   const c=buildContract(p,input.sources[p]),source=c.buildConfig.source.storageSource;contracts.push(c);
+   project(p,'AldanteBootstrap03Logs',as(p,'builder'));
+   add(p,'repository',REPO(p),'AldanteBootstrap03Images',as(p,'builder'));
+   add(p,'bucket',source.bucket,'AldanteBootstrap03Source',as(p,'builder'),{title:'aldante-exact-build-source',
+    expression:"resource.name == 'projects/_/buckets/"+source.bucket+"/objects/"+source.object+"'"});
+  }
+ }else{
+  if(input.sources!==null||group!=='B'&&input.deployer!==null)throw err('scope-invalid');
+  if(group==='B'){
+   if(typeof input.deployer!=='string'||!/^user:[a-zA-Z0-9._%+-]+@[a-zA-Z0-9.-]+\.[A-Za-z]{2,}$/.test(input.deployer))
+    throw err('scope-invalid');
+   for(const [p,roles] of [[DATA,['builder','storage','receiver']],[FIN,['builder','user','webhook','worker','publisher']]])
+    for(const role of roles)add(p,'account',ACCOUNT(p,role),'AldanteBootstrap03ActAs',input.deployer);
+  }
+  if(group==='C'){
+   db(DATA,'storage');
+   project(DATA,'AldanteBootstrap03Auth',as(DATA,'storage'));
+   add(DATA,'bucket','aldante-data-planner','AldanteBootstrap03Storage',as(DATA,'storage'));
+  }
+  if(group==='D'){
+   for(const role of ['user','webhook','worker'])db(FIN,role);
+   project(DATA,'AldanteBootstrap03Auth',as(FIN,'user'));
+  }
+  if(group==='E'){
+   db(FIN,'publisher');
+   db(DATA,'receiver');
+  }
+ }
+ return {group,grants,contracts};
+}
+
+const scopeId=r=>[r.project,r.kind,r.name].join(':');
+const fullRole=(p,r)=>r.startsWith('roles/')?r:'projects/'+p+'/roles/'+r;
+function roleExpected(r){
+ return custom[r.role]?{name:fullRole(r.project,r.role),title:r.role,includedPermissions:custom[r.role],stage:'GA'}:null;
+}
+function checkRole(value,want){
+ if(value?.name!==want.name||value.deleted===true||value.stage!==want.stage||
+    !Array.isArray(value.includedPermissions)||!same([...value.includedPermissions].sort(),[...want.includedPermissions].sort()))
+  throw err('role-mismatch');
+}
+function conditionSame(a,b){return same(a??null,b??null);}
+function policyBody(policy){
+ if(typeof policy?.etag!=='string'||!policy.etag||!Array.isArray(policy.bindings??[])||
+    (policy.bindings??[]).some(b=>typeof b?.role!=='string'||!Array.isArray(b.members)||b.role.includes('_withcond_'))||
+    ![undefined,1,3].includes(policy.version)||(policy.bindings??[]).some(b=>b.condition)&&policy.version!==3)
+  throw err('policy-unverified');
+ const {etag,...body}=policy;
+ return {...body,version:body.version??1,bindings:(body.bindings??[]).map(b=>({...b,members:[...b.members].sort()}))
+  .sort((a,b)=>canonical(a).localeCompare(canonical(b),'en'))};
+}
+
+function reconcile(policy,group){
+ const body=policyBody(policy);
+ for(const r of group){
+  const role=fullRole(r.project,r.role);
+  const matching=body.bindings.filter(b=>b.role===role&&b.members.includes(r.member));
+  if(matching.some(b=>conditionSame(b.condition,r.condition)))continue;
+  if(matching.length)throw err('conditional-conflict');
+  const target=body.bindings.find(b=>b.role===role&&conditionSame(b.condition,r.condition));
+  if(target)target.members.push(r.member);
+  else body.bindings.push({role,members:[r.member],...(r.condition?{condition:r.condition}:{})});
+  if(r.condition)body.version=3;
+ }
+ return policyBody({...body,etag:policy.etag});
+}
+
+function readPrivate(file,max=8*1024*1024){
+ const stat=fs.lstatSync(file);
+ if(!stat.isFile()||stat.mode&0o077||stat.size>max)throw err('evidence-invalid');
+ const content=fs.readFileSync(file);
+ if(content.length>max)throw err('evidence-invalid');
+ return content;
+}
+
+function save(file,value){
+ const dir=path.dirname(path.resolve(file)),tmp=fs.mkdtempSync(path.join(dir,'.aldante03-'));
+ try{
+  const staged=path.join(tmp,'output.json');
+  durableWrite(staged,value);fs.linkSync(staged,file);
+  const fd=fs.openSync(dir,'r');
+  try{fs.fsyncSync(fd);}finally{fs.closeSync(fd);}
+ }catch(error){if(error.code==='EEXIST')throw err('output-exists');throw error;}
+ finally{fs.rmSync(tmp,{recursive:true,force:true});}
+}
+
+function resources(spec){
+ const map=new Map();
+ for(const grant of spec.grants){
+  const key=scopeId(grant);
+  const record=map.get(key)??{project:grant.project,kind:grant.kind,name:grant.name,grants:[]};
+  record.grants.push(grant);map.set(key,record);
+ }
+ return map;
+}
+function beneficiaries(spec){
+ const ids=new Set();
+ for(const r of spec.grants){
+  if(r.member.startsWith('serviceAccount:'))ids.add(r.member.slice('serviceAccount:'.length));
+  if(r.kind==='account')ids.add(r.name);
+ }
+ return [...ids].sort();
+}
+function roleList(spec){
+ return [...new Map(spec.grants.map(roleExpected).filter(Boolean).map(role=>[role.name,role])).values()];
+}
+function verifyIdentity(email,value){
+ if(value?.email!==email||value.disabled===true||!/^[0-9]{10,32}$/.test(value.uniqueId??'')||
+    (Object.hasOwn(PINS,email)&&PINS[email]!==value.uniqueId))throw err('identity-mismatch');
+ return value.uniqueId;
+}
+async function anchors(spec,ports){
+ const projects={},accounts={},infrastructure={};
+ for(const p of new Set(spec.grants.map(r=>r.project).concat(beneficiaries(spec).map(a=>a.split('@')[1].split('.')[0])))){
+  const project=await ports.project(p);
+  if(project?.projectId!==p||String(project.projectNumber)!==PROJECTS[p]||project.lifecycleState!=='ACTIVE')
+   throw err('identity-mismatch');
+  projects[p]=String(project.projectNumber);
+  if(spec.grants.some(r=>r.project===p&&r.role==='AldanteBootstrap03Db')){
+   const db=await ports.database(p);
+   if(db?.uid!==DATABASE_UID[p]||db.locationId!==REGION||db.type!=='FIRESTORE_NATIVE'||
+      db.deleteProtectionState!=='DELETE_PROTECTION_ENABLED')throw err('identity-mismatch');
+   infrastructure[p+'-database']=db.uid;
+  }
+ }
+ for(const email of beneficiaries(spec))accounts[email]=verifyIdentity(email,await ports.account(email));
+ for(const r of resources(spec).values()){
+  if(r.kind==='bucket'){
+   const bucket=await ports.bucket(r.name);
+   if(bucket?.name!==r.name||String(bucket.projectNumber)!==PROJECTS[r.project]||
+      bucket.location?.toLowerCase()!==REGION||bucket.iamConfiguration?.uniformBucketLevelAccess?.enabled!==true||
+      bucket.iamConfiguration?.publicAccessPrevention!=='enforced'||!Number.isFinite(Date.parse(bucket.timeCreated)))
+    throw err('resource-unverified');
+   infrastructure['bucket:'+r.name]=bucket.timeCreated;
+  }
+ }
+ for(const c of spec.contracts){
+  const repo=await ports.repo(c.buildConfig.dockerRepository);
+  if(repo?.name!==c.buildConfig.dockerRepository||repo.format!=='DOCKER'||repo.mode!=='STANDARD_REPOSITORY'||
+     !Number.isFinite(Date.parse(repo.createTime))||
+     Object.keys(repo.cleanupPolicies??{}).length&&repo.cleanupPolicyDryRun!==true)throw err('resource-unverified');
+  const source=c.buildConfig.source.storageSource,object=await ports.source(source);
+  if(object?.bucket!==source.bucket||object.name!==source.object||String(object.generation)!==source.generation||
+     !/^[A-Za-z0-9+/]{22}==$/.test(object.md5Hash??''))throw err('resource-unverified');
+  infrastructure[c.project+'-repo']={created:repo.createTime,cleanup:repo.cleanupPolicies??{},dryRun:repo.cleanupPolicyDryRun===true};
+  infrastructure[c.project+'-source']={generation:source.generation,md5:object.md5Hash};
+ }
+ return {projects,accounts,infrastructure};
+}
+async function inventory(input,ports){
+ const spec=specification(input),state=await anchors(spec,ports);
+ const roles={},policies={};
+ for(const role of roleList(spec))roles[role.name]=await ports.role(role.name);
+ for(const [key,r] of resources(spec)){
+  const policy=await ports.policy(r);
+  policyBody(policy);policies[key]=policy;
+ }
+ return {format:'aldante-bootstrap03-inventory-v1',input,state,roles,policies};
+}
+function prepare(input,observed,evidenceSha){
+ const spec=specification(input);
+ if(observed?.format!=='aldante-bootstrap03-inventory-v1'||!same(observed.input,input)||!observed.state||
+    !/^[a-f0-9]{64}$/.test(evidenceSha))throw err('evidence-invalid');
+ const steps=[];
+ for(const want of roleList(spec)){
+  const current=observed.roles?.[want.name];
+  if(current!==null)checkRole(current,want);
+  steps.push({id:'role-'+want.name.replaceAll('/','-'),type:'role',want,existing:current!==null});
+ }
+ for(const [key,r] of resources(spec)){
+  const before=observed.policies?.[key],after=reconcile(before,r.grants);
+  steps.push({id:'iam-'+hash(key).slice(0,24),type:'iam',resource:r,before,after});
+ }
+ const body={format:'aldante-bootstrap03-plan-v1',base:BASE,group:spec.group,projects:PROJECTS,region:REGION,
+  evidenceSha,state:observed.state,contracts:spec.contracts,steps};
+ return {...body,planHash:hash(body)};
+}
+function context(saved,expected){
+ if(!same(saved,expected))throw err('plan-mismatch');
+ return {action:'aldante-bootstrap03-'+saved.group,identityHash:hash([PROJECTS,REGION]),
+  releaseHash:saved.planHash,stateHash:hash([saved.evidenceSha,saved.state]),commandHash:hash(saved.steps)};
+}
+
+async function execute(saved,expected,input,{mode,approval,trustedKey,ports,journal,clock=Date.now,
+ sleep=ms=>new Promise(resolve=>setTimeout(resolve,ms)),report=()=>{}}){
+ const scope=context(saved,expected),spec=specification(input);
+ if(!['apply','status'].includes(mode)||spec.group!==saved.group)throw err('scope-invalid');
+ const valid=()=>{
+  if(Number.isSafeInteger(approval?.expiresAt)&&clock()>=approval.expiresAt)throw err('approval-expired');
+  try{verifyApproval(approval,{trustedKey,now:clock(),context:scope});}
+  catch{throw err('approval-invalid');}
+ };
+ if(mode==='apply')valid();
+ const checkAnchors=async()=>{
+  if(!same(await anchors(spec,ports),saved.state))throw err('state-drift');
+ };
+ const receipts=[];
+ const wait=async(step,read)=>{
+  for(const delay of mode==='apply'?[0,1000,2000,4000]:[0]){
+   if(delay)await sleep(delay);
+   if(await read())return true;
+   report({step:step.id,status:'pending'});
+  }
+  return false;
+ };
+ const once=async(step,fn)=>{
+  valid();journal.reserve(step);valid();
+  await fn();
+ };
+ await checkAnchors();
+ // Detect conflicting snapshots for the entire group before creating roles.
+ if(mode==='apply')for(const step of saved.steps){
+  const prior=journal.read(step);
+  if(step.type==='role'){
+   const actual=await ports.role(step.want.name);
+   if(actual===null&&(step.existing||prior?.confirmed))throw err('state-drift');
+   if(actual!==null){
+    checkRole(actual,step.want);
+    if(!step.existing&&!prior)throw err('state-drift');
+   }
+  }else{
+   const policy=await ports.policy(step.resource),body=policyBody(policy);
+   const unchanged=same(body,policyBody(step.before));
+   if(same(body,step.after)){
+    if(!unchanged&&!prior)throw err('state-drift');
+   }else if(prior?.confirmed||!unchanged||policy.etag!==step.before.etag)throw err('etag-drift');
+  }
+ }
+ for(const step of saved.steps){
+  try{
+   const prior=journal.read(step);
+   let confirmed;
+   if(step.type==='role'){
+    const read=async()=>{
+     const actual=await ports.role(step.want.name);
+     if(actual===null){
+      if(step.existing||prior?.confirmed)throw err('state-drift');
+      return false;
+     }
+     checkRole(actual,step.want);
+     if(!step.existing&&!journal.read(step))throw err('state-drift');
+     return true;
+    };
+    confirmed=await read();
+    if(!confirmed&&mode==='apply'){
+     if(!prior){await checkAnchors();if(await read())throw err('state-drift');
+      await once(step,()=>ports.createRole(step.want));}
+     confirmed=await wait(step,read);
+    }
+   }else{
+    const read=async()=>{
+     const value=await ports.policy(step.resource),body=policyBody(value);
+     if(same(body,step.after)){
+      if(!same(policyBody(step.before),step.after)&&!journal.read(step))throw err('state-drift');
+      return {value,matched:true};
+     }
+     if(prior?.confirmed||!same(body,policyBody(step.before))||value.etag!==step.before.etag)throw err('etag-drift');
+     return {value,matched:false};
+    };
+    confirmed=(await read()).matched;
+    if(!confirmed&&mode==='apply'){
+     if(!prior){
+      await checkAnchors();
+      for(const role of step.resource.grants.map(roleExpected).filter(Boolean))checkRole(await ports.role(role.name),role);
+      const fresh=await read();
+      if(fresh.matched)throw err('state-drift');
+      await once(step,()=>ports.setPolicy(step.resource,{...step.after,etag:fresh.value.etag}));
+     }
+     confirmed=await wait(step,async()=>(await read()).matched);
+    }
+   }
+   if(confirmed&&mode==='apply'&&journal.read(step)&&!prior?.confirmed)journal.confirm(step,true);
+   receipts.push({step:step.id,status:confirmed?'confirmed':'pending'});
+   if(!confirmed&&mode==='apply')break;
+  }catch(error){throw Object.assign(err(safe(error)),{step:step.id,receipts});}
+ }
+ const confirmed=receipts.filter(row=>row.status==='confirmed').length;
+ return {status:confirmed===saved.steps.length?'bootstrap03-verified':'bootstrap03-pending',
+  planHash:saved.planHash,confirmed,total:saved.steps.length,receipts,effectiveAccess:'unverified'};
+}
+
+function cliPorts(){
+ let token;
+ const services={
+  projects:'https://cloudresourcemanager.googleapis.com/v1/projects/',
+  firestore:'https://firestore.googleapis.com/v1/projects/',
+  iam:'https://iam.googleapis.com/v1/',
+  artifacts:'https://artifactregistry.googleapis.com/v1/',
+  storage:'https://storage.googleapis.com/storage/v1/b/'
+ };
+ async function request(url,method='GET',body,missing=false){
+  if(!token){
+   token=execFileSync('gcloud',['auth','print-access-token','--quiet'],{
+    encoding:'utf8',stdio:['ignore','pipe','pipe'],timeout:30000}).trim();
+   if(!/^[A-Za-z0-9_.-]{20,8192}$/.test(token))throw err('query-failed');
+  }
+  let response,result;
+  try{
+   response=await fetch(url,{method,redirect:'error',signal:AbortSignal.timeout(20000),
+    headers:{Authorization:'Bearer '+token,'Content-Type':'application/json'},
+    ...(body?{body:JSON.stringify(body)}:{})});
+   result=await response.json();
+  }catch{throw err(method==='GET'||url.endsWith(':getIamPolicy')?'query-failed':'write-uncertain');}
+  if(response.ok)return result;
+  if(response.status===401||response.status===403)throw err('permission-denied');
+  if(response.status===409||response.status===412)throw err('provider-conflict');
+  if(missing&&response.status===404&&result?.error?.status==='NOT_FOUND')return null;
+  throw err(method==='GET'||url.endsWith(':getIamPolicy')?'query-failed':'write-uncertain');
+ }
+ function resource(r){
+  if(r.kind==='project')return services.projects+r.project;
+  if(r.kind==='repository')return services.artifacts+r.name;
+  if(r.kind==='account')return services.iam+'projects/'+r.project+'/serviceAccounts/'+r.name;
+  if(r.kind==='bucket')return services.storage+r.name+'/iam';
+  throw err('scope-invalid');
+ }
+ return {
+  project:p=>request(services.projects+p),
+  database:p=>request(services.firestore+p+'/databases/(default)'),
+  account:email=>request(services.iam+'projects/'+email.split('@')[1].split('.')[0]+'/serviceAccounts/'+email),
+  bucket:name=>request(services.storage+name),
+  repo:name=>request(services.artifacts+name),
+  source:s=>request(services.storage+s.bucket+'/o/'+encodeURIComponent(s.object)+'?generation='+s.generation),
+  role:name=>request(services.iam+name,'GET',undefined,true),
+  createRole(want){
+   const [,project,,roleId]=want.name.split('/');
+   const {name,...role}=want;
+   return request(services.iam+'projects/'+project+'/roles','POST',{roleId,role});
+  },
+  policy(r){
+   const url=resource(r);
+   if(r.kind==='bucket')return request(url+'?optionsRequestedPolicyVersion=3');
+   if(r.kind==='repository')return request(url+':getIamPolicy?options.requestedPolicyVersion=3');
+   return request(url+':getIamPolicy','POST',{options:{requestedPolicyVersion:3}});
+  },
+  setPolicy(r,policy){
+   const url=resource(r);
+   return r.kind==='bucket'?request(url,'PUT',policy):request(url+':setIamPolicy','POST',{policy});
+  }
+ };
+}
+
+function review(saved,expected){
+ const scope=context(saved,expected);
+ return {scope,contracts:saved.contracts,anchors:saved.state,changes:saved.steps.map(step=>{
+  if(step.type==='role')return {type:'custom-role',alreadyExists:step.existing,...step.want};
+  const {before,after,resource}=step;
+  const added=resource.grants.filter(r=>!(before.bindings??[]).some(b=>b.role===fullRole(r.project,r.role)&&
+    b.members.includes(r.member)&&conditionSame(b.condition,r.condition)));
+  return {type:'iam',resource:resource.name,kind:resource.kind,expectedEtag:before.etag,delta:added,
+   beforeHash:hash(before),afterHash:hash(after)};
+ }),effectiveAccess:'unverified'};
+}
+
+async function main([action,inputFile,...args],{ports}={}){
+ const input=JSON.parse(readPrivate(inputFile));
+ specification(input);
+ if(action==='inventory'&&args.length===1){
+  const value=await inventory(input,ports??cliPorts());
+  save(args[0],value);
+  return {status:'inventory-written',sha256:bytesHash(fs.readFileSync(args[0]))};
+ }
+ if(action==='build-contract'&&args.length===0&&input.group==='A')
+  return {contracts:specification(input).contracts,requiresVerifiedInventory:true};
+ if(args.length<3)throw err('scope-invalid');
+ const [inventoryFile,sha,planFile,...more]=args;
+ const evidence=readPrivate(inventoryFile);
+ if(bytesHash(evidence)!==sha)throw err('evidence-invalid');
+ const expected=prepare(input,JSON.parse(evidence),sha);
+ if(action==='prepare'&&!more.length){
+  save(planFile,expected);
+  return {status:'plan-prepared',planHash:expected.planHash};
+ }
+ const saved=JSON.parse(readPrivate(planFile)),scope=context(saved,expected);
+ if(action==='review'&&!more.length)return review(saved,expected);
+ if(action==='sign'&&more.length===4){
+  const [confirmed,key,pub,output]=more;
+  if(confirmed!==saved.planHash)throw err('plan-mismatch');
+  const now=Date.now(),approval={...scope,id:randomBytes(16).toString('hex'),issuedAt:now,expiresAt:now+600000};
+  approval.signature=sign(null,approvalBytes(approval),fs.readFileSync(key)).toString('base64');
+  verifyApproval(approval,{trustedKey:fs.readFileSync(pub),now,context:scope});
+  save(output,approval);
+  return {status:'approval-written',planHash:saved.planHash};
+ }
+ if((action==='status'&&!more.length)||(action==='apply'&&more.length===2)){
+  const authorization=action==='apply'?{approval:privateJSON(more[0]),trustedKey:fs.readFileSync(more[1])}:{};
+  return execute(saved,expected,input,{mode:action,...authorization,ports:ports??cliPorts(),
+   journal:fileJournal(planFile,saved,action==='apply'),report:event=>console.error(JSON.stringify(event))});
+ }
+ throw err('scope-invalid');
+}
+
+if(require.main===module){
+ main(process.argv.slice(2)).then(value=>{
+  console.log(JSON.stringify(value,null,2));
+  if(value.status==='bootstrap03-pending')process.exitCode=1;
+ },error=>{
+  console.error(JSON.stringify({status:'bootstrap03-stopped',code:safe(error),step:error.step,receipts:error.receipts}));
+  process.exitCode=1;
+ });
+}
+module.exports={buildContract,specification,inventory,prepare,context,execute,main};
