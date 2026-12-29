@@ -4,7 +4,7 @@ const PROJECT='fullhouse-staging',NUMBER='664973716762',REGION='us-central1';
 const BUILD_EMAIL=`fullhouse-remote-build@${PROJECT}.iam.gserviceaccount.com`;
 const BUILD_RESOURCE=`projects/${PROJECT}/serviceAccounts/${BUILD_EMAIL}`;
 const RUNTIME=`fullhouse-remote-runtime@${PROJECT}.iam.gserviceaccount.com`;
-const CLI_VERSION='15.37.0',FUNCTION=`projects/${PROJECT}/locations/${REGION}/functions/remoteV1`;
+const CLI_VERSION='16.0.1',FUNCTION=`projects/${PROJECT}/locations/${REGION}/functions/remoteV1`;
 const SOURCE_BUCKET=`${PROJECT}-build-sources-${NUMBER}`,REPOSITORY=`projects/${PROJECT}/locations/${REGION}/repositories/fullhouse-remote-functions`;
 function assertBuildIdentity(request){
  if(request?.name!==FUNCTION||request?.buildConfig?.runtime!=='nodejs22')throw Error('Proyecto, función o runtime fuera del contrato de staging.');
@@ -27,7 +27,7 @@ function assertFirebaseTransport(){
  inspectFirebaseTransport();
  // The pinned CLI has no reviewed configuration path for selecting the builder.
  // Do not authorize it even if somebody supplies an environment variable/field.
- throw Error('Firebase CLI 15.37.0 no selecciona el ejecutor dedicado de Build. Ruta de deploy bloqueada; requiere un transporte explícito revisado y autorizado.');
+ throw Error('La ruta de Firebase CLI no acredita la selección el ejecutor dedicado de Build. Ruta de deploy bloqueada; requiere un transporte explícito revisado y autorizado.');
 }
 function assessDedicated({account,projectPolicy,accountPolicy,operatorPermissions}){
  const bindings=Array.isArray(projectPolicy?.bindings)?projectPolicy.bindings.filter(b=>b.members?.includes('serviceAccount:'+BUILD_EMAIL)):null;
