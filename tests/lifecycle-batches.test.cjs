@@ -24,3 +24,28 @@ test('unchanged expired facts do not block today text saves; imports cannot rein
 test('wire accounting proposal stays opt-in and charges the returned v1 payload, without changing numeric limits or counters',async()=>{
  assert.equal(require('../lifecycle/settings.json').wireTransferAccounting,false);const H=require('./helpers/private-beta.cjs'),ports=lifecyclePorts(),x=H.setup({ports}),handler=require(path.join(built.plan.artifact,'lifecycle-gateway.cjs')).createHandler({...ports,settings:x.settings,lifecycleSettings:{...settings,wireTransferAccounting:true},env:{FULLHOUSE_REMOTE_STAGING_ENABLED:'1',FULLHOUSE_PRIVATE_BETA_ENABLED:'1',FULLHOUSE_LIFECYCLE_ENABLED:'1'}}),call=(method,input)=>handler({auth:{uid:'beta_A',token:{email_verified:true}},app:{appId:H.P.APP},data:{method,input}});await call('save',{operationId:'wire_accounting_00001',baseRevision:null,backup:H.text()});const before=ports.docs.get('privateBetaUsage/beta_A').dayReadBytes,r=await call('read',{revisionId:null}),after=ports.docs.get('privateBetaUsage/beta_A').dayReadBytes;assert.equal(after-before,Buffer.byteLength(JSON.stringify(r)));const status=await call('status',{});assert.equal(status.transferAccounting,'wire-response-proposal-v2');assert.equal(status.usage.totalOperations,1);
 });
+
+test('commercial compaction retains gross usage and exact archive recovery without changing the historical ledger',async()=>{
+ const p=await setup(75),release=require('../remote/contract.cjs').hash('synthetic commercial release');
+ p.docs.set('aldanteStorage/control',{enabled:false,writesEnabled:false,release,usage:{reservedBytes:10000000}});
+ p.docs.set('aldanteStorageUsage/life_A',{reservedBytes:10000000,totalOperations:75});
+ const commercial={release,entitlement:{read:async()=>null}};
+ const batches=createBatches({...p,lifecycle:p.life,commercial});
+ const plan=await batches.preview(auth,{operationId:'commercial_compaction_001'});
+ await assert.rejects(p.batch.start(plan,approve(plan)));
+ const result=await finish(batches,plan);
+ assert.equal(result.capacity.physicalBytes,(await Pages.inventory(p.db,p.bucket,'life_A')).physicalBytes);
+ assert(result.capacity.releasedBytes>0);
+ assert.equal(p.docs.get('aldanteStorageUsage/life_A').reservedBytes,10000000);
+ assert.equal(p.docs.get('aldanteStorageUsage/life_A').totalOperations,75);
+ assert.equal(p.docs.has('lifecycleGlobal/capacity'),false);
+ const {capacityDb}=require('../commercial/live/storage-capacity.cjs');
+ const db=capacityDb(p.db,'life_A');
+ await db.runTransaction(async tx=>{
+  const ref=db.doc('aldanteStorageUsage/life_A'),snap=await tx.get(ref);
+  assert.equal(snap.data().reservedBytes,result.capacity.physicalBytes);
+  tx.set(ref,{...snap.data(),reservedBytes:snap.data().reservedBytes+10});
+ });
+ assert.equal(p.docs.get('aldanteStorageUsage/life_A').reservedBytes,10000010);
+ assert.deepEqual(await p.life.reader.inspect(auth,{operationId:p.receipts[0].operationId}),p.receipts[0]);
+});

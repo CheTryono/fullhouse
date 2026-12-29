@@ -108,3 +108,23 @@ test('entitlement receiver is closed by default and verifies the transport ident
  assert.deepEqual(await entitlementReceiver({...options,enabled:true})(req,response),{code:200,body:{revision:1}});
  assert.equal(writes,1);
 });
+
+test('the single authority projects Premium to its exact UID without a link or an email match',async()=>{
+ const config={mode:'live',projectId:'aldante-finance',accountId:'acct_fixture'};
+ const scope={financeProject:config.projectId,dataProject:'aldante-data',release:'c'.repeat(64),unifiedAccount:config.accountId};
+ const {privateKey,publicKey}=generateKeyPairSync('ed25519');
+ const {db,docs}=require('./helpers/lifecycle.cjs').lifecyclePorts();
+ const store={transaction:fn=>fn({get:async type=>type==='entitlementLedger'?
+  {revision:1,fromMs:100,untilMs:200,active:true}:null})};
+ const grant=await publishEntitlement({store,config,scope,financeUid:'data-shared',privateKey});
+ const data=dataEntitlements({db,scope,trustedKey:publicKey.export({type:'spki',format:'pem'})});
+ await assert.rejects(data.accept('data-other',grant));
+ assert.equal(await data.accept('data-shared',grant),true);
+ assert.equal(await data.accept('data-shared',grant),false);
+ assert.equal((await data.read(null,'data-shared',199)).uid,'data-shared');
+ assert.equal(await data.read(null,'data-shared',200),null);
+ assert.equal(await data.read(null,'data-other',199),null);
+ docs.set('aldanteCommercialEntitlementLinks/data-shared',{revoked:true,binding:grant.row.binding});
+ assert.equal(await data.read(null,'data-shared',199),null);
+ await assert.rejects(data.accept('data-shared',grant),/revoked/);
+});
