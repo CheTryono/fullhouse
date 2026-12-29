@@ -38,7 +38,11 @@ function createInitialCheckout({config,store,provider,authority,clock=Date.now,e
  const individual=config.model==='individual-mx-v1';
  async function marketAllowed(tx,binding){
   if(!individual)return true;
-  return require('./individual-config.cjs').verifiedMexicanMarket(await tx.get('billingMarket',binding),clock());
+  const market=require('./individual-config.cjs').verifiedMexicanMarket(await tx.get('billingMarket',binding),clock());
+  if(!market||!authority.dataProject)return market;
+  const link=await tx.get('entitlementLinks',binding);
+  return link?.binding===binding&&link.dataProject===authority.dataProject&&link.release===authority.releaseHash&&
+   link.revoked===false&&hex(link.pair);
  }
  const lookup=uid=>preparedBinding(config,uid)??stripeBinding(config,uid);
  async function prepare(uid,input,approval){

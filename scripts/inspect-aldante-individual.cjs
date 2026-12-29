@@ -12,7 +12,7 @@ function main(args){
   return JSON.parse(fs.readFileSync(file,'utf8'));
  };
  const manifest=read(args[1]);
- const result={status:'closed-manifest-verified',...validateManifest(manifest),network:false};
+ const result={status:'closed-manifest-verified',fiscal:require('../commercial/live/fiscal-readiness.cjs').fiscalReadiness,...validateManifest(manifest),network:false};
  if(args[2]==='--role')result.review=initializationContext(manifest,args[3]);
  else if(args[2]==='--fiscal-range')result.review=fiscalContext(read(args[3]),result.identityHash,manifest.releaseHash);
  else if(args.length>2)throw Error();

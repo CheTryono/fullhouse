@@ -79,7 +79,7 @@ function makeIndividualRuntime(options={}){
   }});
  }
 
- const authority={identityHash:context.identityHash,releaseHash:manifest.releaseHash,trustedKey};
+ const authority={identityHash:context.identityHash,releaseHash:manifest.releaseHash,dataProject:manifest.dataProject,trustedKey};
  const reader=createCommercialInitialReader({config,readKey:secret('read'),Stripe});
  const service=createService({config,store,provider:{},clock});
  const user=role==='user';

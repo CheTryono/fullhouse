@@ -427,3 +427,31 @@ test('individual fiscal ledger authorizes exact pages and records corrections wi
   assert.deepEqual((await fiscal.doc(first).get()).data().grossMinor,9900);
  }finally{await db.terminate();await deleteApp(app);}
 });
+
+test('paired identity writes recover idempotently and data-side revocation preserves the stored evidence',async()=>{
+ const app=initializeApp({projectId:'demo-aldante-live'},randomUUID());
+ const db=getFirestore(app,'paired-'+randomUUID());
+ try{
+  const {linkStore}=require('../../commercial/live/identity-link.cjs');
+  const binding=hash('finance-thread'),pair=hash('verified pair'),dataUid=randomUUID();
+  const input={action:'link',binding,pair,dataUid,dataProject:'aldante-data',release:hash('release'),now:Date.now()};
+  const data=linkStore(db,'data'),finance=linkStore(db,'finance');
+  await assert.rejects(data.bind(input));
+  await Promise.all([
+   db.doc('aldanteCommercialIdentityControl/active').set({identityLinkEnabled:true}),
+   db.doc('aldanteCommercialIdentityMembers/'+dataUid).set({enabled:true}),
+   db.doc('aldanteLiveV1_control/active').set({identityLinkEnabled:true}),
+   db.doc('aldanteLiveV1_members/'+binding).set({enabled:true})
+  ]);
+  await data.bind(input);
+  await assert.rejects(finance.bind({...input,action:'status'}));
+  await Promise.all([finance.bind(input),finance.bind(input)]);
+  await finance.bind({...input,action:'status'});
+  await data.bind({...input,action:'revoke'});
+  await assert.rejects(data.bind({...input,action:'status'}));
+  await assert.rejects(data.bind(input));
+  const tombstone=(await db.doc('aldanteCommercialEntitlementLinks/'+dataUid).get()).data();
+  assert.equal(tombstone.revoked,true);
+  assert.equal(tombstone.pair,pair);
+ }finally{await db.terminate();await deleteApp(app);}
+});
