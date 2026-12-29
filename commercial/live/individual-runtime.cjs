@@ -12,6 +12,7 @@ const {purchaseCustomers}=require('./purchase-customer.cjs');
 const {createCommercialInitialReader,createCommercialInitialStripe,createCommercialCustomerProvider}=require('./initial-stripe.cjs');
 const {dataEntitlements}=require('./entitlement.cjs');
 const {entitlementReceiver,entitlementDelivery,authorizedOIDC}=require('./entitlement-transport.cjs');
+const {stripeBinding}=require('./stripe.cjs');
 const {commercialDrain}=require('./commercial-drain.cjs');
 
 function initializationContext(manifest,role){
@@ -54,7 +55,7 @@ function makeIndividualRuntime(options={}){
    throw Error('Missing pinned secret at approved version.');
   return entry.value;
  }
- const scope={financeProject:config.projectId,dataProject:manifest.dataProject,release:manifest.releaseHash};
+ const scope={financeProject:config.projectId,dataProject:manifest.dataProject,release:manifest.releaseHash,...(manifest.identityAuthority==='data-v1'?{unifiedAccount:manifest.financial.accountId}:{})};
  if(role==='receiver'){
   const entitlements=dataEntitlements({db,scope,trustedKey:publicKey});
   return entitlementReceiver({audience:transport.audience,caller:transport.publisherSubject,
@@ -107,6 +108,11 @@ function makeIndividualRuntime(options={}){
   return purchase.command(uid,action,data);
  }};
  return handlers({config,project:observedProject,service,clock,initialPurchase:guardedPurchase,
+  ...(scope.unifiedAccount?{identityAuthority:{project:manifest.dataProject,appId:transport.dataAppId,authorize:async uid=>{
+   const [reverse,forward]=await db.getAll(db.doc('aldanteLiveV1_entitlementLinkSubjects/'+uid),
+    db.doc('aldanteLiveV1_entitlementLinks/'+stripeBinding(config,uid)));
+   if(reverse.exists||forward.exists)throw Error('Existing financial identity requires explicit continuity review.');
+  }}}:{}),
   verifyAuth:(token,revoked)=>auth.verifyIdToken(token,revoked),verifyAppCheck:token=>appCheck.verifyToken(token)}).user;
 }
 module.exports={initializationContext,verifyRuntimeGrant,makeIndividualRuntime};

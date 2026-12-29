@@ -63,6 +63,43 @@ async function main(){
    await page.close();
   }
   console.log('390px and 1440px: simulated email verification, cooldown, and confirmed transition');
+  const unifiedAccess=buildSync({stdin:{contents:`
+    import {mountAccess} from './auth/experience';
+    const user={uid:'data-shared',email:'fixture@example.test',emailVerified:true};
+    let watch;
+    const calls=window.calls=[];
+    const port={user:null,watch(fn){watch=fn;fn(null);return ()=>{};},
+      async login(){calls.push('password');this.user=user;watch(user);},
+      async reset(){calls.push('reset');},
+      async logout(){this.user=null;watch(null);}};
+    mountAccess(document.querySelector('main'),{port,kind:'remote',
+      google:async()=>{calls.push('google');port.user=user;watch(user);},
+      onUser:value=>{window.scope=value?.uid??null;}});
+  `,resolveDir:path.resolve(__dirname,'../..'),sourcefile:'unified-access.ts'},bundle:true,write:false,format:'iife'}).outputFiles[0].text;
+  {
+   const page=await browser.newPage({viewport:{width:390,height:900}});
+   await page.route('**/*',route=>route.request().url()==='https://aldante.example/synthetic-unified'?
+    route.fulfill({contentType:'text/html',body:'<!doctype html><html lang="es"><main></main></html>'}):route.abort());
+   await page.goto('https://aldante.example/synthetic-unified');
+   await page.addScriptTag({content:unifiedAccess});
+   await page.getByRole('button',{name:'Continuar con Google'}).click();
+   await page.getByRole('heading',{name:'Tu espacio personal'}).waitFor();
+   assert.equal(await page.evaluate(()=>window.scope),'data-shared');
+   await page.getByRole('button',{name:'Cerrar sesión'}).click();
+   await page.locator('#email').fill('fixture@example.test');
+   await page.locator('#password').fill('synthetic-password');
+   await page.getByRole('button',{name:'Iniciar sesión',exact:true}).click();
+   await page.getByRole('heading',{name:'Tu espacio personal'}).waitFor();
+   assert.equal(await page.evaluate(()=>window.scope),'data-shared');
+   await page.getByRole('button',{name:'Cerrar sesión'}).click();
+   await page.getByRole('button',{name:'Olvidé mi contraseña'}).click();
+   await page.locator('#email').fill('fixture@example.test');
+   await page.getByRole('button',{name:'Enviar enlace'}).click();
+   await page.getByText(/recibirás un enlace/).waitFor();
+   assert.deepEqual(await page.evaluate(()=>window.calls),['google','password','reset']);
+   await page.close();
+  }
+  console.log('390px: synthetic Google and password access use one UID and recovery stays interactive');
   const pairFixture=buildSync({stdin:{contents:`
     import {pairedSession} from './commercial/live/paired-session';
     const subject=(uid,email,verified=true)=>({uid,email,emailVerified:verified,getIdToken:async()=>uid});

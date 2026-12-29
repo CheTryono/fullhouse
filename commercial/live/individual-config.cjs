@@ -28,7 +28,11 @@ function individualIdentity(config,observedProject){
 
 function validateManifest(m){
  const hasStorage=Object.hasOwn(m??{},'storage');
- if(!keys(m,[...(hasStorage?['storage']:[]),'version','financial','dataProject','releaseHash','accounts','secretVersions','transport','legalHash','fiscalMode','controls'])||
+ const unified=Object.hasOwn(m??{},'identityAuthority');
+ if(unified&&(m.identityAuthority!=='data-v1'||!hasStorage||m.dataProject!=='aldante-data'||
+    m.financial?.projectId!=='aldante-finance'||!/^1:540357680294:web:[a-f0-9]+$/.test(m.transport?.dataAppId??'')||
+    !/^1:159565677119:web:[a-f0-9]+$/.test(m.financial?.appId??'')))throw Error('Unified identity requires the approved project pair.');
+ if(!keys(m,[...(hasStorage?['storage']:[]),...(unified?['identityAuthority']:[]),'version','financial','dataProject','releaseHash','accounts','secretVersions','transport','legalHash','fiscalMode','controls'])||
     m.version!==1||!project(m.dataProject)||m.dataProject===m.financial?.projectId||
     typeof m.releaseHash!=='string'||!SHA.test(m.releaseHash)||typeof m.legalHash!=='string'||!SHA.test(m.legalHash)||
     !['pending','manual-sat'].includes(m.fiscalMode)||!keys(m.controls,['deployment','secrets','payments','admissions','transport','scheduler'])||

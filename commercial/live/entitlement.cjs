@@ -50,13 +50,15 @@ async function publishEntitlement({store,config,scope,financeUid,privateKey}){
  const row=await store.transaction(async tx=>{
   const link=await tx.get('entitlementLinks',binding);
   const ledger=await tx.get('entitlementLedger',binding);
-  if(!link||link.revoked===true||link.dataProject!==scope.dataProject||link.release!==scope.release||!ledger)
+  if(!ledger||(!link?scope.unifiedAccount!==config.accountId:
+     link.revoked===true||link.dataProject!==scope.dataProject||link.release!==scope.release))
    throw Error('No canonical entitlement to publish.');
+  const dataUid=link?.dataUid??financeUid;
   const periods=Array.isArray(ledger.intervals)?ledger.intervals.filter(item=>item.active===true)
    .map(({fromMs,untilMs})=>({fromMs,untilMs})):null;
-  const snapshot={...scope,binding,uid:link.dataUid,revision:ledger.revision,...(periods?{periods}:
+  const snapshot={financeProject:scope.financeProject,dataProject:scope.dataProject,release:scope.release,binding,uid:dataUid,revision:ledger.revision,...(periods?{periods}:
    {fromMs:ledger.fromMs,untilMs:ledger.untilMs,active:ledger.active})};
-  check(snapshot,scope,link.dataUid,binding);
+  check(snapshot,scope,dataUid,binding);
   return snapshot;
  });
  if(privateKey?.asymmetricKeyType!=='ed25519'||privateKey.type!=='private')throw Error('Expected publication key.');
@@ -68,6 +70,8 @@ function dataEntitlements({db,scope,trustedKey}){
  const key=createPublicKey(trustedKey);
  if(key.asymmetricKeyType!=='ed25519')throw Error('Expected verification key.');
  const ref=uid=>db.doc('aldanteCommercialEntitlements/'+uid);
+ const bindingFor=(linked,uid)=>linked?.binding??(scope.unifiedAccount&&
+  stripeBinding({projectId:scope.financeProject,accountId:scope.unifiedAccount},uid));
  const link=uid=>db.doc('aldanteCommercialEntitlementLinks/'+uid);
  function validated(envelope,uid,binding){
   const {row,signature}=envelope??{};
@@ -83,7 +87,7 @@ function dataEntitlements({db,scope,trustedKey}){
    return db.runTransaction(async tx=>{
     const [linked,previous]=await tx.getAll(link(uid),ref(uid));
     if(linked.data()?.revoked===true)throw Error('Entitlement link revoked.');
-    const binding=linked.data()?.binding;
+    const binding=bindingFor(linked.data(),uid);
     const row=validated(envelope,uid,binding);
     const stored=previous.data();
     if(stored){
@@ -104,7 +108,7 @@ function dataEntitlements({db,scope,trustedKey}){
    const [linked,current]=await Promise.all([get(link(uid)),get(ref(uid))]);
    if(!current.exists||linked.data()?.revoked===true)return null;
    let row;
-   try{row=validated(current.data(),uid,linked.data()?.binding);}catch{return null;}
+   try{row=validated(current.data(),uid,bindingFor(linked.data(),uid));}catch{return null;}
    const period=effectivePeriod(row.periods??[row],at);
    return period?
     {version:1,uid,tier:'premium',source:'payments-backend',status:'active',

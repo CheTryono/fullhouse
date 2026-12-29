@@ -26,12 +26,12 @@ function approvedConfig(bundle){
    throw Error('Web application differs from manifest.');
   return Object.fromEntries(fields.map(key=>[key,value[key]]));
  }
- if(!manifest.storage||!manifest.transport.dataAppId||!config||Object.keys(config).sort().join(',')!=='data,dataSiteKey,finance,financeSiteKey,hostingSite'
+ const unified=manifest.identityAuthority==='data-v1';
+ if(!manifest.storage||!manifest.transport.dataAppId||!config||Object.keys(config).sort().join(',')!==(unified?'data,dataSiteKey,hostingSite':'data,dataSiteKey,finance,financeSiteKey,hostingSite')
     ||typeof config.hostingSite!=='string'||!/^[a-z][a-z0-9-]{4,29}$/.test(config.hostingSite)||
-    ![config.financeSiteKey,config.dataSiteKey].every(key=>typeof key==='string'&&/^6L[\w-]{20,200}$/.test(key))||
+    !(unified?[config.dataSiteKey]:[config.financeSiteKey,config.dataSiteKey]).every(key=>typeof key==='string'&&/^6L[\w-]{20,200}$/.test(key))||
     config.financeSiteKey===config.dataSiteKey)throw Error('App Check keys differ.');
- return {config:{firebase:firebase(config.finance,manifest.financial.projectId,manifest.financial.appId)},
-  siteKey:config.financeSiteKey,
+ return {...(unified?{identityAuthority:'data-v1'}:{config:{firebase:firebase(config.finance,manifest.financial.projectId,manifest.financial.appId)},siteKey:config.financeSiteKey}),
   data:{config:{firebase:firebase(config.data,manifest.dataProject,manifest.transport.dataAppId)},
    siteKey:config.dataSiteKey,linkEndpoint:'https://us-central1-'+manifest.dataProject+'.cloudfunctions.net/aldanteEntitlementReceiverV1/identity'},
   financial:{origin:origin.origin,projectId:manifest.financial.projectId,
