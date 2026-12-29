@@ -213,9 +213,11 @@ test('authorized artifact loads only the selected role and carries no mounted se
  const dir=fs.mkdtempSync(path.join(os.tmpdir(),'aldante-role-test-'));
  try{
   const publicKey=generateKeyPairSync('ed25519').publicKey.export({format:'pem',type:'spki'});
-  const pinned={...manifest,transport:{...manifest.transport,signingKeyHash:keyHash(publicKey)}};
+  const pinned={...manifest,storage:{bucket:manifest.dataProject+'-planner'},
+   accounts:{...manifest.accounts,storage:'aldante-storage@'+manifest.dataProject+'.iam.gserviceaccount.com'},
+   transport:{...manifest.transport,dataAppId:'1:8282828282:web:deadae',signingKeyHash:keyHash(publicKey)}};
   const {privateKey,publicKey:trusted}=generateKeyPairSync('ed25519');
-  const role='receiver',now=Date.now(),approval={...initializationContext(pinned,role),id:'b'.repeat(32),
+  const role='storage',now=Date.now(),approval={...initializationContext(pinned,role),id:'b'.repeat(32),
    issuedAt:now-1000,expiresAt:now+60000};
   approval.signature=sign(null,approvalBytes(approval),privateKey).toString('base64');
   const bundle=path.join(dir,'bundle.json'),out=path.join(dir,'artifact');
@@ -224,7 +226,7 @@ test('authorized artifact loads only the selected role and carries no mounted se
   const result=execFileSync(process.execPath,['-e',`const role=require(process.argv[1]); const keys=Object.keys(role);
    console.log(JSON.stringify([keys,role[keys[0]].__endpoint.secretEnvironmentVariables??[]]));`,path.join(out,'index.cjs')],
    {env:{...process.env,NODE_PATH:path.join(root,'remote','node_modules')}});
-  assert.deepEqual(JSON.parse(result),[['aldanteEntitlementReceiverV1'],[]]);
+  assert.deepEqual(JSON.parse(result),[['aldantePlannerStorageV1'],[]]);
  }finally{fs.rmSync(dir,{recursive:true,force:true});}
 });
 

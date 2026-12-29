@@ -3,7 +3,6 @@ const {verifyRuntimeGrant,makeIndividualRuntime}=require('./individual-runtime.c
 const {closed}=require('./runtime.cjs');
 const {createPublicKey,createPrivateKey}=require('node:crypto');
 const {hash}=require('../../remote/contract.cjs');
-const {storageHandler}=require('./data-storage.cjs');
 const {identityLinkHandler,linkStore}=require('./identity-link.cjs');
 
 const ENDPOINTS=Object.freeze({
@@ -96,7 +95,7 @@ function roleHandler(bundle,{loadPorts=runtimePorts,clock=Date.now}={}){
    const [metadata]=await firebase.bucket.getMetadata();
    if(metadata.name!==manifest.storage.bucket||String(metadata.projectNumber)!==number)
     throw Error('Bucket does not belong to the observed Data project.');
-   return storageHandler({manifest,...firebase,publicKey});
+   return require('./data-storage.cjs').storageHandler({manifest,...firebase,publicKey});
   }
   const runtime=makeIndividualRuntime({manifest,role,approval,trustedKey,publicKey,clock,enabled:true,
    observedProject:project,observedAccount:account,keys,...firebase,
