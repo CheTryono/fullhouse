@@ -3,14 +3,15 @@ const {verifyRuntimeGrant,makeIndividualRuntime}=require('./individual-runtime.c
 const {closed}=require('./runtime.cjs');
 const {createPublicKey,createPrivateKey}=require('node:crypto');
 const {hash}=require('../../remote/contract.cjs');
+const {storageHandler}=require('./data-storage.cjs');
 const {identityLinkHandler,linkStore}=require('./identity-link.cjs');
 
 const ENDPOINTS=Object.freeze({
  user:'aldanteBillingLiveV1',webhook:'aldanteBillingLiveWebhookV1',worker:'aldanteCommercialReconcileV1',
- publisher:'aldanteEntitlementPublisherV1',receiver:'aldanteEntitlementReceiverV1'
+ publisher:'aldanteEntitlementPublisherV1',receiver:'aldanteEntitlementReceiverV1',storage:'aldantePlannerStorageV1'
 });
 const SECRETS=Object.freeze({user:['customer','checkout','read'],webhook:['webhook','read'],worker:['read'],
- publisher:['entitlement'],receiver:[]});
+ publisher:['entitlement'],receiver:[],storage:[]});
 
 function keyHash(key){
  return hash((typeof key==='string'?createPublicKey(key):key).export({format:'der',type:'spki'}));
@@ -47,14 +48,18 @@ function runtimePorts(){
    const app=initializeApp({projectId:project},'aldante-proof-'+project);
    return {auth:require('firebase-admin/auth').getAuth(app),appCheck:require('firebase-admin/app-check').getAppCheck(app)};
   },
-  firebase(project,role){
+  firebase(project,role,bucketName){
    const {initializeApp}=require('firebase-admin/app');
    const {getFirestore}=require('firebase-admin/firestore');
    const app=initializeApp({projectId:project},'aldante-'+role);
    const services={db:getFirestore(app)};
-   if(role==='user'){
+   if(['user','storage'].includes(role)){
     services.auth=require('firebase-admin/auth').getAuth(app);
     services.appCheck=require('firebase-admin/app-check').getAppCheck(app);
+   }
+   if(role==='storage'){
+    services.bucket=require('firebase-admin/storage').getStorage(app).bucket(bucketName);
+    services.now=require('firebase-admin/firestore').Timestamp.now;
    }
    return services;
   }
@@ -74,7 +79,7 @@ function roleHandler(bundle,{loadPorts=runtimePorts,clock=Date.now}={}){
    ports.metadata('project/project-id'),ports.metadata('project/numeric-project-id'),
    ports.metadata('instance/service-accounts/default/email')
   ]);
-  if(project!==(role==='receiver'?manifest.dataProject:manifest.financial.projectId)||
+  if(project!==(['receiver','storage'].includes(role)?manifest.dataProject:manifest.financial.projectId)||
      !/^\d{6,20}$/.test(number)||account!==manifest.accounts[role])throw Error('Runtime identity differs.');
   const keys=Object.fromEntries(await Promise.all(SECRETS[role].map(async name=>{
    const version=manifest.secretVersions[name];
@@ -86,7 +91,13 @@ function roleHandler(bundle,{loadPorts=runtimePorts,clock=Date.now}={}){
   })));
   if(role==='publisher'&&keyHash(createPublicKey(createPrivateKey(keys.entitlement.value)))!==manifest.transport.signingKeyHash)
    throw Error('Mounted signing key does not match approved public key.');
-  const firebase=ports.firebase(project,role);
+  const firebase=ports.firebase(project,role,manifest.storage?.bucket);
+  if(role==='storage'){
+   const [metadata]=await firebase.bucket.getMetadata();
+   if(metadata.name!==manifest.storage.bucket||String(metadata.projectNumber)!==number)
+    throw Error('Bucket does not belong to the observed Data project.');
+   return storageHandler({manifest,...firebase,publicKey});
+  }
   const runtime=makeIndividualRuntime({manifest,role,approval,trustedKey,publicKey,clock,enabled:true,
    observedProject:project,observedAccount:account,keys,...firebase,
    verifyIdToken:ports.verifyIdToken,getIdToken:ports.getIdToken,

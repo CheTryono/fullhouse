@@ -7,7 +7,7 @@ export const JOURNAL_LIMIT=34*1024*1024;
 export const SEQUENCE_LIMIT=52*1024*1024;
 interface Sequence {format:'fullhouse-async-work';version:1;project:string;uid:string;scope:string;confirmed:Revision|null;pending:Pending|null;queued:string|null}
 type SyncLock=(name:string,work:()=>Promise<void>)=>Promise<boolean>;
-interface SessionOptions {asyncSaves?:boolean;lock?:SyncLock}
+interface SessionOptions {asyncSaves?:boolean;lock?:SyncLock;cacheConfirmed?:boolean}
 async function browserLock(name:string,work:()=>Promise<void>):Promise<boolean>{
   if(!globalThis.navigator?.locks)throw Object.assign(Error('Este navegador no permite coordinar pestañas.'),{code:'coordination-unavailable'});
   return navigator.locks.request(name,{ifAvailable:true},async lock=>{if(!lock)return false;await work();return true;});
@@ -41,10 +41,12 @@ export class RemoteSession {
   readonly project:string;readonly preferencePrefix:string;
   asyncSaves:boolean;private queued:string|null=null;private sequenceRaw:string|null=null;private localConflict=false;private localOutstanding=false;private syncTimer:ReturnType<typeof setTimeout>|null=null;
   private syncLock:SyncLock;
+  private cacheConfirmed:boolean;
   constructor(readonly uid:string,private store:Store,private api:RemoteApi,private active:()=>boolean,private makeId:()=>string=()=>crypto.randomUUID(),environment:string|Scope=PROJECT,options:SessionOptions={}){
     const scope=resolveScope(environment);this.project=scope.project;this.preferencePrefix=scope.preferencePrefix;
     if(!/^[A-Za-z0-9_-]{1,128}$/.test(uid)||(store.project&&store.project!==this.project)||(store.uid&&store.uid!==uid)||(api.project&&api.project!==this.project))throw Error('Cuenta/entorno remoto incompatible.');
     this.prefix=scope.prefix+this.project+':'+uid+':';
+    this.cacheConfirmed=options.cacheConfirmed===true;
     this.asyncSaves=options.asyncSaves===true;this.syncLock=options.lock||browserLock;
     if(this.asyncSaves&&(!store.compareSequence||!store.checkSequence||!store.persist))throw Error('El guardado continuo requiere IndexedDB transaccional.');
   }
@@ -95,8 +97,16 @@ export class RemoteSession {
       if(selected||ids.length===1){const op=selected||ids[0],j=this.load(op);this.confirmed=await this.checkRevision(j.confirmed);this.requireActive();this.pending=Object.freeze({...j.pending});this.journalRaw=this.store.getItem(this.key(op));this.durability='durable';this.ready=true;}
       const latest=await this.checkRevision(await this.api.read(null));this.requireActive();this.observed=latest;
       if(this.pending){this.phase=(latest?.revisionId||null)===this.pending.baseRevision?'pending':'conflict';this.message='Candidato recuperado. Inspecciona y reintenta para comprobar si llegó al servidor.';}
-      else{this.confirmed=latest;this.ready=true;this.phase='confirmed';this.message=latest?'Revisión recibida y verificada.':'Cuenta vacía comprobada en el servidor.';}
-    }catch(e){this.phase='error';this.message='No pudimos abrir la cuenta. No se han sustituido datos por ejemplos.';}
+      else{this.confirmed=latest;if(this.cacheConfirmed&&this.asyncSaves)await this.flushSequence();this.requireActive();this.ready=true;this.phase='confirmed';this.message=latest?'Revisión recibida y verificada.':'Cuenta vacía comprobada en el servidor.';}
+    }catch(e){
+      this.phase='error';
+      const code=(e as {code?:string})?.code;
+      if(this.cacheConfirmed&&this.active()&&this.confirmed&&this.sequenceRaw&&
+         (code==='transport'&&!this.localConflict)){
+        this.ready=true;
+        this.message='Copia comprobada de este dispositivo. Los cambios se protegen localmente hasta recuperar la conexión.';
+      }else this.message='No pudimos abrir la cuenta. No se han sustituido datos por ejemplos.';
+    }
     finally{this.opening=false;this.emit();}
   }
   get workingRaw(){return this.queued||this.pending?.backup||this.confirmed?.backup||empty;}

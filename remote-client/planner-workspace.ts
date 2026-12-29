@@ -12,6 +12,7 @@ import {newPhotoCount} from './photo-recovery';
 import {plannerPort} from './planner-port';
 import {DurableWorkStore,type DraftRow,type PhotoRow} from './durable-store';
 import {DraftCheckpoints} from './drafts';
+import preferences from '../beta/preferences.cjs';
 export interface WorkspaceOptions {
  authManaged?:boolean; // Optional account presentation owns login; logout guard stays here.
  commercial?:boolean;
@@ -21,6 +22,9 @@ export interface WorkspaceOptions {
  archive?:(session:RemoteSession)=>Promise<HistoryArchive>;
  summary?:(session:RemoteSession)=>string;
  history?:(session:RemoteSession,before:string|null)=>Promise<{rows:Array<{revisionId:string;sequence:number;createdAtMs:number}>;next:string|null}>;
+ preferences?:(session:RemoteSession)=>{read():Promise<{revision:number;values:Record<string,string>}>;save(base:number,values:Record<string,string>):Promise<{revision:number;values:Record<string,string>}>};
+ refreshConfirmed?:boolean;
+ buildId?:string;
  connected?:boolean;
  basePath?:string;
  create:(uid:string,current:()=>any)=>Promise<{session:RemoteSession;store:DurableWorkStore;active:()=>boolean}>;
@@ -28,11 +32,12 @@ export interface WorkspaceOptions {
  onSession?:(context:{session:RemoteSession;store:DurableWorkStore;active:()=>boolean;hasPlanner:()=>boolean})=>void;
  onPlanner?:(context:{planner:any;session:RemoteSession;store:DurableWorkStore;frame:HTMLIFrameElement;active:()=>boolean;busy:()=>boolean;confirm:(title:string,text:string,label:string)=>Promise<boolean>;reload:()=>void;exclusive:<T>(run:()=>Promise<T>)=>Promise<T>})=>void;
 }
-export function startPlannerWorkspace(access:Promise<AuthPort>,options:WorkspaceOptions){
+export function startPlannerWorkspace(access:Promise<Pick<AuthPort,'user'|'watch'|'logout'|'login'>>,options:WorkspaceOptions){
 const root=document.getElementById('workspace')!,status=document.getElementById('remote-status')!,login=document.getElementById('login') as HTMLFormElement;
 const message=document.getElementById('message')!,leases=new Map<string,Lease>(),retired=new Set<Lease>();
-type Port=AuthPort;
+type Port=Pick<AuthPort,'user'|'watch'|'logout'|'login'>;
 interface Lease {deletionDecision:''|ExportDecision;segmentCursor:SegmentCursor;segmentComplete:boolean;erasePlan:LocalErasurePlan|null;eraseReport:ReturnType<typeof localErasureDiagnostic>|null;eraseTabs:boolean;eraseExport:boolean;archiveSources:Revision[];archiveFrom:string;archiveTo:string;readerPlanner:any;reader:Revision|null;readerFrame:HTMLIFrameElement|null;recoveryOpen:boolean;active:()=>boolean;uid:string;frame:HTMLIFrameElement;session:RemoteSession;store:DurableWorkStore;drafts:DraftCheckpoints|null;draftRows:DraftRow[];photoRows:PhotoRow[];volatile:Map<string,{file:File;context:PhotoRow['context']}>;legacy:Array<{op:string;raw:string}>;legacyIssue:string;planner:any;tasks:number;resolvers:Array<()=>void>;loaded:boolean;revisionDraft:string;confirming:boolean;revisions:Array<{revisionId:string;sequence:number;createdAtMs:number}>;cursor:string|null}
+const preferenceBases=new WeakMap<RemoteSession,number>();
 let port:Port,current:Lease|null=null,epoch=0,uiBusy=false;
 let pendingConfirmation:{lease:Lease;cancel:()=>void}|null=null;
 const valid=(lease:Lease)=>current===lease&&port.user?.uid===lease.uid&&port.user.emailVerified===true&&lease.active();
@@ -94,6 +99,34 @@ function render(){
   const local=document.createElement('p');local.dataset.local=s.pending?s.durability:'none';local.textContent='Copia local del candidato: '+(s.pending?{memory:'solo en memoria',writing:'escritura en curso; aún no confirmada',durable:'transacción IndexedDB confirmada; no equivale a guardado remoto',error:'falló: sigue en memoria, exporta antes de cerrar'}[s.durability]:'sin candidato');status.append(local);
   const disabled=uiBusy||s.busy||s.phase==='confirming'||lease.tasks>0;
   status.append(button('Reintentar / inspeccionar recibo',()=>{void act(()=>s.retry());},disabled||!s.hasPending));
+  if(options.refreshConfirmed&&s.ready&&!s.hasPending)status.append(button('Actualizar desde la nube',()=>{void act(async()=>{
+    if(lease.planner?.hasUnsavedChanges())throw Error('Conserva los formularios antes de cargar otra revisión.');
+    await s.open();if(valid(lease))refreshPlanner(lease);
+  });},disabled));
+  if(options.preferences&&s.ready){
+    const api=options.preferences(s);
+    const localKey=(name:string)=>s.preferencePrefix+s.project+':'+s.uid+':'+name;
+    status.append(button('Consultar preferencias en la nube',()=>{void act(async()=>{
+      const remote=await api.read();
+      if(!valid(lease))return;
+      preferenceBases.set(s,remote.revision);
+      if(!await confirm(lease,'Usar preferencias de la nube','Puedes conservar las preferencias de este dispositivo o aplicar las de tu cuenta al volver a abrir el Planner.','Usar preferencias',true))return;
+      if(!valid(lease)||!preferences.validPreferences(remote.values))throw Error('Preferencias no verificables.');
+      for(const [name,value] of Object.entries(remote.values))localStorage.setItem(localKey(name),value);
+      message.textContent='Preferencias guardadas en este dispositivo. Se aplican al volver a abrir el Planner.';
+    });},disabled));
+    status.append(button('Guardar preferencias en la nube',()=>{void act(async()=>{
+      const base=preferenceBases.get(s);
+      if(base===undefined)throw Error('Consulta primero la revisión de preferencias en la nube.');
+      if(!await confirm(lease,'Guardar preferencias','La selección actual de este dispositivo sustituirá las preferencias de la revisión consultada.','Guardar preferencias',true)||!valid(lease))return;
+      const values=Object.fromEntries(preferences.preferenceKeys.flatMap((name:string)=>{
+       const value=localStorage.getItem(localKey(name));return value===null?[]:[[name,value]];
+      }));
+      if(!preferences.validPreferences(values))throw Error('Hay preferencias no compatibles. No se enviaron datos.');
+      const result=await api.save(base,values);
+      if(valid(lease)){preferenceBases.set(s,result.revision);message.textContent='Preferencias confirmadas en la nube.';}
+    });},disabled));
+  }
   status.append(button('Exportar candidato v1',()=>{try{download('fullhouse-candidato-v1.json',s.exportCandidate());}catch(e){message.textContent=(e as Error).message;}},!s.hasPending));
   status.append(button('Exportar paquete pendiente',()=>{try{download('fullhouse-paquete-pendiente.json',s.exportPending());}catch(e){message.textContent=(e as Error).message;}},!s.hasPending));
   status.append(button('Usar versión del servidor',()=>{void act(async()=>{
@@ -170,7 +203,7 @@ function render(){
   if(lease.readerFrame?.contentWindow===child&&lease.reader)return readOnlyPort(lease.reader,()=>valid(lease)&&!!lease.reader,planner=>{lease.readerPlanner=planner;planner.setState({guideOpen:false});const doc=lease.readerFrame!.contentDocument!;const protect=()=>{for(const input of Array.from(doc.querySelectorAll('textarea,input[type=text],input[type=number]')))(input as HTMLInputElement).readOnly=true;for(const input of Array.from(doc.querySelectorAll('input[type=file]')))(input as HTMLInputElement).disabled=true;};new MutationObserver(protect).observe(doc.body,{childList:true,subtree:true});protect();render();});
   if(lease.frame.contentWindow!==child)return null;
   const workspace=plannerPort(lease.session,localStorage,()=>valid(lease),planner=>{
-    if(lease.planner)return;lease.planner=planner;lease.drafts=new DraftCheckpoints(planner,lease.session,lease.store,(window as any).FullhouseLabBuild,lease.frame.contentDocument!);lease.drafts.onChange(()=>{if(valid(lease)){const label=status.querySelector<HTMLElement>('[data-draft]');if(label){label.dataset.draft=lease.drafts!.status;label.textContent=lease.drafts!.message;}}});
+    if(lease.planner)return;lease.planner=planner;lease.drafts=new DraftCheckpoints(planner,lease.session,lease.store,options.buildId??(window as any).FullhouseLabBuild,lease.frame.contentDocument!);lease.drafts.onChange(()=>{if(valid(lease)){const label=status.querySelector<HTMLElement>('[data-draft]');if(label){label.dataset.draft=lease.drafts!.status;label.textContent=lease.drafts!.message;}}});
     if(options.connected){
       // Default connected trial is Free-only; the opt-in acceptance hook supplies images.
       if(!options.commercial&&!options.images?.(lease.session))planner.saveEvidence=async()=>{planner.notice('Las nuevas fotografías en la nube requieren Premium. Este ensayo permite texto; tus fotografías anteriores se conservan.');};
@@ -207,7 +240,7 @@ function render(){
   return {...workspace,storage:{...workspace.storage,setItem:(name:string,value:string)=>{if(name==='fullhouse-v01'&&legacyBlocked(lease))throw Error(legacyBlocked(lease));if(name==='fullhouse-v01'&&options.authorizeImages&&newPhotoCount(value,lease.session.workingRaw)&&!options.images?.(lease.session))throw Error('El permiso de fotografías cambió. Conserva el original y revisa la recuperación; no se enviará una foto nueva sin autorización.');workspace.storage.setItem(name,value);}},persistence:{...workspace.persistence,blocked:()=>legacyBlocked(lease)||workspace.persistence.blocked()}};
 };
 if(!options.authManaged)login.onsubmit=event=>{event.preventDefault();const email=(document.getElementById('email') as HTMLInputElement).value,password=(document.getElementById('password') as HTMLInputElement).value;void act(async()=>{try{const auth=await access;await auth.login(email,password);}catch(e){throw Error(authError(e));}finally{(document.getElementById('password') as HTMLInputElement).value='';}});};
-document.getElementById('logout')!.onclick=()=>{void act(async()=>{
+const closeAccount=async(finish:()=>Promise<void>=()=>port.logout())=>{
  if(current){const lease=current;
   if(options.connected){
    if(lease.session.asyncSaves)lease.session.pauseScheduledSync();
@@ -221,8 +254,9 @@ document.getElementById('logout')!.onclick=()=>{void act(async()=>{
    await lease.drafts?.flush();if(lease.drafts?.unprotected)throw Error('No se confirmó la copia local; expórtala antes de salir.');
   }
  }
- await port.logout();
-});};
+ await finish();
+};
+document.getElementById('logout')!.onclick=()=>{void act(()=>closeAccount());};
 window.addEventListener('beforeunload',e=>{if([...leases.values(),...retired].some(l=>l.session.hasPending||l.tasks||l.volatile.size||l.drafts?.unprotected||l.planner?.hasUnsavedChanges())){e.preventDefault();e.returnValue='';}});
 const flush=()=>{for(const l of [...leases.values(),...retired])void l.drafts?.flush();};window.addEventListener('pagehide',flush);document.addEventListener('visibilitychange',()=>{if(document.hidden)flush();});
 void access.then(value=>{
@@ -243,6 +277,6 @@ void access.then(value=>{
     lease.session.onChange(()=>{if(valid(owned))render();});
     void lease.session.open().then(async()=>{await copies(owned);if(token===epoch&&valid(owned)){mount(owned);render();}}).catch(()=>{if(valid(owned)){message.textContent='No se pudo abrir IndexedDB; no se habilitan escrituras. Conservamos las fuentes.';render();}});
   }
-}).catch(()=>{message.textContent='No pudimos iniciar el laboratorio. Comprueba la configuración del ensayo.';});
-
+}).catch(()=>{message.textContent='No pudimos iniciar el almacenamiento remoto.';});
+return {closeAccount};
 }

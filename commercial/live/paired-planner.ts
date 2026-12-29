@@ -1,5 +1,7 @@
 import {validateConfig} from '../../auth/firebase';
-import {createWorkspaceManager} from '../../auth/workspace';
+import {startPlannerWorkspace} from '../../remote-client/planner-workspace';
+import {commercialWorkspace} from '../../remote-client/staging';
+import type {RemoteSession} from '../../remote-client/session';
 import {googleSession} from './google-session';
 import {pairedSession} from './paired-session';
 import {mountPlannerAccount} from './planner-account';
@@ -8,6 +10,7 @@ type Financial=Parameters<typeof mountPlannerAccount>[2];
 export interface PairedPlannerConfig {
   config:unknown;
   siteKey:string;
+  buildId:string;
   data:{config:unknown;siteKey:string;linkEndpoint:string};
   financial:Financial;
 }
@@ -28,8 +31,38 @@ export async function startPairedPlanner(entry:PairedPlannerConfig,access:HTMLEl
   const [finance,workspaceAuth]=await Promise.all([googleSession(financeConfig.firebase,entry.siteKey,'finance'),
     googleSession(dataConfig.firebase,entry.data.siteKey,'data')]);
   const link=pairedSession(finance,workspaceAuth,{finance:entry.financial.endpoint+'/identity',data:entry.data.linkEndpoint});
-  const workspace=createWorkspaceManager(root,data,()=>link.confirmed()?workspaceAuth.user:null,localStorage);
-  Object.defineProperty(window,'fullhouseWorkspaceFor',{value:(child:Window)=>workspace.workspaceFor(child)});
+  const storagePort={
+    get user(){return workspaceAuth.user;},
+    watch:workspaceAuth.watch,
+    async login(){throw Error('Usa el acceso con Google.');},
+    logout:async()=>link.signOut()
+  };
+  type API=NonNullable<Awaited<ReturnType<typeof commercialWorkspace>>['beta']>;
+  const views=new WeakMap<RemoteSession,{api:API;premium:boolean;preferences:Awaited<ReturnType<typeof commercialWorkspace>>['preferences']}>();
+  const workspace=startPlannerWorkspace(Promise.resolve(storagePort),{
+    authManaged:true,commercial:true,connected:true,refreshConfirmed:true,buildId:entry.buildId,
+    preferences:session=>views.get(session)!.preferences,
+    create:async(uid,current)=>{
+      const remote=await commercialWorkspace(data,uid,current,workspaceAuth.check,indexedDB);
+      const api=remote.beta!;
+      const view={api,premium:false,preferences:remote.preferences};
+      views.set(remote.session,view);
+      void api.status().then(state=>{view.premium=state.tier==='premium';}).catch(()=>{});
+      return remote;
+    },
+    images:s=>views.get(s)?.premium===true,
+    authorizeImages:async s=>{
+      const view=views.get(s);
+      if(!view)return false;
+      try{
+        const state=await view.api.status();
+        view.premium=state.tier==='premium'&&state.writesEnabled===true;
+        return view.premium;
+      }catch{view.premium=false;return false;}
+    },
+    summary:()=> 'Tus fotos anteriores y revisiones se conservan.',
+    history:(s,before)=>views.get(s)!.api.history(before)
+  });
   const title=document.createElement('h2');
   title.textContent='Tu cuenta de Aldante';
   const status=document.createElement('p');
@@ -44,16 +77,18 @@ export async function startPairedPlanner(entry:PairedPlannerConfig,access:HTMLEl
   let blocked=false;
   function render(){
     const active=!blocked&&link.confirmed();
-    const phase=workspace.session(active?workspaceAuth.user:null);
-    const visible=active&&phase!=='pending-other';
-    root.hidden=account.hidden=!visible;
-    document.body.classList.toggle('account-open',visible);
+    const dataVisible=!!storagePort.user?.emailVerified;
+    const visible=active&&dataVisible;
+    root.hidden=!dataVisible;
+    document.getElementById('beta-tools')!.hidden=!dataVisible;
+    account.hidden=!visible;
+    document.body.classList.toggle('account-open',dataVisible);
     if(visible&&!disposeAccount){
       disposeAccount=mountPlannerAccount(account,finance,entry.financial,finance.check,fetch,indexedDB);
     }else if(!visible&&disposeAccount){
       disposeAccount();disposeAccount=undefined;
     }
-    if(phase==='pending-other')status.textContent='Vuelve a la cuenta anterior para recuperar sus cambios.';
+
   }
   function button(label:string,job:()=>Promise<void>){
     const control=document.createElement('button');
@@ -72,18 +107,16 @@ export async function startPairedPlanner(entry:PairedPlannerConfig,access:HTMLEl
     controls.append(control);
   }
   button('Confirmar acceso a Mi cuenta',async()=>{
-    if(!workspace.canLogout())return;
     link.invalidate();
     render();
     await finance.authenticate();
     status.textContent='Continúa con la misma cuenta de Google en el acceso al Planner.';
   });
   button('Confirmar acceso al Planner',async()=>{
-    if(!workspace.canLogout())return;
     link.invalidate();
     render();
     await workspaceAuth.authenticate();
-    await confirmLink();
+    if(finance.user)await confirmLink();
   });
   async function confirmLink(){
     try{await link.reconcile('status');}
@@ -91,19 +124,15 @@ export async function startPairedPlanner(entry:PairedPlannerConfig,access:HTMLEl
     blocked=false;
     status.textContent='Tus dos accesos están confirmados.';
   }
-  button('Comprobar o recuperar vínculo',async()=>{if(workspace.canLogout())await confirmLink();});
+  button('Comprobar o recuperar vínculo',confirmLink);
   button('Desvincular accesos',async()=>{
-    if(!workspace.canLogout()||!confirm('¿Desvincular ambos accesos? Tus datos y recibos se conservan.'))return;
+    if(!confirm('¿Desvincular ambos accesos? Tus datos y recibos se conservan.'))return;
     blocked=true;
     await link.reconcile('revoke');
-    await link.signOut();
-    status.textContent='Los accesos quedaron desvinculados.';
+    status.textContent='El vínculo se retiró. Puedes conservar el acceso a tus datos.';
   });
   button('Cerrar sesión',async()=>{
-    if(!workspace.canLogout())return;
-    blocked=true;
-    await link.signOut();
-    status.textContent='Sesiones cerradas.';
+    await workspace.closeAccount(async()=>{blocked=true;await storagePort.logout();status.textContent='Sesiones cerradas.';});
   });
   function changed(){
     const next=JSON.stringify([finance.user?.uid,workspaceAuth.user?.uid,finance.user?.emailVerified,workspaceAuth.user?.emailVerified]);
@@ -121,7 +150,6 @@ export async function startPairedPlanner(entry:PairedPlannerConfig,access:HTMLEl
   }
   const stopFinance=finance.watch(changed,()=>{link.invalidate();render();});
   const stopData=workspaceAuth.watch(changed,()=>{link.invalidate();render();});
-  window.addEventListener('beforeunload',event=>{if(workspace.hasUnsaved()){event.preventDefault();event.returnValue='';}});
   window.addEventListener('pagehide',event=>{
     if(!event.persisted){link.invalidate();stopFinance();stopData();disposeAccount?.();}
   });

@@ -33,23 +33,32 @@ function controls(root,member,s){
  if(!root.enabled)fail('unavailable','Fullhouse está cerrado temporalmente. Conserva tus copias locales.');
  if(!member||member.version!==1||member.enabled!==true||member.synthetic!==true||!isId(member.admissionId)||!Number.isSafeInteger(member.legacyOperationsCap)||member.legacyOperationsCap<0||!Number.isSafeInteger(member.legacyBytesCap)||member.legacyBytesCap<0)fail('permission-denied','Tu cuenta no tiene una invitación activa a la beta. Contacta con soporte.');
 }
-function createHandler({db,bucket,now,clock=Date.now,entitlementClock=clock,settings=DEFAULTS,env={},fault,reservationFootprint,productMeasure,chargeObjectDownloads=true,commercialEntitlement}){
+function createHandler({db,bucket,now,clock=Date.now,entitlementClock=clock,settings=DEFAULTS,env={},fault,reservationFootprint,productMeasure,preferenceValidator,chargeObjectDownloads=true,commercialEntitlement,dataScope}){
  settingsCheck(settings);const p=settings.proposal;
  return async request=>{
-  if(!settings.remoteEnabled||!settings.policyApproved||env.FULLHOUSE_REMOTE_STAGING_ENABLED!=='1'||env.FULLHOUSE_PRIVATE_BETA_ENABLED!=='1')fail('unavailable','La beta privada todavía está cerrada.');
-  const uid=identity(request.auth);if(request.app?.appId!==APP||request.app.alreadyConsumed)fail('permission-denied','No se pudo verificar la aplicación.');
+  if(!dataScope&&(!settings.remoteEnabled||!settings.policyApproved||env.FULLHOUSE_REMOTE_STAGING_ENABLED!=='1'||env.FULLHOUSE_PRIVATE_BETA_ENABLED!=='1'))fail('unavailable','La beta privada todavía está cerrada.');
+  const uid=identity(request.auth);if(request.app?.appId!==(dataScope?.appId??APP)||request.app.alreadyConsumed)fail('permission-denied','No se pudo verificar la aplicación.');
   fields(request.data,['method','input']);const {method,input}=request.data;
-  if(!['status','history','save','restore','read','inspect'].includes(method))fail('invalid-argument','Operación no admitida.');
+  if(!['status','history','save','restore','read','inspect'].includes(method)&&
+   !(dataScope&&preferenceValidator&&['preferences','savePreferences'].includes(method)))fail('invalid-argument','Operación no admitida.');
   const write=method==='save'||method==='restore',ms=clock();if(!Number.isSafeInteger(ms)||ms<0||ms>8640000000000000)fail('unavailable','Reloj no verificable.');
-  const rootRef=db.doc(ROOT),userRef=usageRef(db,uid),member=memberRef(db,uid),right=db.doc('billingEntitlements/'+uid);
+  const rootRef=db.doc(dataScope?'aldanteStorage/control':ROOT),userRef=dataScope?db.doc('aldanteStorageUsage/'+uid):usageRef(db,uid),member=dataScope?db.doc('aldanteStorageMembers/'+uid):memberRef(db,uid),right=db.doc('billingEntitlements/'+uid);
   const check=async(tx,writing=false)=>{
-   const [r,m,u,e]=await tx.getAll(rootRef,member,userRef,right);controls(r.data(),m.data(),settings);
+   const [r,m,u,e]=await tx.getAll(rootRef,member,userRef,right);if(dataScope){
+    const root=r.data(),admitted=m.data();
+    if(root?.release!==dataScope.release||root?.enabled!==true||typeof root.writesEnabled!=='boolean')
+     fail('unavailable','El almacenamiento comercial todavía está cerrado.');
+    if(admitted?.uid!==uid||admitted?.enabled!==true||admitted?.version!==1)
+     fail('permission-denied','La cuenta de Datos no está admitida.');
+    if(root.policyHash!==hash(JSON.stringify(p))||!Number.isSafeInteger(root.admitted)||root.admitted<1||root.admitted>p.maxMembers)
+     fail('failed-precondition','Política de almacenamiento incompatible.');
+   }else controls(r.data(),m.data(),settings);
    if(!u.exists)fail('data-loss','Falta el uso de la cuenta; no se creará un saldo vacío.');
    const at=entitlementClock(),grant=e.data();
    const paid=premium(grant,uid,at,[uid])||premium(await commercialEntitlement?.read(tx,uid,at),uid,at,[uid]);
    const tier=paid?'premium':'free',limit=p[tier],q=usage(u.data(),clock()),root=r.data(),global=usage(root.usage,clock());
    if(writing&&!root.writesEnabled)fail('unavailable','Las escrituras están pausadas. Puedes consultar y exportar.');
-   return {root,member:m.data(),q,global,tier,limit};
+   return {root,member:dataScope?{legacyOperationsCap:0,legacyBytesCap:0}:m.data(),q,global,tier,limit};
   };
   // Admission before parsing/hashing a large backup. Invalid authenticated calls
   // consume RPC allowance too. Unauthenticated/App Check abuse remains platform scope.
@@ -60,6 +69,24 @@ function createHandler({db,bucket,now,clock=Date.now,entitlementClock=clock,sett
   async function downloadCharge(bytes){await db.runTransaction(async tx=>{const c=await check(tx);c.q.dayReadBytes+=bytes;c.global.dayReadBytes+=bytes;if(c.q.dayReadBytes>p.guardrails.downloadDay||c.global.dayReadBytes>p.globalDownloadDay)fail('resource-exhausted','Límite de transferencia. Tus datos no se borraron; conserva las copias y contacta con soporte.');tx.set(userRef,c.q);tx.set(rootRef,{...c.root,usage:c.global});});}
   const guardedBucket={file:name=>{const f=bucket.file(name);return {save:(...a)=>f.save(...a),getMetadata:(...a)=>f.getMetadata(...a),download:async(...a)=>{const [m]=await f.getMetadata();const n=Number(m.size);if(!Number.isSafeInteger(n)||n<0||n>LIMITS.backupBytes)fail('data-loss','Tamaño de objeto no verificable.');if(chargeObjectDownloads)await downloadCharge(n);return f.download(...a);}};}};
   const original=createMediaService({db,bucket:guardedBucket,now,clock:entitlementClock,trialUids:[uid],fault,commercialEntitlement});
+  if(method==='preferences'||method==='savePreferences'){
+   const writing=method==='savePreferences';
+   fields(input,writing?['base','values']:[]);
+   if(writing&&(!Number.isSafeInteger(input.base)||input.base<0||!preferenceValidator(input.values)))
+    fail('invalid-argument','Preferencias no admitidas.');
+   const ref=db.doc('users/'+uid+'/storage/preferences');
+   return db.runTransaction(async tx=>{
+    await check(tx,writing);
+    const found=(await tx.get(ref)).data()??{revision:0,values:{}};
+    if(!Number.isSafeInteger(found.revision)||found.revision<0||!preferenceValidator(found.values))
+     fail('data-loss','Preferencias no verificables.');
+    if(!writing)return found;
+    if(found.revision!==input.base)fail('failed-precondition','Las preferencias cambiaron en otro dispositivo.');
+    const next={revision:found.revision+1,values:input.values};
+    tx.set(ref,next);
+    return next;
+   });
+  }
   if(method==='status'){
    fields(input,[]);return db.runTransaction(async tx=>{const c=await check(tx);return {version:1,tier:c.tier,writesEnabled:c.root.writesEnabled,limits:c.limit,retention:{activityDays:c.limit.activityDays,enforced:false},usage:{reservedBytes:c.q.reservedBytes,totalOperations:c.q.totalOperations,dayOperations:c.q.dayOperations,monthOperations:c.q.monthOperations},legacyLimited:c.member.legacyOperationsCap>0,legacyRemaining:c.member.legacyOperationsCap>0?Math.max(0,c.member.legacyOperationsCap-c.q.totalOperations):null,effectiveRetainedBytes:Math.min(c.limit.retainedBytes,c.member.legacyBytesCap||c.limit.retainedBytes)};});
   }
@@ -73,7 +100,7 @@ function createHandler({db,bucket,now,clock=Date.now,entitlementClock=clock,sett
   if(write){
    // Reservation covers immutable uploads, including retry orphans. Never refund
    // or reset on failure, conflict or downgrade; identical retries reuse it.
-   const reserve=db.doc(`privateBetaUsage/${uid}/reservations/${reservation.id}`);
+   const reserve=db.doc(`${dataScope?"aldanteStorageUsage":"privateBetaUsage"}/${uid}/reservations/${reservation.id}`);
    await db.runTransaction(async tx=>{const c=await check(tx,true),s=await tx.get(reserve);
     if(s.exists){if(s.data().fingerprint!==reservation.fingerprint||s.data().bytes!==reservation.bytes)fail('already-exists','El ID ya pertenece a otro comando.');return;}
     c.q.dayOperations++;c.q.monthOperations++;c.q.totalOperations++;c.q.reservedBytes+=reservation.bytes;c.global.dayOperations++;c.global.totalOperations++;c.global.reservedBytes+=reservation.bytes;
