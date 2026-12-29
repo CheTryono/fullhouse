@@ -122,6 +122,7 @@ test('dual recent Auth and App Check proofs bind only the same verified email',a
   auth:{verifyIdToken:async(_value,checkRevoked)=>{
    assert.equal(checkRevoked,true);
    return {aud:project,iss:'https://securetoken.google.com/'+project,uid:subject,email_verified:true,auth_time:now-10,
+    firebase:{sign_in_provider:'google.com',identities:{'google.com':['1234567890']}},
     email:different&&subject==='data'?'other@example.test':'one@example.test'};
   }},appCheck:{verifyToken:async()=>({appId:app})}
  });
@@ -225,4 +226,64 @@ test('authorized artifact loads only the selected role and carries no mounted se
    {env:{...process.env,NODE_PATH:path.join(root,'remote','node_modules')}});
   assert.deepEqual(JSON.parse(result),[['aldanteEntitlementReceiverV1'],[]]);
  }finally{fs.rmSync(dir,{recursive:true,force:true});}
+});
+
+test('wrong Google subject and stale reauthentication cannot write an individual identity link',async()=>{
+ const {identityLinkHandler}=require('../commercial/live/identity-link.cjs');
+ const dataAppId='1:8282828282:web:deadae';
+ const joined={...manifest,transport:{...manifest.transport,dataAppId}};
+ const now=Math.floor(clock()/1000);
+ let subject='1234567891',fresh=now-301,writes=0;
+ const proof=(project,appId,realm)=>({
+  auth:{verifyIdToken:async()=>({aud:project,iss:'https://securetoken.google.com/'+project,uid:realm,
+   email:'same@example.test',email_verified:true,auth_time:fresh,
+   firebase:{sign_in_provider:'google.com',identities:{'google.com':[realm==='finance'?'1234567890':subject]}}})},
+  appCheck:{verifyToken:async()=>({appId})}
+ });
+ const link=identityLinkHandler({manifest:joined,side:'finance',clock,store:{bind:async()=>{writes++;}},ports:{
+  finance:proof(manifest.financial.projectId,manifest.financial.appId,'finance'),
+  data:proof(manifest.dataProject,dataAppId,'data')
+ }});
+ const req={method:'POST',is:()=>true,headers:{origin:manifest.financial.origin}};
+ const result=action=>link({...req,rawBody:Buffer.from(JSON.stringify({action,
+  financeToken:'valid',dataToken:'valid',financeCheck:'valid',dataCheck:'valid'}))},
+ {set(){},status(code){return {json:()=>code};}});
+ assert.equal(await result('link'),409);
+ fresh=now;
+ assert.equal(await result('link'),409);
+ subject='1234567890';
+ fresh=now-301;
+ assert.equal(await result('link'),409);
+ assert.equal(writes,0);
+ assert.equal(await result('status'),200);
+});
+
+test('five exact commercial pages need independent review and publication signatures',()=>{
+ const G=require('../commercial/legal-publication.cjs');
+ const {prepareIndividualLegal,publicationContext,approvedIndividualLegal}=require('../commercial/live/individual-legal.cjs');
+ const origin=manifest.financial.origin;
+ const documents=Object.fromEntries(G.PAGES.map(key=>[key,'# Aldante · Documento técnico\n\n## 1. Alcance\n\nPago técnico de 99 MXN.\n']));
+ const details={responsible:'Entidad de verificación técnica',address:'Referencia técnica de comprobación',
+  privacyEmail:'contacto.aldante@gmail.com',supportEmail:'contacto.aldante@gmail.com',
+  fiscalDisclosure:'Facturación manual mediante el servicio del SAT.'};
+ const {pages,review}=prepareIndividualLegal({details,documents,origin,css:''});
+ const linked={...manifest,legalHash:review.reviewHash};
+ const {privateKey,publicKey}=generateKeyPairSync('ed25519');
+ const trustedKey=publicKey.export({type:'spki',format:'pem'});
+ const context=publicationContext(review,linked);
+ function signed(ctx,id){
+  const v={...ctx,id,issuedAt:clock()-1,expiresAt:clock()+100};
+  v.signature=sign(null,approvalBytes(v),privateKey).toString('base64');
+  return v;
+ }
+ const reviewApproval=signed(context,'1'.repeat(32));
+ const publicationApproval=signed({...context,action:'individual-legal-publication',
+  commandHash:G.digest(G.canonical([context.commandHash,G.digest(reviewApproval.id)]))},'2'.repeat(32));
+ const inputs={pages,review,manifest:linked,reviewApproval,publicationApproval,trustedKey,now:clock()};
+ assert.deepEqual(approvedIndividualLegal(inputs),pages);
+ assert.throws(()=>approvedIndividualLegal({...inputs,publicationApproval:reviewApproval}));
+ assert.throws(()=>approvedIndividualLegal({...inputs,pages:{...pages,terms:pages.terms+' '}}));
+ assert.throws(()=>approvedIndividualLegal({...inputs,now:publicationApproval.expiresAt}));
+ assert.doesNotMatch(pages.terms,/Revisión privada|VISTA PRIVADA/);
+ assert.throws(()=>prepareIndividualLegal({details,documents:{...documents,terms:documents.terms+'Falta aprobar.'},origin,css:''}));
 });

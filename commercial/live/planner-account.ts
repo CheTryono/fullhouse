@@ -1,5 +1,5 @@
 import {operationJournal} from './operation-journal';
-import type {AuthPort} from '../../auth/firebase';
+import type {AccountPort} from './google-session';
 import {mountLiveAccount,type LiveAccountView} from './account';
 
 type LiveOptions = {origin:string; projectId:string; endpoint:string; legalHash:string; legalURL:string; privacyURL?:string; supportURL?:string};
@@ -12,7 +12,7 @@ function externalURL(value:string,hostname:string):string{
 
 // For an explicitly reviewed Live Planner entry only. Neither the historical
 // Planner nor the standalone closed account build supplies these options.
-export function mountPlannerAccount(root:HTMLElement,port:AuthPort,options:LiveOptions,
+export function mountPlannerAccount(root:HTMLElement,port:AccountPort,options:LiveOptions,
   appCheck:()=>Promise<string>,fetcher:typeof fetch=fetch,factory?:IDBFactory){
   if(location.origin!==options.origin||!(/^[a-z][a-z0-9-]{4,28}[a-z0-9]$/).test(options.projectId)||
     /(?:staging|sandbox|test|demo)/i.test(options.projectId)||
@@ -54,6 +54,14 @@ export function mountPlannerAccount(root:HTMLElement,port:AuthPort,options:LiveO
       link.href=target.href;
       link.textContent=label;
       helpLinks.push(link);
+      if(label==='Soporte'){
+        const invoice=document.createElement('a');
+        const destination=new URL(target.href);
+        destination.hash='seccion-2';
+        invoice.href=destination.href;
+        invoice.textContent='Solicitar factura';
+        helpLinks.push(invoice);
+      }
     }
     const consent=document.createElement('label');
     const check=document.createElement('input');

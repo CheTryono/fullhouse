@@ -63,6 +63,46 @@ async function main(){
    await page.close();
   }
   console.log('390px and 1440px: simulated email verification, cooldown, and confirmed transition');
+  const pairFixture=buildSync({stdin:{contents:`
+    import {pairedSession} from './commercial/live/paired-session';
+    const subject=(uid,email,verified=true)=>({uid,email,emailVerified:verified,getIdToken:async()=>uid});
+    const finance={user:subject('finance-a','a@example.test'),check:async()=> 'fin-check',
+      async signOut(){this.user=null;window.signouts++;}};
+    const data={user:subject('data-a','a@example.test'),check:async()=> 'data-check',
+      async signOut(){this.user=null;window.signouts++;}};
+    window.signouts=0;
+    const touched=new Set();
+    let lose=true;
+    const channel=pairedSession(finance,data,{finance:'/finance',data:'/data'},async (url,request)=>{
+      window.calls.push(url);
+      if(JSON.parse(request.body).dataCheck!=='data-check')throw Error();
+      touched.add(url);
+      if(url==='/finance'&&lose){lose=false;throw Error('lost acknowledgement');}
+      return new Response(JSON.stringify({status:'linked'}));
+    });
+    window.calls=[];
+    window.run=(action)=>channel.reconcile(action).then(()=>true,()=>false);
+    window.ready=()=>channel.confirmed();
+    window.switchUser=(verified=true)=>{data.user=subject('data-b','b@example.test',verified);};
+    window.closePair=()=>channel.signOut();
+  `,resolveDir:path.resolve(__dirname,'../..'),sourcefile:'pair.ts'},bundle:true,write:false,format:'iife'}).outputFiles[0].text;
+  const paired=await browser.newPage({viewport:{width:390,height:900}});
+  await paired.route('https://aldante.example/paired',route=>route.fulfill({contentType:'text/html',body:'<main></main>'}));
+  await paired.goto('https://aldante.example/paired');
+  await paired.addScriptTag({content:pairFixture});
+  assert.equal(await paired.evaluate(()=>window.run('link')),false);
+  assert.equal(await paired.evaluate(()=>window.ready()),false);
+  assert.equal(await paired.evaluate(()=>window.run('status')),true);
+  assert.equal(await paired.evaluate(()=>window.ready()),true);
+  assert.deepEqual(await paired.evaluate(()=>window.calls),['/data','/finance','/data','/finance']);
+  await paired.evaluate(()=>window.switchUser(false));
+  assert.equal(await paired.evaluate(()=>window.ready()),false);
+  assert.equal(await paired.evaluate(()=>window.run('link')),false);
+  assert.equal(await paired.evaluate(()=>window.calls.length),4);
+  await paired.evaluate(()=>window.closePair());
+  assert.equal(await paired.evaluate(()=>window.signouts),2);
+  await paired.close();
+  console.log('Synthetic paired identity: partial acknowledgment, recovery, identity mismatch and dual sign-out');
   const page=await browser.newPage({viewport:{width:390,height:900}});
   const server='https://us-central1-aldante-example.cloudfunctions.net/aldanteBillingLiveV1';
   const requests=[];
@@ -120,6 +160,73 @@ async function main(){
   await page.waitForFunction(()=>window.testRequests.some(entry=>entry.body.action==='initial-recover'));
   await page.close();
   console.log('Synthetic Planner account: durable ID, account switching and closed error state');
+  const journey=await browser.newPage({viewport:{width:1440,height:900}});
+  journey.setDefaultTimeout(8000);
+  journey.setDefaultNavigationTimeout(8000);
+  let paid=0,pending=null,expired=false;
+  const end=Date.now()+31*86400000;
+  const operations=[];
+  await journey.exposeFunction('provider',async body=>{
+   if(body.action==='reconcile')return paid&&!expired?{plan:'premium',payment:{paidUntilMs:end,renewalState:'not-scheduled'}}:{plan:'free',payment:null};
+   if(body.action==='initial-status')return {
+    state:pending?'open':paid?'paid':null,reserve:!pending,recover:!!pending,legalHash:'b'.repeat(64),
+    completedId:operations.at(-1),preview:paid&&!expired?{fromMs:end,untilMs:end+31*86400000}:null,
+    history:operations.map(()=>({amountMinor:9900,currency:'mxn',paidAt:Date.now(),untilMs:end,refundedMinor:0}))
+   };
+   if(body.action==='initial-reserve'){
+    assert.equal(body.accepted,true);
+    assert.equal(pending,null);
+    pending=body.id;
+    return {status:'approved'};
+   }
+   if(body.action==='initial-open'){
+    assert.equal(body.id,pending);
+    return {url:'https://checkout.stripe.com/c/pay-synthetic'};
+   }
+   throw Error('Unexpected payment action.');
+  });
+  const commercialUi=buildSync({stdin:{contents:`
+    import {mountPlannerAccount} from './commercial/live/planner-account';
+    const user={uid:'journey-a',emailVerified:true,getIdToken:async()=> 'user-a'};
+    const port={user,watch(fn){fn(this.user);return ()=>{};}};
+    mountPlannerAccount(document.querySelector('main'),port,{origin:location.origin,projectId:'aldante-example',
+      endpoint:'${server}',legalHash:'b'.repeat(64),legalURL:'/terms/',supportURL:'/support/'},
+      async()=> 'check-a',async(_url,request)=>new Response(JSON.stringify({result:await window.provider(JSON.parse(request.body))})));
+  `,resolveDir:path.resolve(__dirname,'../..'),sourcefile:'journey.ts'},bundle:true,write:false,format:'iife'}).outputFiles[0].text;
+  await journey.route('https://aldante.example/journey**',route=>route.fulfill({contentType:'text/html',body:'<main></main>'}));
+  await journey.route('https://checkout.stripe.com/**',route=>{
+   assert.ok(pending);
+   operations.push(pending);
+   paid++;
+   pending=null;
+   return route.fulfill({contentType:'text/html',body:'<a href="https://aldante.example/journey?billing=return">Regresar a Aldante</a>'});
+  });
+  await journey.goto('https://aldante.example/journey');
+  await journey.addScriptTag({content:commercialUi});
+  await journey.getByRole('button',{name:'Comprobar plan'}).click();
+  await journey.getByText('Plan Gratis.',{exact:true}).waitFor();
+  for(const label of ['Comprar un mes de Premium','Extender Premium un mes']){
+   await journey.getByRole('button',{name:'Consultar compra'}).click();
+   await journey.getByRole('checkbox').check();
+   await Promise.all([
+    journey.waitForURL('https://checkout.stripe.com/c/pay-synthetic'),
+    journey.getByRole('button',{name:label}).click()
+   ]);
+   await journey.getByRole('link',{name:'Regresar a Aldante'}).click();
+   await journey.addScriptTag({content:commercialUi});
+   await journey.getByText(/Has vuelto de Checkout/).waitFor();
+   await journey.getByRole('button',{name:'Comprobar plan'}).click();
+   await journey.getByText(/Plan Premium.*Sin renovación automática/).waitFor();
+  }
+  assert.equal(new Set(operations).size,2);
+  await journey.getByRole('button',{name:'Consultar compra'}).click();
+  await journey.getByRole('heading',{name:'Historial de pagos'}).waitFor();
+  assert.equal(await journey.getByRole('link',{name:'Solicitar factura'}).getAttribute('href'),'https://aldante.example/support/#seccion-2');
+  expired=true;
+  await journey.getByRole('button',{name:'Comprobar plan'}).click();
+  await journey.getByText('Plan Gratis.',{exact:true}).waitFor();
+  await journey.close();
+  console.log('Synthetic commercial journey: free, checkout, return, confirmed Premium, extension, invoice and expiration');
  }finally{await browser.close();}
 }
 main().catch(error=>{console.error(error);process.exitCode=1;});
