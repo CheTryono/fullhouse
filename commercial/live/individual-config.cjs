@@ -44,7 +44,13 @@ function validateManifest(m){
   if(typeof ref!=='string'||!ref.startsWith(prefix)||!/^[1-9]\d*$/.test(ref.slice(prefix.length)))
    throw Error('Expected a pinned secret version.');
  }
- if(!keys(m.transport,['audience','publisherSubject','schedulerAudience','publisherJobAudience','schedulerSubject'])||
+ const transportFields=['audience','publisherSubject','schedulerAudience','publisherJobAudience','schedulerSubject'];
+ if(Object.hasOwn(m.transport??{},'signingKeyHash'))transportFields.push('signingKeyHash');
+ if(Object.hasOwn(m.transport??{},'dataAppId'))transportFields.push('dataAppId');
+ if(!keys(m.transport,transportFields)||
+    (Object.hasOwn(m.transport,'dataAppId')&&(!/^1:\d+:web:[0-9a-f]+$/.test(m.transport.dataAppId??'')||
+      m.transport.dataAppId.split(':')[1]===m.financial.appId.split(':')[1]))||
+    (Object.hasOwn(m.transport,'signingKeyHash')&&!/^[a-f0-9]{64}$/.test(m.transport.signingKeyHash??''))||
     ![m.transport.publisherSubject,m.transport.schedulerSubject].every(v=>typeof v==='string'&&/^\d{10,32}$/.test(v))||
     m.transport.publisherSubject===m.transport.schedulerSubject)throw Error('Expected separate OIDC subjects.');
  for(const value of [m.transport.audience,m.transport.schedulerAudience,m.transport.publisherJobAudience]){

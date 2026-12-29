@@ -21,6 +21,11 @@ function initializationContext(manifest,role){
   stateHash:checked.manifestHash,commandHash:hash(JSON.stringify([role,manifest.accounts[role]]))};
 }
 
+const ROLE_LEASE_MS=30*86400000;
+function verifyRuntimeGrant(manifest,role,approval,trustedKey,now){
+ return verifyApproval(approval,{trustedKey,now,context:initializationContext(manifest,role)},ROLE_LEASE_MS);
+}
+
 function schedulerEndpoint({audience,caller,verifyIdToken,clock,run}){
  return async (req,res)=>{
   res.set('Cache-Control','no-store');
@@ -42,7 +47,7 @@ function makeIndividualRuntime(options={}){
  const config=manifest.financial,transport=manifest.transport;
  if(observedProject!==(role==='receiver'?manifest.dataProject:config.projectId)||
     observedAccount!==manifest.accounts[role])throw Error('Unexpected deployment identity.');
- verifyApproval(approval,{trustedKey,now:clock(),context});
+ verifyRuntimeGrant(manifest,role,approval,trustedKey,clock());
  function secret(name){
   const entry=keys[name];
   if(entry?.version!==manifest.secretVersions[name]||typeof entry.value!=='string'||!entry.value)
@@ -104,4 +109,4 @@ function makeIndividualRuntime(options={}){
  return handlers({config,project:observedProject,service,clock,initialPurchase:guardedPurchase,
   verifyAuth:(token,revoked)=>auth.verifyIdToken(token,revoked),verifyAppCheck:token=>appCheck.verifyToken(token)}).user;
 }
-module.exports={initializationContext,makeIndividualRuntime};
+module.exports={initializationContext,verifyRuntimeGrant,makeIndividualRuntime};
