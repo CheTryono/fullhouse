@@ -5,9 +5,10 @@ const API='2026-11-18.endive';
 const historical=require('../../billing/settings.json');
 const id=(value,prefix)=>typeof value==='string'&&new RegExp('^'+prefix+'_[A-Za-z0-9]{3,120}$').test(value);
 
-function checkoutParams(scope,origin,expiresAt){
+function checkoutParams(scope,origin,expiresAt,requireBillingCountry=false){
  const metadata={aldante_initial:scope.operation,aldante_binding:scope.binding};
  return {
+  ...(requireBillingCountry?{billing_address_collection:'required'}:{}),
   mode:'payment',customer:scope.customerId,client_reference_id:scope.operation,metadata,
   allowed_payment_method_types:['card'],allow_promotion_codes:false,
   line_items:[{price:scope.priceId,quantity:1}],consent_collection:{terms_of_service:'required'},
@@ -24,7 +25,8 @@ function stripeForInitialPurchase({config,secretKey,role='read',Stripe=require('
  // Acceptance adapter is Sandbox-only and independent of historic trials.
  if(commercial){
   const {oneTimePriceId,...identity}=config;
-  require('./policy.cjs').validateIdentity(identity,identity.projectId);
+  if(config.model==='individual-mx-v1')require('./individual-config.cjs').individualIdentity(config,config.projectId);
+  else require('./policy.cjs').validateIdentity(identity,identity.projectId);
   if(!['read','checkout'].includes(role)||!/^rk_live_[A-Za-z0-9]+$/.test(secretKey||'')||
      !id(oneTimePriceId,'price')||oneTimePriceId===identity.priceId||oneTimePriceId===historical.priceId)
    throw Error('Independent commercial one-time catalog required.');
@@ -89,7 +91,7 @@ function stripeForInitialPurchase({config,secretKey,role='read',Stripe=require('
    if(!Number.isSafeInteger(expiry)||remaining<1860||remaining>86400)throw Error('Invalid Checkout expiration window.');
   }
   await beforePost?.();
-  const session=await api.checkout.sessions.create(checkoutParams(scope,config.origin,expiry),{idempotencyKey:key});
+  const session=await api.checkout.sessions.create(checkoutParams(scope,config.origin,expiry,config.model==='individual-mx-v1'),{idempotencyKey:key});
   checkSession(scope,session);
   return open(scope,session);
  }
@@ -173,7 +175,8 @@ function stripeForInitialPurchase({config,secretKey,role='read',Stripe=require('
    if(url.origin==='https://invoice.stripe.com'&&!url.username&&!url.password&&url.pathname.startsWith('/i/'))
     receiptUrl=url.href;
   }
-  return {...base,status:'paid',...(commercial?{invoicePaymentId:payment.id,receiptUrl}:{}),invoiceId:invoice.id,intentId:intent.id,chargeId:charge.id,paidAt:paidAt*1000,
+  return {...base,status:'paid',...(commercial?{invoicePaymentId:payment.id,receiptUrl}:{}),
+  ...(config.model==='individual-mx-v1'?{billingCountry:session.customer_details?.address?.country==='MX'?'MX':'review'}:{}),invoiceId:invoice.id,intentId:intent.id,chargeId:charge.id,paidAt:paidAt*1000,
    refunded,definitiveDisputeLoss};
  }
  async function expire(scope,sessionId,key){
@@ -242,7 +245,8 @@ function createCommercialInitialStripe(options){
  return {observe:reader.observe,create:writer.create};
 }
 function createCommercialCustomerProvider({config,secretKey,Stripe=require('stripe')}){
- require('./policy.cjs').validateIdentity(config,config.projectId);
+ if(config.model==='individual-mx-v1')require('./individual-config.cjs').individualIdentity(config,config.projectId);
+ else require('./policy.cjs').validateIdentity(config,config.projectId);
  if(!/^rk_live_[A-Za-z0-9]+$/.test(secretKey||''))throw Error('Restricted Customer key required.');
  const api=new Stripe(secretKey,{apiVersion:API,maxNetworkRetries:0,timeout:15000});
  async function verify(customerId,binding){

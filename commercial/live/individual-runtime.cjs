@@ -1,0 +1,107 @@
+'use strict';
+
+const {hash}=require('../../remote/contract.cjs');
+const {createPrivateKey}=require('node:crypto');
+const {verifyApproval}=require('./approval.cjs');
+const {validateManifest}=require('./individual-config.cjs');
+const {firestoreStore,createService}=require('./service.cjs');
+const {handlers,closed}=require('./runtime.cjs');
+const {commercialPurchase}=require('./commercial-purchase.cjs');
+const {purchaseEvents}=require('./purchase-events.cjs');
+const {purchaseCustomers}=require('./purchase-customer.cjs');
+const {createCommercialInitialReader,createCommercialInitialStripe,createCommercialCustomerProvider}=require('./initial-stripe.cjs');
+const {dataEntitlements}=require('./entitlement.cjs');
+const {entitlementReceiver,entitlementDelivery,authorizedOIDC}=require('./entitlement-transport.cjs');
+const {commercialDrain}=require('./commercial-drain.cjs');
+
+function initializationContext(manifest,role){
+ const checked=validateManifest(manifest);
+ if(!Object.hasOwn(manifest.accounts,role))throw Error('Unknown individual runtime role.');
+ return {action:'individual-runtime-'+role,identityHash:checked.identityHash,releaseHash:manifest.releaseHash,
+  stateHash:checked.manifestHash,commandHash:hash(JSON.stringify([role,manifest.accounts[role]]))};
+}
+
+function schedulerEndpoint({audience,caller,verifyIdToken,clock,run}){
+ return async (req,res)=>{
+  res.set('Cache-Control','no-store');
+  if(req.method!=='POST')return res.status(405).json({error:'METHOD'});
+  if(!await authorizedOIDC(req,{audience,caller,verifyIdToken,clock}))
+   return res.status(401).json({error:'UNAUTHORIZED_SCHEDULER'});
+  try{return res.status(200).json(await run());}
+  catch{return res.status(503).json({error:'COMMERCIAL_JOB_CLOSED_OR_UNCONFIRMED'});}
+ };
+}
+
+// The deployed entry does not call this factory. Trusted runtime identity and
+// key come from the independently approved host, never from an HTTP request.
+function makeIndividualRuntime(options={}){
+ if(options.enabled!==true)return closed().user;
+ const {manifest,role,observedProject,observedAccount,trustedKey,approval,db,auth,appCheck,
+  keys={},Stripe,verifyIdToken,getIdToken,publicKey,fetcher,clock=Date.now,report}=options;
+ const context=initializationContext(manifest,role);
+ const config=manifest.financial,transport=manifest.transport;
+ if(observedProject!==(role==='receiver'?manifest.dataProject:config.projectId)||
+    observedAccount!==manifest.accounts[role])throw Error('Unexpected deployment identity.');
+ verifyApproval(approval,{trustedKey,now:clock(),context});
+ function secret(name){
+  const entry=keys[name];
+  if(entry?.version!==manifest.secretVersions[name]||typeof entry.value!=='string'||!entry.value)
+   throw Error('Missing pinned secret at approved version.');
+  return entry.value;
+ }
+ const scope={financeProject:config.projectId,dataProject:manifest.dataProject,release:manifest.releaseHash};
+ if(role==='receiver'){
+  const entitlements=dataEntitlements({db,scope,trustedKey:publicKey});
+  return entitlementReceiver({audience:transport.audience,caller:transport.publisherSubject,
+   verifyIdToken,entitlements,enabled:true,clock});
+ }
+
+ const store=firestoreStore(db);
+ if(role==='publisher'){
+  const deliver=entitlementDelivery({store,config,scope,privateKey:createPrivateKey(secret('entitlement')),url:transport.audience,
+   getIdToken,fetcher,clock,enabled:true});
+  return schedulerEndpoint({audience:transport.publisherJobAudience,caller:transport.schedulerSubject,verifyIdToken,clock,run:async ()=>{
+   const control=await store.get('control','active');
+   if(control?.entitlementDeliveryEnabled!==true)throw Error('Projection delivery closed.');
+   const work=await store.pendingCommercialWork(5);
+   const counts={delivered:0,pending:0};
+   for(const uid of work.deliveries){
+    try{if(await deliver(uid))counts.delivered++;}
+    catch{counts.pending++;}
+   }
+   report?.(counts);
+   return counts;
+  }});
+ }
+
+ const authority={identityHash:context.identityHash,releaseHash:manifest.releaseHash,trustedKey};
+ const reader=createCommercialInitialReader({config,readKey:secret('read'),Stripe});
+ const service=createService({config,store,provider:{},clock});
+ const user=role==='user';
+ if(user&&new Set([secret('customer'),secret('checkout'),secret('read')]).size!==3)throw Error('Distinct Stripe credentials required.');
+ const purchase=commercialPurchase({config,store,authority,clock,executionAccepted:true,
+  legalHash:manifest.legalHash,
+  provider:user?createCommercialInitialStripe({config,checkoutKey:secret('checkout'),readKey:secret('read'),Stripe}):reader,
+  customers:user?purchaseCustomers({config,store,clock,executionAccepted:true,authority,legalHash:manifest.legalHash,
+   provider:createCommercialCustomerProvider({config,secretKey:secret('customer'),Stripe})}):undefined});
+ if(role==='worker'){
+  const drain=commercialDrain({store,purchase,enabled:true});
+  return schedulerEndpoint({audience:transport.schedulerAudience,caller:transport.schedulerSubject,verifyIdToken,clock,run:async ()=>{
+   if((await store.get('control','active'))?.commercialDrainEnabled!==true)throw Error('Commercial drain closed.');
+   const counts=await drain(5);
+   const result={...counts,...await store.pendingPurchaseSummary({now:clock()})};
+   report?.(result);
+   return result;
+  }});
+ }
+ if(role==='webhook')return handlers({config,project:observedProject,service,clock,webhookSecret:secret('webhook'),
+  initialEvents:purchaseEvents({store,config,purchase,clock})}).webhook;
+ const guardedPurchase={async command(uid,action,data){
+  if(manifest.fiscalMode==='pending'&&['initial-reserve','initial-open'].includes(action))
+   throw Error('Fiscal policy still pending.');
+  return purchase.command(uid,action,data);
+ }};
+ return handlers({config,project:observedProject,service,clock,initialPurchase:guardedPurchase,
+  verifyAuth:(token,revoked)=>auth.verifyIdToken(token,revoked),verifyAppCheck:token=>appCheck.verifyToken(token)}).user;
+}
+module.exports={initializationContext,makeIndividualRuntime};

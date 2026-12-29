@@ -35,8 +35,14 @@ const decisionHash=(control,acceptance)=>digest([
 
 function createInitialCheckout({config,store,provider,authority,clock=Date.now,executionAccepted=false,allowProvision=false}){
  const commercial=config.mode==='live';
+ const individual=config.model==='individual-mx-v1';
+ async function marketAllowed(tx,binding){
+  if(!individual)return true;
+  return require('./individual-config.cjs').verifiedMexicanMarket(await tx.get('billingMarket',binding),clock());
+ }
  const lookup=uid=>preparedBinding(config,uid)??stripeBinding(config,uid);
  async function prepare(uid,input,approval){
+  if(individual)throw Error('Individual model requires approved order policy.');
   const scope=scopeFor(config,uid,input);
   if(commercial&&scope.saveForRenewal)throw Error('Commercial card retention is closed.');
   const {binding}=scope;
@@ -68,7 +74,7 @@ function createInitialCheckout({config,store,provider,authority,clock=Date.now,e
   if(!commercial||!hex(policy?.legalHash)||policy.priceId!==config.oneTimePriceId||
      policy.amount!==9900||policy.currency!=='mxn'||!Number.isSafeInteger(policy.expiresAt)||
      policy.expiresAt<=clock()||policy.expiresAt>clock()+86400000||
-     !['paid-at-civil-month-proposal','paid-at-civil-month-v1'].includes(policy.periodRule))throw Error('Order policy outside reviewed scope.');
+     (individual?policy.periodRule!=='paid-at-civil-month-v1':!['paid-at-civil-month-proposal','paid-at-civil-month-v1'].includes(policy.periodRule)))throw Error('Order policy outside reviewed scope.');
   return store.transaction(async tx=>{
    const current=await tx.get('initialOrderPolicy','active');
    const receipt=verifyApproval(approval,{trustedKey:authority.trustedKey,now:clock(),context:{
@@ -100,7 +106,7 @@ function createInitialCheckout({config,store,provider,authority,clock=Date.now,e
    const legacy=await tx.get('privatePurchases',binding);
    const account=await tx.get('accounts',binding);
    const recurring=await tx.get('checkout',binding);
-   if(!policy||policy.enabled!==true||policy.identityHash!==authority.identityHash||
+   if(!await marketAllowed(tx,binding)||!policy||policy.enabled!==true||policy.identityHash!==authority.identityHash||
       policy.releaseHash!==authority.releaseHash||policy.legalHash!==legalHash||
       policy.priceId!==config.oneTimePriceId||policy.amount!==9900||policy.currency!=='mxn'||
       !Number.isSafeInteger(policy.expiresAt)||policy.expiresAt<=now||
@@ -167,7 +173,7 @@ function createInitialCheckout({config,store,provider,authority,clock=Date.now,e
    const policy=row?.policyReceipt?await tx.get('initialOrderPolicy','active'):null;
    if(row?.policyReceipt&&(policy?.receipt!==row.policyReceipt||policy.enabled!==true||policy.expiresAt<=clock()))
     throw Error('Autonomous order policy is closed.');
-   if(!row||!eligible(control,member,row.scope)||veto&&!row.individualPeriods||row.cancelRequested||
+   if(!await marketAllowed(tx,binding)||!row||!eligible(control,member,row.scope)||veto&&!row.individualPeriods||row.cancelRequested||
       !uuid(input?.id)||digest(['initial-checkout-v1',binding,input.id])!==row.scope.operation||
       input.accepted!==true||input.legalHash!==row.scope.legalHash||
       (input.renewalConsentHash??null)!==row.scope.renewalConsentHash)
@@ -195,7 +201,7 @@ function createInitialCheckout({config,store,provider,authority,clock=Date.now,e
    const member=await tx.get('members',binding);
    const row=await tx.get('initialPurchases',binding);
    const policy=row?.policyReceipt?await tx.get('initialOrderPolicy','active'):null;
-   if(row?.status!=='pending'||row.scope.operation!==claimed.scope.operation||row.cancelRequested||
+   if(!await marketAllowed(tx,binding)||row?.status!=='pending'||row.scope.operation!==claimed.scope.operation||row.cancelRequested||
       row.expiresAt<=clock()||!eligible(live,member,row.scope)||decisionHash(live,app)!==row.stateHash||
       row.policyReceipt&&(policy?.receipt!==row.policyReceipt||policy.enabled!==true||policy.expiresAt<=clock()))
     throw Error('Purchase authority changed before POST.');
@@ -238,6 +244,19 @@ function createInitialCheckout({config,store,provider,authority,clock=Date.now,e
    if(row.status==='paid'&&existing?.invoiceId!==result.invoiceId)throw Error('Initial invoice differs.');
    if(row.status==='pending'&&fence?.key!==scope.operation||!['pending','open','paid','expired'].includes(row.status))
     throw Error('First purchase fence changed.');
+   if(individual&&result.status==='paid'){
+    if(!id(result.invoicePaymentId,'inpay'))throw Error('Missing canonical Invoice Payment.');
+    if(existing&&result.billingCountry!=='MX')throw Error('Previously verified billing country differs.');
+    tx.put('fiscalPayments',scope.operation,{operation:scope.operation,paidAt:result.paidAt,grossMinor:9900,currency:'mxn',
+     sessionId:result.sessionId,invoiceId:result.invoiceId,invoicePaymentId:result.invoicePaymentId,
+     intentId:result.intentId,chargeId:result.chargeId,refundMinor:result.refunded,disputeLoss:result.definitiveDisputeLoss,
+     billingCountry:result.billingCountry==='MX'?'MX':null});
+    if(!existing&&result.billingCountry!=='MX'){
+     tx.put('initialPurchases',binding,{...row,status:'review',sessionId:result.sessionId,url:null});
+     for(const providerId of ids)tx.put('initialProviderIndex',providerId,{operation:scope.operation,customerId:scope.customerId});
+     return {status:'review',recurrenceEnabled:false};
+    }
+   }
    if(result.status==='paid'){
     const intervals=intervalsFor(ledger,latest);
     const period=existing??(row.individualPeriods?propose(result.paidAt,ledger,latest):
@@ -285,6 +304,7 @@ function createInitialCheckout({config,store,provider,authority,clock=Date.now,e
   const row=commercial&&operation&&operation!==head?.scope.operation?
    await store.get('initialArchivedOrders',operation):head;
   if(row?.scope.binding!==binding)throw Error('No purchase for this subject.');
+  if(individual&&row?.status==='review')return {status:'review',recurrenceEnabled:false};
   if(!row||!['pending','open','paid','expired'].includes(row.status))throw Error('No first purchase to reconcile.');
   const result=await provider.observe(row.scope,row.sessionId??null);
   return settle(binding,row.scope,result);
@@ -364,7 +384,8 @@ function createInitialCheckout({config,store,provider,authority,clock=Date.now,e
    if(period&&!history.some(item=>item.operation===period.operation))history.unshift(period);
    const separate=policy?.periodRule==='paid-at-civil-month-v1';
    const replaceable=!row||separate&&(['paid','expired'].includes(row.status)||row.status==='approved'&&row.expiresAt<=clock());
-   const canReserve=executionAccepted===true&&replaceable&&(!veto||separate)&&(!!linked||separate&&allowProvision)&&policy?.enabled===true&&
+   const market=await marketAllowed(tx,binding);
+   const canReserve=market&&executionAccepted===true&&replaceable&&(!veto||separate)&&(!!linked||separate&&allowProvision)&&policy?.enabled===true&&
     policy.identityHash===authority.identityHash&&policy.releaseHash===authority.releaseHash&&
     policy.priceId===config.oneTimePriceId&&policy.amount===9900&&policy.currency==='mxn'&&
     policy.expiresAt>clock()+1860000&&eligible(control,member,{legalHash:policy.legalHash,saveForRenewal:false});
@@ -373,7 +394,7 @@ function createInitialCheckout({config,store,provider,authority,clock=Date.now,e
     const ledger=await tx.get('entitlementLedger',binding);
     try{preview=propose(clock(),ledger,period);}catch{/* Defer an overlapping purchase to review. */}
    }
-   const ready=executionAccepted===true&&row?.status==='approved'&&(!veto||row.individualPeriods)&&row.expiresAt>clock()&&
+   const ready=market&&executionAccepted===true&&row?.status==='approved'&&(!veto||row.individualPeriods)&&row.expiresAt>clock()&&
     (!row.policyReceipt||policy?.receipt===row.policyReceipt&&policy.enabled===true&&policy.expiresAt>clock())&&
     row.scope.untilMs>clock()&&eligible(control,member,row.scope)&&decisionHash(control,acceptance)===row.stateHash;
    return {state:row?.status??null,checkout:!!ready&&(!separate||!!preview),reserve:canReserve&&(!separate||!!preview),provision:canReserve&&!!preview&&!linked,preview,

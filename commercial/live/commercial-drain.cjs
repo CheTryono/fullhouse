@@ -15,7 +15,7 @@ function commercialDrain({store,purchase,deliver,enabled=false}){
     const order=await store.get('initialOperationIndex',receipt.operation);
     if(!order)throw Error('Missing operation mapping.');
     const state=await purchase.reconcileEvent(order.uid,receipt.operation);
-    if(!['paid','expired'].includes(state.status))throw Error('Settlement not confirmed.');
+    if(!['paid','expired','review'].includes(state.status))throw Error('Settlement not confirmed.');
     await store.transaction(async tx=>{
      const current=await tx.get('initialEvents',key);
      if(current?.fingerprint!==receipt.fingerprint||current.operation!==receipt.operation)
@@ -23,6 +23,7 @@ function commercialDrain({store,purchase,deliver,enabled=false}){
      if(!current.done)tx.put('initialEvents',key,{...current,done:true});
     });
     report.events++;
+    if(state.status==='review')report.needsReview++;
    }catch{report.needsReview++;}
   }
   for(const operation of work.purchases){
@@ -30,10 +31,11 @@ function commercialDrain({store,purchase,deliver,enabled=false}){
     const order=await store.get('initialOperationIndex',operation);
     if(!order)throw Error('Missing operation mapping.');
     const state=await purchase.reconcileEvent(order.uid,operation);
-    if(['paid','expired'].includes(state.status))report.purchases++;
+    if(['paid','expired','review'].includes(state.status))report.purchases++;
+    if(state.status==='review')report.needsReview++;
    }catch{report.needsReview++;}
   }
-  for(const uid of work.deliveries){
+  for(const uid of deliver?work.deliveries:[]){
    try{if(await deliver(uid))report.deliveries++;}
    catch{report.needsReview++;}
   }

@@ -1161,3 +1161,33 @@ test('successive individual months extend a live period and late refunds never e
  assert.equal((await f.store.get('initialPaidPeriods',f.scope.binding)).fromMs,at);
  assert.equal((await f.store.get('initialPaidPeriods',f.scope.binding)).operation,thirdOrder);
 });
+
+test('individual order requires a verified Mexican subject and holds a paid out-of-market operation for review',async()=>{
+ const f=await initialFixture(true);
+ const {createInitialCheckout}=require('../commercial/live/initial-checkout.cjs');
+ const candidate=createInitialCheckout({config:{...f.firstConfig,model:'individual-mx-v1'},store:f.store,
+  provider:f.provider,authority:f.authority,clock:()=>now,executionAccepted:true});
+ await f.store.transaction(tx=>{
+  tx.put('initialCustomers',f.scope.binding,{customerId:f.scope.customerId});
+  tx.put('initialCustomerIndex',f.scope.customerId,{binding:f.scope.binding});
+  tx.put('initialOrderPolicy','active',{enabled:true,periodRule:'paid-at-civil-month-v1',receipt:hash('policy'),
+   legalHash:f.input.legalHash,identityHash:f.authority.identityHash,releaseHash:f.authority.releaseHash,
+   expiresAt:now+3600000,priceId:f.scope.priceId,amount:9900,currency:'mxn'});
+ });
+ await assert.rejects(candidate.prepareFromPolicy(f.uid,{...f.input,country:'MX'}));
+ assert.equal(f.writes(),0);
+ await f.store.transaction(tx=>tx.put('billingMarket',f.scope.binding,{country:'MX',evidenceHash:hash('private verification'),
+  verifiedAt:now-1,validUntilMs:now+1000}));
+ await candidate.prepareFromPolicy(f.uid,f.input);
+ await candidate.open(f.uid,f.input);
+ f.provider.observe=async()=>({...f.paid,invoicePaymentId:'inpay_fixture',billingCountry:'review'});
+ assert.equal((await candidate.recover(f.uid)).status,'review');
+ assert.equal(await f.store.get('entitlementLedger',f.scope.binding),null);
+ const fiscal=await f.store.get('fiscalPayments',f.scope.operation);
+ assert.equal(fiscal.grossMinor,9900);
+ assert.equal(fiscal.billingCountry,null);
+ assert.equal(fiscal.invoicePaymentId,'inpay_fixture');
+ assert.equal((await candidate.recover(f.uid)).status,'review');
+ await assert.rejects(candidate.prepareFromPolicy(f.uid,{...f.input,id:'99890000-1111-2222-3333-444444444444'}));
+ assert.equal(f.writes(),1);
+});

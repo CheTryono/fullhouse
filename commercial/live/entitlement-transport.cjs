@@ -12,6 +12,17 @@ function endpoint(value){
 
 // Inject a Google ID token verifier that checks the signature and audience.
 // Claim checks add exact caller identity and expiration constraints.
+async function authorizedOIDC(req,{audience,caller,verifyIdToken,clock=Date.now}){
+ try{
+  const token=req.headers.authorization;
+  if(typeof token!=='string'||!/^Bearer [A-Za-z0-9_.-]{1,8192}$/.test(token))return false;
+  const identity=await verifyIdToken(token.slice(7),audience);
+  return identity?.sub===caller&&identity.aud===audience&&
+   ['accounts.google.com','https://accounts.google.com'].includes(identity.iss)&&
+   Number.isSafeInteger(identity.exp)&&identity.exp>Math.floor(clock()/1000);
+ }catch{return false;}
+}
+
 function entitlementReceiver({audience,caller,verifyIdToken,entitlements,enabled=false,clock=Date.now}){
  endpoint(audience);
  if(typeof caller!=='string'||!/^\d{10,32}$/.test(caller))throw Error('Expected stable service account subject.');
@@ -20,14 +31,8 @@ function entitlementReceiver({audience,caller,verifyIdToken,entitlements,enabled
   if(!enabled)return res.status(503).json({error:'ENTITLEMENTS_CLOSED'});
   if(req.method!=='POST'||!req.is('application/json')||!Buffer.isBuffer(req.rawBody)||req.rawBody.length>100000)
    return res.status(400).json({error:'INVALID_ENVELOPE'});
-  try{
-   const token=req.headers.authorization;
-   if(typeof token!=='string'||!/^Bearer [A-Za-z0-9_.-]{1,8192}$/.test(token))throw Error();
-   const identity=await verifyIdToken(token.slice(7),audience);
-   if(identity?.sub!==caller||identity.aud!==audience||
-      !['accounts.google.com','https://accounts.google.com'].includes(identity.iss)||
-      !Number.isSafeInteger(identity.exp)||identity.exp<=Math.floor(clock()/1000))throw Error();
-  }catch{return res.status(401).json({error:'UNAUTHORIZED_PUBLISHER'});}
+  if(!await authorizedOIDC(req,{audience,caller,verifyIdToken,clock}))
+   return res.status(401).json({error:'UNAUTHORIZED_PUBLISHER'});
   try{
    const envelope=JSON.parse(req.rawBody);
    await entitlements.accept(envelope.row.uid,envelope);
@@ -57,4 +62,4 @@ function entitlementDelivery({store,config,scope,privateKey,url,getIdToken,fetch
   });
  };
 }
-module.exports={entitlementReceiver,entitlementDelivery};
+module.exports={entitlementReceiver,entitlementDelivery,authorizedOIDC};
