@@ -1,3 +1,7 @@
+# Aldante · identidad única y capacidad comercial
+
+Variante optativa con una sola sesión de Datos, admisión individual firmada durante la operación y compactación por lotes con crédito reconciliado. Los topes siguen siendo provisionales. La continuidad de derechos históricos, la aceptación externa de Auth y las mediciones de capacidad quedan como condiciones de apertura. [Guía de revisión y aceptación](docs/COMMERCIAL_ALDANTE_UNIFIED.md).
+
 # Aldante · base comercial Live y cierre de FIN-02
 
 El propietario confirmó la retirada operativa de FIN-02. Se añadieron validadores aislados de identidad y catálogo Live, barreras por acción y un modelo de avisos que separa aceptación de entrega. El runtime sigue sin vía Live. Véase [base comercial](docs/COMMERCIAL_ALDANTE_LIVE_FOUNDATION.md).

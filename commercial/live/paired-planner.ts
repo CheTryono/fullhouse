@@ -1,4 +1,8 @@
-import {validateConfig} from '../../auth/firebase';
+import {initializeApp} from 'firebase/app';
+import {initializeAppCheck,ReCaptchaEnterpriseProvider,getToken} from 'firebase/app-check';
+import {getAuth,GoogleAuthProvider,signInWithPopup} from 'firebase/auth';
+import {mountAccess} from '../../auth/experience';
+import {connectFirebase,validateConfig,type AuthPort} from '../../auth/firebase';
 import {startPlannerWorkspace} from '../../remote-client/planner-workspace';
 import {commercialWorkspace} from '../../remote-client/staging';
 import type {RemoteSession} from '../../remote-client/session';
@@ -8,6 +12,7 @@ import {mountPlannerAccount} from './planner-account';
 
 type Financial=Parameters<typeof mountPlannerAccount>[2];
 export interface PairedPlannerConfig {
+  identityAuthority?:'data-v1';
   config:unknown;
   siteKey:string;
   buildId:string;
@@ -16,6 +21,7 @@ export interface PairedPlannerConfig {
 }
 
 export async function startPairedPlanner(entry:PairedPlannerConfig,access:HTMLElement,root:HTMLElement,account:HTMLElement){
+  if(entry.identityAuthority==='data-v1')return startUnifiedPlanner(entry,access,root,account);
   const financeConfig=validateConfig(entry.config,location.hostname);
   const dataConfig=validateConfig(entry.data.config,location.hostname);
   const fin=financeConfig.firebase.projectId??'',data=dataConfig.firebase.projectId??'';
@@ -37,32 +43,7 @@ export async function startPairedPlanner(entry:PairedPlannerConfig,access:HTMLEl
     async login(){throw Error('Usa el acceso con Google.');},
     logout:async()=>link.signOut()
   };
-  type API=NonNullable<Awaited<ReturnType<typeof commercialWorkspace>>['beta']>;
-  const views=new WeakMap<RemoteSession,{api:API;premium:boolean;preferences:Awaited<ReturnType<typeof commercialWorkspace>>['preferences']}>();
-  const workspace=startPlannerWorkspace(Promise.resolve(storagePort),{
-    authManaged:true,commercial:true,connected:true,refreshConfirmed:true,buildId:entry.buildId,
-    preferences:session=>views.get(session)!.preferences,
-    create:async(uid,current)=>{
-      const remote=await commercialWorkspace(data,uid,current,workspaceAuth.check,indexedDB);
-      const api=remote.beta!;
-      const view={api,premium:false,preferences:remote.preferences};
-      views.set(remote.session,view);
-      void api.status().then(state=>{view.premium=state.tier==='premium';}).catch(()=>{});
-      return remote;
-    },
-    images:s=>views.get(s)?.premium===true,
-    authorizeImages:async s=>{
-      const view=views.get(s);
-      if(!view)return false;
-      try{
-        const state=await view.api.status();
-        view.premium=state.tier==='premium'&&state.writesEnabled===true;
-        return view.premium;
-      }catch{view.premium=false;return false;}
-    },
-    summary:()=> 'Tus fotos anteriores y revisiones se conservan.',
-    history:(s,before)=>views.get(s)!.api.history(before)
-  });
+  const workspace=plannerWorkspace({data,entry,storagePort,check:workspaceAuth.check});
   const title=document.createElement('h2');
   title.textContent='Tu cuenta de Aldante';
   const status=document.createElement('p');
@@ -153,4 +134,82 @@ export async function startPairedPlanner(entry:PairedPlannerConfig,access:HTMLEl
   window.addEventListener('pagehide',event=>{
     if(!event.persisted){link.invalidate();stopFinance();stopData();disposeAccount?.();}
   });
+}
+
+function plannerWorkspace({data,entry,storagePort,check}:{data:string;entry:PairedPlannerConfig;
+ storagePort:Pick<AuthPort,'user'|'watch'|'logout'|'login'>;check:()=>Promise<string>}){
+  type API=NonNullable<Awaited<ReturnType<typeof commercialWorkspace>>['beta']>;
+  const views=new WeakMap<RemoteSession,{api:API;premium:boolean;preferences:Awaited<ReturnType<typeof commercialWorkspace>>['preferences']}>();
+  return startPlannerWorkspace(Promise.resolve(storagePort),{
+    authManaged:true,commercial:true,connected:true,refreshConfirmed:true,buildId:entry.buildId,
+    preferences:session=>views.get(session)!.preferences,
+    create:async(uid,current)=>{
+      const remote=await commercialWorkspace(data,uid,current,check,indexedDB);
+      const api=remote.beta!;
+      const view={api,premium:false,preferences:remote.preferences};
+      views.set(remote.session,view);
+      void api.status().then(state=>{view.premium=state.tier==='premium';}).catch(()=>{});
+      return remote;
+    },
+    images:s=>views.get(s)?.premium===true,
+    authorizeImages:async s=>{
+      const view=views.get(s);
+      if(!view)return false;
+      try{
+        const state=await view.api.status();
+        view.premium=state.tier==='premium'&&state.writesEnabled===true;
+        return view.premium;
+      }catch{view.premium=false;return false;}
+    },
+    summary:()=> 'Tus fotos anteriores y revisiones se conservan.',
+    history:(s,before)=>views.get(s)!.api.history(before)
+  });
+}
+
+async function startUnifiedPlanner(entry:PairedPlannerConfig,access:HTMLElement,root:HTMLElement,account:HTMLElement){
+  const config=validateConfig(entry.data.config,location.hostname);
+  const data=config.firebase.projectId;
+  if(config.emulatorUrl||data!=='aldante-data'||!/^1:540357680294:web:[a-f0-9]+$/.test(config.firebase.appId??'')||
+     !/^6L[\w-]{20,200}$/.test(entry.data.siteKey)||location.origin!==entry.financial.origin||
+     entry.financial.projectId!=='aldante-finance')throw Error('La autoridad de Datos no está verificada.');
+  const app=initializeApp(config.firebase,'aldante-commercial-unified');
+  const port=await connectFirebase(config,false,app);
+  let appCheck:ReturnType<typeof initializeAppCheck>|undefined;
+  const check=async()=>{
+    appCheck??=initializeAppCheck(app,{provider:new ReCaptchaEnterpriseProvider(entry.data.siteKey),isTokenAutoRefreshEnabled:true});
+    return (await getToken(appCheck,false)).token;
+  };
+  // The workspace and the account panel share the verified Data UID.
+  const actions=new URLSearchParams(location.search);
+  let actionActive=actions.has('mode')&&actions.has('oobCode');
+  const storagePort={
+    get user(){return actionActive?null:port.user;},
+    watch(listener:Parameters<typeof port.watch>[0],error:Parameters<typeof port.watch>[1]){
+      return port.watch(user=>listener(actionActive?null:user),error);
+    },
+    login:port.login,logout:port.logout
+  };
+  let disposeAccount:(()=>void)|undefined;
+  const workspace=plannerWorkspace({data,entry,storagePort,check});
+  function render(user:typeof port.user){
+    const visible=!actionActive&&user?.emailVerified===true;
+    root.hidden=!visible;
+    account.hidden=!visible;
+    document.getElementById('beta-tools')!.hidden=!visible;
+    document.body.classList.toggle('account-open',visible);
+    if(visible&&!disposeAccount)disposeAccount=mountPlannerAccount(account,port,entry.financial,check,fetch,indexedDB);
+    if(!visible&&disposeAccount){disposeAccount();disposeAccount=undefined;}
+  }
+  const experience=mountAccess(access,{port,kind:'remote',onUser:render,externalLogout:true,
+    google:async()=>{await signInWithPopup(getAuth(app),new GoogleAuthProvider());},
+    onActionEnd:()=>{actionActive=false;render(port.user);void port.refresh().catch(()=>{});}
+  });
+  const logout=access.querySelector<HTMLButtonElement>('#logout');
+  if(logout)logout.onclick=()=>{
+    void workspace.closeAccount(port.logout).catch(error=>{
+      const feedback=access.querySelector('.access-feedback');
+      if(feedback)feedback.textContent=error instanceof Error?error.message:'No se pudo cerrar la sesión.';
+    });
+  };
+  window.addEventListener('pagehide',event=>{if(!event.persisted){experience.dispose();disposeAccount?.();}});
 }

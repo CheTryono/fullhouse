@@ -14,7 +14,11 @@ async function main([action,m,c,a,k,...rest]){
  const {initializeApp,deleteApp}=requireAdmin('firebase-admin/app');
  const app=initializeApp({projectId:manifest.dataProject});
  const db=requireAdmin('firebase-admin/firestore').getFirestore(app);
- try{return await applyStorageControl({manifest,command,approval,trustedKey,db});}
+ const verifyAdmission=async uid=>{
+  const user=await requireAdmin('firebase-admin/auth').getAuth(app).getUser(uid);
+  return user.uid===uid&&!user.disabled&&user.emailVerified;
+ };
+ try{return await applyStorageControl({manifest,command,approval,trustedKey,db,verifyAdmission});}
  finally{await db.terminate();await deleteApp(app);}
 }
 main(process.argv.slice(2)).then(data=>console.log(JSON.stringify(data)),()=>{

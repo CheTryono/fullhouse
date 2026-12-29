@@ -90,7 +90,11 @@ function roleHandler(bundle,{loadPorts=runtimePorts,clock=Date.now}={}){
   })));
   if(role==='publisher'&&keyHash(createPublicKey(createPrivateKey(keys.entitlement.value)))!==manifest.transport.signingKeyHash)
    throw Error('Mounted signing key does not match approved public key.');
+  const unified=manifest.identityAuthority==='data-v1';
+  if(unified&&number!==(project===manifest.dataProject?'540357680294':'159565677119'))
+   throw Error('Runtime project number differs.');
   const firebase=ports.firebase(project,role,manifest.storage?.bucket);
+  if(unified&&role==='user')Object.assign(firebase,ports.proof(manifest.dataProject));
   if(role==='storage'){
    const [metadata]=await firebase.bucket.getMetadata();
    if(metadata.name!==manifest.storage.bucket||String(metadata.projectNumber)!==number)
@@ -101,7 +105,7 @@ function roleHandler(bundle,{loadPorts=runtimePorts,clock=Date.now}={}){
    observedProject:project,observedAccount:account,keys,...firebase,
    verifyIdToken:ports.verifyIdToken,getIdToken:ports.getIdToken,
    report:counts=>console.info(JSON.stringify({event:'aldante-commercial-job',role,...counts}))});
-  if(!manifest.transport.dataAppId||!['user','receiver'].includes(role))return runtime;
+  if(unified||!manifest.transport.dataAppId||!['user','receiver'].includes(role))return runtime;
   const side=role==='receiver'?'data':'finance';
   const link=identityLinkHandler({manifest,side,clock,store:linkStore(firebase.db,side),
    ports:{finance:ports.proof(manifest.financial.projectId),data:ports.proof(manifest.dataProject)}});

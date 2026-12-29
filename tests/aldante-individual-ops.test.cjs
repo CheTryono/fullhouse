@@ -289,3 +289,84 @@ test('five exact commercial pages need independent review and publication signat
  assert.doesNotMatch(pages.terms,/Revisión privada|VISTA PRIVADA/);
  assert.throws(()=>prepareIndividualLegal({details,documents:{...documents,terms:documents.terms+'Falta aprobar.'},origin,css:''}));
 });
+
+function unifiedManifest(){
+ const finance='aldante-finance';
+ return {...manifest,identityAuthority:'data-v1',financial:{...manifest.financial,projectId:finance,appId:'1:159565677119:web:abc123'},
+  storage:{bucket:'aldante-data-planner'},
+  accounts:Object.fromEntries(['user','webhook','worker','publisher','receiver','storage'].map(role=>
+   [role,'aldante-'+role+'@'+(['receiver','storage'].includes(role)?manifest.dataProject:finance)+'.iam.gserviceaccount.com'])),
+  secretVersions:Object.fromEntries(Object.entries(manifest.secretVersions).map(([key,value])=>[key,value.replace('aldante-example',finance)])),
+  transport:{...manifest.transport,dataAppId:'1:540357680294:web:def456',signingKeyHash:'a'.repeat(64)}};
+}
+
+test('Finanzas uses only the verified Data authority and App Check for both providers',async()=>{
+ const m=unifiedManifest();
+ assert.throws(()=>validateManifest({...m,transport:{...m.transport,dataAppId:'1:123:web:abc'}}));
+ const {handlers}=require('../commercial/live/runtime.cjs');
+ const appId=m.transport.dataAppId;
+ let claims={aud:m.dataProject,iss:'https://securetoken.google.com/'+m.dataProject,uid:'synthetic',email_verified:true};
+ let verifiedApp=appId,revoked=false;
+ const {user}=handlers({config:m.financial,project:m.financial.projectId,identityAuthority:{project:m.dataProject,appId},
+  verifyAuth:async(_token,check)=>{assert.equal(check,true);if(revoked)throw Error();return claims;},
+  verifyAppCheck:async()=>({appId:verifiedApp}),service:{membership:async uid=>({uid})}});
+ const req={method:'POST',is:()=>true,headers:{origin:m.financial.origin,authorization:'Bearer fixture','x-firebase-appcheck':'fixture'},
+  rawBody:Buffer.from('{}'),body:{action:'membership',uid:'injected'}};
+ async function call(){
+  const out={};await user(req,{set(){},status(code){out.code=code;return this;},json(body){out.body=body;}});return out;
+ }
+ for(const sign_in_provider of ['password','google.com']){
+  claims={...claims,firebase:{sign_in_provider}};
+  assert.deepEqual(await call(),{code:200,body:{result:{uid:'synthetic'}}});
+ }
+ claims={...claims,email_verified:false};assert.equal((await call()).code,401);
+ claims={...claims,email_verified:true,aud:m.financial.projectId};assert.equal((await call()).code,401);
+ claims={...claims,aud:m.dataProject};verifiedApp=m.financial.appId;assert.equal((await call()).code,401);
+ verifiedApp=appId;revoked=true;assert.equal((await call()).code,401);
+});
+
+test('signed continuous admission survives RPC counter changes and cannot reset an admitted UID',async()=>{
+ const {storageContext,applyStorageControl,admissionState}=require('../commercial/live/data-storage-admin.cjs');
+ const {canonical}=require('../commercial/legal-publication.cjs');
+ const {hash}=require('../remote/contract.cjs');
+ const {blank}=require('./helpers/private-beta.cjs').P;
+ const m=unifiedManifest(),f=require('./helpers/lifecycle.cjs').lifecyclePorts();
+ const root={release:m.releaseHash,policyHash:hash(JSON.stringify(require('../beta/settings.json').proposal)),
+  admitted:1,enabled:true,writesEnabled:true,usage:blank()};
+ f.docs.set('aldanteStorage/control',root);
+ const command={id:'synthetic-admit-operation',action:'admit-live',uid:'data_NEW',expected:hash(canonical(admissionState(root)))};
+ const o={manifest:m,command,db:f.db,clock,...approve(storageContext(m,command))};
+ await assert.rejects(applyStorageControl(o),/Verified Data/);
+ root.usage.dayRpc=15;
+ const run=()=>applyStorageControl({...o,verifyAdmission:async uid=>uid==='data_NEW'});
+ const first=await run();
+ assert.deepEqual(await run(),first);
+ const state=f.docs.get('aldanteStorage/control');
+ assert.equal(state.admitted,2);
+ assert.equal(state.writesEnabled,true);
+ assert.equal(state.usage.dayRpc,15);
+ assert.deepEqual(f.docs.get('aldanteStorageUsage/data_NEW'),blank());
+ const retry={...command,id:'synthetic-other-operation',expected:hash(canonical(admissionState(state)))};
+ await assert.rejects(applyStorageControl({...o,command:retry,...approve(storageContext(m,retry)),verifyAdmission:async()=>true}),/no reset/);
+});
+
+test('commercial maintenance lease blocks new requests and releases only its own completed work',async()=>{
+ const {withStorageLease}=require('../commercial/live/storage-capacity.cjs');
+ const f=require('./helpers/lifecycle.cjs').lifecyclePorts(),m=unifiedManifest(),uid='test-owner';
+ const options={db:f.db,release:m.releaseHash,uid};
+ f.docs.set('aldanteStorage/control',{release:m.releaseHash,enabled:true});
+ f.docs.set('aldanteStorageMembers/'+uid,{uid,enabled:true,version:1});
+ let finish;
+ const pending=new Promise(resolve=>{finish=resolve;});
+ let entered;
+ const started=new Promise(resolve=>{entered=resolve;});
+ const work=withStorageLease({...options,run:async()=>{entered();await pending;}});
+ await started;
+ const prefix='users/'+uid+'/lifecycle/';
+ assert.equal(Object.keys(f.docs.get(prefix+'leases').active).length,1);
+ f.docs.set(prefix+'lock',{operationId:'synthetic-protection'});
+ await assert.rejects(withStorageLease({...options,run:()=>assert.fail()}),{code:'unavailable'});
+ finish();await work;
+ assert.deepEqual(f.docs.get(prefix+'leases').active,{});
+ assert(f.docs.has(prefix+'lock'));
+});

@@ -2,7 +2,7 @@
 const {validateIdentity,DEFAULTS}=require('./policy.cjs');
 const {verifyWebhook}=require('./stripe.cjs');
 
-function handlers({config,project,service,verifyAuth,verifyAppCheck,webhookSecret,clock=Date.now,commercialPayments=false,privateFirstPurchase,initialPurchase,initialEvents}={}){
+function handlers({config,project,service,verifyAuth,verifyAppCheck,webhookSecret,clock=Date.now,commercialPayments=false,privateFirstPurchase,initialPurchase,initialEvents,identityAuthority}={}){
  if(config?.model==='individual-mx-v1')require('./individual-config.cjs').individualIdentity(config,project);
  else if(config)validateIdentity(config,project);
  const endpoint=(req,res)=>{
@@ -28,9 +28,14 @@ function handlers({config,project,service,verifyAuth,verifyAppCheck,webhookSecre
     const appToken=req.headers['x-firebase-appcheck'];
     if(typeof authorization!=='string'||!/^Bearer [\w.-]{1,4096}$/.test(authorization)||typeof appToken!=='string'||appToken.length>4096)throw Error();
     const [session,app]=await Promise.all([verifyAuth(authorization.slice(7),true),verifyAppCheck(appToken)]);
-    if(session.aud!==project||session.iss!=='https://securetoken.google.com/'+project||
-      session.email_verified!==true||typeof session.uid!=='string'||!session.uid||app.appId!==config.appId)throw Error();
+    const authorityProject=identityAuthority?.project??project;
+    const authorityApp=identityAuthority?.appId??config.appId;
+    if(session.aud!==authorityProject||session.iss!=='https://securetoken.google.com/'+authorityProject||
+      (identityAuthority&&(!/^[A-Za-z0-9_-]{1,128}$/.test(session.uid??'')||
+       !['google.com','password'].includes(session.firebase?.sign_in_provider)))||
+      session.email_verified!==true||typeof session.uid!=='string'||!session.uid||app.appId!==authorityApp)throw Error();
     uid=session.uid;
+    if(identityAuthority?.authorize)await identityAuthority.authorize(uid);
    }catch{return res.status(401).json({error:'AUTH_OR_APP_CHECK'});}
    try{
     const {action, ...data}=req.body||{};
