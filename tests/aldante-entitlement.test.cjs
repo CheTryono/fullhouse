@@ -58,7 +58,8 @@ test('the data handler applies a signed grant to writes and never removes work a
  x.docs.set('aldanteCommercialEntitlementLinks/beta_A',{binding});
  const store={transaction:fn=>fn({get:async(type)=>type==='entitlementLinks'?
   {dataProject:scope.dataProject,dataUid:'beta_A',release:scope.release}:
-  {revision:1,fromMs:now-100,untilMs:now+100,active:true}})};
+  {revision:1,intervals:[{fromMs:now-100,untilMs:now+100,active:true},
+   {fromMs:now+200,untilMs:now+300,active:true}]}})};
  const bridge=dataEntitlements({db:x.db,scope,trustedKey:publicKey.export({type:'spki',format:'pem'})});
  await bridge.accept('beta_A',await publishEntitlement({store,config,scope,financeUid:'finance-a',privateKey}));
  let at=now;
@@ -73,4 +74,37 @@ test('the data handler applies a signed grant to writes and never removes work a
  assert.equal((await call('beta_A','status',{})).tier,'free');
  assert.equal((await call('beta_A','read',{revisionId:saved.revisionId})).backupHash,saved.backupHash);
  await assert.rejects(call('beta_B','read',{revisionId:saved.revisionId}),{code:'not-found'});
+ at=now+200;
+ assert.equal((await call('beta_A','status',{})).tier,'premium');
+});
+
+test('civil month preserves local time in a leap year and rights never bridge a gap',()=>{
+ const {effectivePeriod}=require('../commercial/live/entitlement.cjs');
+ const jan31=Date.parse('2028-02-01T03:13:24.987Z');
+ assert.equal(proposedPaidPeriod(jan31).untilMs,Date.parse('2028-03-01T03:13:24.987Z'));
+ const intervals=[{fromMs:0,untilMs:10,active:true},{fromMs:10,untilMs:20,active:false},
+  {fromMs:20,untilMs:30,active:true}];
+ assert.deepEqual(effectivePeriod(intervals,5),{fromMs:0,untilMs:10});
+ assert.equal(effectivePeriod(intervals,10),null);
+ assert.deepEqual(effectivePeriod(intervals,20),{fromMs:20,untilMs:30});
+});
+
+test('entitlement receiver is closed by default and verifies the transport identity before accepting',async()=>{
+ const {entitlementReceiver}=require('../commercial/live/entitlement-transport.cjs');
+ const audience='https://data.example/rights',caller='1234567890123456789';
+ let writes=0,calls=0;
+ const options={audience,caller,verifyIdToken:async(token,expected)=>{
+  calls++;
+  assert.equal(expected,audience);
+  return {iss:'https://accounts.google.com',aud:audience,sub:token==='valid'?caller:'wrong',exp:100};
+ },clock:()=>1000,entitlements:{accept:async uid=>{assert.equal(uid,'data-a');writes++;}}};
+ const req={method:'POST',is:()=>true,rawBody:Buffer.from(JSON.stringify({row:{uid:'data-a',revision:1}})),
+  headers:{authorization:'Bearer valid'}};
+ const response={set(){},status(code){return {json:body=>({code,body})};}};
+ assert.equal((await entitlementReceiver(options)(req,response)).code,503);
+ assert.equal(calls,0);
+ assert.equal((await entitlementReceiver({...options,enabled:true})({...req,headers:{authorization:'Bearer other'}},response)).code,401);
+ assert.equal(writes,0);
+ assert.deepEqual(await entitlementReceiver({...options,enabled:true})(req,response),{code:200,body:{revision:1}});
+ assert.equal(writes,1);
 });

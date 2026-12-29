@@ -29,6 +29,16 @@ function firestoreStore(db){
    return {overdue:overdue.size,uncertain:claimed.size,failedDelivery:failedIds.size,
     bounded:[overdue,claimed,failed,conflicts].some(snapshot=>snapshot.size===limit)};
   },
+  async pendingCommercialWork(limit=20){
+   if(!Number.isSafeInteger(limit)||limit<1||limit>20)throw Error('Invalid commercial batch size.');
+   const [events,deliveries,purchases]=await Promise.all([
+    db.collection('aldanteLiveV1_initialEvents').where('done','==',false).limit(limit).get(),
+    db.collection('aldanteLiveV1_entitlementOutbox').where('delivered','==',false).limit(limit).get(),
+    db.collection('aldanteLiveV1_initialPurchases').where('status','in',['pending','open']).limit(limit).get()
+   ]);
+   return {events:events.docs.map(doc=>doc.id),deliveries:deliveries.docs.map(doc=>doc.data().uid),
+    purchases:purchases.docs.map(doc=>doc.data().scope.operation)};
+  },
   async pendingPurchaseSummary({now,staleAfterMs=300000,limit=20}){
    if(!Number.isSafeInteger(now)||!Number.isSafeInteger(staleAfterMs)||staleAfterMs<1000||
       !Number.isSafeInteger(limit)||limit<1||limit>20)throw Error('Invalid purchase monitor range.');
@@ -389,8 +399,11 @@ function createService({config,store,provider,clock=Date.now}){
    const initial=await store.get('initialPaidPeriods',binding);
    const now=clock();
    if(payment?.paidUntilMs>now)return {plan:'premium',payment};
-   if(initial?.fromMs<=now&&now<initial.untilMs&&initial.refunded<9900&&!initial.definitiveDisputeLoss)
-    return {plan:'premium',payment:{state:'paid',paidUntilMs:initial.untilMs,renewalState:config.mode==='live'?'not-scheduled':'pending-evidence'}};
+   const ledger=config.mode==='live'?await store.get('entitlementLedger',binding):null;
+   const period=Array.isArray(ledger?.intervals)?require('./entitlement.cjs').effectivePeriod(ledger.intervals,now):
+    initial?.fromMs<=now&&now<initial.untilMs&&initial.refunded<9900&&!initial.definitiveDisputeLoss?initial:null;
+   if(period)return {plan:'premium',payment:{state:'paid',paidUntilMs:period.untilMs,
+    renewalState:config.mode==='live'?'not-scheduled':'pending-evidence'}};
    return {plan:'free',payment:payment??(initial?{state:'ended',paidUntilMs:0,renews:false}:null)};
   }
  };

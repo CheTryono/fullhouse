@@ -44,7 +44,7 @@ function purchaseEvents({store,config,purchase,clock=Date.now}){
    return true;
   });
   if(!process)return true;
-  const result=await purchase.command(order.uid,'initial-recover',{});
+  const result=await purchase.reconcileEvent(order.uid,operation);
   if(!['paid','expired'].includes(result.status))throw Error('Purchase event awaits canonical settlement.');
   await store.transaction(async tx=>{
    const receipt=await tx.get('initialEvents',key);

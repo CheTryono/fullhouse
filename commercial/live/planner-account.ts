@@ -2,7 +2,7 @@ import {operationJournal} from './operation-journal';
 import type {AuthPort} from '../../auth/firebase';
 import {mountLiveAccount,type LiveAccountView} from './account';
 
-type LiveOptions = {origin:string; projectId:string; endpoint:string; legalHash:string; legalURL:string};
+type LiveOptions = {origin:string; projectId:string; endpoint:string; legalHash:string; legalURL:string; privacyURL?:string; supportURL?:string};
 
 function externalURL(value:string,hostname:string):string{
   const url=new URL(value);
@@ -41,10 +41,20 @@ export function mountPlannerAccount(root:HTMLElement,port:AuthPort,options:LiveO
     };
     const unmount=mountLiveAccount(root,()=>call<LiveAccountView>('reconcile'),current);
     const price=document.createElement('p');
-    price.textContent='Precio propuesto por un período de Premium: $99 MXN, impuestos incluidos. Sin renovación automática.';
+    price.textContent='Un mes de Premium cuesta $99 MXN, impuestos incluidos. Pago individual, sin renovación automática.';
     const terms=document.createElement('a');
     terms.href=options.legalURL;
     terms.textContent='Consultar condiciones vigentes';
+    const helpLinks=[];
+    for(const [label,value] of [['Privacidad',options.privacyURL],['Soporte',options.supportURL]] as const){
+      if(!value)continue;
+      const target=new URL(value,location.origin);
+      if(target.origin!==location.origin||target.username||target.password||target.protocol!=='https:')continue;
+      const link=document.createElement('a');
+      link.href=target.href;
+      link.textContent=label;
+      helpLinks.push(link);
+    }
     const consent=document.createElement('label');
     const check=document.createElement('input');
     check.type='checkbox';
@@ -54,7 +64,7 @@ export function mountPlannerAccount(root:HTMLElement,port:AuthPort,options:LiveO
     history.hidden=true;
     const feedback=document.createElement('p');
     feedback.setAttribute('role','status');
-    type Purchase = {state:string|null;checkout:boolean;reserve?:boolean;recover:boolean;cancel:boolean;legalHash:string|null;approvedId:string|null;history?:{amountMinor:number;currency:string;paidAt:number;untilMs:number;refundedMinor:number;definitiveDisputeLoss:boolean}[]};
+    type Purchase = {state:string|null;checkout:boolean;reserve?:boolean;recover:boolean;cancel:boolean;legalHash:string|null;approvedId:string|null;completedId?:string|null;preview?:{fromMs:number;untilMs:number}|null;history?:{amountMinor:number;currency:string;paidAt:number;untilMs:number;refundedMinor:number;definitiveDisputeLoss:boolean;receiptUrl?:string|null}[]};
     let purchase:Purchase|undefined;
     let journal:ReturnType<typeof operationJournal>|undefined;
     try{journal=operationJournal(factory??globalThis.indexedDB,options.projectId,user.uid);}catch{/* Fail closed before a write. */}
@@ -64,7 +74,9 @@ export function mountPlannerAccount(root:HTMLElement,port:AuthPort,options:LiveO
       item.textContent=label;
       return item;
     };
-    const open=button('Obtener Premium');
+    const open=button('Comprar un mes de Premium');
+    const preview=document.createElement('p');
+    const date=new Intl.DateTimeFormat('es-MX',{dateStyle:'long',timeZone:'America/Mexico_City'});
     const recover=button('Comprobar pago');
     const cancel=button('Mantener renovación desactivada');
     const refresh=button('Consultar compra');
@@ -86,21 +98,38 @@ export function mountPlannerAccount(root:HTMLElement,port:AuthPort,options:LiveO
     async function update(){
       purchase=await call<Purchase>('initial-status');
       if(!current())return;
+      if(purchase.completedId&&journal)await journal.resolve('initial-checkout',purchase.completedId);
+      if(!current())return;
+      const estimate=purchase.preview;
+      preview.textContent=estimate&&[estimate.fromMs,estimate.untilMs].every(ms=>Number.isSafeInteger(ms)&&ms>0&&ms<=8640000000000000)?
+        'Vigencia estimada si pagas ahora: del '+date.format(estimate.fromMs)+' al '+date.format(estimate.untilMs)+'.':'';
+      open.textContent=estimate&&estimate.fromMs>Date.now()?'Extender Premium un mes':'Comprar un mes de Premium';
       feedback.textContent=messages[purchase.state??'']??'No hay una compra disponible para esta cuenta.';
       history.replaceChildren();
-      const record=purchase.history?.[0];
-      history.hidden=!record||record.currency!=='mxn'||!Number.isSafeInteger(record.amountMinor)||
-        ![record.paidAt,record.untilMs].every(ms=>Number.isSafeInteger(ms)&&ms>0&&ms<=8640000000000000);
-      if(!history.hidden&&record){
+      const records=(Array.isArray(purchase.history)?purchase.history:[]).filter(record=>record.currency==='mxn'&&
+        Number.isSafeInteger(record.amountMinor)&&[record.paidAt,record.untilMs]
+          .every(ms=>Number.isSafeInteger(ms)&&ms>0&&ms<=8640000000000000));
+      history.hidden=records.length===0;
+      if(!history.hidden){
         const heading=document.createElement('h2');
         heading.textContent='Historial de pagos';
+        history.append(heading);
+      }
+      for(const record of records){
         const detail=document.createElement('p');
         const amount=new Intl.NumberFormat('es-MX',{style:'currency',currency:'MXN'}).format(record.amountMinor/100);
-        const date=new Intl.DateTimeFormat('es-MX',{dateStyle:'long',timeZone:'America/Mexico_City'});
         const state=record.definitiveDisputeLoss?'Disputa resuelta.':record.refundedMinor>0?
           record.refundedMinor===record.amountMinor?'Reembolso total.':'Reembolso parcial.':'Pago confirmado.';
         detail.textContent=amount+' MXN · '+date.format(record.paidAt)+' · '+state+' Fin del período: '+date.format(record.untilMs)+'.';
-        history.append(heading,detail);
+        if(record.receiptUrl){
+          try{
+            const receipt=document.createElement('a');
+            receipt.href=externalURL(record.receiptUrl,'invoice.stripe.com');
+            receipt.textContent='Comprobante de Stripe (no es un CFDI)';
+            detail.append(' ',receipt);
+          }catch{/* A receipt with an unverified destination must stay hidden. */}
+        }
+        history.append(detail);
       }
     }
     function bind(control:HTMLButtonElement,run:()=>Promise<void>){
@@ -143,7 +172,7 @@ export function mountPlannerAccount(root:HTMLElement,port:AuthPort,options:LiveO
       if(current())feedback.textContent='La renovación seguirá desactivada. Si existe un pago pendiente, comprueba su estado.';
     });
     render();
-    root.append(price,terms,consent,refresh,open,recover,cancel,feedback,history);
+    root.append(price,preview,terms,...helpLinks,consent,refresh,open,recover,cancel,feedback,history);
     dispose=()=>{calls.abort();unmount();};
   },clear);
   return ()=>{stop();clear();};

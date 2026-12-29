@@ -4,8 +4,8 @@ const {createStripe}=require('./stripe.cjs');
 const {createService,firestoreStore}=require('./service.cjs');
 const {commercialPurchase}=require('./commercial-purchase.cjs');
 const {purchaseEvents}=require('./purchase-events.cjs');
+const {purchaseCustomers}=require('./purchase-customer.cjs');
 const {handlers}=require('./runtime.cjs');
-const {POLICY:collectionPolicy}=require('./collection.cjs');
 
 // Buildable candidate wiring. The closed Functions entry never calls this.
 // A future authorized entry must attest project and service identities
@@ -21,11 +21,16 @@ function makeUser({config,project,db,auth,appCheck,secretKey,firstPurchase}){
  const initialPurchase=externalFirstPurchaseAccepted&&firstPurchase?commercialPurchase({
   config:{...config,oneTimePriceId:firstPurchase.priceId},store,
   authority:firstPurchase.authority,executionAccepted:true,
+  customers:firstPurchase.customerKey&&[secretKey,firstPurchase.checkoutKey,firstPurchase.readKey].every(
+   key=>key!==firstPurchase.customerKey)?purchaseCustomers({
+   config,store,executionAccepted:true,provider:require('./initial-stripe.cjs').createCommercialCustomerProvider({
+    config,secretKey:firstPurchase.customerKey})
+  }):undefined,
   provider:require('./initial-stripe.cjs').createCommercialInitialStripe({
    config:{...config,oneTimePriceId:firstPurchase.priceId},
    checkoutKey:firstPurchase.checkoutKey,readKey:firstPurchase.readKey})
  }):undefined;
- return handlers({config,project,service,initialPurchase,commercialPayments:collectionPolicy.externalAccepted,
+ return handlers({config,project,service,initialPurchase,commercialPayments:false,
   verifyAuth:(token,revoked)=>auth.verifyIdToken(token,revoked),
   verifyAppCheck:token=>appCheck.verifyToken(token)}).user;
 }
@@ -52,4 +57,4 @@ function makeOperator({config,project,db,reconcileKey,operatorKey,serviceAccount
  const operator=createStripe({config,secretKey:operatorKey,role:kind+'-operator'});
  return {store,operator,service:createService({config,store,provider})};
 }
-module.exports={...require('./entitlement.cjs'),...require('./purchase-events.cjs'),...require('./purchase-customer.cjs'),commercialPurchase,makeUser,makeWebhook,makeOperator,...require('./worker.cjs'),...require('./mail.cjs'),...require('./operations.cjs'),...require('./collection.cjs'),...require('./scheduler.cjs'),...require('./first-purchase.cjs'),...require('./protected-renewal.cjs'),...require('./initial-checkout.cjs'),...require('./initial-stripe.cjs')};
+module.exports={...require('./entitlement.cjs'),...require('./entitlement-transport.cjs'),...require('./commercial-drain.cjs'),...require('./purchase-events.cjs'),...require('./purchase-customer.cjs'),commercialPurchase,makeUser,makeWebhook,makeOperator,...require('./worker.cjs'),...require('./mail.cjs'),...require('./operations.cjs'),...require('./collection.cjs'),...require('./scheduler.cjs'),...require('./first-purchase.cjs'),...require('./protected-renewal.cjs'),...require('./initial-checkout.cjs'),...require('./initial-stripe.cjs')};

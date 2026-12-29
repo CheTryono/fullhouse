@@ -167,7 +167,13 @@ function stripeForInitialPurchase({config,secretKey,role='read',Stripe=require('
   }
   const paidAt=invoice.status_transitions?.paid_at;
   if(!Number.isSafeInteger(paidAt)||paidAt<=0)throw Error('Initial payment time missing.');
-  return {...base,status:'paid',invoiceId:invoice.id,intentId:intent.id,chargeId:charge.id,paidAt:paidAt*1000,
+  let receiptUrl=null;
+  if(commercial&&typeof invoice.hosted_invoice_url==='string'){
+   const url=new URL(invoice.hosted_invoice_url);
+   if(url.origin==='https://invoice.stripe.com'&&!url.username&&!url.password&&url.pathname.startsWith('/i/'))
+    receiptUrl=url.href;
+  }
+  return {...base,status:'paid',...(commercial?{invoicePaymentId:payment.id,receiptUrl}:{}),invoiceId:invoice.id,intentId:intent.id,chargeId:charge.id,paidAt:paidAt*1000,
    refunded,definitiveDisputeLoss};
  }
  async function expire(scope,sessionId,key){
