@@ -6,13 +6,71 @@ La PR #97 está fusionada en `68531595dfe994ed66982da2b095b72e44e4791d`. La evid
 
 Datos `aldante-data` (540357680294), Finanzas `aldante-finance` (159565677119), región `us-central1`. El ejecutor comprueba números, los UID de Firestore cuando procede, la identidad exacta de Storage y de ambos builders. Ancla los demás UID numéricos a un inventario nuevo y los compara antes de mutar. No usa cuentas predeterminadas ni lee valores de secretos. Archivos privados fuera de Git. No se repiten Bootstrap 01/02 ni FIN-02, REN-01 o FIRST-01.
 
-## Contrato Gen2 y decisión de repositorio
+## Primer inventario de lectura
 
-Preferir **`projects/<proyecto>/locations/us-central1/repositories/gcf-artifacts`** si es Docker estándar, ya existe y permite el alcance requerido. El paquete A lee el repositorio efectivo y rechaza limpieza activa fuera de dry run. También requiere un bucket de fuentes existente del mismo proyecto, regional, privado con acceso uniforme/PAP, y un ZIP con nombre y generación exactos. El contrato devuelve `buildConfig.serviceAccount`, `dockerRepository` y `source.storageSource`. No contiene una orden de compilación o deploy. Usar ese fragmento junto con el manifiesto y release cerrado revisados cuando se prepare una operación Gen2 separada. Cloud Build puede depender del agente administrado para la puesta en marcha; verificar qué principal compila en la evidencia del build antes de aceptar. [Preparación de builders](COMMERCIAL_ALDANTE_BOOTSTRAP_02_PROTECTION.md)
+Usar el hash exacto publicado en la PR #98 como `ALDANTE03_EXPECTED_COMMIT`. Ejecutar desde el checkout, con gcloud ya configurado por el operador y `ALDANTE_PRIVATE` como carpeta privada persistente fuera del repositorio. No instala dependencias ni ejecuta grupos ya acreditados. Solo consulta recursos pendientes de compilación e identidades de Bootstrap 03.
 
-Si `gcf-artifacts` o el bucket gestionado no existen, A queda bloqueado. Consultar primero qué recurso crearía Gen2 en esa región. Si no se puede verificar la identidad y autorizar el acceso mínimo antes de que Gen2 lo cree, revisar un grupo de aprovisionamiento independiente, acotado al recurso que falta. Solo se justifica un repositorio dedicado si el gestionado no permite el alcance, retención o control de rollback aprobado. En ese caso, elegir nombre/región/formato, verificar ausencia, preparar firma independiente y revisar la incorporación de ese destino al contrato. Esta PR no aprovisiona repositorios ni buckets. Evitar duplicar el servicio gestionado o sustituir temporalmente el builder.
+```sh
+(
+  set -euo pipefail
+  umask 077
+  : "${ALDANTE03_EXPECTED_COMMIT:?Commit completo de la revisión}"
+  : "${ALDANTE_PRIVATE:?Carpeta privada existente fuera del checkout}"
+  nvm use 24.22.1
+  test "$(node --version)" = v24.22.1
+  cd "$(git rev-parse --show-toplevel)"
+  test "$(git rev-parse HEAD)" = "$ALDANTE03_EXPECTED_COMMIT"
+  test -z "$(git status --porcelain --untracked-files=all)"
+  test -d "$ALDANTE_PRIVATE"
+  df -Pk . "$ALDANTE_PRIVATE"
+  df -Pk . "$ALDANTE_PRIVATE" | awk 'NR>1 && $4<65536 {bad=1} END {exit bad}'
+  out=$(mktemp -d "$ALDANTE_PRIVATE/bootstrap03-first-read.XXXXXX")
+  printf 'Expediente privado: %s\n' "$out"
+  node scripts/aldante-build-resources.cjs observe "$out/build-resources.json"
+  (cd "$out"; sha256sum build-resources.json > SHA256SUMS; sha256sum -c SHA256SUMS)
+  node - "$out/build-resources.json" <<'NODE'
+const fs=require('node:fs'), input=JSON.parse(fs.readFileSync(process.argv[2],'utf8'));
+for(const [project,row] of Object.entries(input.projects)){
+ const states=values=>Object.fromEntries(Object.entries(values??{}).map(([name,result])=>[name,result.status]));
+ console.log(JSON.stringify({project,identity:row.identity.status,builder:row.builder?.status,
+  defaultBuilder:row.defaultBuilder?.status,repositories:states(row.repositories),buckets:states(row.buckets),
+  runtimes:states(row.runtimes)}));
+}
+NODE
+)
+```
 
-La condición del permiso de lectura de fuentes fija el **nombre del objeto**. Gen2 fija la **generación** en su solicitud. El inventario comprueba la generación y el MD5 publicado del objeto y debe complementarse con huella SHA-256 del ZIP local/artefacto aprobado. Ninguna concesión de lectura sobre el bucket de datos sustituye esta ruta. La revisión del desplegador cubre únicamente `actAs` en cuentas exactas; los permisos de la API de despliegue, de creación de fuentes o de lectura de recibos se determinan al autorizar el despliegue cerrado. Tras una futura compilación aprobada, conservar el identificador de build, identidad efectiva, digest de imagen, huella de fuente y generación. No promover por etiqueta mutable. Antes de habilitar limpieza, evaluar sus candidatos en dry run y excluir digests vigentes y de rollback. No borrar evidencias como reversión.
+`absent` se reserva a una respuesta explícita 404 de un recurso exacto en un proyecto comprobado. Si el proveedor devuelve 401/403, se registra `authorization-blocked`. Fallos de consulta, respuestas no compatibles o identidad de proyecto alterada quedan `unverified`; en ese caso se omiten las lecturas dependientes. La lectura de cuenta predeterminada es informativa: el builder decidido es el dedicado y su principal efectivo aún debe comprobarse en el recibo de compilación. Un 404 de bucket de nombre global no garantiza disponibilidad al crear. El resultado conserva metadata en privado y el resumen visible solo informa estados. **Este bloque no firma ni aplica.**
+
+## Contrato Gen2 y aprovisionamiento previo
+
+- **Cloud Functions Gen2**, incluido `gcloud functions deploy --gen2`, usa el flujo de Cloud Functions, su agente, repositorio administrado habitual `gcf-artifacts` y bucket regional de fuentes `gcf-v2-sources-<número>-us-central1`. Mantener el contrato Gen2 aprobado con `buildConfig.serviceAccount`, `dockerRepository` y `source.storageSource`. El JSON fija la generación de la fuente. No asumir que una opción CLI equivalente conserva esa generación: verificar la operación final y usar el contrato REST revisado si hace falta.
+- **Cloud Run desde código**, `gcloud run deploy --source`, es otro flujo. Su repositorio administrado habitual es `cloud-run-source-deploy`. Se inventaría para distinguirlo, pero su presencia no satisface el contrato Gen2 ni justifica conceder al builder de Functions los permisos de Cloud Run desde código. [Compilación de Cloud Run functions](https://cloud.google.com/functions/docs/building) · [Despliegue de Cloud Run desde código](https://cloud.google.com/run/docs/deploying-source-code)
+
+Preferir `gcf-artifacts` si ya está observado como Docker estándar regional con limpieza compatible. Si el repositorio o el bucket administrado faltan, **no provocar su creación mediante un despliegue**. El ejecutor nuevo permite preparar, revisar, firmar y verificar un plan separado, limitado a `aldante-functions` (Docker estándar, limpieza en dry run) y/o `<proyecto>-build-source` (Standard regional, acceso uniforme, prevención de acceso público, siete días de soft-delete, sin versionado ni lifecycle de borrado). Solo incluye recursos exactos con ausencia confirmada y con alternativa administrada ausente o incompatible de forma observable. Una alternativa administrada compatible impide crear el duplicado. Si falta acceso o la alternativa cambió después de preparar el plan, detenerse. Añadir recursos solo donde el inventario y los permisos lo justifiquen.
+
+Para ese **plan separado**, crear una ficha privada con el campo `resources`, una lista de objetos con exactamente `project`, `kind` (`repository` o `bucket`) y `reason` (motivo concreto que cite la observación y el permiso necesario). Desde el checkout, con Node 24.22.1 y todas las rutas privadas:
+
+```sh
+tool=scripts/aldante-build-resources.cjs
+node "$tool" prepare "$INPUT" "$OBSERVED" "$INVENTORY_SHA" "$PLAN"
+node "$tool" review "$INPUT" "$OBSERVED" "$INVENTORY_SHA" "$PLAN"
+```
+
+`OBSERVED` es `build-resources.json` y `INVENTORY_SHA` su SHA-256, guardado en el expediente anterior. `PLAN` es una ruta privada nueva. Después de una autorización específica, el operador puede usar `sign INPUT OBSERVED INVENTORY_SHA PLAN PLAN_HASH OWNER_KEY OWNER_PUBLIC APPROVAL`. Solo después de aprobar la aplicación, usar `apply INPUT OBSERVED INVENTORY_SHA PLAN APPROVAL OWNER_PUBLIC`. Verificar con `status INPUT OBSERVED INVENTORY_SHA PLAN`, que no requiere firma vigente. Preservar los archivos y el journal. Un recibo incierto solo habilita nuevas lecturas, nunca un segundo POST. Ante deriva o colisión revisar con el proveedor; no borrar recursos para desbloquear. La firma de IAM ni las anteriores de Bootstrap autorizan este grupo.
+
+**Después de confirmar el recurso**, autorizar por separado subir un ZIP cerrado con nombre único y precondición de objeto nuevo. Guardar los bytes locales aprobados y su SHA-256. Registrar generación y MD5 observados. La ficha A admite el bucket dedicado y, solo cuando se eligió explícitamente, `dedicatedRepository:"aldante-functions"` en la entrada del proyecto. Sin esa propiedad usa `gcf-artifacts`. El ejecutor no sube fuentes ni crea compilaciones. El ZIP, la generación, la compilación, el digest y los recibos forman la cadena de recuperación; no promover por etiqueta mutable. Mantener en dry run la limpieza y excluir imágenes vigentes y de rollback.
+
+### Compatibilidad de permisos antes de abrir
+
+| Ruta | Comprobación necesaria |
+| --- | --- |
+| Cloud Storage · fuente | La condición por `resource.name` limita `storage.objects.get` a un **nombre**, no a una generación. Usar la generación en `storageSource`. Evaluar permiso efectivo sobre el objeto exacto y denegación sobre un objeto vecino. Las operaciones de creación, listado o consulta de metadata del bucket usan otro recurso o permiso. Si Functions/Cloud Build exige otra llamada o cambia el principal, parar y justificar un delta separado. |
+| Cloud Build y Functions | Verificar por separado lectura de fuente por los principales efectivos, entrega a Cloud Build, escritura de logs, permisos Docker y `actAs`. Confrontar códigos de error con principal y recurso, no atribuir todos al builder. El acceso necesario del agente administrado no se concede con roles generales ni se sustituye con un build provisional. |
+| Firestore · C–E | La condición está anclada a la base, pero la autorización de metadata de base puede diferir de la que evalúa `get/list/create/update` o la transacción. Confirmar cada permiso mediante Policy Troubleshooter con el recurso que realmente evalúa el servicio y, en una aceptación autorizada posterior, con el SDK y la identidad exactos. Si la condición resulta desconocida, una operación está denegada o se evalúa otro tipo de recurso, detener el grupo; no convertirlo en rol sin condición ni ampliar a otra base. |
+| Estado anterior | La comparación de política v3 preserva miembros, condiciones y auditoría, y usa etag en cada escritura. Incluso con una coincidencia exacta, otro binding para el mismo rol/principal con distinta condición exige revisión. Investigar permisos heredados y denegaciones aparte. |
+
+Las referencias públicas orientan la revisión, pero aquí no se consultaron proyectos ni se acreditó el comportamiento efectivo de esas condiciones. La consulta directa de las referencias públicas desde el entorno devolvió 403. [IAM de Firestore](https://cloud.google.com/firestore/docs/security/iam) · [Condiciones de Cloud Storage](https://cloud.google.com/storage/docs/access-control/iam-conditions)
 
 ## IAM por grupo
 

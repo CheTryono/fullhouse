@@ -153,3 +153,14 @@ test('private nested files, exclusive outputs and on-disk journal survive a proc
  assert.notEqual(createHash('sha256').update(fs.readFileSync(inv)).digest('hex'),sha256);
  await assert.rejects(main(['review',inputFile,inv,sha256,plan]),/evidence-invalid/);
 });
+
+test('an exact Firestore condition does not mask an additional unconditional grant',async()=>{
+ const f=await fixture(),input=inputFor('C'),obs=structuredClone(f.observed);
+ const step=f.expected.steps.find(x=>x.type==='iam'&&x.resource.kind==='project');
+ const grant=step.resource.grants.find(x=>x.role==='AldanteBootstrap03Db');
+ const role='projects/aldante-data/roles/'+grant.role;
+ obs.policies[stateKey(step.resource)].bindings.push({role,members:[grant.member],condition:grant.condition},
+  {role,members:[grant.member]});
+ assert.throws(()=>prepare(input,obs,'a'.repeat(64)),/conditional-conflict/);
+ assert.deepEqual(f.writes,[]);
+});

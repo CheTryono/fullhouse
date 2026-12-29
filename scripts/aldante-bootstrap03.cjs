@@ -15,7 +15,7 @@ const PINS={
 };
 const DATABASE_UID={[DATA]:'2ba7c955-fdb8-4090-b2fa-261f4b7d7130',[FIN]:'9c284e79-d90f-47a5-ab16-d172827a5448'};
 const BASE='68531595dfe994ed66982da2b095b72e44e4791d';
-const REPO=p=>'projects/'+p+'/locations/'+REGION+'/repositories/gcf-artifacts';
+const REPO=(p,name='gcf-artifacts')=>'projects/'+p+'/locations/'+REGION+'/repositories/'+name;
 const ACCOUNT=(p,role)=>'aldante-'+role+'@'+p+'.iam.gserviceaccount.com';
 const hash=value=>createHash('sha256').update(canonical(value)).digest('hex');
 const bytesHash=bytes=>createHash('sha256').update(bytes).digest('hex');
@@ -40,14 +40,16 @@ const custom={
 };
 
 function buildContract(p,source){
- if(!Object.hasOwn(PROJECTS,p)||!exact(source,['bucket','object','generation'])||
-    !/^gcf-v2-sources-[a-z0-9-]+$/.test(source.bucket)||source.bucket==='aldante-data-planner'||
+ const dedicated=Object.hasOwn(source??{},'dedicatedRepository');
+ if(!Object.hasOwn(PROJECTS,p)||!exact(source,['bucket','object','generation',...(dedicated?['dedicatedRepository']:[])])||
+    (dedicated&&source.dedicatedRepository!=='aldante-functions')||
+    !['gcf-v2-sources-'+PROJECTS[p]+'-'+REGION,p+'-build-source'].includes(source.bucket)||
     !/^[a-zA-Z0-9][a-zA-Z0-9_./-]{0,240}\.zip$/.test(source.object)||
     source.object.split('/').some(part=>!part||part==='.'||part==='..')||
     typeof source.generation!=='string'||!/^\d{1,24}$/.test(source.generation))throw err('scope-invalid');
  return {generation:'GEN_2',project:p,location:REGION,buildConfig:{
   serviceAccount:'projects/'+p+'/serviceAccounts/'+ACCOUNT(p,'builder'),
-  dockerRepository:REPO(p),source:{storageSource:source}
+  dockerRepository:REPO(p,source.dedicatedRepository),source:{storageSource:{bucket:source.bucket,object:source.object,generation:source.generation}}
  },rollback:{pin:'digest',cleanupDryRunRequired:true},deploymentAuthorized:false};
 }
 
@@ -64,7 +66,7 @@ function specification(input){
   for(const p of [DATA,FIN]){
    const c=buildContract(p,input.sources[p]),source=c.buildConfig.source.storageSource;contracts.push(c);
    project(p,'AldanteBootstrap03Logs',as(p,'builder'));
-   add(p,'repository',REPO(p),'AldanteBootstrap03Images',as(p,'builder'));
+   add(p,'repository',c.buildConfig.dockerRepository,'AldanteBootstrap03Images',as(p,'builder'));
    add(p,'bucket',source.bucket,'AldanteBootstrap03Source',as(p,'builder'),{title:'aldante-exact-build-source',
     expression:"resource.name == 'projects/_/buckets/"+source.bucket+"/objects/"+source.object+"'"});
   }
@@ -119,8 +121,8 @@ function reconcile(policy,group){
  for(const r of group){
   const role=fullRole(r.project,r.role);
   const matching=body.bindings.filter(b=>b.role===role&&b.members.includes(r.member));
-  if(matching.some(b=>conditionSame(b.condition,r.condition)))continue;
-  if(matching.length)throw err('conditional-conflict');
+  if(matching.some(b=>!conditionSame(b.condition,r.condition)))throw err('conditional-conflict');
+  if(matching.length)continue;
   const target=body.bindings.find(b=>b.role===role&&conditionSame(b.condition,r.condition));
   if(target)target.members.push(r.member);
   else body.bindings.push({role,members:[r.member],...(r.condition?{condition:r.condition}:{})});
@@ -368,7 +370,7 @@ function cliPorts(){
   if(response.ok)return result;
   if(response.status===401||response.status===403)throw err('permission-denied');
   if(response.status===409||response.status===412)throw err('provider-conflict');
-  if(missing&&response.status===404&&result?.error?.status==='NOT_FOUND')return null;
+  if(missing&&response.status===404&&(result?.error?.status==='NOT_FOUND'||result?.error?.code===404))return null;
   throw err(method==='GET'||url.endsWith(':getIamPolicy')?'query-failed':'write-uncertain');
  }
  function resource(r){
@@ -381,9 +383,21 @@ function cliPorts(){
  return {
   project:p=>request(services.projects+p),
   database:p=>request(services.firestore+p+'/databases/(default)'),
-  account:email=>request(services.iam+'projects/'+email.split('@')[1].split('.')[0]+'/serviceAccounts/'+email),
-  bucket:name=>request(services.storage+name),
-  repo:name=>request(services.artifacts+name),
+  account:(email,missing=false)=>request(services.iam+'projects/'+email.split('@')[1].split('.')[0]+'/serviceAccounts/'+email,'GET',undefined,missing),
+  bucket:(name,missing=false)=>request(services.storage+name,'GET',undefined,missing),
+  repo:(name,missing=false)=>request(services.artifacts+name,'GET',undefined,missing),
+  defaultBuilder:p=>{
+   try{
+    return JSON.parse(execFileSync('gcloud',['builds','get-default-service-account','--region='+REGION,'--project='+p,
+     '--quiet','--format=json'],{encoding:'utf8',timeout:30000,stdio:['ignore','pipe','pipe']}));
+   }catch(error){
+    if(/PERMISSION_DENIED|\b403\b|not have permission/i.test(String(error.stderr??'')))throw err('permission-denied');
+    throw err('query-failed');
+   }
+  },
+  createRepository:(p,name,body)=>request(services.artifacts+'projects/'+p+'/locations/'+REGION+
+   '/repositories?repositoryId='+name,'POST',body),
+  createBucket:(p,body)=>request(services.storage.slice(0,-1)+'?project='+p,'POST',body),
   source:s=>request(services.storage+s.bucket+'/o/'+encodeURIComponent(s.object)+'?generation='+s.generation),
   role:name=>request(services.iam+name,'GET',undefined,true),
   createRole(want){
@@ -463,4 +477,4 @@ if(require.main===module){
   process.exitCode=1;
  });
 }
-module.exports={buildContract,specification,inventory,prepare,context,execute,main};
+module.exports={buildContract,specification,inventory,prepare,context,execute,main,cliPorts,save,readPrivate,verifyIdentity};
