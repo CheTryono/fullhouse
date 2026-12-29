@@ -4,6 +4,12 @@ El 1 de enero de 2027 es una fecha objetivo condicionada. Alcance inicial en Mé
 
 El propietario confirmó que ambos proyectos están activos, con Firebase y facturación habilitados. Los presupuestos aprobados siguen pendientes de comprobación. La actualización de actividad económica ante SAT fue acreditada por el propietario. Quedan la validación de IVA, CFDI, configuración fiscal Stripe, política de reembolsos y aprobación exacta de documentos comerciales. FIN-02 y REN-01 permanecen retirados. FIRST-01 conserva su procedimiento separado.
 
+## Integración y cierre de las PR sustituidas
+
+Revisar e integrar la PR #95 una sola vez. Contiene los cambios de #93 y #94 y la recuperación de Bootstrap 01. Tras verificar que GitHub muestra #95 como fusionada y que el contenido integrado está en `origin/main`, abrir #93 y #94 y cerrar ambas con un comentario que enlace #95 e indique que se incorporaron allí. No usar Merge ni borrar las ramas. Esto conserva las discusiones y commits de referencia aunque el método de merge no preserve los mismos hashes. El cierre lo realiza el propietario después de integrar #95.
+
+El propietario confirmó Bootstrap 01 en **35/35** mediante ejecución y lectura independiente. La configuración de los dos presupuestos fue comunicada por el propietario, con verificación independiente de alcance y entrega pendiente. [Evidencia de Bootstrap 01](COMMERCIAL_ALDANTE_BOOTSTRAP_01.md) · [Propuesta separada de Bootstrap 02](COMMERCIAL_ALDANTE_BOOTSTRAP_02.md)
+
 ## 1 · Inventario autorizado de solo lectura
 
 `aldante-data` debe reportar **540357680294** y `aldante-finance` **159565677119**. Mantener la sesión del operador en Cloud Shell y no cambiar el proyecto predeterminado. La salida contiene metadatos de infraestructura e IAM. Revisarla privadamente y compartir solo estados y recuentos.

@@ -8,11 +8,19 @@ Región regional aprobada `us-central1` para Datos `aldante-data` (540357680294)
 
 Plan exacto `378b82f21c03c53acf5a67bc2edadc8800340d74bdcc8ce3f49b72465af72865`, **35 pasos: 8 preexistentes y 27 autorizados** (16 habilitaciones de API, seis cuentas y cinco contenedores vacíos). El primer intento dejó 19/35 con los prerrequisitos intactos, nueve APIs de Finanzas nuevas, y las cuentas user/webhook creadas. En la reanudación, worker y publisher fueron observadas posteriormente por `list` y `describe`, activas y con los nombres esperados. El paro `Resource creation unconfirmed.` es compatible con propagación eventual. Estado acumulado entonces 21/35, con 13/27 altas confirmadas. No es un inventario actualizado por Codex.
 
-Última lista pendiente: scheduler y cinco contenedores en Finanzas, siete APIs y receiver en Datos. La cuenta predeterminada de App Engine queda para inventario e inspección de permisos efectivos (proyecto, recursos e IAM heredado). Su origen no se ha acreditado. No retirarla durante este bootstrap. El 95/95 y 1/1 de Cloud Shell corresponden a #93. La preparación de Bootstrap 01 se hizo con #94. FIRST-01 conserva su observación independiente.
+Antes de la ejecución final quedaban pendientes: scheduler y cinco contenedores en Finanzas, siete APIs y receiver en Datos. La cuenta predeterminada de App Engine queda para inventario e inspección de permisos efectivos (proyecto, recursos e IAM heredado). Su origen no se ha acreditado. No retirarla durante este bootstrap. El 95/95 y 1/1 de Cloud Shell corresponden a #93. La preparación de Bootstrap 01 se hizo con #94. FIRST-01 conserva su observación independiente.
 
-## Recuperar sin regenerar ni sobrescribir
+## Cierre operativo confirmado por el propietario
 
-Usar un checkout revisado y las rutas **existentes** del plan, la autorización y la clave pública. Los ejemplos asumen Node 24.22.1 y que `ALDANTE_PRIVATE` es la carpeta privada original, fuera de Git. Las operaciones CLI de esta sección las realiza el propietario. Las consultas no modifican los proyectos.
+En Cloud Shell, sobre `861083f7a3b23e21d31bd686fb2c7b271aeb5da6`, el propietario verificó los **21/35** iniciales, los 14 pendientes y el plan original. Renovó la firma usando las claves Ed25519 existentes y conservó la autorización anterior. La ejecución y una segunda lectura independiente mediante `status` devolvieron `bootstrap-verified`, `steps:35`, `confirmed:35`, `remaining:[]` y salida 0. El hash del plan original no cambió.
+
+Cloud Shell confirmó que los contenedores `ALDANTE_CUSTOMER`, `ALDANTE_CHECKOUT`, `ALDANTE_READ`, `ALDANTE_WEBHOOK` y `ALDANTE_ENTITLEMENT` no tenían versiones. El inventario final también confirmó Artifact Registry en Datos. No apareció como creación individual en la última ejecución y su origen no está acreditado.
+
+Estos resultados son evidencia comunicada por el propietario. Codex no consultó los proyectos. Bootstrap 01 queda cerrado. La próxima fase requiere un [plan y autorizaciones nuevos](COMMERCIAL_ALDANTE_BOOTSTRAP_02.md).
+
+## Procedimiento histórico de recuperación
+
+Para reconstruir los pasos que siguió el propietario, usar un checkout revisado y las rutas **existentes** del plan, la autorización y la clave pública. Los ejemplos asumen Node 24.22.1 y que `ALDANTE_PRIVATE` es la carpeta privada original, fuera de Git. Las operaciones CLI de esta sección las realiza el propietario. Las consultas no modifican los proyectos.
 
 ```sh
 (
