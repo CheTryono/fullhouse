@@ -2,9 +2,47 @@
 
 La base es `4eee4933c7fffc673d398e2435c6771e2370cdc9`. El propietario reportó Node 24.22.1, Firebase Tools 16.0.1, **15/15** consultas y **4/4** artefactos con salida 0. El ejecutor verifica la huella `bc47b111a4e66e180f0f63d4df1b087b15ba8b8389c069470063c406a7c0a36c` de `SHA256SUMS` y vuelve a comprobar los archivos que lista. Mantener los originales bajo `$HOME/aldante-commercial-private/bootstrap02-protection.bpoNRr`, fuera de Git. Si difieren los nombres o huellas, detenerse y revisar el inventario privado. Codex no leyó ese expediente ni consultó los proyectos.
 
-El propietario observó Firestore Native Standard con protección contra eliminación activa y retención de versión de 3600 s, PITR apagado y cero compuestos en ambas bases. Los UID se anclan a evidencia previa y se consultan de nuevo. No había repositorios Artifact Registry en `us-central1` ni cuentas `aldante-builder`. Se observaron cinco cuentas en Datos y ocho en Finanzas, y las identidades default de Cloud Build quedaron en privado. Bucket `aldante-data-planner` en US-CENTRAL1 con UBLA, PAP, 604800 s de soft-delete y versionado deshabilitado. Clase y lifecycle se revisan desde el inventario completo. La cuenta de storage tiene UID `103164079720009126647`.
+En el inventario anterior a la ejecución, el propietario observó Firestore Native Standard con protección contra eliminación activa y retención de versión de 3600 s, PITR apagado y cero compuestos en ambas bases. Los UID se anclan a evidencia previa y se consultan de nuevo. No había repositorios Artifact Registry en `us-central1` ni cuentas `aldante-builder`. Se observaron cinco cuentas en Datos y ocho en Finanzas, y las identidades default de Cloud Build quedaron en privado. Bucket `aldante-data-planner` en US-CENTRAL1 con UBLA, PAP, 604800 s de soft-delete y versionado deshabilitado. Clase y lifecycle se revisan desde el inventario completo. La cuenta de storage tiene UID `103164079720009126647`.
 
-## Tres grupos firmables y lecturas necesarias
+## Aceptación operativa del propietario
+
+El propietario ejecutó los tres grupos sobre `2cb70036f9bb522e4ffbb9d9e7195a1ea5b8292a` con Node 24.22.1. Verificó el expediente original, preparó y revisó los tres planes y autorizó cada alcance con su propia firma Ed25519. La ejecución confirmó **7/7 operaciones**, con verificación independiente satisfactoria y salida final 0. Codex registra la evidencia comunicada por el propietario. El grupo queda cerrado.
+
+| Grupo | PlanHash | Resultado |
+| --- | --- | --- |
+| Datos | `f6f558ab69c1aec49843d035afbff87df6d7ccb1b4c9ac09da817cfb8b1db683` | 2/2 |
+| Finanzas | `413982217537e6b1664a02ffa94decc39be126f4eac0632e9243b04735a229b3` | 3/3 |
+| Builders | `f17b51cf79a508d74a3d01464f22a18eb59473ec8ab5432b84f6b7bfcac7396f` | 2/2 |
+
+- Datos. Ruleset `projects/aldante-data/rulesets/26b04416-6cd1-41a4-a696-7cc2cdb38585`, release `projects/aldante-data/releases/cloud.firestore`, actualización `2026-12-29T20:47:20.992725Z`.
+- Finanzas. Ruleset `projects/aldante-finance/rulesets/5ea832aa-a360-480c-af15-d81361dbff63`, release `projects/aldante-finance/releases/cloud.firestore`, actualización `2026-12-29T20:47:44.800804Z`.
+- Índice `projects/aldante-finance/databases/(default)/collectionGroups/aldanteLiveV1_jobs/indexes/CICAgOjXh4EK`. Alcance `COLLECTION`, con `state ASCENDING`, `dueAt ASCENDING` y `__name__ ASCENDING`. Pasó de `CREATING` a `READY`, observado el `2026-12-29T20:51:54Z` mediante lecturas posteriores. No se repitió la creación.
+- Builders. `aldante-builder@aldante-data.iam.gserviceaccount.com`, Unique ID `115582802913003994001`, y `aldante-builder@aldante-finance.iam.gserviceaccount.com`, Unique ID `108673863906495381718`.
+
+| Evidencia privada conservada | SHA-256 comunicado |
+| --- | --- |
+| Ejecución original `bootstrap02-execution.Mi46Fb` · `SHA256SUMS` | `f1bad9d00e2589ca2d0244df1aeff28cdd088dad9766d8bcc10b97f054388a61` |
+| Verificación posterior `bootstrap02-final-status.F0zzCc` | `5ed3e9d37def5295c5f0d16460fc3018faf6ab6ee4d62d206b46d4530ca69fd2` |
+| Verificación final del índice `bootstrap02-index-ready.2UhkWO` | `fa86ac8adbfabae3f4819f61582767cac17cf685dbc46d15dfcf467543317da9` |
+
+Conservar en privado los planes, firmas, journal y recibos. Por separado, Codex acreditó **11/11 pruebas focalizadas** en cada versión de Node, 22.23.5 y 24.22.1, sobre el commit funcional. Este cierre documental no repite las pruebas ni las operaciones.
+
+Siguen pendientes las pruebas negativas de acceso directo con identidades cliente compatibles, IAM efectivo y mínimo, configuración de compilación y repositorios, Auth y App Check, decisiones de backups y PITR, despliegues y apertura comercial. La existencia de los builders acredita sus identidades y deja por probar sus permisos. Tampoco se infiere el rechazo a un cliente autenticado solo porque el release esté activo.
+
+## Propuesta para PR #98
+
+Una sola PR con inventario común, planes privados y pruebas simuladas. Reutilizar los builders por Unique ID y las reglas ya publicadas. En paralelo pueden prepararse los diffs de IAM y las fichas de consola para Auth/App Check. Orden de autorización y criterios propuestos:
+
+| Bloque autónomo | Alcance y criterio de paso |
+| --- | --- |
+| Artifact Registry y compilación | Resolver por proyecto si Gen2 usará el repositorio gestionado o un Docker regional dedicado. Autorizar creación solo si se elige el dedicado, con nombre y ubicación exactos. Fijar en el contrato de compilación el builder, repositorio, fuentes y logs; comprobar permisos y huellas del artefacto cerrado antes de autorizar cualquier compilación real. Preservar imágenes fijadas para rollback. |
+| IAM mínimo | Reusar la revisión local por recurso y contrastar roles efectivos, herencia y condiciones. Preparar deltas independientes para builders y desplegador sobre fuentes, repos y logs, y para runtimes sobre sus recursos existentes. Anclar al estado observado y a los Unique IDs. Verificar lectura de Auth de Datos desde Finance user sin escritura cruzada. Diferir permisos que dependan de repositorios o endpoints aún ausentes, y el acceso a secretos. |
+| Auth de Datos | Revisar políticas, dominio, OAuth y correos en español. Preparar Google y Email/Password con una sola autoridad, UID estable y sin unión por coincidencia de email. Autorizar por separado cualquier cambio de consola; exigir un mecanismo de ensayo privado comprobable antes de habilitar alta. Verificar revocación y las pruebas negativas de lectura directa con identidades compatibles. |
+| App Check | Fijar la Web App de Datos, origen, proveedor y restricciones de clave pública. Autorizar su registro por separado y usar métricas y pruebas positivas y negativas antes de solicitar enforcement. Cualquier enforcement se autoriza aparte. |
+
+Capturar estado anterior y recibo por operación. Ante un resultado incierto, observar antes de reintentar. El alcance de #98 puede quedar preparado aunque falte una decisión de repositorio o dominio. Mantener pendientes presupuestos y canales, PITR, backups, despliegues y apertura. Las autorizaciones de #97 no se trasladan a #98.
+
+## Procedimiento histórico de los tres grupos
 
 - `rules-data`: nueva versión y release de reglas de denegación directa solo si hace falta. Ningún índice compuesto.
 - `rules-finance`: reglas y un índice aditivo de colección `aldanteLiveV1_jobs`, `state ASC` + `dueAt ASC`. Firestore puede añadir `__name__ ASC`. Verificar el release activo, bytes y estado `READY`. Los índices existentes y campos únicos quedan fuera de la mutación.
