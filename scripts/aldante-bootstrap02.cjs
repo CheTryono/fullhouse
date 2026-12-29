@@ -351,4 +351,4 @@ if(require.main===module){
   process.exitCode=1;
  });
 }
-module.exports={prepare,context,execute,fileJournal,PROJECTS,LAUNCH,BASE};
+module.exports={prepare,context,execute,fileJournal,durableWrite,PROJECTS,LAUNCH,BASE};

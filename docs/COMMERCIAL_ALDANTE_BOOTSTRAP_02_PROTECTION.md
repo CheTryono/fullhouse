@@ -2,6 +2,8 @@
 
 El grupo inicial de seis recursos está cerrado. Las identidades de recursos y las evidencias privadas están registradas en el [recibo operativo comunicado por el propietario](COMMERCIAL_ALDANTE_BOOTSTRAP_02_EXECUTOR.md). Esta fase se limita a la propuesta y preparación offline. Su alcance es Datos `aldante-data` (540357680294) y Finanzas `aldante-finance` (159565677119), con recursos regionales en `us-central1`. Las altas públicas, Stripe Live, despliegues y nuevas versiones de secretos siguen cerrados.
 
+El [ejecutor operativo de protección](COMMERCIAL_ALDANTE_PROTECTION_RUNNER.md) prepara y verifica los tres grupos firmables. IAM sigue en revisión local.
+
 ## 1 · Inventario y autorización
 
 Ejecutar después de revisar el commit en Cloud Shell. Salida privada fuera de Git. Los resultados con permiso insuficiente o error quedan sin verificar. No repetir el ejecutor de creación ni el inventario de versiones de los secretos ya acreditado.
