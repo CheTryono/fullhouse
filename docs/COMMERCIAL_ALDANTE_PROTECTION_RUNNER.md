@@ -12,7 +12,7 @@ El propietario observó Firestore Native Standard con protección contra elimina
 
 La lectura suplementaria `inventory` obtiene UID, release y contenido del ruleset anterior mediante Firebase Rules API, más el índice objetivo de Finanzas o el estado de ambos builders. Un 403 detiene el alcance; solo un 404 `NOT_FOUND` en la lectura autenticada exacta puede representar ausencia. El anterior ruleset se guarda completo en el archivo privado de observación; el resumen de revisión muestra referencia y huella. Los nombres de recursos y las instrucciones HTTP están fijados por el código.
 
-En Cloud Shell, para cada grupo aprobado para lectura, usar un checkout revisado. Crear un archivo de observación nuevo. `prepare` y `review` son offline.
+En Cloud Shell, para cada grupo aprobado para lectura, usar un checkout revisado. El verificador admite las cuatro rutas anidadas exactas de `artifacts/data/` y `artifacts/finance/`, además de los archivos planos. Comprueba los bytes de cada entrada y de `SHA256SUMS` sin modificar el expediente. `inventory` recibe una ruta privada nueva y solo publica la observación cuando termina la consulta. `prepare` también publica un archivo completo de forma exclusiva. `prepare` y `review` son offline.
 
 ```sh
 (
@@ -25,14 +25,13 @@ En Cloud Shell, para cada grupo aprobado para lectura, usar un checkout revisado
   d="$HOME/aldante-commercial-private"
   observed="$d/$ALDANTE_GROUP.observed.json"
   plan="$d/$ALDANTE_GROUP.plan.json"
-  set -o noclobber
-  node scripts/aldante-protection.cjs inventory "$ALDANTE_GROUP" > "$observed"
+  node scripts/aldante-protection.cjs inventory "$ALDANTE_GROUP" "$observed"
   node scripts/aldante-protection.cjs prepare "$ALDANTE_GROUP" "$d/bootstrap02-protection.bpoNRr" "$observed" "$plan"
   node scripts/aldante-protection.cjs review "$ALDANTE_GROUP" "$d/bootstrap02-protection.bpoNRr" "$observed" "$plan"
 )
 ```
 
-Conservar inventario, observación y ruta del plan. Si ya existen, usar `review` sin repetir la generación. Para futuras mutaciones ya autorizadas, copiar el hash completo revisado y elegir un archivo nuevo de firma. Usar la clave privada Ed25519 existente mediante su ruta. La firma anterior de Bootstrap 02 no sirve. Una firma vencida se sustituye con otra firma sobre el mismo alcance, en una ruta nueva, conservando los recibos.
+Conservar inventario, observación y ruta del plan. Si ya existen ambos, usar `review` sin repetir la generación. Si existe solo la observación completa, continuar desde `prepare`. Si una versión anterior dejó un archivo vacío, conservarlo y elegir rutas nuevas. Para futuras mutaciones ya autorizadas, copiar el hash completo revisado y elegir un archivo nuevo de firma. Usar la clave privada Ed25519 existente mediante su ruta. La firma anterior de Bootstrap 02 no sirve. Una firma vencida se sustituye con otra firma sobre el mismo alcance, en una ruta nueva, conservando los recibos.
 
 ```sh
 (

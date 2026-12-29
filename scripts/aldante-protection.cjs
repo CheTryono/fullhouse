@@ -18,7 +18,7 @@ const hash=value=>digest(canonical(value));
 const stop=(code)=>Object.assign(Error(code),{code});
 const known=new Set(['evidence-unverified','scope-mismatch','artifact-drift','query-unverified','permission-denied',
  'write-uncertain','provider-conflict','state-drift','approval-invalid','approval-expired','journal-conflict',
- 'ruleset-identity-unconfirmed','resources-pending','builder-incompatible','iam-proposal-unverified']);
+ 'ruleset-identity-unconfirmed','resources-pending','builder-incompatible','iam-proposal-unverified','output-exists']);
 const safe=error=>known.has(error?.code)?error.code:'local-error';
 const dbName=p=>'projects/'+p+'/databases/(default)';
 const releaseName=p=>'projects/'+p+'/releases/cloud.firestore';
@@ -37,23 +37,75 @@ function privateBytes(file,max=8*1024*1024){
  if(!stat.isFile()||(stat.mode&0o077)||stat.size>max)throw stop('evidence-unverified');
  return fs.readFileSync(file);
 }
-function evidence(dir){
- const sums=privateBytes(path.join(dir,'SHA256SUMS'));
- if(digest(sums)!==SUMS)throw stop('evidence-unverified');
- const entries=new Map(),fileData=new Map();
- for(const line of sums.toString('utf8').trimEnd().split('\n')){
-  const row=/^([a-f0-9]{64}) [ *](?:\.\/)?([a-zA-Z0-9_.-]+)$/.exec(line);
-  if(!row||entries.has(row[2]))throw stop('evidence-unverified');
-  const [,sha,file]=row;
-  if(file==='.'||file==='..')throw stop('evidence-unverified');
-  const content=privateBytes(path.join(dir,file));
-  if(digest(content)!==sha)throw stop('evidence-unverified');
-  entries.set(file,sha);fileData.set(file,content);
+const nestedEvidence=new Set(['data','finance'].flatMap(realm=>
+ ['firestore.rules','firestore.indexes.json'].map(name=>'artifacts/'+realm+'/'+name)));
+
+function evidenceBytes(base,file){
+ const resolved=path.join(base,file);
+ // Check every directory in the path, including the evidence root, rather than
+ // only the last component. Do not follow a link even if it points inside.
+ if(fs.realpathSync(path.dirname(resolved))!==path.dirname(resolved))throw stop('evidence-unverified');
+ // Reject symlinks whose resolved spelling happens to return to the same directory.
+ let parent=base;
+ for(const part of file.split('/').slice(0,-1)){
+  parent=path.join(parent,part);
+  if(!fs.lstatSync(parent).isDirectory())throw stop('evidence-unverified');
  }
- return {sha:SUMS,json:name=>{
-  if(!fileData.has(name))throw stop('evidence-unverified');
-  return JSON.parse(fileData.get(name));
- }};
+ const noFollow=fs.constants.O_RDONLY|fs.constants.O_NOFOLLOW|fs.constants.O_NONBLOCK;
+ const fd=fs.openSync(resolved,noFollow);
+ try{
+  const stat=fs.fstatSync(fd);
+  const max=8*1024*1024;
+  if(!stat.isFile()||stat.nlink!==1||(stat.mode&0o077)||stat.size>max||
+     fs.realpathSync(resolved)!==resolved)throw stop('evidence-unverified');
+  const bytes=fs.readFileSync(fd);
+  const after=fs.lstatSync(resolved);
+  if(bytes.length>max||!after.isFile()||after.dev!==stat.dev||after.ino!==stat.ino||
+     fs.realpathSync(resolved)!==resolved)throw stop('evidence-unverified');
+  return bytes;
+ }finally{fs.closeSync(fd);}
+}
+
+function evidence(dir,expectedSha=SUMS){
+ try{
+  const base=path.resolve(dir);
+  if(!fs.lstatSync(base).isDirectory()||fs.realpathSync(base)!==base)throw stop('evidence-unverified');
+  const sums=evidenceBytes(base,'SHA256SUMS');
+  if(digest(sums)!==expectedSha)throw stop('evidence-unverified');
+  const fileData=new Map();
+  for(const line of sums.toString('utf8').replace(/\n$/,'').split('\n')){
+   const row=/^([a-f0-9]{64}) [ *](?:\.\/)?([a-zA-Z0-9_.-]+(?:\/[a-zA-Z0-9_.-]+)*)$/.exec(line);
+   if(!row)throw stop('evidence-unverified');
+   const [,sha,file]=row;
+   if(['.','..','SHA256SUMS'].includes(file)||fileData.has(file)||
+      (file.includes('/')&&!nestedEvidence.has(file)))throw stop('evidence-unverified');
+   const content=evidenceBytes(base,file);
+   if(digest(content)!==sha)throw stop('evidence-unverified');
+   fileData.set(file,content);
+  }
+  if([...nestedEvidence].some(file=>!fileData.has(file)))throw stop('evidence-unverified');
+  return {sha:expectedSha,json:name=>{
+   if(!fileData.has(name))throw stop('evidence-unverified');
+   return JSON.parse(fileData.get(name));
+  }};
+ }catch{throw stop('evidence-unverified');}
+}
+
+// Prepare complete output beside the destination, then publish it exclusively.
+// Keep the write-ahead journal on its existing durable writer.
+function saveOutput(file,value){
+ const parent=path.dirname(path.resolve(file));
+ const temp=fs.mkdtempSync(path.join(parent,'.aldante-output-'));
+ try{
+  const staged=path.join(temp,'output.json');
+  durableWrite(staged,value);
+  fs.linkSync(staged,file);
+  const fd=fs.openSync(parent,'r');
+  try{fs.fsyncSync(fd);}finally{fs.closeSync(fd);}
+ }catch(error){
+  if(error.code==='EEXIST')throw stop('output-exists');
+  throw error;
+ }finally{fs.rmSync(temp,{recursive:true,force:true});}
 }
 function artifacts(){
  const verified=(file,sha)=>{
@@ -382,12 +434,17 @@ function iamReview(id,policyRecord,expectedHash){
   delta:matches.length?[]:[{operation:'add',role,member}],
   conditionalMatch:matches.some(binding=>!!binding.condition),effectiveAccess:'unverified'};
 }
-async function main([action,group,...args]){
- if(action==='inventory'&&groupName.includes(group)&&!args.length)return probe(group,cliPorts());
+async function main([action,group,...args],{inventorySha=SUMS,ports}={}){
+ if(action==='inventory'&&groupName.includes(group)&&args.length<=1){
+  const result=await probe(group,ports??cliPorts());
+  if(!args.length)return result;
+  saveOutput(args[0],result);
+  return {status:'inventory-written'};
+ }
  if(action==='iam-candidates'&&!group&&!args.length)return Object.keys(candidates);
  if(action==='iam-observed'&&args.length===1){
   if(!Object.hasOwn(candidates,group))throw stop('iam-proposal-unverified');
-  const [p,kind]=candidates[group],proof=evidence(args[0]);
+  const [p,kind]=candidates[group],proof=evidence(args[0],inventorySha);
   if(kind==='project'){
    const row=proof.json('launch.json').find(value=>value.project===p);
    if(row?.number!==PROJECTS[p]||row.iam?.status!=='observed')throw stop('evidence-unverified');
@@ -405,9 +462,9 @@ async function main([action,group,...args]){
  }
  if(!groupName.includes(group)||args.length<3)throw stop('scope-mismatch');
  const [evidenceDir,observation,planFile,...more]=args;
- const expected=prepare(group,evidence(evidenceDir),JSON.parse(privateBytes(observation)));
+ const expected=prepare(group,evidence(evidenceDir,inventorySha),JSON.parse(privateBytes(observation)));
  if(action==='prepare'&&!more.length){
-  durableWrite(planFile,expected);
+  saveOutput(planFile,expected);
   return {status:'plan-prepared',planHash:expected.planHash};
  }
  const saved=JSON.parse(privateBytes(planFile)),scope=context(saved,expected);
@@ -422,7 +479,7 @@ async function main([action,group,...args]){
   const now=Date.now(),approval={...scope,id:randomBytes(16).toString('hex'),issuedAt:now,expiresAt:now+600000};
   approval.signature=sign(null,approvalBytes(approval),fs.readFileSync(key)).toString('base64');
   verifyApproval(approval,{trustedKey:fs.readFileSync(publicKey),now,context:scope});
-  durableWrite(output,approval);
+  saveOutput(output,approval);
   return {status:'approval-written',planHash:saved.planHash};
  }
  if(action==='status'&&!more.length||action==='apply'&&more.length===2){
@@ -441,4 +498,4 @@ if(require.main===module){
   process.exitCode=1;
  });
 }
-module.exports={prepare,context,probe,execute,iamReview,artifacts};
+module.exports={prepare,context,probe,execute,iamReview,artifacts,main};

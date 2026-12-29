@@ -1,8 +1,9 @@
 'use strict';
 const test=require('node:test'),assert=require('node:assert/strict');
-const {generateKeyPairSync,sign}=require('node:crypto');
+const {generateKeyPairSync,sign,createHash}=require('node:crypto');
+const fs=require('node:fs'),os=require('node:os'),path=require('node:path');
 const {approvalBytes}=require('../commercial/live/approval.cjs');
-const {prepare,context,probe,execute,iamReview,artifacts}=require('../scripts/aldante-protection.cjs');
+const {prepare,context,probe,execute,iamReview,artifacts,main}=require('../scripts/aldante-protection.cjs');
 
 const data='aldante-data',finance='aldante-finance';
 const db=p=>({name:'projects/'+p+'/databases/(default)',locationId:'us-central1',type:'FIRESTORE_NATIVE',
@@ -112,4 +113,124 @@ test('IAM does not widen an existing conditional match',()=>{
  const result=iamReview('finance-user-auth',policy,'a'.repeat(64));
  assert.equal(result.conditionalMatch,true);
  assert.deepEqual(result.delta,[]);
+});
+
+function evidenceTree(t){
+ const temp=fs.mkdtempSync(path.join(os.tmpdir(),'aldante-protection-fixture-'));
+ t.after(()=>fs.rmSync(temp,{recursive:true,force:true}));
+ const dir=path.join(temp,'evidence');
+ fs.mkdirSync(dir,{mode:0o700});
+ const write=(file,value)=>{
+  fs.mkdirSync(path.dirname(file),{recursive:true,mode:0o700});
+  fs.writeFileSync(file,value,{mode:0o600});
+ };
+ const hash=value=>createHash('sha256').update(value).digest('hex');
+ const entries=[];
+ const put=(name,bytes)=>{
+  write(path.join(dir,name),bytes);
+  entries.push(hash(bytes)+'  ./'+name);
+ };
+ for(const p of [data,finance]){
+  for(const suffix of ['database','default-build','accounts','artifacts','indexes']){
+   const name=p+'-'+suffix+'.json';
+   put(name,JSON.stringify(proof.json(name)));
+  }
+ }
+ put('data-bucket.json','{}');
+ put('data-bucket-iam.json','{}');
+ put('data-storage-identity.json','{}');
+ put('launch.json','[]');
+ put('launch.log','');
+ for(const group of ['data','finance']){
+  put('artifacts/'+group+'/firestore.rules',artifacts().files[0].content);
+  const index=group==='data'?'data/firestore.indexes.json':'firestore.indexes.json';
+  put('artifacts/'+group+'/firestore.indexes.json',
+   fs.readFileSync(path.join(__dirname,'../commercial/live',index)));
+ }
+ const sums=(lines=entries)=>{
+  const bytes=lines.join('\n')+'\n';
+  write(path.join(dir,'SHA256SUMS'),bytes);
+  return hash(bytes);
+ };
+ return {temp,dir,entries,write,hash,sums,inventorySha:sums()};
+}
+
+test('nested genuine-layout evidence works for inventory, prepare and review of all three groups',async t=>{
+ const tree=evidenceTree(t),{dir,temp,inventorySha}=tree;
+ const original=fs.readFileSync(path.join(dir,'SHA256SUMS'));
+ for(const group of ['rules-data','rules-finance','builders']){
+  const f=await fixture(group);
+  const observation=path.join(temp,group+'.observed.json'),plan=path.join(temp,group+'.plan.json');
+  await main(['inventory',group,observation],{ports:f.ports,inventorySha});
+  const before=fs.readFileSync(observation);
+  await assert.rejects(main(['inventory',group,observation],{ports:f.ports,inventorySha}),/output-exists/);
+  assert.deepEqual(fs.readFileSync(observation),before);
+  const prepared=await main(['prepare',group,dir,observation,plan],{inventorySha});
+  const reviewed=await main(['review',group,dir,observation,plan],{inventorySha});
+  assert.equal(reviewed.scope.releaseHash,prepared.planHash);
+  assert.deepEqual(reviewed.steps,f.expected.steps);
+  await assert.rejects(main(['prepare',group,dir,observation,plan],{inventorySha}),/output-exists/);
+  assert.equal(f.writes.length,0);
+ }
+ assert.deepEqual(fs.readFileSync(path.join(dir,'SHA256SUMS')),original);
+ assert(!fs.readdirSync(temp).some(name=>name.startsWith('.aldante-output-')));
+});
+
+test('inventory failures publish no partial file and can resume at the same destination',async t=>{
+ const {temp,inventorySha}=evidenceTree(t);
+ const group='rules-data',f=await fixture(group),output=path.join(temp,'observed.json');
+ const release=f.ports.release;
+ f.ports.release=async()=>{throw Error('query unavailable');};
+ await assert.rejects(main(['inventory',group,output],{ports:f.ports,inventorySha}));
+ assert(!fs.existsSync(output));
+ f.ports.release=release;
+ await main(['inventory',group,output],{ports:f.ports,inventorySha});
+ assert.equal(JSON.parse(fs.readFileSync(output)).uid,db(data).uid);
+});
+
+test('tampered bytes or checksums cannot create or review a plan',async t=>{
+ const tree=evidenceTree(t),{temp,dir,inventorySha}=tree;
+ const group='rules-data',f=await fixture(group);
+ const observation=path.join(temp,'observed.json'),plan=path.join(temp,'plan.json');
+ await main(['inventory',group,observation],{ports:f.ports,inventorySha});
+ await main(['prepare',group,dir,observation,plan],{inventorySha});
+ const artifact=path.join(dir,'artifacts/data/firestore.rules');
+ fs.appendFileSync(artifact,'\n');
+ await assert.rejects(main(['review',group,dir,observation,plan],{inventorySha}),/evidence-unverified/);
+ const next=path.join(temp,'next.json');
+ await assert.rejects(main(['prepare',group,dir,observation,next],{inventorySha}),/evidence-unverified/);
+ assert(!fs.existsSync(next));
+ tree.write(artifact,artifacts().files[0].content);
+ const misreported=tree.sums(tree.entries.map(line=>line.endsWith('/data/firestore.rules')?'f'.repeat(64)+line.slice(64):line));
+ await assert.rejects(main(['review',group,dir,observation,plan],{inventorySha}),/evidence-unverified/);
+ await assert.rejects(main(['review',group,dir,observation,plan],{inventorySha:misreported}),/evidence-unverified/);
+});
+
+test('rejects escapes, noncanonical paths, duplicate aliases and links despite matching checksums',async t=>{
+ const tree=evidenceTree(t),{temp,dir,entries,hash}=tree;
+ const group='rules-data',f=await fixture(group);
+ const observation=path.join(temp,'observed.json'),plan=path.join(temp,'plan.json');
+ await main(['inventory',group,observation],{ports:f.ports});
+ const bytes='{}';
+ const outside=path.join(temp,'outside.json');
+ tree.write(outside,bytes);
+ for(const name of ['../outside.json','artifacts/data/../../../outside.json',outside,
+  'artifacts/./data/firestore.rules','artifacts//data/firestore.rules',
+  'artifacts\\data\\firestore.rules','././launch.json','foreign/subdir.json','launch.json']){
+  const inventorySha=tree.sums([...entries,hash(bytes)+'  '+name]);
+  await assert.rejects(main(['prepare',group,dir,observation,plan],{inventorySha}),/evidence-unverified/,name);
+  assert(!fs.existsSync(plan));
+ }
+ const inventorySha=tree.sums();
+ const actual=path.join(dir,'artifacts/data'),replaced=path.join(temp,'moved-data');
+ fs.renameSync(actual,replaced);
+ fs.symlinkSync(replaced,actual);
+ await assert.rejects(main(['prepare',group,dir,observation,plan],{inventorySha}),/evidence-unverified/);
+ fs.unlinkSync(actual);
+ fs.renameSync(replaced,actual);
+ const leaf=path.join(actual,'firestore.rules'),copy=path.join(temp,'copy.rules');
+ fs.renameSync(leaf,copy);
+ fs.symlinkSync(copy,leaf);
+ await assert.rejects(main(['prepare',group,dir,observation,plan],{inventorySha}),/evidence-unverified/);
+ assert(!fs.existsSync(plan));
 });
