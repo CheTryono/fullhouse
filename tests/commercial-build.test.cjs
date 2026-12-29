@@ -3,7 +3,7 @@ const {test}=require('node:test'),assert=require('node:assert/strict'),fs=requir
 const build=require('../scripts/remote-staging-build-identity.cjs'),iam=require('../scripts/audit-remote-staging-iam.cjs');
 function explicitRequest(){return {name:build.FUNCTION,buildConfig:{runtime:'nodejs22',serviceAccount:build.BUILD_RESOURCE},serviceConfig:{serviceAccountEmail:build.RUNTIME}};}
 test('pinned Firebase converter omits build identity, including guessed fields; runtime identity remains distinct',()=>{
- const r=build.inspectFirebaseTransport();assert.equal(r.version,'15.37.0');assert.equal(r.explicitBuildIdentityForwarded,false);assert.equal(r.request.buildConfig.serviceAccount,undefined);assert.equal(r.request.serviceConfig.serviceAccountEmail,build.RUNTIME);assert.throws(()=>build.assertBuildIdentity(r.request),/dedicada explícita/);
+ const r=build.inspectFirebaseTransport();assert.equal(r.version,'16.0.1');assert.equal(r.explicitBuildIdentityForwarded,false);assert.equal(r.request.buildConfig.serviceAccount,undefined);assert.equal(r.request.serviceConfig.serviceAccountEmail,build.RUNTIME);assert.throws(()=>build.assertBuildIdentity(r.request),/dedicada explícita/);
  const command=fs.readFileSync(require.resolve('firebase-tools/lib/commands/deploy'),'utf8');assert(!command.includes('--build-service-account'));
  const schema=require('firebase-tools/schema/firebase-config.json');assert.equal(schema.definitions.LocalFunctionConfig.additionalProperties,false);assert.equal(schema.definitions.LocalFunctionConfig.properties.buildServiceAccount,undefined);
 });
