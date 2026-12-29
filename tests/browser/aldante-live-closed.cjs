@@ -97,7 +97,7 @@ async function main(){
   async function attempt(){
    await page.getByRole('button',{name:'Consultar compra'}).click();
    await page.locator('main').getByRole('checkbox').check();
-   await page.getByRole('button',{name:'Obtener Premium'}).click();
+   await page.getByRole('button',{name:'Comprar un mes de Premium'}).click();
    await page.getByText(/No se pudo confirmar el resultado/).waitFor();
    const seen=await page.evaluate(()=>window.testRequests.at(-1));
    assert.equal(seen.url,server);

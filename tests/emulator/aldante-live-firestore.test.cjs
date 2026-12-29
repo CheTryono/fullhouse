@@ -365,7 +365,8 @@ test('signed financial evidence converges in a separate data store, rejecting st
   const scope={financeProject:config.projectId,dataProject:'aldante-data',release:hash('fixture release')};
   const binding=stripeBinding(config,uid),{privateKey,publicKey}=generateKeyPairSync('ed25519');
   const bridge=dataEntitlements({db:data,scope,trustedKey:publicKey.export({type:'spki',format:'pem'})});
-  const grant=revision=>({revision,fromMs:100,untilMs:200,active:revision===1});
+  const grant=revision=>revision===1?{revision,fromMs:100,untilMs:200,active:true}:
+   {revision,intervals:[{fromMs:100,untilMs:200,active:false},{fromMs:250,untilMs:350,active:true}]};
   await store.transaction(tx=>{
    tx.put('entitlementLinks',binding,{dataProject:scope.dataProject,release:scope.release,dataUid});
    tx.put('entitlementLedger',binding,grant(1));
@@ -380,6 +381,7 @@ test('signed financial evidence converges in a separate data store, rejecting st
   await store.transaction(tx=>tx.put('entitlementLedger',binding,grant(2)));
   await bridge.accept(dataUid,await publish());
   assert.equal(await bridge.read(null,dataUid,120),null);
+  assert.equal((await bridge.read(null,dataUid,260)).tier,'premium');
   await assert.rejects(bridge.accept(dataUid,first),/Stale/);
   assert.deepEqual((await historical.get()).data(),{sample:'preserved'});
  }finally{await Promise.all([finance.terminate(),data.terminate()]);await deleteApp(app);}

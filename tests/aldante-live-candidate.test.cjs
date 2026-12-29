@@ -1098,3 +1098,66 @@ test('uncertain Customer creation is fenced and can be recovered only for its or
  assert.equal(await customer.prepare(f.uid),f.scope.customerId);
  assert.equal(creates,1);
 });
+
+test('successive individual months extend a live period and late refunds never erase independent periods',async()=>{
+ const {createInitialCheckout}=require('../commercial/live/initial-checkout.cjs');
+ const {effectivePeriod}=require('../commercial/live/entitlement.cjs');
+ const {proposedPaidPeriod}=require('../commercial/live/paid-period.cjs');
+ const f=await initialFixture(true),seen=new Map();
+ let at=now,writes=0;
+ const provider={
+  async create(scope){
+   const suffix=String(++writes).padStart(3,'0'),sessionId='cs_live_fixture'+suffix;
+   const identity={operation:scope.operation,customerId:scope.customerId,sessionId};
+   seen.set(scope.operation,{...identity,status:'paid',invoiceId:'in_fixture'+suffix,invoicePaymentId:'inpay_fixture'+suffix,
+    intentId:'pi_fixture'+suffix,chargeId:'ch_fixture'+suffix,paidAt:at,refunded:0,definitiveDisputeLoss:false});
+   if(writes===2)throw Error('Lost response.');
+   return {...identity,status:'open',url:'https://checkout.stripe.com/fixture'};
+  },
+  async observe(scope){return seen.get(scope.operation);}
+ };
+ const make=()=>createInitialCheckout({config:f.firstConfig,authority:f.authority,store:f.store,
+  provider,executionAccepted:true,clock:()=>at});
+ await f.store.transaction(tx=>{
+  tx.put('initialCustomers',f.scope.binding,{customerId:f.scope.customerId});
+  tx.put('initialCustomerIndex',f.scope.customerId,{binding:f.scope.binding});
+ });
+ const policy={enabled:true,receipt:hash('policy'),identityHash:f.authority.identityHash,releaseHash:f.authority.releaseHash,
+  legalHash:f.input.legalHash,priceId:f.firstConfig.oneTimePriceId,amount:9900,currency:'mxn',
+  expiresAt:now+3600000,periodRule:'paid-at-civil-month-v1'};
+ await f.store.transaction(tx=>tx.put('initialOrderPolicy','active',policy));
+ const first=await make().prepareFromPolicy(f.uid,f.input);
+ await make().open(f.uid,f.input);
+ await make().recover(f.uid);
+ const firstEnd=proposedPaidPeriod(at).untilMs;
+ assert.equal((await make().status(f.uid)).preview.fromMs,firstEnd);
+ at+=10000;
+ const next={...f.input,id:'77890000-1111-2222-3333-444444444444'};
+ const second=await make().prepareFromPolicy(f.uid,next);
+ await assert.rejects(make().open(f.uid,next),/Lost response/);
+ await assert.rejects(make().open(f.uid,next),/reconciliation/);
+ await assert.rejects(make().prepareFromPolicy(f.uid,{...next,id:'88880000-1111-2222-3333-444444444444'}));
+ await Promise.all([make().recover(f.uid),make().recover(f.uid)]);
+ const secondEnd=proposedPaidPeriod(at,firstEnd).untilMs;
+ let ledger=await f.store.get('entitlementLedger',f.scope.binding);
+ assert.deepEqual(effectivePeriod(ledger.intervals,at),{fromMs:now,untilMs:secondEnd});
+ seen.set(first,{...seen.get(first),refunded:9900});
+ await make().recover(f.uid,first);
+ await assert.rejects(make().recover('not-owner',first));
+ ledger=await f.store.get('entitlementLedger',f.scope.binding);
+ assert.equal(effectivePeriod(ledger.intervals,at),null);
+ assert.deepEqual(effectivePeriod(ledger.intervals,firstEnd),{fromMs:firstEnd,untilMs:secondEnd});
+ assert.deepEqual((await make().status(f.uid)).history.map(row=>row.refundedMinor),[0,9900]);
+ assert.equal((await f.store.get('initialArchivedPeriods',first)).invoicePaymentId,'inpay_fixture001');
+ assert.equal((await f.store.get('initialPaidPeriods',f.scope.binding)).operation,second);
+ assert.equal(writes,2);
+ await assert.rejects(make().prepareFromPolicy(f.uid,f.input));
+ at=secondEnd+1000;
+ await f.store.transaction(tx=>tx.put('initialOrderPolicy','active',{...policy,expiresAt:at+3600000}));
+ const third={...next,id:'88880000-1111-2222-3333-444444444444'};
+ const thirdOrder=await make().prepareFromPolicy(f.uid,third);
+ await make().open(f.uid,third);
+ await make().recover(f.uid);
+ assert.equal((await f.store.get('initialPaidPeriods',f.scope.binding)).fromMs,at);
+ assert.equal((await f.store.get('initialPaidPeriods',f.scope.binding)).operation,thirdOrder);
+});

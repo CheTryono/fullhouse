@@ -7,17 +7,36 @@ const UID=/^[A-Za-z0-9_-]{1,128}$/;
 const project=/^[a-z][a-z0-9-]{4,28}[a-z0-9]$/;
 const instant=n=>Number.isSafeInteger(n)&&n>=0&&n<=8640000000000000;
 const fields=['financeProject','dataProject','release','binding','uid','revision','fromMs','untilMs','active'];
-const bytes=row=>Buffer.from(JSON.stringify(['aldante-entitlement-v1',fields.map(key=>row[key])]));
+const multiFields=[...fields.slice(0,6),'periods'];
+const bytes=row=>{
+ const multi=Object.hasOwn(row,'periods'),names=multi?multiFields:fields;
+ return Buffer.from(JSON.stringify([multi?'aldante-entitlement-v2':'aldante-entitlement-v1',
+  names.map(key=>key==='periods'?row.periods.map(item=>[item.fromMs,item.untilMs]):row[key])]));
+};
+function effectivePeriod(intervals,at){
+ const valid=intervals.filter(item=>item.active!==false).sort((a,b)=>a.fromMs-b.fromMs);
+ const current=valid.findIndex(item=>item.fromMs<=at&&at<item.untilMs);
+ if(current<0)return null;
+ const result={fromMs:valid[current].fromMs,untilMs:valid[current].untilMs};
+ for(const next of valid.slice(current+1)){
+  if(next.fromMs>result.untilMs)break;
+  result.untilMs=Math.max(result.untilMs,next.untilMs);
+ }
+ return result;
+}
 
 function scopeCheck(scope){
  if(!scope||typeof scope.financeProject!=='string'||typeof scope.dataProject!=='string'||!project.test(scope.financeProject)||!project.test(scope.dataProject)||
     scope.financeProject===scope.dataProject||!HEX.test(scope.release))throw Error('Invalid entitlement scope.');
 }
 function check(row,scope,uid,binding){
- if(!row||Object.keys(row).length!==fields.length||fields.some(key=>!Object.hasOwn(row,key))||
+ const multi=Array.isArray(row?.periods),names=multi?multiFields:fields;
+ const interval=item=>instant(item?.fromMs)&&instant(item?.untilMs)&&item.untilMs>item.fromMs;
+ if(!row||Object.keys(row).length!==names.length||names.some(key=>!Object.hasOwn(row,key))||
     fields.slice(0,3).some(key=>row[key]!==scope[key])||typeof uid!=='string'||!UID.test(uid)||row.uid!==uid||
     !HEX.test(binding)||row.binding!==binding||!Number.isSafeInteger(row.revision)||row.revision<1||
-    !instant(row.fromMs)||!instant(row.untilMs)||row.untilMs<=row.fromMs||typeof row.active!=='boolean')
+    (multi?(row.periods.length>1001||!row.periods.every(item=>Object.keys(item??{}).length===2&&interval(item))):
+     (!interval(row)||typeof row.active!=='boolean')))
   throw Error('Invalid entitlement snapshot.');
 }
 
@@ -33,8 +52,10 @@ async function publishEntitlement({store,config,scope,financeUid,privateKey}){
   const ledger=await tx.get('entitlementLedger',binding);
   if(!link||link.dataProject!==scope.dataProject||link.release!==scope.release||!ledger)
    throw Error('No canonical entitlement to publish.');
-  const snapshot={...scope,binding,uid:link.dataUid,revision:ledger.revision,fromMs:ledger.fromMs,
-   untilMs:ledger.untilMs,active:ledger.active};
+  const periods=Array.isArray(ledger.intervals)?ledger.intervals.filter(item=>item.active===true)
+   .map(({fromMs,untilMs})=>({fromMs,untilMs})):null;
+  const snapshot={...scope,binding,uid:link.dataUid,revision:ledger.revision,...(periods?{periods}:
+   {fromMs:ledger.fromMs,untilMs:ledger.untilMs,active:ledger.active})};
   check(snapshot,scope,link.dataUid,binding);
   return snapshot;
  });
@@ -83,10 +104,11 @@ function dataEntitlements({db,scope,trustedKey}){
    if(!current.exists)return null;
    let row;
    try{row=validated(current.data(),uid,linked.data()?.binding);}catch{return null;}
-   return row.active&&row.fromMs<=at&&at<row.untilMs?
+   const period=effectivePeriod(row.periods??[row],at);
+   return period?
     {version:1,uid,tier:'premium',source:'payments-backend',status:'active',
-     revision:String(row.revision),validFromMs:row.fromMs,validUntilMs:row.untilMs}:null;
+     revision:String(row.revision),validFromMs:period.fromMs,validUntilMs:period.untilMs}:null;
   }
  };
 }
-module.exports={publishEntitlement,dataEntitlements};
+module.exports={publishEntitlement,dataEntitlements,effectivePeriod};
