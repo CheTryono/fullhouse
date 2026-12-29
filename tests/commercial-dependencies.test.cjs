@@ -23,7 +23,13 @@ test('tar 8 supports file creation and the native builder file and iterator inpu
 test('WebSocket post-close input does not accumulate and UUID CJS consumers still generate valid events',()=>{
  for(const parent of [path.resolve(__dirname,'../package.json'),path.resolve(__dirname,'../remote/package.json')]){const req=createRequire(parent),driver=req('websocket-driver').client('ws://synthetic.invalid');driver.on('error',()=>{});driver.close();for(let n=0;n<20;n++)driver.parse(Buffer.alloc(4096));assert.equal(driver._reader.getSize(),0);}
  for(const parent of ['cloudevents','gaxios']){const req=createRequire(require.resolve(parent)),uuid=req('uuid');assert.equal(uuid.validate(uuid.v4()),true);assert.throws(()=>uuid.v5('synthetic',uuid.v5.DNS,Buffer.alloc(1)));}
- const {CloudEvent}=require('cloudevents');assert.match(new CloudEvent({source:'/synthetic',type:'test'}).id,/^[a-f0-9-]{36}$/);const spawn=require('cross-spawn').sync(process.execPath,['-p','2+2'],{encoding:'utf8'});assert.equal(spawn.status,0);assert.equal(spawn.stdout.trim(),'4');
+ const {CloudEvent}=require('cloudevents');assert.match(new CloudEvent({source:'/synthetic',type:'test'}).id,/^[a-f0-9-]{36}$/);
+ // Cloud Shell can force ANSI coloring even when stdout is captured.
+ const spawn=require('cross-spawn').sync(process.execPath,['-p','2+2'],{
+  encoding:'utf8',env:{...process.env,FORCE_COLOR:'0'},
+ });
+ assert.equal(spawn.status,0);
+ assert.equal(spawn.stdout.trim(),'4');
 });
 test('browser bundle excludes Node RTDB/WebSocket transport; installed SDK tree is not bundle reachability',async()=>{
  const r=await require('esbuild').build({entryPoints:[path.resolve(__dirname,'../auth/staging.ts'),path.resolve(__dirname,'../remote-client/connected.ts')],bundle:true,outdir:path.join(tmp,'unused'),write:false,metafile:true,define:{FULLHOUSE_PREMIUM_ACCEPTANCE:'true'},logLevel:'silent'});assert(!Object.keys(r.metafile.inputs).some(x=>/node_modules\/(?:faye-websocket|websocket-driver|@firebase\/database)/.test(x)));
