@@ -83,12 +83,13 @@ function stripeForInitialPurchase({config,secretKey,role='read',Stripe=require('
   verifyCatalog(scope,product,price);
   if(commercial)await noSavedCards(scope);
   if(inventory(subscriptions).length!==0)throw Error('Customer already has a subscription.');
-  if(config.checkoutExpiresAt!==undefined){
-   const remaining=config.checkoutExpiresAt-Math.floor(Date.now()/1000);
-   if(!Number.isSafeInteger(config.checkoutExpiresAt)||remaining<1860||remaining>86400)throw Error('Invalid Checkout expiration window.');
+  const expiry=commercial?Math.min(Math.floor(scope.untilMs/1000),Math.floor(Date.now()/1000)+3600):config.checkoutExpiresAt;
+  if(expiry!==undefined){
+   const remaining=expiry-Math.floor(Date.now()/1000);
+   if(!Number.isSafeInteger(expiry)||remaining<1860||remaining>86400)throw Error('Invalid Checkout expiration window.');
   }
-  beforePost?.();
-  const session=await api.checkout.sessions.create(checkoutParams(scope,config.origin,config.checkoutExpiresAt),{idempotencyKey:key});
+  await beforePost?.();
+  const session=await api.checkout.sessions.create(checkoutParams(scope,config.origin,expiry),{idempotencyKey:key});
   checkSession(scope,session);
   return open(scope,session);
  }
@@ -224,10 +225,30 @@ function stripeForInitialPurchase({config,secretKey,role='read',Stripe=require('
 
 const createInitialStripe=options=>stripeForInitialPurchase(options,false);
 // Only canonical reads and one-time Checkout, with independent restricted keys.
+function createCommercialInitialReader(options){
+ const {observe}=stripeForInitialPurchase({...options,secretKey:options.readKey,role:'read'},true);
+ return {observe};
+}
 function createCommercialInitialStripe(options){
- const reader=stripeForInitialPurchase({...options,secretKey:options.readKey,role:'read'},true);
+ const reader=createCommercialInitialReader(options);
  if(options.checkoutKey===options.readKey)throw Error('Distinct Checkout and reconciliation credentials required.');
  const writer=stripeForInitialPurchase({...options,secretKey:options.checkoutKey,role:'checkout'},true);
  return {observe:reader.observe,create:writer.create};
 }
-module.exports={checkoutParams,createInitialStripe,createCommercialInitialStripe};
+function createCommercialCustomerProvider({config,secretKey,Stripe=require('stripe')}){
+ require('./policy.cjs').validateIdentity(config,config.projectId);
+ if(!/^rk_live_[A-Za-z0-9]+$/.test(secretKey||''))throw Error('Restricted Customer key required.');
+ const api=new Stripe(secretKey,{apiVersion:API,maxNetworkRetries:0,timeout:15000});
+ async function verify(customerId,binding){
+  const [account,customer]=await Promise.all([api.accounts.retrieve(),api.customers.retrieve(customerId)]);
+  if(account.id!==config.accountId||customer?.livemode!==true||customer.deleted||customer.id!==customerId||
+     customer.metadata?.aldante_binding!==binding)throw Error('Commercial Customer differs.');
+  return customerId;
+ }
+ return {verify,async create(binding,key){
+  if((await api.accounts.retrieve()).id!==config.accountId)throw Error('Commercial account differs.');
+  const customer=await api.customers.create({metadata:{aldante_binding:binding}},{idempotencyKey:key});
+  return customer.id;
+ }};
+}
+module.exports={checkoutParams,createInitialStripe,createCommercialInitialReader,createCommercialInitialStripe,createCommercialCustomerProvider};

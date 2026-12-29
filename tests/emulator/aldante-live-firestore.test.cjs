@@ -352,3 +352,35 @@ test('FIRST-01 continues a paid migrated run, observes and retires without writi
  try{await exerciseContinuation(firestoreStore(db));}
  finally{await db.terminate();await deleteApp(app);}
 });
+
+test('signed financial evidence converges in a separate data store, rejecting stale revisions and preserving historical rights',async()=>{
+ const {publishEntitlement,dataEntitlements}=require('../../commercial/live/entitlement.cjs');
+ const {stripeBinding}=require('../../commercial/live/stripe.cjs');
+ const app=initializeApp({projectId:'demo-aldante-live'},randomUUID());
+ const finance=getFirestore(app,'entitlement-finance-'+randomUUID());
+ const data=getFirestore(app,'entitlement-data-'+randomUUID());
+ try{
+  const store=firestoreStore(finance),uid=randomUUID(),dataUid=randomUUID();
+  const config={mode:'live',projectId:'aldante-finance',accountId:'acct_fixture'};
+  const scope={financeProject:config.projectId,dataProject:'aldante-data',release:hash('fixture release')};
+  const binding=stripeBinding(config,uid),{privateKey,publicKey}=generateKeyPairSync('ed25519');
+  const bridge=dataEntitlements({db:data,scope,trustedKey:publicKey.export({type:'spki',format:'pem'})});
+  const grant=revision=>({revision,fromMs:100,untilMs:200,active:revision===1});
+  await store.transaction(tx=>{
+   tx.put('entitlementLinks',binding,{dataProject:scope.dataProject,release:scope.release,dataUid});
+   tx.put('entitlementLedger',binding,grant(1));
+  });
+  await data.doc('aldanteCommercialEntitlementLinks/'+dataUid).set({binding});
+  const historical=data.doc('billingEntitlements/'+dataUid);
+  await historical.set({sample:'preserved'});
+  const publish=()=>publishEntitlement({store,config,scope,financeUid:uid,privateKey});
+  const first=await publish();
+  assert.deepEqual((await Promise.all([bridge.accept(dataUid,first),bridge.accept(dataUid,first)])).sort(),[false,true]);
+  assert.equal((await bridge.read(null,dataUid,120)).tier,'premium');
+  await store.transaction(tx=>tx.put('entitlementLedger',binding,grant(2)));
+  await bridge.accept(dataUid,await publish());
+  assert.equal(await bridge.read(null,dataUid,120),null);
+  await assert.rejects(bridge.accept(dataUid,first),/Stale/);
+  assert.deepEqual((await historical.get()).data(),{sample:'preserved'});
+ }finally{await Promise.all([finance.terminate(),data.terminate()]);await deleteApp(app);}
+});

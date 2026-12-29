@@ -49,9 +49,12 @@ export function mountPlannerAccount(root:HTMLElement,port:AuthPort,options:LiveO
     const check=document.createElement('input');
     check.type='checkbox';
     consent.append(check,document.createTextNode(' Acepto las condiciones vigentes para este pago.'));
+    const history=document.createElement('section');
+    history.setAttribute('aria-label','Historial de pagos');
+    history.hidden=true;
     const feedback=document.createElement('p');
     feedback.setAttribute('role','status');
-    type Purchase = {state:string|null;checkout:boolean;recover:boolean;cancel:boolean;legalHash:string|null;approvedId:string|null};
+    type Purchase = {state:string|null;checkout:boolean;reserve?:boolean;recover:boolean;cancel:boolean;legalHash:string|null;approvedId:string|null;history?:{amountMinor:number;currency:string;paidAt:number;untilMs:number;refundedMinor:number;definitiveDisputeLoss:boolean}[]};
     let purchase:Purchase|undefined;
     let journal:ReturnType<typeof operationJournal>|undefined;
     try{journal=operationJournal(factory??globalThis.indexedDB,options.projectId,user.uid);}catch{/* Fail closed before a write. */}
@@ -76,13 +79,29 @@ export function mountPlannerAccount(root:HTMLElement,port:AuthPort,options:LiveO
     feedback.textContent=returnStatus==='return'||returnStatus==='cancel'?
       'Has vuelto de Checkout. Consulta la compra para comprobar su estado.':'';
     function render(){
-      open.hidden=consent.hidden=!(journal&&purchase?.checkout&&purchase.legalHash===options.legalHash&&purchase.approvedId);
+      open.hidden=consent.hidden=!(journal&&(purchase?.reserve||purchase?.checkout&&purchase.approvedId)&&purchase.legalHash===options.legalHash);
       recover.hidden=purchase?.recover!==true;
       cancel.hidden=purchase?.cancel!==true;
     }
     async function update(){
       purchase=await call<Purchase>('initial-status');
-      if(current())feedback.textContent=messages[purchase.state??'']??'No hay una compra disponible para esta cuenta.';
+      if(!current())return;
+      feedback.textContent=messages[purchase.state??'']??'No hay una compra disponible para esta cuenta.';
+      history.replaceChildren();
+      const record=purchase.history?.[0];
+      history.hidden=!record||record.currency!=='mxn'||!Number.isSafeInteger(record.amountMinor)||
+        ![record.paidAt,record.untilMs].every(ms=>Number.isSafeInteger(ms)&&ms>0&&ms<=8640000000000000);
+      if(!history.hidden&&record){
+        const heading=document.createElement('h2');
+        heading.textContent='Historial de pagos';
+        const detail=document.createElement('p');
+        const amount=new Intl.NumberFormat('es-MX',{style:'currency',currency:'MXN'}).format(record.amountMinor/100);
+        const date=new Intl.DateTimeFormat('es-MX',{dateStyle:'long',timeZone:'America/Mexico_City'});
+        const state=record.definitiveDisputeLoss?'Disputa resuelta.':record.refundedMinor>0?
+          record.refundedMinor===record.amountMinor?'Reembolso total.':'Reembolso parcial.':'Pago confirmado.';
+        detail.textContent=amount+' MXN · '+date.format(record.paidAt)+' · '+state+' Fin del período: '+date.format(record.untilMs)+'.';
+        history.append(heading,detail);
+      }
     }
     function bind(control:HTMLButtonElement,run:()=>Promise<void>){
       control.onclick=async()=>{
@@ -98,10 +117,12 @@ export function mountPlannerAccount(root:HTMLElement,port:AuthPort,options:LiveO
     bind(open,async()=>{
       if(!check.checked){feedback.textContent='Revisa y acepta las condiciones antes de pagar.';return;}
       const approvedId=purchase?.approvedId;
-      if(!approvedId||purchase?.legalHash!==options.legalHash||!journal)throw Error('Compra no autorizada.');
-      const id=await journal.acquire('initial-checkout',options.legalHash,approvedId);
+      if((!approvedId&&!purchase?.reserve)||purchase?.legalHash!==options.legalHash||!journal)throw Error('Compra no autorizada.');
+      const id=await journal.acquire('initial-checkout',options.legalHash,approvedId??undefined);
       if(!current())return;
-      const data=await call<{url:string}>('initial-open',{id,accepted:true,legalHash:options.legalHash});
+      const command={id,accepted:true,legalHash:options.legalHash};
+      if(!approvedId)await call('initial-reserve',command);
+      const data=await call<{url:string}>('initial-open',command);
       if(current())location.assign(externalURL(data.url,'checkout.stripe.com'));
     });
     bind(recover,async()=>{
@@ -122,7 +143,7 @@ export function mountPlannerAccount(root:HTMLElement,port:AuthPort,options:LiveO
       if(current())feedback.textContent='La renovación seguirá desactivada. Si existe un pago pendiente, comprueba su estado.';
     });
     render();
-    root.append(price,terms,consent,refresh,open,recover,cancel,feedback);
+    root.append(price,terms,consent,refresh,open,recover,cancel,feedback,history);
     dispose=()=>{calls.abort();unmount();};
   },clear);
   return ()=>{stop();clear();};
