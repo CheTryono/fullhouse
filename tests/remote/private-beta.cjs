@@ -22,3 +22,22 @@ test('emulated Premium entitlement/private photo, Free denial, revoke and text c
 test('emulated atomic last admission slot, pause/close and cumulative data retained',async()=>{
  await db.doc(P.ROOT).update({admitted:19,allocatedBytes:19*s.proposal.allocationBytes});const state=(await db.doc(P.ROOT).get()).data(),expected=A.stateHash(state),c=i=>({action:'admit',uid:'emulated_new_'+i,operationId:'emulated_last_admission_'+i});const result=await Promise.allSettled([A.change(db,c(1),s,expected),A.change(db,c(2),s,expected)]);assert.equal(result.filter(x=>x.status==='fulfilled').length,1);const old=(await db.doc('privateBetaUsage/beta_B').get()).data();await db.doc(P.ROOT).update({writesEnabled:false});assert(await call(1,'read',{revisionId:null}));await assert.rejects(call(1,'save',{operationId:'emulated_beta_paused',baseRevision:null,backup:H.text()}),{code:'unavailable'});await db.doc(P.ROOT).update({enabled:false});await assert.rejects(call(1,'read',{revisionId:null}),{code:'unavailable'});const after=(await db.doc('privateBetaUsage/beta_B').get()).data();assert.equal(after.totalOperations,old.totalOperations);assert.equal(after.reservedBytes,old.reservedBytes);assert.equal((await db.doc('users/beta_B/storage/head').get()).exists,true);
 });
+
+test('commercial data scope preserves its own emulated revisions and preferences on write pause',async()=>{
+ const uid=uids[2],release=hash('emulated commercial storage'),appId='1:555555555:web:abcd';
+ const root=db.doc('aldanteStorage/control');
+ await root.set({release,policyHash:hash(JSON.stringify(s.proposal)),enabled:true,writesEnabled:true,admitted:1,usage:P.blank()});
+ await db.doc('aldanteStorageMembers/'+uid).set({uid,version:1,enabled:true});
+ await db.doc('aldanteStorageUsage/'+uid).set(P.blank());
+ const {validPreferences}=require('../../beta/preferences.cjs');
+ const handler=P.createHandler({db,bucket,now:()=>Timestamp.now(),settings:require('../../beta/settings.json'),
+  dataScope:{release,appId},preferenceValidator:validPreferences});
+ const callData=(method,input,app=appId)=>handler({auth:{uid,token:tokens[2]},app:{appId:app},data:{method,input}});
+ await assert.rejects(callData('read',{revisionId:null},P.APP),{code:'permission-denied'});
+ const saved=await callData('save',{operationId:'emulated_commercial_save',baseRevision:null,backup:H.text()});
+ await callData('savePreferences',{base:0,values:{'fullhouse-theme-v02':'midnight'}});
+ await root.update({writesEnabled:false});
+ await assert.rejects(callData('savePreferences',{base:1,values:{'fullhouse-theme-v02':'forest'}}),{code:'unavailable'});
+ assert.equal((await callData('read',{revisionId:null})).revisionId,saved.revisionId);
+ assert.equal((await callData('preferences',{})).values['fullhouse-theme-v02'],'midnight');
+});

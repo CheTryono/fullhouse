@@ -40,3 +40,11 @@ export function financialDemoScope(origin:string):Scope {
  if(!/^http:\/\/127\.0\.0\.1:\d+$/.test(origin))throw Error('La demostración financiera solo admite loopback.');
  const scope=Object.freeze({project:DEMO_PROJECT,database:'fullhouse-lab-financial-demo-v1',prefix:'fullhouse-financial-demo:v1:',preferencePrefix:'fullhouse-financial-demo-pref:v1:'});known.add(scope);return scope;
 }
+
+export function commercialDataScope(project:string):Scope {
+ if(typeof project!=='string'||!/^[a-z][a-z0-9-]{4,28}[a-z0-9]$/.test(project)||
+    /(?:fullhouse|demo|staging|sandbox|test)/i.test(project))throw Error('Proyecto comercial de Datos inválido.');
+ const scope=Object.freeze({project,database:'aldante-commercial-storage-v1:'+project,
+  prefix:'aldante-commercial-storage-v1:',preferencePrefix:'aldante-commercial-storage-pref-v1:'});
+ known.add(scope);return scope;
+}

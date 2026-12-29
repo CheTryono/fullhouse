@@ -5,3 +5,4 @@ const options={region:'us-central1',minInstances:0,maxInstances:1,concurrency:1,
 const h=closed();
 exports.aldanteBillingLiveV1=onRequest(options,h.user);
 exports.aldanteBillingLiveWebhookV1=onRequest(options,h.webhook);
+exports.aldantePlannerStorageV1=onRequest(options,h.user);

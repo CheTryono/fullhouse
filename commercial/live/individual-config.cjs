@@ -27,15 +27,20 @@ function individualIdentity(config,observedProject){
 }
 
 function validateManifest(m){
- if(!keys(m,['version','financial','dataProject','releaseHash','accounts','secretVersions','transport','legalHash','fiscalMode','controls'])||
+ const hasStorage=Object.hasOwn(m??{},'storage');
+ if(!keys(m,[...(hasStorage?['storage']:[]),'version','financial','dataProject','releaseHash','accounts','secretVersions','transport','legalHash','fiscalMode','controls'])||
     m.version!==1||!project(m.dataProject)||m.dataProject===m.financial?.projectId||
     typeof m.releaseHash!=='string'||!SHA.test(m.releaseHash)||typeof m.legalHash!=='string'||!SHA.test(m.legalHash)||
     !['pending','manual-sat'].includes(m.fiscalMode)||!keys(m.controls,['deployment','secrets','payments','admissions','transport','scheduler'])||
     Object.values(m.controls).some(value=>value!==false))throw Error('Manifest must be closed and complete.');
  const identityHash=individualIdentity(m.financial,m.financial.projectId);
- if(!keys(m.accounts,pins)||!keys(m.secretVersions,roles))throw Error('Missing role bindings.');
- for(const role of pins){
-  const p=role==='receiver'?m.dataProject:m.financial.projectId;
+ const runtimeRoles=hasStorage?[...pins,'storage']:pins;
+ if(hasStorage&&(!keys(m.storage,['bucket'])||!m.transport?.dataAppId||!m.transport?.signingKeyHash||
+    ![m.dataProject+'.firebasestorage.app',m.dataProject+'-planner'].includes(m.storage.bucket)))
+  throw Error('Storage bucket must be scoped to the Data project.');
+ if(!keys(m.accounts,runtimeRoles)||!keys(m.secretVersions,roles))throw Error('Missing role bindings.');
+ for(const role of runtimeRoles){
+  const p=['receiver','storage'].includes(role)?m.dataProject:m.financial.projectId;
   if(m.accounts[role]!=='aldante-'+role+'@'+p+'.iam.gserviceaccount.com')throw Error('Unexpected runtime role binding.');
  }
  for(const role of roles){

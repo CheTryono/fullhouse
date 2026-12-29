@@ -26,7 +26,7 @@ function approvedConfig(bundle){
    throw Error('Web application differs from manifest.');
   return Object.fromEntries(fields.map(key=>[key,value[key]]));
  }
- if(!manifest.transport.dataAppId||!config||Object.keys(config).sort().join(',')!=='data,dataSiteKey,finance,financeSiteKey,hostingSite'
+ if(!manifest.storage||!manifest.transport.dataAppId||!config||Object.keys(config).sort().join(',')!=='data,dataSiteKey,finance,financeSiteKey,hostingSite'
     ||typeof config.hostingSite!=='string'||!/^[a-z][a-z0-9-]{4,29}$/.test(config.hostingSite)||
     ![config.financeSiteKey,config.dataSiteKey].every(key=>typeof key==='string'&&/^6L[\w-]{20,200}$/.test(key))||
     config.financeSiteKey===config.dataSiteKey)throw Error('App Check keys differ.');
@@ -58,6 +58,7 @@ async function main(){
   entry=approvedConfig(bundle);
  }
  const out=path.resolve(args[1]);
+ if(entry)entry.buildId=G.digest(fs.readFileSync(path.join(root,'app.js')));
  // No private file discovery, Firebase configuration, or activation option.
  await buildPage({out,configFile:path.join(out,'configuration-disabled.json'),enabled:false,onboarding:true});
  const index=path.join(out,'index.html');
@@ -65,8 +66,9 @@ async function main(){
   .replace('./commercial.css','./auth.css')
   .replace('Staging · Datos de cuenta locales. Sin activar almacenamiento remoto.',entry?'Aldante · Acceso comercial por invitación.':'Aldante · Candidato comercial cerrado.')
   .replace(/<script[^>]+src="\.\/runtime-config\.js"[^>]*><\/script>/g,'')
+  .replace(/<button id="(?:refresh-plan|safe-report)"[^>]*>[^<]*<\/button>/g,'')
   .replace('src="./auth.js"','src="./live-planner.js"')
-  .replace('<section id="workspace"','<section id="live-account" class="subscription-account" hidden aria-label="Mi cuenta"></section><section id="workspace"'));
+  .replace('<section id="workspace"','<section id="live-account" class="subscription-account" hidden aria-label="Mi cuenta"></section><button type="button" id="logout" hidden>Cerrar sesión</button><section id="workspace"'));
  fs.rmSync(path.join(out,'beta.js'));
  fs.rmSync(path.join(out,'beta-config.js'));
  await build({absWorkingDir:root,entryPoints:['commercial/live/planner-entry.ts'],bundle:true,
