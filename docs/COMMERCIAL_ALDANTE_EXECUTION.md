@@ -8,6 +8,8 @@ El propietario confirmó acceso al Buzón Tributario, e.firma vigente y facturac
 
 ## 1. Inventario y bootstrap
 
+Para el plan ya firmado de Aldante, usar la [recuperación de Bootstrap 01](COMMERCIAL_ALDANTE_BOOTSTRAP_01.md), que conserva el plan y sus recibos.
+
 El propietario elige dos proyectos propios y distintos en Google Cloud, con facturación y ubicaciones revisadas. El bootstrap recibe los IDs de proyectos **ya existentes**, y descubre los demás nombres que administra. No usa Staging ni los proyectos de ensayos. Si no existen los proyectos, su creación y facturación requieren autorización separada en la consola.
 
 Después de una autorización de **solo lectura**, desde el checkout revisado en Cloud Shell:

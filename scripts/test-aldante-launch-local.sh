@@ -8,7 +8,7 @@
  npm run check:auth
  npm run check:remote-client
  npm run check:billing
- node --test tests/aldante-launch-inventory.test.cjs tests/aldante-storage.test.cjs \
+ node --test tests/aldante-bootstrap-recovery.test.cjs tests/aldante-launch-inventory.test.cjs tests/aldante-storage.test.cjs \
   tests/aldante-individual-ops.test.cjs tests/aldante-entitlement.test.cjs \
   tests/aldante-live-candidate.test.cjs tests/commercial-auth-email.test.cjs tests/async-save.test.cjs
  node scripts/build-aldante-live.cjs --out "$out/functions"
