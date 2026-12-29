@@ -386,3 +386,35 @@ test('signed financial evidence converges in a separate data store, rejecting st
   assert.deepEqual((await historical.get()).data(),{sample:'preserved'});
  }finally{await Promise.all([finance.terminate(),data.terminate()]);await deleteApp(app);}
 });
+
+test('individual fiscal ledger authorizes exact pages and preserves pending amounts without a writer',async()=>{
+ const app=initializeApp({projectId:'demo-aldante-live'},randomUUID());
+ const db=getFirestore(app,'fiscal-'+randomUUID());
+ try{
+  const {fiscalContext,exportFiscalRegister}=require('../../commercial/live/fiscal-register.cjs');
+  const paidAt=Date.UTC(2027,0,20),clock=()=>paidAt;
+  const first='a'.repeat(64),second='b'.repeat(64);
+  const fiscal=db.collection('aldanteLiveV1_fiscalPayments');
+  await Promise.all([first,second].map((operation,i)=>fiscal.doc(operation).set({operation,paidAt,
+   grossMinor:9900,refundMinor:0,disputeLoss:false,billingCountry:'MX',currency:'mxn',
+   sessionId:'cs_live_fixture'+i,invoiceId:'in_fixture'+i,invoicePaymentId:'inpay_fixture'+i,
+   intentId:'pi_fixture'+i,chargeId:'ch_fixture'+i})));
+  const {publicKey,privateKey}=generateKeyPairSync('ed25519');
+  const identityHash=hash('fiscal-fixture'),releaseHash=hash('fiscal-release');
+  const args=range=>{
+   const approval={...fiscalContext(range,identityHash,releaseHash),id:randomUUID().replaceAll('-',''),
+    issuedAt:paidAt-1,expiresAt:paidAt+1000};
+   approval.signature=sign(null,approvalBytes(approval),privateKey).toString('base64');
+   return {db,clock,range,identityHash,releaseHash,approval,trustedKey:publicKey.export({type:'spki',format:'pem'})};
+  };
+  const range={fromMs:paidAt-1,untilMs:paidAt+1,limit:1,after:null};
+  const page=await exportFiscalRegister(args(range));
+  assert.deepEqual(page.next,{operation:first,paidAt});
+  assert.equal(page.rows[0].taxMinor,null);
+  await assert.rejects(exportFiscalRegister({...args(range),range:{...range,after:page.next}}));
+  const next=await exportFiscalRegister(args({...range,after:page.next}));
+  assert.equal(next.next,null);
+  assert.equal(next.rows[0].operation,second);
+  assert.deepEqual((await fiscal.doc(first).get()).data().grossMinor,9900);
+ }finally{await db.terminate();await deleteApp(app);}
+});

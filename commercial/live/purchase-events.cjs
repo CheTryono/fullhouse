@@ -45,7 +45,7 @@ function purchaseEvents({store,config,purchase,clock=Date.now}){
   });
   if(!process)return true;
   const result=await purchase.reconcileEvent(order.uid,operation);
-  if(!['paid','expired'].includes(result.status))throw Error('Purchase event awaits canonical settlement.');
+  if(!['paid','expired','review'].includes(result.status))throw Error('Purchase event awaits canonical settlement.');
   await store.transaction(async tx=>{
    const receipt=await tx.get('initialEvents',key);
    if(receipt?.fingerprint!==fingerprint||receipt.operation!==operation)throw Error('Purchase event receipt changed.');

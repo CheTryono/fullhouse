@@ -42,15 +42,16 @@ function firestoreStore(db){
   async pendingPurchaseSummary({now,staleAfterMs=300000,limit=20}){
    if(!Number.isSafeInteger(now)||!Number.isSafeInteger(staleAfterMs)||staleAfterMs<1000||
       !Number.isSafeInteger(limit)||limit<1||limit>20)throw Error('Invalid purchase monitor range.');
-   const [events,purchases,customers]=await Promise.all([
+   const [events,purchases,customers,review]=await Promise.all([
     db.collection('aldanteLiveV1_initialEvents').where('done','==',false).limit(limit).get(),
     db.collection('aldanteLiveV1_initialPurchases').where('status','==','pending').limit(limit).get(),
-    db.collection('aldanteLiveV1_initialCustomerReservations').where('state','==','pending').limit(limit).get()
+    db.collection('aldanteLiveV1_initialCustomerReservations').where('state','==','pending').limit(limit).get(),
+    db.collection('aldanteLiveV1_initialPurchases').where('status','==','review').limit(limit).get()
    ]);
    const older=(snapshot,field)=>snapshot.docs.filter(doc=>doc.data()[field]<=now-staleAfterMs).length;
-   return {pendingEvents:events.size,pendingPurchases:purchases.size,pendingCustomers:customers.size,
+   return {pendingEvents:events.size,pendingPurchases:purchases.size,pendingCustomers:customers.size,marketReview:review.size,
     staleEvents:older(events,'receivedAt'),stalePurchases:older(purchases,'claimedAt'),staleCustomers:older(customers,'startedAt'),
-    sampleLimited:[events,purchases,customers].some(snapshot=>snapshot.size===limit)};
+    sampleLimited:[events,purchases,customers,review].some(snapshot=>snapshot.size===limit)};
   },
   transaction:callback=>db.runTransaction(async tx=>callback({
    get:async(type,id)=>(await tx.get(ref(type,id))).data()??null,
@@ -395,7 +396,7 @@ function createService({config,store,provider,clock=Date.now}){
    await admitted(uid,'management');
    await limit(uid);
    const binding=scope(uid);
-   const payment=refresh?await reconcile(binding):(await store.get('accounts',binding))?.payment;
+   const payment=refresh&&config.model!=='individual-mx-v1'?await reconcile(binding):(await store.get('accounts',binding))?.payment;
    const initial=await store.get('initialPaidPeriods',binding);
    const now=clock();
    if(payment?.paidUntilMs>now)return {plan:'premium',payment};

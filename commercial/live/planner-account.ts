@@ -85,7 +85,8 @@ export function mountPlannerAccount(root:HTMLElement,port:AuthPort,options:LiveO
       pending:'La compra está pendiente de comprobación.',
       open:'Hay una sesión de pago pendiente.',
       paid:'El pago está confirmado. Comprueba tu plan para consultar su vigencia.',
-      expired:'La sesión de pago venció.'
+      expired:'La sesión de pago venció.',
+      review:'El pago requiere revisión. Contacta con soporte antes de intentar otro pago.'
     };
     const returnStatus=new URL(location.href).searchParams.get('billing');
     feedback.textContent=returnStatus==='return'||returnStatus==='cancel'?

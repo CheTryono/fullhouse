@@ -2,7 +2,7 @@
 const {stripeBinding}=require('./stripe.cjs');
 const {hash}=require('../../remote/contract.cjs');
 
-function purchaseCustomers({config,store,provider,clock=Date.now,executionAccepted=false}){
+function purchaseCustomers({config,store,provider,clock=Date.now,executionAccepted=false,authority,legalHash}){
  function subject(uid){
   if(executionAccepted!==true||config.mode!=='live'||typeof uid!=='string'||!/^[A-Za-z0-9_-]{1,128}$/.test(uid))
    throw Error('Customer provisioning closed.');
@@ -38,6 +38,14 @@ function purchaseCustomers({config,store,provider,clock=Date.now,executionAccept
     const customer=await tx.get('initialCustomers',binding);
     const fence=await tx.get('initialCustomerReservations',binding);
     const account=await tx.get('accounts',binding);
+    if(config.model==='individual-mx-v1'){
+     const market=await tx.get('billingMarket',binding);
+     if(!require('./individual-config.cjs').verifiedMexicanMarket(market,clock())||
+        !authority||order?.identityHash!==authority.identityHash||order.releaseHash!==authority.releaseHash||
+        order.legalHash!==legalHash||control?.legalHash!==legalHash||
+        order.priceId!==config.oneTimePriceId||order.amount!==9900||order.currency!=='mxn')
+      throw Error('Customer market or policy is unverified.');
+    }
     if(control?.management!==true||control.privateAcceptance!==true||control.publicOpening===true||
        control.admissions===true||control.checkout===true||member?.enabled!==true||member.privatePurchase!==true||
        order?.enabled!==true||order.expiresAt<=clock()||account)throw Error('Customer provisioning unavailable.');

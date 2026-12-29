@@ -3,7 +3,8 @@ const {validateIdentity,DEFAULTS}=require('./policy.cjs');
 const {verifyWebhook}=require('./stripe.cjs');
 
 function handlers({config,project,service,verifyAuth,verifyAppCheck,webhookSecret,clock=Date.now,commercialPayments=false,privateFirstPurchase,initialPurchase,initialEvents}={}){
- if(config)validateIdentity(config,project);
+ if(config?.model==='individual-mx-v1')require('./individual-config.cjs').individualIdentity(config,project);
+ else if(config)validateIdentity(config,project);
  const endpoint=(req,res)=>{
   res.set('Cache-Control','no-store');
   return res.status(503).json({error:'LIVE_CLOSED'});
@@ -39,6 +40,8 @@ function handlers({config,project,service,verifyAuth,verifyAppCheck,webhookSecre
      const result=await initialPurchase.command(uid,action,data);
      return res.status(200).json({result});
     }
+    if(config.model==='individual-mx-v1'&&!['membership','reconcile'].includes(action))
+     return res.status(503).json({error:'INDIVIDUAL_ONLY'});
     if(action==='private-checkout'){
      if(typeof privateFirstPurchase!=='function')return res.status(503).json({error:'PRIVATE_PURCHASE_UNVERIFIED'});
      return res.status(200).json({result:await privateFirstPurchase(uid,data)});
@@ -55,7 +58,8 @@ function handlers({config,project,service,verifyAuth,verifyAppCheck,webhookSecre
    try{event=verifyWebhook(req.rawBody,req.headers['stripe-signature'],webhookSecret,clock());}
    catch{return res.status(400).json({error:'SIGNATURE_OR_SCOPE'});}
    try{
-    if(!initialEvents||!await initialEvents(event,req.rawBody))await service.event(event,req.rawBody);
+    const accepted=initialEvents&&await initialEvents(event,req.rawBody);
+    if(!accepted&&config.model!=='individual-mx-v1')await service.event(event,req.rawBody);
     return res.status(200).json({received:true});
    }catch{return res.status(503).json({error:'LIVE_REVIEW_REQUIRED'});}
   }

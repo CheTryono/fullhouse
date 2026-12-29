@@ -4,7 +4,7 @@ const {createInitialCheckout}=require('./initial-checkout.cjs');
 
 // The deployed entry does not construct this adapter. Acceptance must verify
 // the external contract before an authorized runtime can supply execution.
-function commercialPurchase({config,store,provider,authority,clock,customers,executionAccepted=false}){
+function commercialPurchase({config,store,provider,authority,clock,customers,legalHash,executionAccepted=false}){
  if(config.mode!=='live')throw Error('Expected independent commercial identity.');
  const purchase=createInitialCheckout({config,store,provider,authority,clock,executionAccepted,allowProvision:!!customers});
  return {
@@ -14,6 +14,8 @@ function commercialPurchase({config,store,provider,authority,clock,customers,exe
   async command(uid,action,input){
    if(action==='initial-status')return purchase.status(uid);
    if(executionAccepted!==true)throw Error('Commercial payment provider acceptance pending.');
+   if(['initial-reserve','initial-open'].includes(action)&&legalHash&&input?.legalHash!==legalHash)
+    throw Error('Approved public legal version differs.');
    if(action==='initial-reserve'){
     const state=await purchase.status(uid);
     if(customers&&state.provision&&input?.accepted===true&&input.legalHash===state.legalHash&&
