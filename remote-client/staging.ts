@@ -31,7 +31,12 @@ async function makeWorkspace(scope:Scope,endpoint:string,uid:string,current:()=>
  await credentials();
  const call=async(method:string,input:unknown)=>{
   if(!active())throw Error('La sesión original está inactiva.');
-  const token=await credentials(),appToken=await appCheck();if(!active())throw Error('La sesión cambió antes de enviar.');if(!token||!appToken)throw Error('Falta Auth o App Check.');
+  const token=await credentials();
+  const appToken=await appCheck().catch(error=>{
+   if(commercial&&['appCheck/fetch-network-error','auth/network-request-failed'].includes(error?.code))
+    throw Object.assign(Error('No hay conexión para verificar App Check.'),{code:'transport'});
+   throw error;
+  });if(!active())throw Error('La sesión cambió antes de enviar.');if(!token||!appToken)throw Error('Falta Auth o App Check.');
   const abort=new AbortController(),timer=setTimeout(()=>abort.abort(),30000);
   try{const response=await request(endpoint,{method:'POST',redirect:'error',credentials:'omit',cache:'no-store',headers:{'content-type':'application/json',authorization:'Bearer '+token,'X-Firebase-AppCheck':appToken},body:JSON.stringify({data:{method,input}}),signal:abort.signal}).catch(error=>{if(commercial)throw Object.assign(Error('Conexión no disponible.'),{code:'transport'});throw error;});const json=await response.json();if(current()!==owner||!active())throw Error('La respuesta pertenece a otra sesión; conserva el candidato original.');if(json.error)throw Object.assign(Error(({PERMISSION_DENIED:'Tu cuenta no tiene acceso o esta acción requiere Premium. Conserva el candidato.',RESOURCE_EXHAUSTED:'Se alcanzó una cuota. Conserva el candidato; consulta tu plan y contacta con soporte.',UNAVAILABLE:'Servicio temporalmente cerrado o no disponible. Conserva el candidato.',FAILED_PRECONDITION:'Otra sesión o política cambió. Conserva el candidato y concilia.'} as Record<string,string>)[json.error.status]||'El servidor no confirmó la operación. Conserva el candidato.'),{code:String(json.error.status||'unknown').toLowerCase().replaceAll('_','-')});if(!response.ok||!Object.hasOwn(json,'result'))throw Error('Confirmación incompleta.');return json.result;}finally{clearTimeout(timer);}
  };
