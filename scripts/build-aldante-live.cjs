@@ -5,13 +5,32 @@ const {createHash}=require('node:crypto');
 const {buildSync}=require('esbuild');
 const root=path.join(__dirname,'..');
 const args=process.argv.slice(2);
-if(args.length!==2||args[0]!=='--out')throw Error('Use --out NEW_DIRECTORY.');
+if(![2,4].includes(args.length)||args[0]!=='--out'||args.length===4&&args[2]!=='--authorized-bundle')
+ throw Error('Use --out NEW_DIRECTORY with optional --authorized-bundle PRIVATE_JSON.');
+const bundle=args.length===4?require('../commercial/legal-publication.cjs').privateJSON(args[3]):null;
+if(args.length===4&&!bundle)throw Error('Missing authorized bundle.');
+if(bundle){
+ const {verifyRuntimeGrant}=require('../commercial/live/individual-runtime.cjs');
+ if(Object.keys(bundle).sort().join(',')!=='approval,manifest,publicKey,role,trustedKey')
+  throw Error('Invalid authorized bundle fields.');
+ const {createPublicKey}=require('node:crypto');
+ for(const key of [bundle.publicKey,bundle.trustedKey]){
+  if(typeof key!=='string'||!key.startsWith('-----BEGIN PUBLIC KEY-----')||createPublicKey(key).asymmetricKeyType!=='ed25519')
+   throw Error('Expected Ed25519 public keys only.');
+ }
+ const approvalFields=['action','commandHash','expiresAt','id','identityHash','issuedAt','releaseHash','signature','stateHash'];
+ if(Object.keys(bundle.approval??{}).sort().join(',')!==approvalFields.join(',')||
+    require('../commercial/live/individual-host.cjs').keyHash(bundle.publicKey)!==bundle.manifest.transport.signingKeyHash)
+  throw Error('Role approval or publication key differs.');
+ verifyRuntimeGrant(bundle.manifest,bundle.role,bundle.approval,bundle.trustedKey,Date.now());
+}
+
 const out=path.resolve(args[1]);
-fs.mkdirSync(out);
+fs.mkdirSync(out,{mode:bundle?0o700:0o777});
 const billing=path.join(root,'billing');
 const runtime=path.join(root,'remote');
-const result=buildSync({absWorkingDir:root,entryPoints:['commercial/live/index.cjs','commercial/live/candidate.cjs'],outdir:out,bundle:true,
- platform:'node',target:'node22',packages:'external',write:false,legalComments:'none'});
+const result=buildSync({absWorkingDir:root,entryPoints:{index:bundle?'commercial/live/individual-entry.cjs':'commercial/live/index.cjs',candidate:'commercial/live/candidate.cjs'},outdir:out,bundle:true,
+ platform:'node',target:'node22',packages:'external',write:false,legalComments:'none',define:bundle?{ALDANTE_APPROVED_ROLE:JSON.stringify(bundle)}:{}});
 for(const output of result.outputFiles){
  const name=path.basename(output.path).replace(/\.js$/,'.cjs');
  fs.writeFileSync(path.join(out,name),output.contents);
@@ -20,6 +39,7 @@ const lock=JSON.parse(fs.readFileSync(path.join(runtime,'package-lock.json')));
 const pkg={...JSON.parse(fs.readFileSync(path.join(runtime,'package.json'))),name:'aldante-live-closed-v1'};
 const sdk=JSON.parse(fs.readFileSync(path.join(billing,'package-lock.json')));
 pkg.dependencies.stripe=sdk.packages[''].dependencies.stripe;
+if(bundle)pkg.dependencies['google-auth-library']=lock.packages['node_modules/google-auth-library'].version;
 const {overrides,...lockRoot}=pkg;
 lock.name=pkg.name;
 lock.packages['']={...lock.packages[''],...lockRoot};
@@ -30,4 +50,4 @@ for(const [name,record] of Object.entries(sdk.packages)){
 }
 for(const [name,obj] of [['package.json',pkg],['package-lock.json',lock]])fs.writeFileSync(path.join(out,name),JSON.stringify(obj,null,2)+'\n');
 const files=Object.fromEntries(fs.readdirSync(out).sort().map(name=>[name,createHash('sha256').update(fs.readFileSync(path.join(out,name))).digest('hex')]));
-console.log(JSON.stringify({closed:true,secretMounts:0,files}));
+console.log(JSON.stringify({closed:!bundle,secretMounts:0,role:bundle?.role,files}));

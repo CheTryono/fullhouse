@@ -5,10 +5,10 @@ const {operationAllowed}=require('./policy.cjs');
 function approvalBytes(value){
  return Buffer.from(JSON.stringify(['aldante-live-approval-v1',value.id,value.action,value.identityHash,value.releaseHash,value.stateHash,value.commandHash,value.issuedAt,value.expiresAt]));
 }
-function verifyApproval(value,{trustedKey,now,context}){
+function verifyApproval(value,{trustedKey,now,context},maxLifetimeMs=600000){
  const {id,action,identityHash,releaseHash,stateHash,commandHash,issuedAt,expiresAt,signature}=value||{};
  if(!Number.isSafeInteger(now)||!Number.isSafeInteger(issuedAt)||!Number.isSafeInteger(expiresAt)||
-    issuedAt<=0||issuedAt>now||expiresAt<=now||expiresAt-issuedAt>600000||
+    issuedAt<=0||issuedAt>now||expiresAt<=now||expiresAt-issuedAt>maxLifetimeMs||
     typeof id!=='string'||!(/^[a-f0-9]{32}$/).test(id)||
     ![identityHash,releaseHash,stateHash,commandHash].every(x=>typeof x==='string'&&/^[a-f0-9]{64}$/.test(x))||
     commandHash!==context.commandHash||action!==context.action||identityHash!==context.identityHash||

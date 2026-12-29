@@ -50,7 +50,7 @@ async function publishEntitlement({store,config,scope,financeUid,privateKey}){
  const row=await store.transaction(async tx=>{
   const link=await tx.get('entitlementLinks',binding);
   const ledger=await tx.get('entitlementLedger',binding);
-  if(!link||link.dataProject!==scope.dataProject||link.release!==scope.release||!ledger)
+  if(!link||link.revoked===true||link.dataProject!==scope.dataProject||link.release!==scope.release||!ledger)
    throw Error('No canonical entitlement to publish.');
   const periods=Array.isArray(ledger.intervals)?ledger.intervals.filter(item=>item.active===true)
    .map(({fromMs,untilMs})=>({fromMs,untilMs})):null;
@@ -82,6 +82,7 @@ function dataEntitlements({db,scope,trustedKey}){
    if(typeof uid!=='string'||!UID.test(uid))throw Error('Invalid receiving subject.');
    return db.runTransaction(async tx=>{
     const [linked,previous]=await tx.getAll(link(uid),ref(uid));
+    if(linked.data()?.revoked===true)throw Error('Entitlement link revoked.');
     const binding=linked.data()?.binding;
     const row=validated(envelope,uid,binding);
     const stored=previous.data();
@@ -101,7 +102,7 @@ function dataEntitlements({db,scope,trustedKey}){
    if(!instant(at)||typeof uid!=='string'||!UID.test(uid))return null;
    const get=doc=>tx?tx.get(doc):doc.get();
    const [linked,current]=await Promise.all([get(link(uid)),get(ref(uid))]);
-   if(!current.exists)return null;
+   if(!current.exists||linked.data()?.revoked===true)return null;
    let row;
    try{row=validated(current.data(),uid,linked.data()?.binding);}catch{return null;}
    const period=effectivePeriod(row.periods??[row],at);

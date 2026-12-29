@@ -21,9 +21,9 @@ const manifest={
  controls:{deployment:false,secrets:false,payments:false,admissions:false,transport:false,scheduler:false}
 };
 const clock=()=>Date.UTC(2027,0,1);
-function approve(context){
+function approve(context,id='a'.repeat(32)){
  const {privateKey,publicKey}=generateKeyPairSync('ed25519');
- const approval={...context,id:'a'.repeat(32),issuedAt:clock()-1,expiresAt:clock()+10};
+ const approval={...context,id,issuedAt:clock()-1,expiresAt:clock()+10};
  approval.signature=sign(null,approvalBytes(approval),privateKey).toString('base64');
  return {approval,trustedKey:publicKey.export({format:'pem',type:'spki'})};
 }
@@ -89,4 +89,140 @@ test('fiscal export requires an exact signed range and records approved facts wi
  const noted=(await exportFiscalRegister(args)).rows[0];
  assert.equal(noted.taxMinor,1100);
  assert.equal(noted.cfdi.kind,'global');
+});
+
+test('host stops expired authority and mismatched runtime identity before reading secrets',async()=>{
+ const {keyHash,roleHandler}=require('../commercial/live/individual-host.cjs');
+ const projection=generateKeyPairSync('ed25519').publicKey.export({format:'pem',type:'spki'});
+ const pinned={...manifest,transport:{...manifest.transport,signingKeyHash:keyHash(projection)}};
+ const grant=approve(initializationContext(pinned,'worker'));
+ let at=clock(),metadata=0,secrets=0;
+ const handler=roleHandler({manifest:pinned,role:'worker',publicKey:projection,...grant},{
+  clock:()=>at,loadPorts:()=>({
+   metadata:async key=>{metadata++;return key.endsWith('numeric-project-id')?'123456789012':'wrong';},
+   secret:async()=>{secrets++;throw Error();}
+  })
+ });
+ const res={set(){},status(code){return {json:()=>code};}};
+ assert.equal(await handler({},res),503);
+ assert.equal(metadata,3);
+ assert.equal(secrets,0);
+ at=grant.approval.expiresAt;
+ assert.equal(await handler({},res),503);
+ assert.equal(metadata,3);
+});
+
+test('dual recent Auth and App Check proofs bind only the same verified email',async()=>{
+ const {identityLinkHandler}=require('../commercial/live/identity-link.cjs');
+ const dataAppId='1:8282828282:web:deadae';
+ const pinned={...manifest,transport:{...manifest.transport,dataAppId}};
+ const now=Math.floor(clock()/1000);
+ let bound=0,different=true;
+ const proof=(project,app,subject)=>({
+  auth:{verifyIdToken:async(_value,checkRevoked)=>{
+   assert.equal(checkRevoked,true);
+   return {aud:project,iss:'https://securetoken.google.com/'+project,uid:subject,email_verified:true,auth_time:now-10,
+    email:different&&subject==='data'?'other@example.test':'one@example.test'};
+  }},appCheck:{verifyToken:async()=>({appId:app})}
+ });
+ const handler=identityLinkHandler({manifest:pinned,side:'data',clock,ports:{
+  finance:proof(pinned.financial.projectId,pinned.financial.appId,'finance'),data:proof(pinned.dataProject,dataAppId,'data')
+ },store:{bind:async row=>{bound++;assert.equal(row.dataUid,'data');}}});
+ const req={method:'POST',is:()=>true,headers:{origin:manifest.financial.origin},
+  rawBody:Buffer.from(JSON.stringify({action:'link',financeToken:'tokenFinance',dataToken:'tokenData',
+   financeCheck:'checkFinance',dataCheck:'checkData',dataUid:'injected'}))};
+ const res={set(){},status(code){return {json:()=>code};}};
+ assert.equal(await handler(req,res),409);
+ assert.equal(bound,0);
+ different=false;
+ assert.equal(await handler(req,res),200);
+ assert.equal(bound,1);
+});
+
+test('fiscal correction preserves a receipt and cannot double-assign an individual CFDI',async()=>{
+ const {hash}=require('../remote/contract.cjs');
+ const {canonical}=require('../commercial/legal-publication.cjs');
+ const {annotationContext,recordFiscalAnnotation}=require('../commercial/live/fiscal-register.cjs');
+ const id='f'.repeat(64),second='e'.repeat(64),identityHash=validateManifest(manifest).identityHash,releaseHash=manifest.releaseHash;
+ const payment={operation:id,paidAt:clock(),currency:'mxn',grossMinor:9900,refundMinor:0,disputeLoss:false,
+  billingCountry:'MX',sessionId:'cs_live_fixture',invoiceId:'in_fixture',invoicePaymentId:'inpay_fixture',
+  intentId:'pi_fixture',chargeId:'ch_fixture'};
+ const rows=new Map([['fiscalPayments/'+id,payment],['fiscalPayments/'+second,{...payment,operation:second}]]);
+ const store={transaction:fn=>{
+  const copy=new Map(rows);
+  return Promise.resolve(fn({get:async(type,key)=>copy.get(type+'/'+key)??null,
+   put:(type,key,value)=>copy.set(type+'/'+key,value)})).then(result=>{
+    rows.clear();for(const [k,v] of copy)rows.set(k,v);return result;
+  });
+ }};
+ const annotation={evidenceHash:'d'.repeat(64),cfdi:{uuid:'10000000-1000-1000-1000-100000000000',
+  group:null,kind:'individual'}};
+ const change={operation:id,kind:'associate',paymentHash:hash(canonical(payment)),previousHash:hash('null'),annotation};
+ const args=value=>({change:value,store,identityHash,releaseHash,clock,
+  ...approve(annotationContext(value,identityHash,releaseHash),value.kind==='correct'?'b'.repeat(32):value.operation.slice(0,32))});
+ const first=args(change);
+ assert.equal(await recordFiscalAnnotation(first),1);
+ assert.equal(await recordFiscalAnnotation(first),1);
+ await assert.rejects(recordFiscalAnnotation(args({...change,operation:second,
+  paymentHash:hash(canonical({...payment,operation:second}))})),/assigned/);
+ const previous=rows.get('fiscalAnnotations/'+id);
+ assert.equal(await recordFiscalAnnotation(args({...change,kind:'correct',previousHash:hash(canonical(previous)),
+  annotation:{evidenceHash:'c'.repeat(64)}})),2);
+ const receipts=[...rows].filter(([key])=>key.startsWith('fiscalAnnotationReceipts/'));
+ assert.equal(receipts.length,2);
+ assert.equal(receipts[1][1].previous.cfdi.uuid,annotation.cfdi.uuid);
+});
+
+test('bootstrap resumes an interrupted creation from matching inventory and rejects collisions',()=>{
+ const {inventory,plan,context,apply}=require('../scripts/aldante-bootstrap.cjs');
+ const ids={finance:'aldante-finance',data:'aldante-data'};
+ const state=Object.fromEntries(Object.values(ids).map(id=>[id,{apis:new Set(),accounts:[],secrets:[]}]));
+ let fail=true,writes=0;
+ const run=args=>{
+  const id=args.find(arg=>arg.startsWith('--project='))?.slice(10)??args[2];
+  const item=state[id];
+  if(args[0]==='projects')return {projectId:id,projectNumber:id===ids.finance?'111111111111':'222222222222',lifecycleState:'ACTIVE'};
+  if(args[0]==='services'&&args[1]==='list')return [...item.apis].map(name=>({config:{name}}));
+  if(args[0]==='iam'&&args[2]==='list')return item.accounts;
+  if(args[0]==='secrets'&&args[1]==='list')return item.secrets;
+  writes++;
+  if(args[0]==='services'){
+   assert.equal(item.apis.has(args[2]),false);
+   item.apis.add(args[2]);
+   if(fail){fail=false;throw Error('Uncertain provider response.');}
+  }else if(args[0]==='iam')item.accounts.push({email:args[3]+'@'+id+'.iam.gserviceaccount.com',
+   displayName:args.find(arg=>arg.startsWith('--display-name=')).slice(15)});
+  else item.secrets.push({name:'projects/'+id+'/secrets/'+args[2],labels:{'aldante-bootstrap':'individual-v1'}});
+  return null;
+ };
+ const saved=plan(inventory(ids,run)),auth=approve(context(saved));
+ assert.throws(()=>apply(saved,auth.approval,auth.trustedKey,{run,clock}),/Uncertain/);
+ assert.equal(writes,1);
+ assert.equal(apply(saved,auth.approval,auth.trustedKey,{run,clock}).status,'bootstrap-verified');
+ assert.equal(writes,saved.steps.length);
+ state[ids.finance].secrets[0].labels={};
+ assert.throws(()=>apply(saved,auth.approval,auth.trustedKey,{run,clock}),/collision/);
+ assert.equal(writes,saved.steps.length);
+});
+
+test('authorized artifact loads only the selected role and carries no mounted secrets',()=>{
+ const fs=require('node:fs'),path=require('node:path'),os=require('node:os'),{execFileSync}=require('node:child_process');
+ const {keyHash}=require('../commercial/live/individual-host.cjs');
+ const root=path.join(__dirname,'..');
+ const dir=fs.mkdtempSync(path.join(os.tmpdir(),'aldante-role-test-'));
+ try{
+  const publicKey=generateKeyPairSync('ed25519').publicKey.export({format:'pem',type:'spki'});
+  const pinned={...manifest,transport:{...manifest.transport,signingKeyHash:keyHash(publicKey)}};
+  const {privateKey,publicKey:trusted}=generateKeyPairSync('ed25519');
+  const role='receiver',now=Date.now(),approval={...initializationContext(pinned,role),id:'b'.repeat(32),
+   issuedAt:now-1000,expiresAt:now+60000};
+  approval.signature=sign(null,approvalBytes(approval),privateKey).toString('base64');
+  const bundle=path.join(dir,'bundle.json'),out=path.join(dir,'artifact');
+  fs.writeFileSync(bundle,JSON.stringify({manifest:pinned,role,approval,publicKey,trustedKey:trusted.export({format:'pem',type:'spki'})}),{mode:0o600});
+  execFileSync(process.execPath,['scripts/build-aldante-live.cjs','--out',out,'--authorized-bundle',bundle],{cwd:root});
+  const result=execFileSync(process.execPath,['-e',`const role=require(process.argv[1]); const keys=Object.keys(role);
+   console.log(JSON.stringify([keys,role[keys[0]].__endpoint.secretEnvironmentVariables??[]]));`,path.join(out,'index.cjs')],
+   {env:{...process.env,NODE_PATH:path.join(root,'remote','node_modules')}});
+  assert.deepEqual(JSON.parse(result),[['aldanteEntitlementReceiverV1'],[]]);
+ }finally{fs.rmSync(dir,{recursive:true,force:true});}
 });
