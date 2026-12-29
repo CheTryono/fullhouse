@@ -29,6 +29,19 @@ function firestoreStore(db){
    return {overdue:overdue.size,uncertain:claimed.size,failedDelivery:failedIds.size,
     bounded:[overdue,claimed,failed,conflicts].some(snapshot=>snapshot.size===limit)};
   },
+  async pendingPurchaseSummary({now,staleAfterMs=300000,limit=20}){
+   if(!Number.isSafeInteger(now)||!Number.isSafeInteger(staleAfterMs)||staleAfterMs<1000||
+      !Number.isSafeInteger(limit)||limit<1||limit>20)throw Error('Invalid purchase monitor range.');
+   const [events,purchases,customers]=await Promise.all([
+    db.collection('aldanteLiveV1_initialEvents').where('done','==',false).limit(limit).get(),
+    db.collection('aldanteLiveV1_initialPurchases').where('status','==','pending').limit(limit).get(),
+    db.collection('aldanteLiveV1_initialCustomerReservations').where('state','==','pending').limit(limit).get()
+   ]);
+   const older=(snapshot,field)=>snapshot.docs.filter(doc=>doc.data()[field]<=now-staleAfterMs).length;
+   return {pendingEvents:events.size,pendingPurchases:purchases.size,pendingCustomers:customers.size,
+    staleEvents:older(events,'receivedAt'),stalePurchases:older(purchases,'claimedAt'),staleCustomers:older(customers,'startedAt'),
+    sampleLimited:[events,purchases,customers].some(snapshot=>snapshot.size===limit)};
+  },
   transaction:callback=>db.runTransaction(async tx=>callback({
    get:async(type,id)=>(await tx.get(ref(type,id))).data()??null,
    put:(type,id,data)=>data===null?tx.delete(ref(type,id)):tx.set(ref(type,id),data)

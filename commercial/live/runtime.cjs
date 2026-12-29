@@ -2,7 +2,7 @@
 const {validateIdentity,DEFAULTS}=require('./policy.cjs');
 const {verifyWebhook}=require('./stripe.cjs');
 
-function handlers({config,project,service,verifyAuth,verifyAppCheck,webhookSecret,clock=Date.now,commercialPayments=false,privateFirstPurchase,initialPurchase}={}){
+function handlers({config,project,service,verifyAuth,verifyAppCheck,webhookSecret,clock=Date.now,commercialPayments=false,privateFirstPurchase,initialPurchase,initialEvents}={}){
  if(config)validateIdentity(config,project);
  const endpoint=(req,res)=>{
   res.set('Cache-Control','no-store');
@@ -55,7 +55,7 @@ function handlers({config,project,service,verifyAuth,verifyAppCheck,webhookSecre
    try{event=verifyWebhook(req.rawBody,req.headers['stripe-signature'],webhookSecret,clock());}
    catch{return res.status(400).json({error:'SIGNATURE_OR_SCOPE'});}
    try{
-    await service.event(event,req.rawBody);
+    if(!initialEvents||!await initialEvents(event,req.rawBody))await service.event(event,req.rawBody);
     return res.status(200).json({received:true});
    }catch{return res.status(503).json({error:'LIVE_REVIEW_REQUIRED'});}
   }

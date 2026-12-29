@@ -56,8 +56,68 @@ function createInitialCheckout({config,store,provider,authority,clock=Date.now,e
    if(!eligible(control,member,scope)||acceptance?.identityHash!==authority.identityHash||
       acceptance?.releaseHash!==authority.releaseHash||used||prior||legacy||account||checkout||pending||veto||
       scope.untilMs<=clock())throw Error('First purchase approval unavailable.');
+   if(commercial)tx.put('initialOperationIndex',scope.operation,{uid,customerId:scope.customerId});
    tx.put('approvals',receipt,{action:'initial-checkout-one-period',at:clock(),stateHash});
    tx.put('initialPurchases',binding,{scope,status:'approved',expiresAt:approval.expiresAt,stateHash,...(commercial?{approvedId:input.id}:{})});
+   return scope.operation;
+  });
+ }
+ async function approveOrderPolicy(policy,approval){
+  if(!commercial||!hex(policy?.legalHash)||policy.priceId!==config.oneTimePriceId||
+     policy.amount!==9900||policy.currency!=='mxn'||!Number.isSafeInteger(policy.expiresAt)||
+     policy.expiresAt<=clock()||policy.expiresAt>clock()+86400000||
+     policy.periodRule!=='paid-at-civil-month-proposal')throw Error('Order policy outside reviewed scope.');
+  return store.transaction(async tx=>{
+   const current=await tx.get('initialOrderPolicy','active');
+   const receipt=verifyApproval(approval,{trustedKey:authority.trustedKey,now:clock(),context:{
+    action:'authorize-autonomous-one-period',identityHash:authority.identityHash,releaseHash:authority.releaseHash,
+    stateHash:digest(current),commandHash:digest([config.projectId,config.accountId,policy.priceId,
+     policy.legalHash,policy.amount,policy.currency,policy.expiresAt,policy.periodRule])}});
+   if(await tx.get('approvals',receipt))throw Error('Order policy approval already consumed.');
+   tx.put('approvals',receipt,{action:'authorize-autonomous-one-period',at:clock()});
+   tx.put('initialOrderPolicy','active',{priceId:policy.priceId,legalHash:policy.legalHash,amount:9900,currency:'mxn',
+    expiresAt:policy.expiresAt,periodRule:policy.periodRule,receipt,enabled:true,
+    identityHash:authority.identityHash,releaseHash:authority.releaseHash});
+   return receipt;
+  });
+ }
+ async function prepareFromPolicy(uid,input){
+  if(!commercial||executionAccepted!==true)throw Error('Autonomous orders are closed.');
+  const {id:requestId,accepted,legalHash}=input??{};
+  if(accepted!==true||!uuid(requestId)||!hex(legalHash))throw Error('Missing individual payment consent.');
+  return store.transaction(async tx=>{
+   const now=clock(),binding=lookup(uid);
+   const control=await tx.get('control','active');
+   const acceptance=await tx.get('acceptance','private');
+   const policy=await tx.get('initialOrderPolicy','active');
+   const member=await tx.get('members',binding);
+   const linked=await tx.get('initialCustomers',binding);
+   const row=await tx.get('initialPurchases',binding);
+   const pending=await tx.get('pending',binding);
+   const veto=await tx.get('renewalVeto',binding);
+   const legacy=await tx.get('privatePurchases',binding);
+   const account=await tx.get('accounts',binding);
+   const recurring=await tx.get('checkout',binding);
+   if(!policy||policy.enabled!==true||policy.identityHash!==authority.identityHash||
+      policy.releaseHash!==authority.releaseHash||policy.legalHash!==legalHash||
+      policy.priceId!==config.oneTimePriceId||policy.amount!==9900||policy.currency!=='mxn'||
+      !Number.isSafeInteger(policy.expiresAt)||policy.expiresAt<=now||
+      acceptance?.identityHash!==authority.identityHash||acceptance?.releaseHash!==authority.releaseHash||
+      !linked||pending||veto||legacy||account||recurring)throw Error('Autonomous order unavailable.');
+   const reverse=await tx.get('initialCustomerIndex',linked.customerId);
+   if(reverse?.binding!==binding)throw Error('Customer identity differs.');
+   if(row){
+    if(row.approvedId!==requestId||row.scope.legalHash!==legalHash||row.status!=='approved')
+     throw Error('Existing order requires reconciliation.');
+    return row.scope.operation;
+   }
+   const scope=scopeFor(config,uid,{id:requestId,legalHash,customerId:linked.customerId,
+    fromMs:now,untilMs:policy.expiresAt,saveForRenewal:false});
+   if(!eligible(control,member,scope))throw Error('Customer is not admitted to private purchases.');
+   const expiry=Math.min(now+600000,policy.expiresAt);
+   tx.put('initialOperationIndex',scope.operation,{uid,customerId:scope.customerId});
+   tx.put('initialPurchases',binding,{scope,status:'approved',approvedId:requestId,expiresAt:expiry,
+    stateHash:decisionHash(control,acceptance),policyReceipt:policy.receipt,paidPeriodProposal:true});
    return scope.operation;
   });
  }
@@ -76,6 +136,9 @@ function createInitialCheckout({config,store,provider,authority,clock=Date.now,e
    const member=await tx.get('members',binding);
    const veto=await tx.get('renewalVeto',binding);
    const fence=await tx.get('pending',binding);
+   const policy=row?.policyReceipt?await tx.get('initialOrderPolicy','active'):null;
+   if(row?.policyReceipt&&(policy?.receipt!==row.policyReceipt||policy.enabled!==true||policy.expiresAt<=clock()))
+    throw Error('Autonomous order policy is closed.');
    if(!row||!eligible(control,member,row.scope)||veto||row.cancelRequested||
       !uuid(input?.id)||digest(['initial-checkout-v1',binding,input.id])!==row.scope.operation||
       input.accepted!==true||input.legalHash!==row.scope.legalHash||
@@ -98,7 +161,18 @@ function createInitialCheckout({config,store,provider,authority,clock=Date.now,e
   if(latest?.status!=='pending'||latest.cancelRequested||!eligible(control,member,latest.scope)||
      commercial&&(latest.expiresAt<=clock()||decisionHash(control,acceptance)!==latest.stateHash))
    throw Error('First purchase changed before creation.');
-  const result=await provider.create(claimed.scope);
+  const options=commercial?{beforePost:()=>store.transaction(async tx=>{
+   const live=await tx.get('control','active');
+   const app=await tx.get('acceptance','private');
+   const member=await tx.get('members',binding);
+   const row=await tx.get('initialPurchases',binding);
+   const policy=row?.policyReceipt?await tx.get('initialOrderPolicy','active'):null;
+   if(row?.status!=='pending'||row.scope.operation!==claimed.scope.operation||row.cancelRequested||
+      row.expiresAt<=clock()||!eligible(live,member,row.scope)||decisionHash(live,app)!==row.stateHash||
+      row.policyReceipt&&(policy?.receipt!==row.policyReceipt||policy.enabled!==true||policy.expiresAt<=clock()))
+    throw Error('Purchase authority changed before POST.');
+  })}:undefined;
+  const result=commercial?await provider.create(claimed.scope,undefined,options):await provider.create(claimed.scope);
   return settle(binding,claimed.scope,result);
  }
  async function settle(binding,scope,result){
@@ -116,6 +190,7 @@ function createInitialCheckout({config,store,provider,authority,clock=Date.now,e
    const row=await tx.get('initialPurchases',binding);
    const fence=await tx.get('pending',binding);
    const existing=await tx.get('initialPaidPeriods',binding);
+   const ledger=commercial?await tx.get('entitlementLedger',binding):null;
    const control=await tx.get('control','active');
    const member=await tx.get('members',binding);
    if(row?.scope.operation!==scope.operation||row.sessionId&&row.sessionId!==result.sessionId)throw Error('First purchase changed.');
@@ -124,13 +199,23 @@ function createInitialCheckout({config,store,provider,authority,clock=Date.now,e
    if(row.status==='pending'&&fence?.key!==scope.operation||!['pending','open','paid','expired'].includes(row.status))
     throw Error('First purchase fence changed.');
    if(result.status==='paid'){
+    const period=row.paidPeriodProposal?require('./paid-period.cjs').proposedPaidPeriod(result.paidAt):scope;
     const next={operation:scope.operation,invoiceId:result.invoiceId,intentId:result.intentId,chargeId:result.chargeId,
-     fromMs:scope.fromMs,untilMs:scope.untilMs,paidAt:result.paidAt,refunded:result.refunded,definitiveDisputeLoss:result.definitiveDisputeLoss};
+     fromMs:period.fromMs,untilMs:period.untilMs,paidAt:result.paidAt,refunded:result.refunded,definitiveDisputeLoss:result.definitiveDisputeLoss};
     if(existing&&(existing.intentId!==next.intentId||existing.chargeId!==next.chargeId||
+       commercial&&(existing.paidAt!==next.paidAt||existing.fromMs!==next.fromMs||existing.untilMs!==next.untilMs)||
        existing.refunded>next.refunded||existing.definitiveDisputeLoss&&!next.definitiveDisputeLoss))
      throw Error('Paid evidence is stale.');
-    if(!existing||digest([existing.refunded,existing.definitiveDisputeLoss])!==digest([next.refunded,next.definitiveDisputeLoss]))
-     tx.put('initialPaidPeriods',binding,next);
+    const changed=!existing||existing.refunded!==next.refunded||existing.definitiveDisputeLoss!==next.definitiveDisputeLoss;
+    if(changed)tx.put('initialPaidPeriods',binding,next);
+    if(commercial&&(changed||!ledger))tx.put('entitlementLedger',binding,{revision:(ledger?.revision??0)+1,
+     fromMs:next.fromMs,untilMs:next.untilMs,active:next.refunded<9900&&!next.definitiveDisputeLoss});
+   }
+   if(commercial){
+    const index={operation:scope.operation,customerId:scope.customerId};
+    tx.put('initialProviderIndex',result.sessionId,index);
+    if(result.status==='paid')for(const id of [result.invoiceId,result.intentId,result.chargeId])
+     tx.put('initialProviderIndex',id,index);
    }
    const url=result.status==='open'&&!row.cancelRequested&&eligible(control,member,scope)?result.url:null;
    tx.put('initialPurchases',binding,{...row,status:result.status,sessionId:result.sessionId,url});
@@ -210,13 +295,24 @@ function createInitialCheckout({config,store,provider,authority,clock=Date.now,e
    const acceptance=await tx.get('acceptance','private');
    const member=await tx.get('members',binding);
    const veto=await tx.get('renewalVeto',binding);
+   const period=commercial?await tx.get('initialPaidPeriods',binding):null;
+   const policy=commercial?await tx.get('initialOrderPolicy','active'):null;
+   const linked=commercial&&!row?await tx.get('initialCustomers',binding):null;
+   const canReserve=executionAccepted===true&&!row&&!veto&&!!linked&&policy?.enabled===true&&
+    policy.identityHash===authority.identityHash&&policy.releaseHash===authority.releaseHash&&
+    policy.priceId===config.oneTimePriceId&&policy.amount===9900&&policy.currency==='mxn'&&
+    policy.expiresAt>clock()+1860000&&eligible(control,member,{legalHash:policy.legalHash,saveForRenewal:false});
    const ready=executionAccepted===true&&row?.status==='approved'&&!veto&&row.expiresAt>clock()&&
+    (!row.policyReceipt||policy?.receipt===row.policyReceipt&&policy.enabled===true&&policy.expiresAt>clock())&&
     row.scope.untilMs>clock()&&eligible(control,member,row.scope)&&decisionHash(control,acceptance)===row.stateHash;
-   return {state:row?.status??null,checkout:!!ready,recover:['pending','open','paid','expired'].includes(row?.status),
-    cancel:!!row&&!veto&&row.status!=='approved',legalHash:ready?row.scope.legalHash:null,approvedId:ready&&commercial?row.approvedId:null};
+   return {state:row?.status??null,checkout:!!ready,reserve:canReserve,recover:['pending','open','paid','expired'].includes(row?.status),
+    cancel:!!row&&!veto&&row.status!=='approved',
+    history:period?[{amountMinor:9900,currency:'mxn',paidAt:period.paidAt,fromMs:period.fromMs,
+      untilMs:period.untilMs,refundedMinor:period.refunded,definitiveDisputeLoss:period.definitiveDisputeLoss}]:[],
+    legalHash:ready?row.scope.legalHash:canReserve?policy.legalHash:null,approvedId:ready&&commercial?row.approvedId:null};
   });
  }
- return {prepare,open,recover,cancel,status,planRecurrence,expireCanceledSession};
+ return {prepare,approveOrderPolicy,prepareFromPolicy,open,recover,cancel,status,planRecurrence,expireCanceledSession};
 
 }
 

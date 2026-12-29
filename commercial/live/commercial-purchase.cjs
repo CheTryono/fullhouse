@@ -9,9 +9,11 @@ function commercialPurchase({config,store,provider,authority,clock,executionAcce
  const purchase=createInitialCheckout({config,store,provider,authority,clock,executionAccepted});
  return {
   prepare:purchase.prepare,
+  approveOrderPolicy:purchase.approveOrderPolicy,
   async command(uid,action,input){
    if(action==='initial-status')return purchase.status(uid);
    if(executionAccepted!==true)throw Error('Commercial payment provider acceptance pending.');
+   if(action==='initial-reserve'){await purchase.prepareFromPolicy(uid,input);return {status:'approved'};}
    if(action==='initial-open'){
     const result=await purchase.open(uid,input);
     return {status:result.status,...(result.url?{url:result.url}:{})};

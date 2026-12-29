@@ -63,7 +63,7 @@ function evaluate({candidate,base,restore,ledger,grant,uid,ms,trialUids=[]}){
  // Its verified base/restore still authorizes conservation, regardless of old IDs.
  const result={version:1,complete:ledger.complete,bindings:ledger.complete?next:ledger.bindings};ledgerCheck(result);return {ledger:result,confirmedHashes};
 }
-function createMediaService({db,bucket,now,clock=Date.now,trialUids=[],fault}){
+function createMediaService({db,bucket,now,clock=Date.now,trialUids=[],fault,commercialEntitlement}){
  const original=createService({db,bucket,now,fault});
  async function publish(auth,command,kind){
   const uid=identity(auth);operation(command,kind);
@@ -76,7 +76,11 @@ function createMediaService({db,bucket,now,clock=Date.now,trialUids=[],fault}){
   const restored=kind==='restore'?await original.read(auth,{revisionId:command.restoreRevision}):null;
   const base=current?inventory(current.backup):null,restore=restored?inventory(restored.backup):null,candidate=inventory(restored?.backup??command.backup);
   const prior=await usage.get(),initial=prior.exists?ledgerCheck(prior.data()):blank(!current);
-  const initialRight=await right.get();const checked=evaluate({candidate,base,restore,ledger:initial,grant:initialRight.data(),uid,ms:clock(),trialUids});
+  async function effective(tx,legacy,ms){
+   return premium(legacy,uid,ms,trialUids)?legacy:await commercialEntitlement?.read(tx,uid,ms)??legacy;
+  }
+  const initialRight=await right.get(),initialMs=clock();
+  const checked=evaluate({candidate,base,restore,ledger:initial,grant:await effective(null,initialRight.data(),initialMs),uid,ms:initialMs,trialUids});
   const protectedBucket={file:name=>{
    const f=bucket.file(name),prefix=`users/${uid}/photos/`,sha=name.startsWith(prefix)?name.slice(prefix.length,-8):null;
    if(name.startsWith(prefix)&&!isHash(sha))fail('invalid-argument','Ruta de imagen incompatible.');
@@ -90,7 +94,8 @@ function createMediaService({db,bucket,now,clock=Date.now,trialUids=[],fault}){
    if(receipt.exists)return fn(tx); // v1 validates command, no double charge.
    if((active.exists?active.data().revisionId:null)!==command.baseRevision)fail('failed-precondition','Otra sesión guardó antes. No se mezclaron los cambios.');
    const actual=stored.exists?ledgerCheck(stored.data()):blank(!active.exists);
-   const verified=evaluate({candidate,base,restore,ledger:actual,grant:entitlement.data(),uid,ms:clock(),trialUids});
+   const ms=clock();
+   const verified=evaluate({candidate,base,restore,ledger:actual,grant:await effective(tx,entitlement.data(),ms),uid,ms,trialUids});
    const result=await fn(tx);tx.set(usage,verified.ledger);return result;
   })};
   return createService({db:protectedDb,bucket:protectedBucket,now,fault})[kind](auth,command);

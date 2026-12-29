@@ -1021,3 +1021,80 @@ test('commercial one-time purchase is authorized separately and recovers without
  await assert.rejects(make(true).prepare(f.uid,f.input,f.approval));
  assert.equal(f.writes(),1);
 });
+
+test('a signed private policy allows scoped orders without per-order operator signatures',async()=>{
+ const f=await initialFixture(true);
+ const purchase=f.make();
+ const {legalHash}=f.input;
+ const policy={priceId:f.firstConfig.oneTimePriceId,legalHash,amount:9900,currency:'mxn',
+  expiresAt:now+3600000,periodRule:'paid-at-civil-month-proposal'};
+ const command=hash(JSON.stringify([f.firstConfig.projectId,f.firstConfig.accountId,policy.priceId,
+  legalHash,9900,'mxn',policy.expiresAt,policy.periodRule]));
+ const approval=f.signed('authorize-autonomous-one-period',hash('null'),command);
+ await assert.rejects(purchase.approveOrderPolicy({...policy,amount:1},approval));
+ await purchase.approveOrderPolicy(policy,approval);
+ await assert.rejects(purchase.approveOrderPolicy(policy,approval));
+ await f.store.transaction(tx=>{
+  tx.put('initialCustomers',f.scope.binding,{customerId:f.scope.customerId});
+  tx.put('initialCustomerIndex',f.scope.customerId,{binding:f.scope.binding});
+ });
+ await assert.rejects(purchase.prepareFromPolicy('other',f.input));
+ await assert.rejects(purchase.prepareFromPolicy(f.uid,{...f.input,accepted:false}));
+ const first={id:f.input.id,accepted:true,legalHash};
+ const other={...first,id:'77890000-1111-2222-3333-444444444444'};
+ const result=await Promise.allSettled([purchase.prepareFromPolicy(f.uid,first),purchase.prepareFromPolicy(f.uid,other)]);
+ assert.equal(result.filter(row=>row.status==='fulfilled').length,1);
+ assert.equal(await purchase.prepareFromPolicy(f.uid,first),f.scope.operation);
+ await f.store.transaction(tx=>tx.put('control','active',{...f.control,management:false}));
+ await assert.rejects(purchase.open(f.uid,first));
+ assert.equal(f.writes(),0);
+});
+
+test('commercial webhook retry preserves early events and only grants through a canonical read',async()=>{
+ const {commercialPurchase}=require('../commercial/live/commercial-purchase.cjs');
+ const {purchaseEvents}=require('../commercial/live/purchase-events.cjs');
+ const f=await initialFixture(true);
+ const purchase=commercialPurchase({config:f.firstConfig,authority:f.authority,store:f.store,
+  provider:f.provider,clock:()=>now,executionAccepted:true});
+ const event={id:'evt_fixture',livemode:true,account:f.firstConfig.accountId,api_version:'2026-11-18.endive',
+  type:'checkout.session.completed',data:{object:{id:f.paid.sessionId,livemode:true,customer:f.scope.customerId,
+   metadata:{aldante_initial:f.scope.operation}}}};
+ const raw=Buffer.from(JSON.stringify(event));
+ const eventHandler=purchaseEvents({store:f.store,config:f.firstConfig,purchase,clock:()=>now});
+ await purchase.prepare(f.uid,f.input,f.approval);
+ await f.store.transaction(tx=>tx.put('control','active',{...f.control,webhooks:true}));
+ await assert.rejects(eventHandler({...event,account:'acct_wrong'},raw),/scope/);
+ await assert.rejects(eventHandler(event,raw),/reconcile/);
+ assert.equal((await f.membership()).plan,'free');
+ await purchase.command(f.uid,'initial-open',f.input);
+ f.provider.observe=async()=>f.paid;
+ assert.deepEqual(await Promise.all([eventHandler(event,raw),eventHandler(event,raw)]),[true,true]);
+ assert.equal((await f.membership()).plan,'premium');
+ assert.equal((await f.store.get('entitlementLedger',f.scope.binding)).revision,1);
+ await assert.rejects(eventHandler(event,Buffer.concat([raw,Buffer.from(' ')])),/Conflicting/);
+ f.provider.observe=async()=>({...f.paid,refunded:9900});
+ const refund={...event,id:'evt_refund',type:'refund.updated',data:{object:{livemode:true,charge:f.paid.chargeId}}};
+ assert.equal(await eventHandler(refund,Buffer.from(JSON.stringify(refund))),true);
+ assert.equal((await f.membership()).plan,'free');
+ assert.equal((await f.store.get('entitlementLedger',f.scope.binding)).revision,2);
+ assert.equal(f.writes(),1);
+});
+
+test('uncertain Customer creation is fenced and can be recovered only for its original binding',async()=>{
+ const {purchaseCustomers}=require('../commercial/live/purchase-customer.cjs');
+ const f=await initialFixture(true);
+ await f.store.transaction(tx=>tx.put('initialOrderPolicy','active',{enabled:true,expiresAt:now+1000}));
+ let creates=0;
+ const provider={
+  async create(){creates++;throw Error('Lost Customer reply.');},
+  async verify(id,binding){return id===f.scope.customerId&&binding===f.scope.binding?id:null;}
+ };
+ const customer=purchaseCustomers({config:f.firstConfig,store:f.store,provider,executionAccepted:true,clock:()=>now});
+ await Promise.all([1,2].map(()=>assert.rejects(customer.prepare(f.uid))));
+ assert.equal(creates,1);
+ await assert.rejects(customer.recover('wrong',f.scope.customerId));
+ await assert.rejects(customer.recover(f.uid,'cus_other'));
+ assert.equal(await customer.recover(f.uid,f.scope.customerId),f.scope.customerId);
+ assert.equal(await customer.prepare(f.uid),f.scope.customerId);
+ assert.equal(creates,1);
+});
