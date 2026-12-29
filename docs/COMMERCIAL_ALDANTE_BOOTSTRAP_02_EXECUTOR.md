@@ -10,6 +10,30 @@ Se fija el SHA-256 original de `launch.json` en `72ded94ec0d747b521e046423ea469c
 
 El grupo firmable tiene seis recursos: dos bases `(default)` Firestore Native Standard con protección contra eliminación, un bucket `aldante-data-planner` Standard con acceso uniforme, prevención de acceso público y soft-delete de siete días, dos Web Apps (Aldante Web y Aldante Finance), y la cuenta `aldante-storage` de Datos. Región `us-central1` para recursos regionales. Sin versionado ni eliminación automática por antigüedad. La app de Finanzas solo satisface el inventario del manifiesto.
 
+## Cierre operativo confirmado por el propietario
+
+El propietario ejecutó el grupo inicial sobre `1a96704a60dba92be733becbd682b8cda839d42e`, con Node 24.22.1 y Firebase Tools 16.0.1. Plan autorizado `211f269b98edb9ccd634dc471faaf778f0e81fa74bfc5e43810ea68d8dd824da`. Se creó y verificó una firma Ed25519 nueva. El preflight devolvió seis pendientes y ningún resultado sin verificar. Tanto `apply` como una lectura independiente de `status` devolvieron `bootstrap02-verified`, **6/6**, salida 0. La espera de propagación en ambas Web Apps y la cuenta de Storage concluyó automáticamente, sin reenvíos manuales ni recuperación extraordinaria.
+
+| Proyecto | Recurso confirmado |
+| --- | --- |
+| Datos 540357680294 | Firestore `(default)`, UID `2ba7c955-fdb8-4090-b2fa-261f4b7d7130`. |
+| Datos | Bucket `aldante-data-planner`, creación `2026-12-29T20:22:17.458Z`. |
+| Datos | Web App `1:540357680294:web:0c412cb9616ef4ec13e867`. |
+| Datos | Cuenta `aldante-storage@aldante-data.iam.gserviceaccount.com`, UID numérico `103164079720009126647`. |
+| Finanzas 159565677119 | Firestore `(default)`, UID `9c284e79-d90f-47a5-ab16-d172827a5448`. |
+| Finanzas | Web App `1:159565677119:web:11ed4fa3ba39d42a57ae8a`. |
+
+El ejecutor confirmó ambas bases y el bucket contra el plan exacto. Los archivos originales, firmas y el journal se conservan en privado bajo `$HOME/aldante-commercial-private`.
+
+| Archivo privado | SHA-256 |
+| --- | --- |
+| Plan | `81d9d71c6e10c70d8d6d659eca88930d40ce4249aeef947fd23e1fe4aa9fc422` |
+| Autorización | `49d991a4fec4fe8c2531661d09e55a74d0230e1656ef6bf032f6710fb775d4d1` |
+| `bootstrap02-apply.fxagR3` | `6f7690c95c9e5f71203efa487324918259468b6a297fc5d2d71c2aa508bf8ce9` |
+| `bootstrap02-status.hCRReJ` | `cc52b4d91a2ee7cf384c2c1aa3abfc51ef824d05b7509470252391f90070202e` |
+
+Evidencia comunicada por el propietario. Codex no consultó los proyectos. El grupo inicial está cerrado. Los comandos siguientes quedan como referencia del procedimiento histórico. La [fase de protección, identidad y permisos](COMMERCIAL_ALDANTE_BOOTSTRAP_02_PROTECTION.md) requiere revisión y autorizaciones propias.
+
 ## Preparación y autorización en Cloud Shell
 
 Trabajar sobre este checkout revisado, con `nvm`, gcloud y Firebase Tools 16.0.1. Variables de ruta, nunca valores de claves. El plan, el archivo de firma y el directorio de intentos son privados y persistentes. No hacen falta reinstalaciones ni otra copia del repositorio si las herramientas ya están instaladas.

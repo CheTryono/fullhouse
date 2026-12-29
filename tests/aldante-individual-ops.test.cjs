@@ -300,6 +300,16 @@ function unifiedManifest(){
   transport:{...manifest.transport,dataAppId:'1:540357680294:web:def456',signingKeyHash:'a'.repeat(64)}};
 }
 
+test('unified Data pins the dedicated bucket without changing the historical manifest contract',()=>{
+ const unified=unifiedManifest();
+ assert.doesNotThrow(()=>validateManifest(unified));
+ const standard={...unified,storage:{bucket:'aldante-data.firebasestorage.app'}};
+ assert.throws(()=>validateManifest(standard),/dedicated Aldante Data bucket/);
+ assert.throws(()=>validateManifest({...unified,storage:{bucket:'aldante-finance-planner'}}),/dedicated Aldante Data bucket/);
+ const {identityAuthority,...historical}=standard;
+ assert.doesNotThrow(()=>validateManifest(historical));
+});
+
 test('Finanzas uses only the verified Data authority and App Check for both providers',async()=>{
  const m=unifiedManifest();
  assert.throws(()=>validateManifest({...m,transport:{...m.transport,dataAppId:'1:123:web:abc'}}));
