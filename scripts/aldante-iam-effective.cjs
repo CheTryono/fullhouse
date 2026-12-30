@@ -11,7 +11,8 @@ const secret=p=>'//secretmanager.googleapis.com/projects/'+p+'/secrets/ALDANTE_C
 const account=(p,r)=>'//iam.googleapis.com/projects/'+p+'/serviceAccounts/aldante-'+r+'@'+p+'.iam.gserviceaccount.com';
 
 function matrix(inputs){
- if(inputs.length!==4||inputs.some((input,i)=>input.group!==['B','C','D','E'][i]||input.targets))
+ const groups=inputs.length===5?['B','C','D','E','A']:['B','C','D','E'];
+ if(![4,5].includes(inputs.length)||inputs.length!==groups.length||inputs.some((input,i)=>input.group!==groups[i]||input.targets))
   throw Error('Use the full original groups B–E.');
  const rows=[];
  function add(group,principal,resource,permission,expected,stage='current-and-after'){
@@ -19,7 +20,30 @@ function matrix(inputs){
   rows.push({group,principal,resource,permission,expected,stage});
  }
  for(const input of inputs){
-  for(const grant of specification(input).grants){
+  const spec=specification(input);
+  if(input.group==='A'){
+   const object=(bucketName,name)=>'//storage.googleapis.com/projects/_/buckets/'+bucketName+'/objects/'+name;
+   for(const contract of spec.contracts){
+    const p=contract.project,other=spec.contracts.find(c=>c.project!==p);
+    const principal=contract.buildConfig.serviceAccount.split('/').at(-1);
+    const source=contract.buildConfig.source.storageSource;
+    const otherSource=other.buildConfig.source.storageSource;
+    const exact=object(source.bucket,source.object);
+    add('A',principal,exact,'storage.objects.get','GRANTED');
+    add('A',principal,exact+'.scope-negative','storage.objects.get','DENIED');
+    add('A',principal,object(otherSource.bucket,otherSource.object),'storage.objects.get','DENIED');
+    add('A',principal,exact,'storage.objects.delete','DENIED');
+    add('A',principal,project(p),'logging.logEntries.create','GRANTED');
+    for(const permission of ['get','downloadArtifacts','uploadArtifacts'])
+     add('A',principal,'//artifactregistry.googleapis.com/'+contract.buildConfig.dockerRepository,
+      'artifactregistry.repositories.'+permission,'GRANTED');
+    add('A',principal,'//artifactregistry.googleapis.com/'+other.buildConfig.dockerRepository,
+     'artifactregistry.repositories.uploadArtifacts','DENIED');
+    add('A',principal,secret(FIN),'secretmanager.versions.access','DENIED');
+   }
+   continue;
+  }
+  for(const grant of spec.grants){
    const role=roleExpected(grant);
    const resource=grant.kind==='account'?'//iam.googleapis.com/projects/'+grant.project+'/serviceAccounts/'+grant.name:
     grant.kind==='bucket'?bucket:grant.role==='AldanteBootstrap03Db'?db(grant.project):project(grant.project);
@@ -86,9 +110,10 @@ async function inspect(inputs,run=query){
 }
 if(require.main===module){
  (async()=>{
-  const [b,c,d,e,out,...rest]=process.argv.slice(2);
-  if(!out||rest.length)throw Error('Expected four input paths and a new private output.');
-  const value=await inspect([b,c,d,e].map(file=>JSON.parse(readPrivate(file))));
+  const paths=process.argv.slice(2);
+  if(![5,6].includes(paths.length))throw Error('Expected B–E, optional A and a new private output.');
+  const out=paths.pop();
+  const value=await inspect(paths.map(file=>JSON.parse(readPrivate(file))));
   save(out,value);console.log(JSON.stringify({status:value.status,checks:value.observations.length,
    unknown:value.observations.filter(r=>r.current==='UNKNOWN').length,
    deployer:{alreadyGranted:value.deployer.alreadyGranted.length,denied:value.deployer.deniedTargets.length,

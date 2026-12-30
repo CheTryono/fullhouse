@@ -268,3 +268,16 @@ test('audited rejection produces a separately signed residual and preserves conf
  assert.equal(f.journal.read(f.expected.steps[8]).confirmed,undefined);
  assert.equal(f.journal.read(f.expected.steps[9]),undefined);
 });
+
+test('builder effective checks use exact planned source names, with cross-project and deletion negatives',async()=>{
+ const {inspect}=require('../scripts/aldante-iam-effective.cjs');
+ const report=await inspect([...['B','C','D','E'].map(inputFor),inputA],async row=>{
+  if(row.group==='A'&&row.resource.endsWith('.scope-negative'))return {access:'UNKNOWN_CONDITIONAL'};
+  return {access:row.expected==='GRANTED'?'GRANTED':'NOT_GRANTED'};
+ });
+ const rows=report.observations.filter(row=>row.group==='A');
+ assert.equal(rows.filter(row=>row.expected==='GRANTED'&&row.permission==='storage.objects.get').length,2);
+ assert(rows.filter(row=>row.resource.endsWith('.scope-negative')).every(row=>row.current==='UNKNOWN'));
+ assert.equal(rows.filter(row=>row.permission==='storage.objects.delete'&&row.current==='DENIED').length,2);
+ assert.equal(rows.filter(row=>row.permission==='artifactregistry.repositories.uploadArtifacts'&&row.current==='DENIED').length,2);
+});
