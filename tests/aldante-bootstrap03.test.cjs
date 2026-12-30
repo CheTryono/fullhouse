@@ -446,3 +446,36 @@ test('managed grants can coexist by exact target and refuse broader existing con
   [stateKey(step.resource)]:{...prior,bindings:[{role:older.role,members:older.members}]}
  }},'c'.repeat(64)),/conditional-conflict/);
 });
+
+test('Gen2 FAILED without serviceConfig restores only the hash-approved original closed controls',()=>{
+ const {recovery}=require('../scripts/aldante-gen2-recovery.cjs');
+ const {closedFunction}=require('../scripts/aldante-closed-function.cjs');
+ const source=managedSource(managedInput),fn=managedFunction(source,managedInput.target);
+ delete fn.serviceConfig;
+ const original=closedFunction(managedInput.target,{bucket:'aldante-data-build-source',
+  object:'closed/'+managedInput.sha256+'.zip',generation:'123',dedicatedRepository:'aldante-functions'},
+ managedInput.sha256).request;
+ function evidence(body){
+  const originalBytes=Buffer.from(JSON.stringify(body));
+  return {originalBytes,approvedSha:createHash('sha256').update(originalBytes).digest('hex')};
+ }
+ const approval=evidence(original);
+ const plan=recovery(managedInput,fn,managedZip,approval);
+ assert.equal(plan.observedServiceConfig,'absent');
+ assert.equal(plan.originalCreationSha256,approval.approvedSha);
+ assert.equal(plan.updateMask,'buildConfig.source,serviceConfig');
+ assert.deepEqual(plan.body.serviceConfig,original.serviceConfig);
+ assert.equal(plan.body.serviceConfig.ingressSettings,'ALLOW_INTERNAL_ONLY');
+ assert.equal(plan.body.serviceConfig.maxInstanceCount,1);
+ assert.equal(plan.body.serviceConfig.availableMemory,'256M');
+ assert.deepEqual(plan.body.serviceConfig.secretVolumes,[]);
+ assert.equal(plan.body.buildConfig.source.storageSource.generation,managedInput.generation);
+ assert.throws(()=>recovery(managedInput,fn,managedZip),/Original creation digest differs/);
+ assert.throws(()=>recovery(managedInput,fn,managedZip,{...approval,approvedSha:'0'.repeat(64)}),/Original creation digest differs/);
+ for(const serviceConfig of [{...original.serviceConfig,ingressSettings:'ALLOW_ALL'},
+  {...original.serviceConfig,maxInstanceCount:2},{...original.serviceConfig,secretVolumes:[{}]},
+  {...original.serviceConfig,serviceAccountEmail:'other@example.test'}])
+  assert.throws(()=>recovery(managedInput,fn,managedZip,evidence({...original,serviceConfig})),/Original closed settings differ/);
+ for(const serviceConfig of [{},null])
+  assert.throws(()=>recovery(managedInput,{...fn,serviceConfig},managedZip,approval),/already exists/);
+});
