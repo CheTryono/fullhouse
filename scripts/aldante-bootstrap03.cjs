@@ -5,6 +5,7 @@ const {execFileSync}=require('node:child_process');
 const {createHash,randomBytes,sign}=require('node:crypto');
 const {canonical,privateJSON}=require('../commercial/legal-publication.cjs');
 const {approvalBytes,verifyApproval}=require('../commercial/live/approval.cjs');
+const targets=require('./aldante-gen2-targets.cjs');
 const {fileJournal,durableWrite,PROJECTS}=require('./aldante-bootstrap02.cjs');
 
 const DATA='aldante-data',FIN='aldante-finance',REGION='us-central1';
@@ -53,7 +54,39 @@ function buildContract(p,source){
  },rollback:{pin:'digest',cleanupDryRunRequired:true},deploymentAuthorized:false};
 }
 
+function managedSource(input){
+ if(!exact(input,['group','target','generation','sha256','size'])||input.group!=='M'||!Object.hasOwn(targets,input.target)||
+    typeof input.generation!=='string'||!/^[1-9][0-9]{0,23}$/.test(input.generation)||
+    typeof input.sha256!=='string'||!/^[a-f0-9]{64}$/.test(input.sha256)||
+    !Number.isSafeInteger(input.size)||input.size<1||input.size>32*1024*1024)throw err('scope-invalid');
+ if(input.target==='storage'&&(input.generation!=='1798667051801232'||input.size!==107954||
+    input.sha256!=='d7102be087c4e0eb50ed5370aeeb27a001297fcbdd32ca00530a6ff6dfc57904'))throw err('scope-invalid');
+ const [project,functionId,entryPoint]=targets[input.target];
+ return {project,entryPoint,functionName:`projects/${project}/locations/${REGION}/functions/${functionId}`,
+  bucket:`gcf-v2-sources-${PROJECTS[project]}-${REGION}`,object:`${functionId}/function-source.zip`,generation:input.generation,
+  sha256:input.sha256,size:input.size};
+}
+
+function verifyManagedFunction(fn,source){
+ const config=fn?.buildConfig;
+ const managed=[config?.source?.storageSource,config?.sourceProvenance?.resolvedStorageSource]
+  .filter(value=>value?.bucket===source.bucket);
+ if(fn?.name!==source.functionName||fn.environment!=='GEN_2'||fn.state!=='FAILED'||
+    !Number.isFinite(Date.parse(fn.updateTime))||config?.entryPoint!==source.entryPoint||
+    config.serviceAccount!=='projects/'+source.project+'/serviceAccounts/'+ACCOUNT(source.project,'builder')||
+    !managed.length||managed.some(s=>s.object!==source.object||String(s.generation)!==source.generation))
+  throw err('resource-unverified');
+ return fn.updateTime;
+}
+
 function specification(input){
+ if(input?.group==='M'){
+  const managed=managedSource(input);
+  const {bucket,object,project}=managed;
+  return {group:'M',managed,contracts:[],grants:[{project,kind:'bucket',name:bucket,role:'AldanteBootstrap03Source',
+   member:'serviceAccount:'+ACCOUNT(project,'builder'),condition:{title:'aldante-exact-managed-build-source',
+    expression:"resource.name == 'projects/_/buckets/"+bucket+"/objects/"+object+"'"}}]};
+ }
  const filtered=input?.group==='B'&&Object.hasOwn(input,'targets');
  if(!exact(input,['group','sources','deployer',...(filtered?['targets']:[])])||!['A','B','C','D','E'].includes(input.group))throw err('scope-invalid');
  const {group}=input,grants=[],contracts=[];
@@ -123,13 +156,17 @@ function policyBody(policy){
   .sort((a,b)=>canonical(a).localeCompare(canonical(b),'en'))};
 }
 
-function reconcile(policy,group){
+function reconcile(policy,group,managed){
  const body=policyBody(policy);
  for(const r of group){
   const role=fullRole(r.project,r.role);
   const matching=body.bindings.filter(b=>b.role===role&&b.members.includes(r.member));
-  if(matching.some(b=>!conditionSame(b.condition,r.condition)))throw err('conditional-conflict');
-  if(matching.length)continue;
+  const compatibleOther=condition=>managed&&Object.values(targets).some(([project,id])=>
+   project===managed.project&&conditionSame(condition,{title:'aldante-exact-managed-build-source',
+    expression:"resource.name == 'projects/_/buckets/"+managed.bucket+"/objects/"+id+"/function-source.zip'"}));
+  if(matching.some(b=>!conditionSame(b.condition,r.condition)&&!compatibleOther(b.condition)))
+   throw err('conditional-conflict');
+  if(matching.some(b=>conditionSame(b.condition,r.condition)))continue;
   const target=body.bindings.find(b=>b.role===role&&conditionSame(b.condition,r.condition));
   if(target)target.members.push(r.member);
   else body.bindings.push({role,members:[r.member],...(r.condition?{condition:r.condition}:{})});
@@ -202,9 +239,11 @@ async function anchors(spec,ports){
    const bucket=await ports.bucket(r.name);
    if(bucket?.name!==r.name||String(bucket.projectNumber)!==PROJECTS[r.project]||
       bucket.location?.toLowerCase()!==REGION||bucket.iamConfiguration?.uniformBucketLevelAccess?.enabled!==true||
-      bucket.iamConfiguration?.publicAccessPrevention!=='enforced'||!Number.isFinite(Date.parse(bucket.timeCreated)))
+      (spec.managed?!['enforced','inherited'].includes(bucket.iamConfiguration?.publicAccessPrevention):
+       bucket.iamConfiguration?.publicAccessPrevention!=='enforced')||!Number.isFinite(Date.parse(bucket.timeCreated)))
     throw err('resource-unverified');
-   infrastructure['bucket:'+r.name]=bucket.timeCreated;
+   infrastructure['bucket:'+r.name]=spec.managed?{created:bucket.timeCreated,
+    publicAccessPrevention:bucket.iamConfiguration.publicAccessPrevention}:bucket.timeCreated;
   }
  }
  for(const c of spec.contracts){
@@ -217,6 +256,15 @@ async function anchors(spec,ports){
      !/^[A-Za-z0-9+/]{22}==$/.test(object.md5Hash??''))throw err('resource-unverified');
   infrastructure[c.project+'-repo']={created:repo.createTime,cleanup:repo.cleanupPolicies??{},dryRun:repo.cleanupPolicyDryRun===true};
   infrastructure[c.project+'-source']={generation:source.generation,md5:object.md5Hash};
+ }
+ if(spec.managed){
+  const source=spec.managed,fn=await ports.function(source.functionName);
+  const updated=verifyManagedFunction(fn,source),object=await ports.source(source);
+  if(object?.bucket!==source.bucket||object.name!==source.object||String(object.generation)!==source.generation||
+     String(object.size)!==String(source.size))throw err('resource-unverified');
+  const bytes=await ports.sourceBytes(source);
+  if(bytes.length!==source.size||bytesHash(bytes)!==source.sha256)throw err('resource-unverified');
+  infrastructure.managedSource={updated,sha256:source.sha256,generation:source.generation};
  }
  return {projects,accounts,infrastructure};
 }
@@ -265,11 +313,12 @@ function prepare(input,observed,evidenceSha){
  const steps=[];
  for(const want of roleList(spec)){
   const current=observed.roles?.[want.name];
-  if(current!==null)checkRole(current,want);
+  if(current!==null||spec.managed)checkRole(current,want);
+  if(spec.managed)continue;
   steps.push({id:'role-'+want.name.replaceAll('/','-'),type:'role',want,existing:current!==null});
  }
  for(const [key,r] of resources(spec)){
-  const before=observed.policies?.[key],after=reconcile(before,r.grants);
+  const before=observed.policies?.[key],after=reconcile(before,r.grants,spec.managed);
   steps.push({id:'iam-'+hash(key).slice(0,24),type:'iam',resource:r,before,after});
  }
  const body={format:'aldante-bootstrap03-plan-v1',base:BASE,group:spec.group,projects:PROJECTS,region:REGION,
@@ -294,6 +343,7 @@ async function execute(saved,expected,input,{mode,approval,trustedKey,ports,jour
  if(mode==='apply')valid();
  const checkAnchors=async()=>{
   if(!same(await anchors(spec,ports),saved.state))throw err('state-drift');
+  if(spec.managed)for(const want of roleList(spec))checkRole(await ports.role(want.name),want);
  };
  const receipts=[];
  const wait=async(step,read)=>{
@@ -395,7 +445,7 @@ function cliPorts(){
   artifacts:'https://artifactregistry.googleapis.com/v1/',
   storage:'https://storage.googleapis.com/storage/v1/b/'
  };
- async function request(url,method='GET',body,missing=false){
+ async function request(url,method='GET',body,missing=false,binary=false){
   if(!token){
    token=execFileSync('gcloud',['auth','print-access-token','--quiet'],{
     encoding:'utf8',stdio:['ignore','pipe','pipe'],timeout:30000}).trim();
@@ -406,7 +456,7 @@ function cliPorts(){
    response=await fetch(url,{method,redirect:'error',signal:AbortSignal.timeout(20000),
     headers:{Authorization:'Bearer '+token,'Content-Type':'application/json'},
     ...(body?{body:JSON.stringify(body)}:{})});
-   result=await response.json();
+   result=binary&&response.ok?Buffer.from(await response.arrayBuffer()):await response.json();
   }catch{throw err(method==='GET'||(url.endsWith(':getIamPolicy')||url.endsWith(':queryGrantableRoles'))?'query-failed':'write-uncertain');}
   if(response.ok)return result;
   if(method==='PUT'&&url.startsWith(services.storage)&&response.status===400&&
@@ -443,6 +493,9 @@ function cliPorts(){
    '/repositories?repositoryId='+name,'POST',body),
   createBucket:(p,body)=>request(services.storage.slice(0,-1)+'?project='+p,'POST',body),
   source:s=>request(services.storage+s.bucket+'/o/'+encodeURIComponent(s.object)+'?generation='+s.generation),
+  sourceBytes:s=>request(services.storage+s.bucket+'/o/'+encodeURIComponent(s.object)+'?generation='+s.generation+'&alt=media',
+   'GET',undefined,false,true),
+  function:name=>request('https://cloudfunctions.googleapis.com/v2/'+name),
   role:name=>request(services.iam+name,'GET',undefined,true),
   createRole(want){
    const [,project,,roleId]=want.name.split('/');
@@ -641,4 +694,4 @@ if(require.main===module){
   process.exitCode=1;
  });
 }
-module.exports={buildContract,specification,inventory,prepare,context,execute,main,cliPorts,save,readPrivate,verifyIdentity,refresh,roleExpected,residualPlan};
+module.exports={managedSource,verifyManagedFunction,buildContract,specification,inventory,prepare,context,execute,main,cliPorts,save,readPrivate,verifyIdentity,refresh,roleExpected,residualPlan};

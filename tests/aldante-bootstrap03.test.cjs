@@ -5,7 +5,7 @@ const fs=require('node:fs'),os=require('node:os'),path=require('node:path');
 const {generateKeyPairSync,sign,createHash}=require('node:crypto');
 const {approvalBytes}=require('../commercial/live/approval.cjs');
 const {fileJournal}=require('../scripts/aldante-bootstrap02.cjs');
-const {buildContract,specification,inventory,prepare,context,execute,main}=require('../scripts/aldante-bootstrap03.cjs');
+const {buildContract,specification,inventory,prepare,context,execute,main,managedSource,roleExpected}=require('../scripts/aldante-bootstrap03.cjs');
 
 const data='aldante-data',finance='aldante-finance';
 const inputFor=group=>({group,sources:null,deployer:group==='B'?'user:operator@example.test':null});
@@ -45,6 +45,13 @@ async function fixture(input=inputFor('C')){
    if(dropPolicy)throw Object.assign(Error('private provider response'),{code:'write-uncertain'});
   }
  };
+ if(input.group==='M'){
+  const source=managedSource(input),role=roleExpected(specification(input).grants[0]);
+  roles.set(role.name,role);
+  ports.source=async()=>({...source,name:source.object});
+  ports.sourceBytes=async()=>Buffer.from('synthetic managed ZIP');
+  ports.function=async()=>managedFunction(source,input.target);
+ }
  const observed=await inventory(input,ports),expected=prepare(input,observed,'a'.repeat(64));
  const keys=generateKeyPairSync('ed25519');
  const approval={...context(expected,expected),id:'a'.repeat(32),issuedAt:900,expiresAt:2000};
@@ -372,4 +379,70 @@ test('IAM samples resource families and preserves only sanitized diagnostic fiel
  assert(!JSON.stringify(sample).includes(secret));
  const invalid=await inspect(inputs,async()=>{throw new SyntaxError(secret);},{sample:true});
  assert(invalid.observations.every(row=>row.diagnostic.kind==='invalid-json'&&row.current==='UNKNOWN'));
+});
+
+function managedFunction(source,target){
+ return {name:source.functionName,environment:'GEN_2',state:'FAILED',updateTime:'2026-12-30T12:00:00Z',
+  buildConfig:{entryPoint:source.entryPoint,runtime:'nodejs22',
+   serviceAccount:'projects/'+source.project+'/serviceAccounts/aldante-builder@'+source.project+'.iam.gserviceaccount.com',
+   dockerRepository:'projects/'+source.project+'/locations/us-central1/repositories/aldante-functions',
+   source:{storageSource:{bucket:source.bucket,object:source.object,generation:source.generation}}},
+  serviceConfig:{serviceAccountEmail:'aldante-'+target+'@'+source.project+'.iam.gserviceaccount.com',
+   ingressSettings:'ALLOW_INTERNAL_ONLY',secretEnvironmentVariables:[],secretVolumes:[]}};
+}
+const managedZip=Buffer.from('synthetic managed ZIP');
+const managedInput={group:'M',target:'receiver',generation:'1798667051801232',size:managedZip.length,
+ sha256:createHash('sha256').update(managedZip).digest('hex')};
+
+test('managed source grants only an existing get role on the exact bucket object and reconciles a lost receipt',async()=>{
+ const f=await fixture(managedInput);
+ assert.equal(f.expected.steps.length,1);
+ const [step]=f.expected.steps,[grant]=step.resource.grants;
+ assert.equal(step.type,'iam');
+ assert.equal(grant.member,'serviceAccount:aldante-builder@aldante-data.iam.gserviceaccount.com');
+ assert.equal(grant.condition.expression,
+  "resource.name == 'projects/_/buckets/gcf-v2-sources-540357680294-us-central1/objects/aldante-entitlement-receiver-v1/function-source.zip'");
+ assert.equal(context(f.expected,f.expected).action,'aldante-bootstrap03-M');
+ assert.equal(step.after.auditConfigs.length,1);
+ assert.throws(()=>managedSource({...managedInput,target:'storage'}),/scope-invalid/);
+ f.ports.sourceBytes=async()=>Buffer.alloc(managedZip.length);
+ await assert.rejects(f.run(),/resource-unverified/);
+ f.ports.sourceBytes=async()=>managedZip;
+ f.policies.set(stateKey(step.resource),{...step.before,etag:'different'});
+ await assert.rejects(f.run(),/etag-drift/);
+ f.policies.delete(stateKey(step.resource));
+ f.lose(true);
+ await assert.rejects(f.run(),/write-uncertain/);
+ assert.equal((await f.run({mode:'status'})).confirmed,1);
+ assert.equal((await f.run()).confirmed,1);
+ assert.equal(f.writes.length,1);
+});
+
+test('Gen2 recovery changes only the source and pins the failed target and generation',()=>{
+ const {recovery}=require('../scripts/aldante-gen2-recovery.cjs');
+ const source=managedSource(managedInput),fn=managedFunction(source,managedInput.target);
+ const plan=recovery(managedInput,fn,managedZip);
+ assert.equal(plan.authorized,false);
+ assert.equal(plan.updateMask,'buildConfig.source');
+ assert.deepEqual(plan.body,{name:source.functionName,buildConfig:{source:{storageSource:{bucket:source.bucket,
+  object:source.object,generation:managedInput.generation}}}});
+ assert.throws(()=>recovery(managedInput,{...fn,state:'ACTIVE'},managedZip),/resource-unverified/);
+ assert.throws(()=>recovery(managedInput,{...fn,serviceConfig:{...fn.serviceConfig,secretVolumes:[{}]}},managedZip),/Closed settings/);
+ assert.throws(()=>recovery(managedInput,fn,Buffer.from('bad')),/Source digest/);
+ assert.notEqual(recovery(managedInput,{...fn,updateTime:'2026-12-30T12:01:00Z'},managedZip).expectedStateSha256,
+  plan.expectedStateSha256);
+});
+
+test('managed grants can coexist by exact target and refuse broader existing conditions',async()=>{
+ const f=await fixture(managedInput);
+ const [step]=f.expected.steps,[grant]=step.resource.grants;
+ const older={role:'projects/aldante-data/roles/AldanteBootstrap03Source',members:[grant.member],
+  condition:{...grant.condition,expression:grant.condition.expression.replace('aldante-entitlement-receiver-v1','aldante-planner-storage-v1')}};
+ const prior={...step.before,bindings:[...step.before.bindings,older]};
+ f.policies.set(stateKey(step.resource),prior);
+ const updated=prepare(managedInput,await inventory(managedInput,f.ports),'b'.repeat(64));
+ assert(updated.steps[0].after.bindings.some(binding=>binding.condition?.expression===older.condition.expression));
+ assert.throws(()=>prepare(managedInput,{...f.observed,policies:{
+  [stateKey(step.resource)]:{...prior,bindings:[{role:older.role,members:older.members}]}
+ }},'c'.repeat(64)),/conditional-conflict/);
 });

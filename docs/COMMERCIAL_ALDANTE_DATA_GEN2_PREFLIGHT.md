@@ -1,5 +1,7 @@
 # Datos · verificación final para crear la Function Gen2 cerrada
 
+El [procedimiento de recuperación Gen2](COMMERCIAL_ALDANTE_GEN2_RECOVERY.md) sustituye la receta de creación para el destino existente en `FAILED`.
+
 El propietario informó que `bootstrap03-data-preflight.7j0FB1` verificó la fuente, generación, SHA-256, identidades, políticas y repositorio. Policy Troubleshooter v3 devolvió HTTP 403. El permiso efectivo del operador se verifica por una vía separada en este bloque. Conservar el expediente anterior intacto.
 
 ## Identidad del destino
