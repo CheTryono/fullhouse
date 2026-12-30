@@ -21,13 +21,16 @@ Usar el hash exacto publicado en la PR #98 como `ALDANTE03_EXPECTED_COMMIT`. Eje
   cd "$(git rev-parse --show-toplevel)"
   test "$(git rev-parse HEAD)" = "$ALDANTE03_EXPECTED_COMMIT"
   test -z "$(git status --porcelain --untracked-files=all)"
-  test -d "$ALDANTE_PRIVATE"
-  df -Pk . "$ALDANTE_PRIVATE"
-  df -Pk . "$ALDANTE_PRIVATE" | awk 'NR>1 && $4<65536 {bad=1} END {exit bad}'
-  out=$(mktemp -d "$ALDANTE_PRIVATE/bootstrap03-first-read.XXXXXX")
+  private=$(realpath -e -- "$ALDANTE_PRIVATE")
+  test -d "$private"
+  case "$private/" in "$(pwd -P)/"*) printf 'El expediente debe quedar fuera del checkout.\n' >&2; exit 2 ;; esac
+  df -Pk . "$private"
+  df -Pk . "$private" | awk 'NR>1 && $4<65536 {bad=1} END {exit bad}'
+  out=$(mktemp -d "$private/bootstrap03-first-read.XXXXXX")
   printf 'Expediente privado: %s\n' "$out"
   node scripts/aldante-build-resources.cjs observe "$out/build-resources.json"
-  (cd "$out"; sha256sum build-resources.json > SHA256SUMS; sha256sum -c SHA256SUMS)
+  git rev-parse HEAD > "$out/commit.txt"
+  (cd "$out"; sha256sum commit.txt build-resources.json > SHA256SUMS; sha256sum -c SHA256SUMS)
   node - "$out/build-resources.json" <<'NODE'
 const fs=require('node:fs'), input=JSON.parse(fs.readFileSync(process.argv[2],'utf8'));
 for(const [project,row] of Object.entries(input.projects)){
@@ -72,6 +75,16 @@ node "$tool" review "$INPUT" "$OBSERVED" "$INVENTORY_SHA" "$PLAN"
 
 Las referencias públicas orientan la revisión, pero aquí no se consultaron proyectos ni se acreditó el comportamiento efectivo de esas condiciones. La consulta directa de las referencias públicas desde el entorno devolvió 403. [IAM de Firestore](https://cloud.google.com/firestore/docs/security/iam) · [Condiciones de Cloud Storage](https://cloud.google.com/storage/docs/access-control/iam-conditions)
 
+### Decidir con el primer expediente
+
+| Resultado | Siguiente paso |
+| --- | --- |
+| Administrado compatible | Reusar el repositorio y/o el bucket en ese proyecto. Guardar la evidencia de ámbito, limpieza y acceso efectivo antes de preparar A. |
+| Dedicado ausente y administrado ausente o incompatible | Documentar el recurso y el permiso que impiden reutilizar el administrado, y preparar solo ese recurso. La creación, la carga del ZIP y las concesiones IAM tienen autorizaciones independientes. |
+| Bloqueo de autorización, recurso sin verificar o deriva | Resolver la lectura o conciliar el estado. No usar el resultado como prueba de ausencia o como aprobación. |
+
+Para revisar **A–E**, elaborar la matriz de accesos antes de autorizar cambios. A debe identificar por separado al agente administrado, al builder y al cargador del ZIP, con una decisión para lectura del objeto exacto y del vecino. B debe corroborar el principal nominal y `actAs` únicamente en las cuentas del plan. En C, D y E, registrar el recurso evaluado para lectura de metadata, lectura de documento, consulta, creación, actualización e inicio/confirmación de transacción, según las rutas realmente usadas. Si el analizador solo acredita metadata o devuelve `UNKNOWN` para una operación, dejar esa operación pendiente de una prueba autorizada con la identidad real. Confirmar además los negativos de acceso cruzado, eliminación, secretos e invocación. Revisar herencia, condiciones y denegaciones por separado. Ningún recibo del ejecutor acredita que estas pruebas pasaron.
+
 ## IAM por grupo
 
 Cada fila se deriva de un inventario privado de políticas IAM v3, roles existentes y recursos. La revisión muestra principal, destino, rol o definición personalizada, condición exacta y delta aditivo. No imprime políticas completas. Los grupos usan permisos personalizados de alcance acotado. Si uno de esos roles ya existe, sus permisos y etapa deben coincidir; cualquier cambio de definición queda fuera. Los nombres con condición preexistente incompatible requieren revisión, sin añadir una concesión sin condición. Se preservan condiciones, otros miembros y la configuración de auditoría. No se conceden Owner, Editor, invocación, OIDC ni acceso a secretos.
@@ -99,19 +112,7 @@ gcloud policy-troubleshoot iam //cloudresourcemanager.googleapis.com/projects/54
 
 ## Cloud Shell · preparar, revisar y recuperar
 
-Usar un checkout revisado de la PR, Node 24.22.1 y gcloud, con `ALDANTE_PRIVATE` apuntando al directorio privado persistente existente. No reinstalar dependencias. Para cualquier build futuro, usar un checkout temporal en `/tmp` y conservar solo evidencias y firmas necesarias en el expediente privado. El inventario de este ejecutor consulta solo los recursos del grupo. Complementar la lectura de compilación, sin crear nada:
-
-```sh
-(
-  set -euo pipefail
-  for p in aldante-data aldante-finance; do
-    gcloud builds get-default-service-account --region=us-central1 --project="$p" --format=json
-    gcloud artifacts repositories describe gcf-artifacts --location=us-central1 --project="$p" --format=json
-  done
-)
-```
-
-Ante un 403, clasificar como sin verificar, no como ausencia. Si la consulta de un proyecto falla, ejecutar la lectura del otro por separado. Para A, preparar una ficha `input.json` privada con `group:"A"`, `deployer:null` y `sources` con dos claves exactas `aldante-data` y `aldante-finance`. Sus valores tienen únicamente `bucket`, `object` y `generation` como cadenas observadas. `build-contract input.json` devuelve la referencia local Gen2 sin consultar Cloud. Para B usar `{"group":"B","sources":null,"deployer":"user:<correo confirmado>"}`; el marcador no es un usuario válido. Para C–E usar `{"group":"C","sources":null,"deployer":null}` y sustituir la letra por el grupo revisado.
+Usar un checkout revisado de la PR, Node 24.22.1 y gcloud, con `ALDANTE_PRIVATE` apuntando al directorio privado persistente existente. No reinstalar dependencias. Para cualquier build futuro, usar un checkout temporal en `/tmp` y conservar solo evidencias y firmas necesarias en el expediente privado. El inventario de este ejecutor consulta solo los recursos del grupo. Usar el primer inventario de esta guía como punto de partida y completar solo las lecturas específicas del grupo elegido. Para A, preparar una ficha `input.json` privada con `group:"A"`, `deployer:null` y `sources` con dos claves exactas `aldante-data` y `aldante-finance`. Sus valores requieren `bucket`, `object` y `generation` como cadenas observadas. La única opción adicional es `dedicatedRepository:"aldante-functions"` cuando el repositorio dedicado se eligió y verificó por separado. `build-contract input.json` devuelve la referencia local Gen2 sin consultar Cloud. Para B usar `{"group":"B","sources":null,"deployer":"user:<correo confirmado>"}`; el marcador no es un usuario válido. Para C–E usar `{"group":"C","sources":null,"deployer":null}` y sustituir la letra por el grupo revisado.
 
 ```sh
 (
