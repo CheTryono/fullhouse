@@ -339,3 +339,32 @@ test('closed Gen2 request pins source generation and a dedicated runtime without
  assert.throws(()=>closedFunction('worker',{...source,generation:'0'},sha),/Invalid dedicated source/);
  assert.throws(()=>closedFunction('worker',source,'d'.repeat(64)),/Invalid dedicated source/);
 });
+
+test('IAM samples resource families and preserves only sanitized diagnostic fields',async()=>{
+ const {inspect}=require('../scripts/aldante-iam-effective.cjs');
+ const inputs=[...['B','C','D','E'].map(inputFor),inputA];
+ const secret='private-header-and-token';
+ const sample=await inspect(inputs,async row=>{
+  if(row.resource.includes('artifactregistry'))return {overallAccessState:'GRANTED',
+   errors:[{code:13,status:'INTERNAL',message:secret}]};
+  if(row.resource.includes('/objects/'))return {access:'NOT_GRANTED',
+   explainedPolicies:[{access:'UNKNOWN_CONDITIONAL',condition:{expression:secret}}]};
+  if(row.permission.startsWith('datastore.'))throw Object.assign(Error(secret),{
+   status:1,stderr:'HTTP Error 403 PERMISSION_DENIED '+secret,stdout:secret});
+  if(row.resource.includes('secretmanager'))throw Object.assign(Error(secret),{code:'ETIMEDOUT'});
+  return {access:'GRANTED',unrelated:secret};
+ },{sample:true});
+ assert.equal(sample.mode,'representative');
+ assert(sample.observations.length<20);
+ assert(sample.observations.every(row=>row.group!=='B'&&row.stage!=='requires-exact-object'));
+ const pick=part=>sample.observations.find(row=>row.resource.includes(part));
+ assert.deepEqual(pick('artifactregistry').diagnostic.errors,[{code:13,status:'INTERNAL'}]);
+ assert.equal(pick('artifactregistry').current,'UNKNOWN');
+ assert.equal(pick('/objects/').diagnostic.kind,'condition-unevaluated');
+ assert.equal(pick('firestore').diagnostic.httpStatus,403);
+ assert.equal(pick('firestore').diagnostic.exitCode,1);
+ assert.equal(pick('secretmanager').diagnostic.kind,'timeout');
+ assert(!JSON.stringify(sample).includes(secret));
+ const invalid=await inspect(inputs,async()=>{throw new SyntaxError(secret);},{sample:true});
+ assert(invalid.observations.every(row=>row.diagnostic.kind==='invalid-json'&&row.current==='UNKNOWN'));
+});

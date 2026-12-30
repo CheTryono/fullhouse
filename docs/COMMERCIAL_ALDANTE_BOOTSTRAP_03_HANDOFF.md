@@ -1,5 +1,7 @@
 # Bootstrap 03 · cierre de IAM y aceptación cerrada
 
+La [muestra de diagnóstico IAM](COMMERCIAL_ALDANTE_IAM_EFFECTIVE_TRIAGE.md) es la siguiente intervención antes de repetir la matriz completa.
+
 El propietario comunicó que todas las aplicaciones finales y sus verificaciones independientes terminaron con salida 0. Se conservan las aprobaciones, recibos y journals originales.
 
 | Grupo | Resultado comunicado | Evidencia |

@@ -75,38 +75,96 @@ function matrix(inputs){
  return rows;
 }
 
-function classify(result){
+const providerStatuses=new Set([
+ 'CANCELLED','UNKNOWN','INVALID_ARGUMENT','DEADLINE_EXCEEDED','NOT_FOUND','ALREADY_EXISTS',
+ 'PERMISSION_DENIED','RESOURCE_EXHAUSTED','FAILED_PRECONDITION','ABORTED','OUT_OF_RANGE',
+ 'UNIMPLEMENTED','INTERNAL','UNAVAILABLE','DATA_LOSS','UNAUTHENTICATED'
+]);
+const accessStates=new Set(['GRANTED','NOT_GRANTED','DENIED','UNKNOWN_CONDITIONAL','UNKNOWN_INFO_DENIED',
+ 'CONDITIONAL','UNKNOWN','ACCESS_STATE_UNSPECIFIED']);
+
+function responseDiagnostic(result){
+ const errors=Array.isArray(result?.errors)?result.errors:result?.error?[result.error]:[];
  const state=result?.overallAccessState??result?.access;
- // An incomplete explanation must not be treated as a negative proof.
- if(result?.errors?.length||!result)return 'UNKNOWN';
- if(state==='GRANTED')return 'GRANTED';
- if(['NOT_GRANTED','DENIED'].includes(state)){
-  const uncertain=JSON.stringify(result).match(/UNKNOWN[A-Z_]*|CONDITIONAL[A-Z_]*/);
-  return uncertain?'UNKNOWN':'DENIED';
+ const access=accessStates.has(state)?state:null;
+ if(errors.length)return {kind:'provider-error',access,errors:errors.slice(0,20).map(item=>({
+  code:Number.isInteger(item?.code)&&item.code>=1&&item.code<=599?item.code:null,
+  status:providerStatuses.has(item?.status)?item.status:null
+ }))};
+ const states=new Set();
+ const pending=[result];
+ while(pending.length){
+  const value=pending.pop();
+  if(Array.isArray(value)){for(const item of value)pending.push(item);}
+  else if(value&&typeof value==='object'){
+   for(const [key,item] of Object.entries(value)){
+    if((key==='access'||key==='accessState'||key==='overallAccessState'||key==='conditionEvaluationState'||key==='evaluationState')&&
+       typeof item==='string')states.add(item);
+    if(typeof item==='object')pending.push(item);
+   }
+  }
  }
- return 'UNKNOWN';
+ if(['GRANTED','DENIED','NOT_GRANTED'].includes(access)&&
+    (access==='GRANTED'||!Array.from(states).some(item=>/UNKNOWN|CONDITIONAL|NOT_EVALUATED|EVALUATION_ERROR/.test(item))))
+  return {kind:'conclusive',access};
+ if(Array.from(states).some(item=>/CONDITIONAL|NOT_EVALUATED|EVALUATION_ERROR/.test(item)))
+  return {kind:'condition-unevaluated',access};
+ return {kind:access?'insufficient-information':'unrecognized-response',access};
 }
+
+function decision(diagnostic){
+ return diagnostic.kind==='conclusive'?(diagnostic.access==='GRANTED'?'GRANTED':'DENIED'):'UNKNOWN';
+}
+function classify(result){return decision(responseDiagnostic(result));}
+
+function queryFailure(error){
+ if(error instanceof SyntaxError)return {kind:'invalid-json'};
+ const stderr=String(error?.stderr??'');
+ const statuses=Array.from(new Set((stderr.match(/\b[A-Z][A-Z_]{4,}\b/g)??[])
+  .filter(token=>providerStatuses.has(token))));
+ const http=stderr.match(/\bHTTP(?: Error| status)?[: ]+(400|401|403|404|408|429|500|502|503|504)\b/i);
+ const exitCode=Number.isInteger(error?.status)&&error.status>=0&&error.status<=255?error.status:null;
+ const localCode=['ETIMEDOUT','ENOENT','EACCES','ENOBUFS','ERR_CHILD_PROCESS_STDIO_MAXBUFFER'].includes(error?.code)
+  ?error.code:null;
+ const kind=localCode==='ETIMEDOUT'?'timeout':statuses.length||http?'provider-error':'query-failed';
+ return {kind,exitCode,localCode,providerStatuses:statuses,httpStatus:http?Number(http[1]):null};
+}
+
+function representative(rows){
+ const selected=new Map();
+ for(const row of rows){
+  if(row.group==='B'||row.stage==='requires-exact-object')continue;
+  const service=row.resource.split('/')[2];
+  const type=service==='storage.googleapis.com'?(row.resource.includes('/objects/')?'object':'bucket'):
+   row.permission.startsWith('firebaseauth.')?'firebase-auth-project':service;
+  const key=type+':'+row.expected;
+  if(!selected.has(key))selected.set(key,row);
+ }
+ return [...selected.values()];
+}
+
 function query(row){
  return JSON.parse(execFileSync('gcloud',['policy-troubleshoot','iam',row.resource,
   '--principal-email='+row.principal,'--permission='+row.permission,'--format=json','--quiet'],
  {encoding:'utf8',stdio:['ignore','pipe','pipe'],timeout:60000,maxBuffer:8*1024*1024}));
 }
-async function inspect(inputs,run=query){
+async function inspect(inputs,run=query,{sample=false}={}){
  const observations=[];
- for(const row of matrix(inputs)){
+ const rows=matrix(inputs);
+ for(const row of sample?representative(rows):rows){
   try{
    if(row.stage==='requires-exact-object'){
     observations.push({...row,current:'UNKNOWN',query:'requires-exact-object'});
     continue;
    }
-   const explanation=await run(row);
-   observations.push({...row,current:classify(explanation),explanation});
-  }catch{
-   observations.push({...row,current:'UNKNOWN',query:'unverified'});
+   const diagnostic=responseDiagnostic(await run(row));
+   observations.push({...row,current:decision(diagnostic),diagnostic});
+  }catch(error){
+   observations.push({...row,current:'UNKNOWN',query:'unverified',diagnostic:queryFailure(error)});
   }
  }
  const b=observations.filter(row=>row.group==='B'&&row.expected==='GRANTED');
- return {status:'effective-access-observed',observations,
+ return {status:'effective-access-observed',mode:sample?'representative':'full',observations,
   deployer:{alreadyGranted:b.filter(r=>r.current==='GRANTED').map(r=>r.resource.split('/').at(-1)),
    deniedTargets:b.filter(r=>r.current==='DENIED').map(r=>r.resource.split('/').at(-1)),
    unknown:b.filter(r=>r.current==='UNKNOWN').map(r=>r.resource.split('/').at(-1))},
@@ -116,10 +174,12 @@ async function inspect(inputs,run=query){
 if(require.main===module){
  (async()=>{
   const paths=process.argv.slice(2);
+  const sample=paths[0]==='--sample';
+  if(sample)paths.shift();
   if(![5,6].includes(paths.length))throw Error('Expected B–E, optional A and a new private output.');
   const out=paths.pop();
-  const value=await inspect(paths.map(file=>JSON.parse(readPrivate(file))));
-  save(out,value);console.log(JSON.stringify({status:value.status,checks:value.observations.length,
+  const value=await inspect(paths.map(file=>JSON.parse(readPrivate(file))),query,{sample});
+  save(out,value);console.log(JSON.stringify({status:value.status,mode:value.mode,checks:value.observations.length,
    unknown:value.observations.filter(r=>r.current==='UNKNOWN').length,
    deployer:{alreadyGranted:value.deployer.alreadyGranted.length,denied:value.deployer.deniedTargets.length,
     unknown:value.deployer.unknown.length}}));
