@@ -9,7 +9,7 @@ El propietario confirmó aplicación y lectura independiente **4/4**, ambas con 
 | `aldante-data` | `projects/aldante-data/locations/us-central1/repositories/aldante-functions` | `aldante-data-build-source` |
 | `aldante-finance` | `projects/aldante-finance/locations/us-central1/repositories/aldante-functions` | `aldante-finance-build-source` |
 
-La evidencia corresponde a los cuatro recursos, sin acreditar aún objetos fuente, permisos ni builds. Codex no consultó proyectos comerciales. Conservar el expediente original y el journal. No repetir el inventario general ni el aprovisionamiento. FIRST-01 permanece independiente.
+El acumulado de aprovisionamiento es **52/52** (35 + 6 + 7 + 4), según las evidencias operativas del propietario. La evidencia de esta fase corresponde a los cuatro recursos, sin acreditar aún objetos fuente, permisos ni builds. Codex no consultó proyectos comerciales. Conservar el expediente original y el journal. No repetir el inventario general ni el aprovisionamiento. FIRST-01 fue retirado y permanece independiente. [Cierre histórico de FIRST-01](COMMERCIAL_ALDANTE_FIRST01_CONTINUATION.md#cierre-definitivo-comunicado-por-el-propietario)
 
 ## 1 · Crear y revisar los ZIP en /tmp
 
@@ -66,32 +66,44 @@ Usar el commit completo revisado de #98 en `ALDANTE03_EXPECTED_COMMIT`. Instalar
 
 Los dos ZIP usan los mismos bytes; los nombres distinguen los destinos para revisión y futura carga. El candidato cerrado existente exporta tres puntos de entrada. Datos solo usaría `aldantePlannerStorageV1`. Finanzas solo usaría `aldanteBillingLiveV1` y `aldanteBillingLiveWebhookV1`. No seleccionar todos los puntos de entrada en cada proyecto. Worker, publisher y receiver necesitan artefactos de rol y autorización independiente. Este paquete se construye sin bundle autorizado y sigue siendo material para revisión local.
 
-Antes de solicitar autorización de subida, revisar el commit, cuatro archivos del ZIP, hashes individuales, locks y ausencia de archivos de credenciales, configuración privada y mounts de secretos. El comprobador detecta patrones conocidos de credenciales y exige HTTP 503 `LIVE_CLOSED` en los tres handlers, con invocación privada y sin conexiones salientes durante el smoke local. Complementar con revisión del diff de fuentes y del build report. El chequeo local no sustituye un análisis de secretos ni valida un despliegue. Copiar el expediente pequeño aprobado a una carpeta privada persistente si la sesión va a terminar. No versionar el ZIP ni subir el checkout temporal.
+Antes de solicitar autorización de subida, revisar el commit, cuatro archivos del ZIP, hashes individuales, locks y ausencia de archivos de credenciales, configuración privada y mounts de secretos. El comprobador detecta patrones conocidos de credenciales y firmas de autorizaciones serializadas y exige HTTP 503 `LIVE_CLOSED` en los tres handlers, con invocación privada y sin conexiones salientes durante el smoke local. Complementar con revisión del diff de fuentes y del build report. El chequeo local no sustituye un análisis de secretos ni valida un despliegue. Copiar el expediente pequeño aprobado a una carpeta privada persistente si la sesión va a terminar. No versionar el ZIP ni subir el checkout temporal.
 
 ## 2 · Lecturas y revisión que pueden avanzar ahora
 
 En paralelo al paquete local, ejecutar los grupos **B–E** con `inventory → prepare → review`. Son lecturas y cálculos locales. B requiere el principal confirmado. C, D y E usan identidades ya fijadas o inventariadas en su propio grupo. Las políticas observadas deben ser v3 y los UID deben coincidir; si aparece deriva, conservar los expedientes y revisar. No repetir el inventario de creación ni retomar un plan antiguo con un inventario nuevo.
 
-Repetir este bloque por grupo, en el checkout revisado y con `ALDANTE03_INPUT` apuntando al JSON privado. El grupo B usa `{"group":"B","sources":null,"deployer":"user:<correo confirmado>"}`. En C–E, `deployer` y `sources` son `null`. Para A se usa el mismo bloque solo después de observar ambas generaciones.
+Usar el siguiente bloque agrupado para B–E, con `ALDANTE03_INPUT_DIR` fuera del checkout y cuatro archivos `B.json`, `C.json`, `D.json` y `E.json`, modo 0600. B usa `{"group":"B","sources":null,"deployer":"user:<correo confirmado>"}`. C–E usan su letra y `deployer:null,sources:null`. El bloque conserva las salidas por grupo y sigue con los otros grupos si uno falla. Un fallo queda pendiente, no se firma ni aplica.
 
 ```sh
 (
   set -euo pipefail
   umask 077
   nvm use 24.22.1
+  test "$(node --version)" = v24.22.1
   cd "$(git rev-parse --show-toplevel)"
   test "$(git rev-parse HEAD)" = "${ALDANTE03_EXPECTED_COMMIT:?Commit revisado}"
   test -z "$(git status --porcelain --untracked-files=all)"
-  : "${ALDANTE03_INPUT:?Ficha privada del grupo}"
-  : "${ALDANTE_PRIVATE:?Carpeta privada existente fuera del repositorio}"
-  out=$(mktemp -d "$ALDANTE_PRIVATE/bootstrap03-iam-review.XXXXXX")
+  : "${ALDANTE03_INPUT_DIR:?Carpeta privada con las cuatro fichas}"
+  private=$(realpath -e -- "${ALDANTE_PRIVATE:?Carpeta privada existente}")
+  case "$private/" in "$(pwd -P)/"*) exit 2 ;; esac
+  out=$(mktemp -d "$private/bootstrap03-iam-review.XXXXXX")
   printf 'Expediente privado: %s\n' "$out"
   tool=scripts/aldante-bootstrap03.cjs
-  node "$tool" inventory "$ALDANTE03_INPUT" "$out/inventory.json"
-  sha=$(sha256sum "$out/inventory.json" | cut -d' ' -f1)
-  node "$tool" prepare "$ALDANTE03_INPUT" "$out/inventory.json" "$sha" "$out/plan.json"
-  node "$tool" review "$ALDANTE03_INPUT" "$out/inventory.json" "$sha" "$out/plan.json" > "$out/review.json"
-  (cd "$out"; sha256sum inventory.json plan.json review.json > SHA256SUMS)
+  for group in B C D E; do
+    dir="$out/$group"
+    input="$ALDANTE03_INPUT_DIR/$group.json"
+    mkdir "$dir"
+    if node -e 'if(JSON.parse(require("node:fs").readFileSync(process.argv[1])).group!==process.argv[2])process.exit(1)' "$input" "$group" &&
+       node "$tool" inventory "$input" "$dir/inventory.json" &&
+       sha=$(sha256sum "$dir/inventory.json" | cut -d' ' -f1) &&
+       node "$tool" prepare "$input" "$dir/inventory.json" "$sha" "$dir/plan.json" &&
+       node "$tool" review "$input" "$dir/inventory.json" "$sha" "$dir/plan.json" > "$dir/review.json"; then
+      (cd "$dir"; sha256sum inventory.json plan.json review.json > SHA256SUMS; sha256sum -c SHA256SUMS)
+      printf '%s: listo para revisar\n' "$group"
+    else
+      printf '%s: pendiente, conservar la evidencia parcial\n' "$group" >&2
+    fi
+  done
 )
 ```
 
@@ -108,7 +120,7 @@ La ficha A usa `group:"A"`, `deployer:null` y `sources` con dos entradas:
 | `aldante-data` | `aldante-data-build-source` | `aldante-functions` | Nombre exacto observado y generación como cadena decimal |
 | `aldante-finance` | `aldante-finance-build-source` | `aldante-functions` | Nombre exacto observado y generación como cadena decimal |
 
-Preparar A con las dos generaciones observadas y revisar el contrato Gen2 que genera. El builder recibe lectura del nombre exacto. La generación queda fijada en el contrato, no en la condición IAM. La carga requiere un principal y permiso de creación aparte. Los grupos A–E requieren firmas nuevas e independientes. La autorización de aprovisionamiento no se reutiliza para carga, IAM, build o despliegue.
+Una vez observadas las dos generaciones, ejecutar el [procedimiento de inventario y revisión individual](COMMERCIAL_ALDANTE_BOOTSTRAP_03.md#cloud-shell--preparar-revisar-y-recuperar) con esa ficha A. Confirmar que el contrato Gen2 fija ambos builders, repositorios y generaciones. El builder recibe lectura del nombre exacto. La generación queda fijada en el contrato, no en la condición IAM. La carga requiere un principal y permiso de creación aparte. Los grupos A–E requieren firmas nuevas e independientes. La autorización de aprovisionamiento no se reutiliza para carga, IAM, build o despliegue.
 
 ## Matriz de permisos y momento de comprobarlos
 
@@ -122,3 +134,12 @@ Preparar A con las dos generaciones observadas y revisar el contrato Gen2 que ge
 | Cliente y Firestore | Confirmar rulesets, App Check, audiencias y procedimiento de token válido. Una lectura de IAM no prueba reglas. | Con una identidad cliente compatible y Auth/App Check acreditados por separado, confirmar denegación directa. Clasificar aparte token revocado, app incorrecta, audiencia distinta y fallo de red. |
 
 Registrar permitido, denegado o sin verificar por permiso/principal/recurso. Policy Troubleshooter puede dejar condiciones sin evaluar. En Firestore, acreditar metadata no acredita documentos ni transacciones. En compilación, faltas de permisos del agente administrado y del builder son causas distintas. No ampliar condiciones ni conceder permisos generales para compensar. Seguir con las barreras cerradas hasta verificar los negativos y resolver las dependencias. No ejecutar compilaciones remotas ni despliegues en esta fase.
+
+## Frentes paralelos hasta el despliegue cerrado
+
+- Preparar la ficha de Auth exclusivamente en Datos, incluidos Google y correo/contraseña, política ante colisiones, verificación y recuperación en español y el dominio HTTPS elegido por el propietario. Autorizar configurar proveedores y comprobar registro privado antes de permitir altas. El dominio y entrega de correo se validan aparte. No activar una sesión de Finance.
+- Preparar App Check reCAPTCHA Enterprise para la Web App exacta de Datos. Aprobar el registro y verificar métricas y negativos con dos cuentas sintéticas antes de autorizar enforcement. Un App Check inválido se acredita separadamente de un fallo de reglas o identidad.
+- Revisar presupuestos, canales, estimaciones de backups y PITR en paralelo. Verificar presupuestos y alertas sin provocar gasto. Activar backups o PITR solo con aprobación de coste, cobertura y recuperación. [Auth, App Check, presupuestos y recuperación](COMMERCIAL_ALDANTE_BOOTSTRAP_03.md)
+- Tras revisar fuentes y permisos, aprobar por separado la compilación Gen2 cerrada, confrontar principal efectivo, generación, digest y 503/metadata, y autorizar el despliegue con ingreso privado. Worker, publisher y receiver requieren un artefacto de rol revisado. OIDC depende del endpoint observado y una autorización propia. La aceptación sintética de aislamiento y los negativos de permisos deben pasar antes de solicitar apertura comercial. Los planes de esta fase no habilitan Stripe Live, pagos ni secretos.
+
+IAM para Firestore fija identidad y base cuando la condición es aplicable. No filtra documentos o colecciones: el aislamiento por UID y las operaciones permitidas dependen del servicio, sus transacciones, reglas cliente, Auth y App Check. En Artifact Registry, la concesión corresponde al repositorio, no a un digest individual. Las huellas fijadas y las reglas de conservación protegen la selección de imagen. El acceso a secretos queda fuera: revisar por contenedor y versión autorizada posteriormente, con prueba negativa para builders y runtimes ajenos. Scheduler conserva identidad propia, sin concesión a URLs aún inexistentes.

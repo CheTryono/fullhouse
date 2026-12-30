@@ -9,6 +9,8 @@ const files=['candidate.cjs','index.cjs','package-lock.json','package.json'];
 const entryPoints=['aldanteBillingLiveV1','aldanteBillingLiveWebhookV1','aldantePlannerStorageV1'];
 const secretShapes=/-----BEGIN (?:[A-Z]+ )?PRIVATE KEY-----|\b(?:[sr]k_(?:live|test)_|whsec_|re_)[A-Za-z0-9_]{16,}\b|\bya29\.[A-Za-z0-9_-]{16,}|["']type["']\s*:\s*["']service_account["']/;
 
+const grantShapes=/ALDANTE_APPROVED_ROLE|["']signature["']\s*:\s*["'][A-Za-z0-9+/]{86}==["']/;
+
 async function check([directory,reportFile,...rest]){
  assert(directory&&reportFile&&!rest.length);
  const root=path.resolve(directory);
@@ -23,7 +25,9 @@ async function check([directory,reportFile,...rest]){
   assert(fs.lstatSync(file).isFile());
   const bytes=fs.readFileSync(file);
   assert.equal(createHash('sha256').update(bytes).digest('hex'),report.files[name]);
-  assert(!secretShapes.test(bytes.toString('utf8')));
+  const text=bytes.toString('utf8');
+  assert(!secretShapes.test(text));
+  assert(!grantShapes.test(text));
  }
  const pkg=JSON.parse(fs.readFileSync(path.join(root,'package.json'),'utf8'));
  assert.equal(pkg.main,'index.cjs');
