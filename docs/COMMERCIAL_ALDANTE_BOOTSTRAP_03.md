@@ -6,6 +6,8 @@ La PR #97 está fusionada en `68531595dfe994ed66982da2b095b72e44e4791d`. La evid
 
 Datos `aldante-data` (540357680294), Finanzas `aldante-finance` (159565677119), región `us-central1`. El ejecutor comprueba números, los UID de Firestore cuando procede, la identidad exacta de Storage y de ambos builders. Ancla los demás UID numéricos a un inventario nuevo y los compara antes de mutar. No usa cuentas predeterminadas ni lee valores de secretos. Archivos privados fuera de Git. No se repiten Bootstrap 01/02 ni FIN-02, REN-01 o FIRST-01.
 
+El propietario ya confirmó los recursos de compilación dedicados **4/4**. Para preparar los ZIP y las revisiones IAM sin repetir aprovisionamiento, usar el [procedimiento consolidado de fuentes cerradas](COMMERCIAL_ALDANTE_BOOTSTRAP_03_CLOSED_ZIPS.md). El primer inventario siguiente queda como antecedente.
+
 ## Primer inventario de lectura
 
 Usar el hash exacto publicado en la PR #98 como `ALDANTE03_EXPECTED_COMMIT`. Ejecutar desde el checkout, con gcloud ya configurado por el operador y `ALDANTE_PRIVATE` como carpeta privada persistente fuera del repositorio. No instala dependencias ni ejecuta grupos ya acreditados. Solo consulta recursos pendientes de compilación e identidades de Bootstrap 03.
