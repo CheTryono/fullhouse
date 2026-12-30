@@ -314,10 +314,13 @@ function fileJournal(planPath,saved,writable){
    if(read(step,'attempt')!==true)return null;
    return {appId:read(step,'app'),operation:read(step,'operation'),confirmed:read(step,'confirmed')};
   },
+  rejected:step=>read(step,'rejected'),
+  attemptedAt:step=>fs.statSync(file(step,'attempt')).mtimeMs,
   reserve:step=>put(step,'attempt',true),
   pinApp:(step,id)=>put(step,'app',id),
   pinOperation:(step,name)=>put(step,'operation',name),
-  confirm:(step,identity)=>put(step,'confirmed',identity)
+  confirm:(step,identity)=>put(step,'confirmed',identity),
+  reject:(step,diagnostic)=>put(step,'rejected',diagnostic)
  };
 }
 

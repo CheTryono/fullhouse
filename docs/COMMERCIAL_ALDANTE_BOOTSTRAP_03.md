@@ -204,3 +204,5 @@ Proponer **backups diarios durante siete días** para ambas bases. Evaluar PITR 
 Calcular por proyecto los minutos de compilación × tarifa de máquina, más GiB-mes de imágenes/fuentes, transferencias y logs. Ejemplo inicial: cuatro builds de cinco minutos y cuatro imágenes retenidas de 300 MiB representan 20 minutos y unos 1,17 GiB-mes, antes de otros SKUs. Añadir backups, PITR, restauración y soft-delete al escenario regional sin depender de créditos gratuitos. Confirmar presupuestos 300/200 MXN y entrega de alertas; son alertas, no límites. Mantener limpieza en dry run.
 
 Camino crítico: revisión del inventario y recursos de compilación → cierre del contrato Gen2 y verificación IAM A–E → aceptación privada de Auth/App Check en paralelo con evaluación de recuperación → autorización separada de build y despliegue cerrado → OIDC e ingreso tras observar endpoints exactos. La apertura pública, los pagos, Stripe Live y el enforcement requieren sus propias decisiones. Este trabajo no activa ningún servicio.
+
+[Recuperación residual de IAM A tras rechazo acreditado](COMMERCIAL_ALDANTE_IAM_A_RESIDUAL.md)

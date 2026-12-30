@@ -27,7 +27,7 @@ async function fixture(input=inputFor('C')){
    'aldante-builder@aldante-data.iam.gserviceaccount.com':'115582802913003994001',
    'aldante-builder@aldante-finance.iam.gserviceaccount.com':'108673863906495381718'
   }[email]??'12345678901234'}),
-  bucket:async name=>({name,projectNumber:name.includes('159565677119')?'159565677119':'540357680294',
+  bucket:async name=>({name,projectNumber:(name.includes('159565677119')||name.includes('aldante-finance'))?'159565677119':'540357680294',
    location:'US-CENTRAL1',timeCreated:'2026-12-29T20:22:17.458Z',
    iamConfiguration:{uniformBucketLevelAccess:{enabled:true},publicAccessPrevention:'enforced'}}),
   repo:async name=>({name,format:wrongRepo?'MAVEN':'DOCKER',mode:'STANDARD_REPOSITORY',createTime:'2026-12-29T20:22:17.458Z'}),
@@ -36,6 +36,7 @@ async function fixture(input=inputFor('C')){
   policy:async r=>structuredClone(policies.get(stateKey(r))??{etag:'old',version:3,bindings:[
    {role:'roles/viewer',members:['user:private@example.test'],condition:{title:'keep',expression:'false'}}
   ],auditConfigs:[{service:'allServices',auditLogConfigs:[{logType:'ADMIN_READ'}]}]}),
+  grantable:async()=>true,
   async createRole(want){writes.push(want.name);roles.set(want.name,want);},
   async setPolicy(r,value){
    const prior=await this.policy(r);
@@ -51,9 +52,10 @@ async function fixture(input=inputFor('C')){
  const journal={
   read:step=>records.get(step.id),
   reserve:step=>{assert(!records.has(step.id));records.set(step.id,{});},
-  confirm:(step,value)=>{records.get(step.id).confirmed=value;}
+  confirm:(step,value)=>{records.get(step.id).confirmed=value;},
+  reject:(step,value)=>{records.get(step.id).rejected=value;},attemptedAt:()=>Date.parse('2026-12-29T20:00:00Z')
  };
- return {ports,writes,roles,policies,expected,observed,events,valid:approval,
+ return {ports,writes,roles,policies,expected,observed,events,valid:approval,journal,
   time:value=>{time=value;},hide:value=>{hideRole=value;},lose:value=>{dropPolicy=value;},
   wrongIdentity:()=>{wrongIdentity=true;},wrongRepo:()=>{wrongRepo=true;},
   run:options=>execute(expected,expected,input,{mode:'apply',ports,journal,clock:()=>time,
@@ -202,4 +204,67 @@ test('effective checks separate denied, existing grants and unknown without trea
  assert(report.deployer.alreadyGranted.length);
  assert(report.deployer.unknown.length);
  assert(report.observations.some(row=>row.query==='requires-exact-object'&&row.current==='UNKNOWN'));
+});
+
+test('role propagation is checked at the exact target before reserving a policy write',async()=>{
+ const f=await fixture(inputA);
+ let queries=0;
+ f.ports.grantable=async(resource,names)=>{
+  assert(names.every(name=>name.startsWith('projects/'+resource.project+'/roles/')));
+  if(resource.kind!=='bucket')return true;
+  queries++;
+  return queries>=2;
+ };
+ assert.equal((await f.run()).status,'bootstrap03-verified');
+ assert(queries>=2);
+ const stopped=await fixture(inputA);
+ stopped.ports.grantable=async r=>r.kind!=='bucket';
+ await assert.rejects(stopped.run(),/role-unavailable-at-resource/);
+ assert.equal(stopped.journal.read(stopped.expected.steps[8]),undefined);
+ assert.equal(stopped.writes.length,8);
+});
+
+test('audited rejection produces a separately signed residual and preserves confirmed and uncertain intent',async()=>{
+ const {residualPlan}=require('../scripts/aldante-bootstrap03.cjs');
+ const input={...inputA,sources:Object.fromEntries(Object.entries(inputA.sources).map(([project,source])=>
+  [project,{...source,bucket:project+'-build-source',dedicatedRepository:'aldante-functions'}]))};
+ const f=await fixture(input);
+ const setPolicy=f.ports.setPolicy;
+ f.ports.setPolicy=async(r,value)=>{
+  if(r.kind==='bucket'&&r.project===data)throw Object.assign(Error('private raw text'),{code:'role-hierarchy-rejected'});
+  return setPolicy.call(f.ports,r,value);
+ };
+ await assert.rejects(f.run(),e=>e.code==='role-hierarchy-rejected'&&e.receipts.length===8&&
+  e.provider.httpStatus===400&&!JSON.stringify(e).includes('private raw text'));
+ assert.equal(f.expected.steps[8].id,'iam-217747d95190ee9f104640f9');
+ assert.equal(f.journal.read(f.expected.steps[8]).rejected.code,'role-hierarchy-rejected');
+ const audit={insertId:'fixture',timestamp:'2026-12-29T20:00:01Z',protoPayload:{
+  serviceName:'storage.googleapis.com',methodName:'storage.setIamPermissions',
+  resourceName:'projects/_/buckets/aldante-data-build-source',authenticationInfo:{principalEmail:'operator@example.test'},
+  status:{code:3,message:"Role (projects/aldante-data/roles/AldanteBootstrap03Source) does not exist in the resource's hierarchy."}
+ }};
+ const evidence=()=>Buffer.from(JSON.stringify(audit));
+ audit.protoPayload.status.code=14;
+ assert.throws(()=>residualPlan(f.expected,evidence(),f.journal),/audit-unverified/);
+ audit.protoPayload.status.code=3;
+ const plan=residualPlan(f.expected,evidence(),f.journal);
+ assert.equal(plan.steps.length,4);
+ assert.equal(plan.recovery.confirmed.length,8);
+ assert.notEqual(plan.planHash,f.expected.planHash);
+ const ctx=context(plan,plan);
+ assert.equal(ctx.action,'aldante-bootstrap03-A-residual');
+ const keys=generateKeyPairSync('ed25519'),trustedKey=keys.publicKey.export({type:'spki',format:'pem'});
+ const approval={...ctx,id:'b'.repeat(32),issuedAt:900,expiresAt:2000};
+ approval.signature=sign(null,approvalBytes(approval),keys.privateKey).toString('base64');
+ const records=new Map(),journal={read:s=>records.get(s.id),reserve:s=>{assert(!records.has(s.id));records.set(s.id,{});},
+  confirm:(s,value)=>{records.get(s.id).confirmed=value;}};
+ f.ports.setPolicy=setPolicy;
+ const run=(mode,grant=approval)=>execute(plan,plan,input,{mode,approval:grant,trustedKey,ports:f.ports,journal,clock:()=>1000,sleep:async()=>{}});
+ await assert.rejects(run('apply',f.valid),/approval-invalid/);
+ assert.equal((await run('apply')).confirmed,4);
+ assert.equal((await run('status')).confirmed,4);
+ assert.equal((await run('apply')).confirmed,4);
+ assert.equal(f.writes.length,12);
+ assert.equal(f.journal.read(f.expected.steps[8]).confirmed,undefined);
+ assert.equal(f.journal.read(f.expected.steps[9]),undefined);
 });
