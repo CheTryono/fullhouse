@@ -1,5 +1,7 @@
 # Aldante · aceptación de permisos y despliegue cerrado
 
+El propietario confirmó IAM A–E. Para la intervención actual, usar el [bloque de cierre y lectura agrupada](COMMERCIAL_ALDANTE_BOOTSTRAP_03_HANDOFF.md).
+
 IAM A queda cerrado por evidencia comunicada por el propietario: **8 originales + 4 residuales**, con ambas verificaciones en salida 0. Conservar los recibos privados de ambos alcances. No repetirlos. Este resultado no se extiende a B–E, a invocaciones ni a derechos efectivos heredados. [Cierre de IAM A](COMMERCIAL_ALDANTE_IAM_A_RESIDUAL.md)
 
 La [continuidad C → D → E, los contratos Gen2 por destino y la revisión fiscal](COMMERCIAL_ALDANTE_BOOTSTRAP_03_NEXT.md) completan el procedimiento.

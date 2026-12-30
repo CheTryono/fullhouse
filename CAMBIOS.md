@@ -1,3 +1,7 @@
+# Aldante · cierre de IAM Bootstrap 03
+
+El propietario confirmó IAM A–E. Quedan pendientes la comprobación integral de permisos efectivos y las aceptaciones con identidades reales. Se agruparon las instrucciones de despliegue cerrado y se añadió una conciliación local de movimientos en MXN. [Guía operativa](docs/COMMERCIAL_ALDANTE_BOOTSTRAP_03_HANDOFF.md).
+
 # Aldante · identidad única y capacidad comercial
 
 Variante optativa con una sola sesión de Datos, admisión individual firmada durante la operación y compactación por lotes con crédito reconciliado. Los topes siguen siendo provisionales. La continuidad de derechos históricos, la aceptación externa de Auth y las mediciones de capacidad quedan como condiciones de apertura. [Guía de revisión y aceptación](docs/COMMERCIAL_ALDANTE_UNIFIED.md).
