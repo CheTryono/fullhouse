@@ -164,3 +164,42 @@ test('an exact Firestore condition does not mask an additional unconditional gra
  assert.throws(()=>prepare(input,obs,'a'.repeat(64)),/conditional-conflict/);
  assert.deepEqual(f.writes,[]);
 });
+
+test('B allows only approved exact targets when effective access already covers other accounts',()=>{
+ const input=inputFor('B');
+ const account='aldante-receiver@aldante-data.iam.gserviceaccount.com';
+ const spec=specification({...input,targets:[account]});
+ assert.deepEqual(spec.grants.map(grant=>grant.name),[account]);
+ assert.throws(()=>specification({...input,targets:['aldante-scheduler@aldante-finance.iam.gserviceaccount.com']}),/scope-invalid/);
+});
+
+test('C to D refresh reads only shared IAM and preserves an independently observed Finance policy',async()=>{
+ const {refresh}=require('../scripts/aldante-bootstrap03.cjs');
+ const c=await fixture(),d=await fixture(inputFor('D'));
+ await c.run();
+ const {observed}=d;
+ const shared=c.expected.steps.find(step=>step.type==='iam'&&step.resource.kind==='project');
+ let reads=0;
+ const ports={...d.ports,policy:r=>{reads++;assert.equal(r.project,data);return c.ports.policy(r);},
+  role:name=>c.ports.role(name)};
+ const result=await refresh(inputFor('D'),observed,[c.expected],ports);
+ assert.equal(reads,1);
+ assert.deepEqual(result.policies['aldante-finance:project:aldante-finance'],observed.policies['aldante-finance:project:aldante-finance']);
+ assert.equal(result.policies[stateKey(shared.resource)].etag,'new');
+ assert.notEqual(prepare(inputFor('D'),result,'b'.repeat(64)).planHash,d.expected.planHash);
+ await assert.rejects(refresh(inputFor('D'),observed,[c.expected],d.ports),/state-drift/);
+});
+
+test('effective checks separate denied, existing grants and unknown without treating bucket checks as object checks',async()=>{
+ const {inspect,classify}=require('../scripts/aldante-iam-effective.cjs');
+ assert.equal(classify({access:'NOT_GRANTED',errors:[{code:7}]}),'UNKNOWN');
+ assert.equal(classify({access:'UNKNOWN_CONDITIONAL'}),'UNKNOWN');
+ assert.equal(classify({overallAccessState:'NOT_GRANTED'}),'DENIED');
+ const report=await inspect(['B','C','D','E'].map(inputFor),async row=>{
+  assert.notEqual(row.stage,'requires-exact-object');
+  return {access:row.resource.includes('receiver')?'UNKNOWN_INFO_DENIED':'GRANTED'};
+ });
+ assert(report.deployer.alreadyGranted.length);
+ assert(report.deployer.unknown.length);
+ assert(report.observations.some(row=>row.query==='requires-exact-object'&&row.current==='UNKNOWN'));
+});

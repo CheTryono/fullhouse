@@ -54,7 +54,8 @@ function buildContract(p,source){
 }
 
 function specification(input){
- if(!exact(input,['group','sources','deployer'])||!['A','B','C','D','E'].includes(input.group))throw err('scope-invalid');
+ const filtered=input?.group==='B'&&Object.hasOwn(input,'targets');
+ if(!exact(input,['group','sources','deployer',...(filtered?['targets']:[])])||!['A','B','C','D','E'].includes(input.group))throw err('scope-invalid');
  const {group}=input,grants=[],contracts=[];
  const add=(p,kind,name,role,member,condition)=>grants.push({project:p,kind,name,role,member,...(condition?{condition}:{})});
  const as=(p,role)=>'serviceAccount:'+ACCOUNT(p,role);
@@ -91,6 +92,12 @@ function specification(input){
    db(FIN,'publisher');
    db(DATA,'receiver');
   }
+ }
+ if(filtered){
+  const targets=input.targets;
+  if(!Array.isArray(targets)||!targets.length||new Set(targets).size!==targets.length||
+     targets.some(target=>!grants.some(grant=>grant.name===target)))throw err('scope-invalid');
+  return {group,grants:grants.filter(grant=>targets.includes(grant.name)),contracts};
  }
  return {group,grants,contracts};
 }
@@ -223,6 +230,34 @@ async function inventory(input,ports){
  }
  return {format:'aldante-bootstrap03-inventory-v1',input,state,roles,policies};
 }
+async function refresh(input,observed,predecessors,ports){
+ const spec=specification(input);
+ const groups=spec.group==='D'?['C']:spec.group==='E'?['C','D']:null;
+ if(!groups||predecessors.length!==groups.length)throw err('scope-invalid');
+ for(const [i,plan] of predecessors.entries()){
+  const {planHash,...content}=plan;
+  if(plan.group!==groups[i]||plan.format!=='aldante-bootstrap03-plan-v1'||plan.base!==BASE||
+     planHash!==hash(content)||!same(plan.projects,PROJECTS)||plan.region!==REGION)throw err('plan-mismatch');
+ }
+ if(!same(await anchors(spec,ports),observed.state))throw err('state-drift');
+ const result=structuredClone(observed);
+ for(const [key,r] of resources(spec)){
+  const prior=predecessors.flatMap(plan=>plan.steps)
+   .filter(step=>step.type==='iam'&&scopeId(step.resource)===key).at(-1);
+  if(!prior)continue;
+  const actual=await ports.policy(r);
+  if(!same(policyBody(actual),prior.after))throw err('state-drift');
+  result.policies[key]=actual;
+ }
+ for(const want of roleList(spec)){
+  if(!predecessors.some(plan=>plan.steps.some(step=>step.type==='role'&&step.want.name===want.name)))continue;
+  const actual=await ports.role(want.name);
+  checkRole(actual,want);result.roles[want.name]=actual;
+ }
+ result.reconciledFrom=predecessors.map(plan=>plan.planHash);
+ return result;
+}
+
 function prepare(input,observed,evidenceSha){
  const spec=specification(input);
  if(observed?.format!=='aldante-bootstrap03-inventory-v1'||!same(observed.input,input)||!observed.state||
@@ -438,6 +473,17 @@ async function main([action,inputFile,...args],{ports}={}){
   save(args[0],value);
   return {status:'inventory-written',sha256:bytesHash(fs.readFileSync(args[0]))};
  }
+ if(action==='refresh'&&args.length>=4){
+  const [file,sha,output,...priorFiles]=args;
+  const bytes=readPrivate(file);
+  if(bytesHash(bytes)!==sha)throw err('evidence-invalid');
+  const observed=JSON.parse(bytes);
+  prepare(input,observed,sha);
+  const predecessors=priorFiles.map(prior=>JSON.parse(readPrivate(prior)));
+  const value=await refresh(input,observed,predecessors,ports??cliPorts());
+  save(output,value);
+  return {status:'inventory-reconciled',sha256:bytesHash(fs.readFileSync(output)),predecessors:value.reconciledFrom};
+ }
  if(action==='build-contract'&&args.length===0&&input.group==='A')
   return {contracts:specification(input).contracts,requiresVerifiedInventory:true};
  if(args.length<3)throw err('scope-invalid');
@@ -477,4 +523,4 @@ if(require.main===module){
   process.exitCode=1;
  });
 }
-module.exports={buildContract,specification,inventory,prepare,context,execute,main,cliPorts,save,readPrivate,verifyIdentity};
+module.exports={buildContract,specification,inventory,prepare,context,execute,main,cliPorts,save,readPrivate,verifyIdentity,refresh,roleExpected};

@@ -143,3 +143,168 @@ Registrar permitido, denegado o sin verificar por permiso/principal/recurso. Pol
 - Tras revisar fuentes y permisos, aprobar por separado la compilación Gen2 cerrada, confrontar principal efectivo, generación, digest y 503/metadata, y autorizar el despliegue con ingreso privado. Worker, publisher y receiver requieren un artefacto de rol revisado. OIDC depende del endpoint observado y una autorización propia. La aceptación sintética de aislamiento y los negativos de permisos deben pasar antes de solicitar apertura comercial. Los planes de esta fase no habilitan Stripe Live, pagos ni secretos.
 
 IAM para Firestore fija identidad y base cuando la condición es aplicable. No filtra documentos o colecciones: el aislamiento por UID y las operaciones permitidas dependen del servicio, sus transacciones, reglas cliente, Auth y App Check. En Artifact Registry, la concesión corresponde al repositorio, no a un digest individual. Las huellas fijadas y las reglas de conservación protegen la selección de imagen. El acceso a secretos queda fuera: revisar por contenedor y versión autorizada posteriormente, con prueba negativa para builders y runtimes ajenos. Scheduler conserva identidad propia, sin concesión a URLs aún inexistentes.
+
+## Aceptación de preparación comunicada por el propietario
+
+En Cloud Shell y sobre `3c4291b5ac9f34e7c445e5e05a8e4ea3fb2726b7`, los procedimientos de revisión B–E y reproducción de ZIP terminaron con código 0, sin mutaciones remotas. El propietario confirmó expresamente la cuenta activa como desplegador **para preparar** B. Los planes quedaron sin firmar, sin aplicar y con `effectiveAccess: unverified`.
+
+| Grupo | Operaciones del plan original | PlanHash |
+| --- | ---: | --- |
+| B | 10 | `dd411727f3a157464c0a65be2555391274ac823af82316a553e076efe5ed79dc` |
+| C | 5 | `11ba3b5c375998ca18f53c5902c372c781a7880bdb4064cabcb3e446acfd42b3` |
+| D | 4 | `2be46f50fedf4b5548bedb43aa66ae44a0bef4ecbf3cba7b11ff0f2346bca40c` |
+| E | 4 | `5c342621214a1c79569b7c04ef6dc9514b7a66af19924748ecab418e59fadc40` |
+
+Manifiesto conjunto `b36ca4a136a87dd2b9258adcece44e5846a164ad77861bf19c5a768b71a74224`. Ambos ZIP coincidieron byte a byte con la referencia local, SHA-256 `d7102be087c4e0eb50ed5370aeeb27a001297fcbdd32ca00530a6ff6dfc57904`, y manifiesto `276776705ea5ae2e4873bc7d407695d703562948a3db91ad5caf9f3ccc267555`. Se verificaron cuatro archivos, tres handlers cerrados y cero secretos montados. Node 24.22.1 para compilar y 22.23.5 para runtime. El propietario reportó siete avisos moderados en raíz, riesgo residual conocido, y cero en `remote`. No se cargó ningún ZIP. Conservar los planes y manifests como evidencia. No regenerar esos dos ZIP para preparar A si siguen disponibles y verifican su SHA-256.
+
+## Siguiente intervención de solo lectura
+
+En Cloud Shell, usar las fichas originales B–E. La matriz contrasta el acceso **actual** de Policy Troubleshooter con los permisos **propuestos**. La explicación privada permite revisar herencia, condiciones y denegaciones. Un fallo o un `UNKNOWN` queda pendiente. Las operaciones de objeto requieren el recurso exacto, por lo que una consulta a nivel bucket no se contabiliza como prueba. Las pruebas con SDK, OIDC, generaciones, transacciones y revocación se repiten después con identidades reales bajo autorización separada.
+
+```sh
+(
+  set -euo pipefail
+  umask 077
+  nvm use 24.22.1
+  test "$(node --version)" = v24.22.1
+  cd "$(git rev-parse --show-toplevel)"
+  test "$(git rev-parse HEAD)" = "${ALDANTE03_EXPECTED_COMMIT:?Commit exacto publicado}"
+  test -z "$(git status --porcelain --untracked-files=all)"
+  private=$(realpath -e -- "${ALDANTE_PRIVATE:?Carpeta privada existente}")
+  case "$private/" in "$(pwd -P)/"*) exit 2 ;; esac
+  : "${ALDANTE03_INPUT_DIR:?Carpeta privada de las cuatro fichas originales}"
+  out=$(mktemp -d "$private/bootstrap03-effective.XXXXXX")
+  node scripts/aldante-iam-effective.cjs \
+    "$ALDANTE03_INPUT_DIR/B.json" "$ALDANTE03_INPUT_DIR/C.json" \
+    "$ALDANTE03_INPUT_DIR/D.json" "$ALDANTE03_INPUT_DIR/E.json" "$out/effective.json"
+  (cd "$out"; sha256sum effective.json > SHA256SUMS; sha256sum -c SHA256SUMS)
+  printf 'Expediente privado: %s\n' "$out"
+)
+```
+
+### Revisión de B y secuencia C → D → E
+
+- **B:** revisar `deployer.alreadyGranted`, `deniedTargets` y `unknown`. Contrastar en privado el principal confirmado, las pruebas heredadas y si existe una concesión demasiado amplia. Si ya cuenta con todo el `actAs` requerido, omitir B. Si hay carencias confirmadas, una ficha **nueva** B puede añadir `targets` con solo los correos exactos de las cuentas que requieren concesión. Preparar su propio inventario, PlanHash y firma. No incluir `UNKNOWN` ni retirar permisos existentes sin revisión y autorización independientes. `actAs` es distinto del permiso para desplegar.
+- **C primero:** si se aprueba, usar su plan original solo tras comprobar que sus precondiciones siguen vigentes. Confirmar todo mediante `status`. Una escritura incierta debe conciliarse con el mismo plan y journal antes de avanzar.
+- **D después de C:** el proyecto de Datos y el rol Auth pueden haberse modificado. Con el `status` de C confirmado, reconciliar solo coincidencias con el plan C y preparar un **nuevo** D. Conservar la observación y plan D originales. Si una política que debía coincidir con C difiere, detenerse.
+- **E después de D:** ambos proyectos y los roles Firestore pueden solaparse. Usar los planes **realmente aplicados y confirmados** C y D en ese orden. La relectura compara el último estado previsto por recurso y actualiza los etags. Los inventarios ajenos al solapamiento no se repiten; las anclas de identidad y la precondición antes de mutar permanecen. Preparar y autorizar E por separado.
+
+Solo tras los `status` confirmados y desde Cloud Shell. Elegir rutas privadas nuevas. `ORIGINAL` y `ORIGINAL_SHA` son el inventario original del grupo que se va a reconciliar y su huella. En la segunda línea, `D_APPLIED` es el plan nuevo de D que realmente se aplicó, no el D original. Ejecutar solamente la línea del grupo que corresponde:
+
+```sh
+tool=scripts/aldante-bootstrap03.cjs
+node "$tool" refresh "$D_INPUT" "$ORIGINAL" "$ORIGINAL_SHA" "$REFRESHED" "$C_APPLIED"
+node "$tool" refresh "$E_INPUT" "$ORIGINAL" "$ORIGINAL_SHA" "$REFRESHED" "$C_APPLIED" "$D_APPLIED"
+sha=$(sha256sum "$REFRESHED" | cut -d' ' -f1)
+node "$tool" prepare "$INPUT" "$REFRESHED" "$sha" "$NEW_PLAN"
+node "$tool" review "$INPUT" "$REFRESHED" "$sha" "$NEW_PLAN"
+```
+
+`INPUT` coincide con la ficha D o E elegida. Los hashes anteriores identifican la revisión original. Nunca intercambiar observaciones o reutilizar autorización de un plan obsoleto. El refresco no demuestra permisos efectivos ni sustituye validación de etag en `apply`.
+
+## Solicitud futura de carga de ZIP y recuperación
+
+Usar el ZIP comprobado de cada destino y un nombre determinista. El cargador es un principal aprobado **para subir**, separado del builder lector y con alcance exclusivo sobre el bucket de fuentes del proyecto. Revisar sus permisos efectivos, identidad activa, SHA-256, tamaño y MD5 antes de aprobar. Fijar los dos destinos explícitos:
+
+| Proyecto | Destino de fuente |
+| --- | --- |
+| Datos | `gs://aldante-data-build-source/closed/d7102be087c4e0eb50ed5370aeeb27a001297fcbdd32ca00530a6ff6dfc57904.zip` |
+| Finanzas | `gs://aldante-finance-build-source/closed/d7102be087c4e0eb50ed5370aeeb27a001297fcbdd32ca00530a6ff6dfc57904.zip` |
+
+Después de aprobación expresa de **un destino**, fijar `ALDANTE_UPLOAD_PROJECT`, `ALDANTE_UPLOAD_ACCOUNT` y `ALDANTE_CLOSED_ZIP`. Obtener primero evidencia de ausencia con `gcloud storage objects describe "$uri" --project="$ALDANTE_UPLOAD_PROJECT" --format=json` para el destino exacto. Un 403 o respuesta incierta bloquea la carga. Una coincidencia existente pasa a verificación y no a carga. Ejecutar como máximo una vez por destino revisado:
+
+```sh
+(
+  set -euo pipefail
+  : "${ALDANTE_UPLOAD_PROJECT:?aldante-data o aldante-finance}"
+  : "${ALDANTE_UPLOAD_ACCOUNT:?Principal de carga aprobado}"
+  : "${ALDANTE_CLOSED_ZIP:?Ruta al ZIP cerrado de ese destino}"
+  case "$ALDANTE_UPLOAD_PROJECT" in aldante-data|aldante-finance) ;; *) exit 2 ;; esac
+  test "$(gcloud auth list --filter=status:ACTIVE --format='value(account)')" = "$ALDANTE_UPLOAD_ACCOUNT"
+  sha=d7102be087c4e0eb50ed5370aeeb27a001297fcbdd32ca00530a6ff6dfc57904
+  test "$(sha256sum "$ALDANTE_CLOSED_ZIP" | cut -d' ' -f1)" = "$sha"
+  uri="gs://$ALDANTE_UPLOAD_PROJECT-build-source/closed/$sha.zip"
+  gcloud storage cp "$ALDANTE_CLOSED_ZIP" "$uri" --if-generation-match=0 --project="$ALDANTE_UPLOAD_PROJECT"
+)
+```
+
+Para confirmar incluso si la respuesta de subida se perdió, repetir **solo lecturas**. Guardar el JSON de metadata con permisos privados. Comprobar generación, tamaño y MD5 base64, y descargar por **generación explícita** solo para validar SHA-256, comparando archivos byte a byte desde `/tmp`. Para el mismo proyecto y ZIP:
+
+```sh
+(
+  set -euo pipefail
+  umask 077
+  : "${ALDANTE_UPLOAD_PROJECT:?Proyecto del recibo}"
+  : "${ALDANTE_CLOSED_ZIP:?ZIP local verificado}"
+  : "${ALDANTE_PRIVATE:?Carpeta de evidencias privada}"
+  case "$ALDANTE_UPLOAD_PROJECT" in aldante-data|aldante-finance) ;; *) exit 2 ;; esac
+  sha=d7102be087c4e0eb50ed5370aeeb27a001297fcbdd32ca00530a6ff6dfc57904
+  test "$(sha256sum "$ALDANTE_CLOSED_ZIP" | cut -d' ' -f1)" = "$sha"
+  uri="gs://$ALDANTE_UPLOAD_PROJECT-build-source/closed/$sha.zip"
+  out=$(mktemp -d "$ALDANTE_PRIVATE/bootstrap03-source-proof.XXXXXX")
+  tmp=$(mktemp -d /tmp/aldante03-source-check.XXXXXX)
+  trap 'rm -rf -- "$tmp"' EXIT
+  gcloud storage objects describe "$uri" --project="$ALDANTE_UPLOAD_PROJECT" --format=json > "$out/object.json"
+  generation=$(node - "$out/object.json" "$ALDANTE_CLOSED_ZIP" <<'NODE'
+const fs=require('node:fs'),crypto=require('node:crypto'),assert=require('node:assert/strict');
+const meta=JSON.parse(fs.readFileSync(process.argv[2],'utf8')),bytes=fs.readFileSync(process.argv[3]);
+assert.equal(String(meta.size),String(bytes.length));
+assert.equal(meta.md5Hash??meta.md5_hash,crypto.createHash('md5').update(bytes).digest('base64'));
+assert.equal(typeof meta.generation,'string');
+assert.match(meta.generation,/^[1-9][0-9]*$/);
+console.log(meta.generation);
+NODE
+  )
+  gcloud storage cp "$uri#$generation" "$tmp/verified.zip" --project="$ALDANTE_UPLOAD_PROJECT"
+  cmp "$ALDANTE_CLOSED_ZIP" "$tmp/verified.zip"
+  printf '%s %s %s\n' "$uri" "$generation" "$sha" > "$out/verified.txt"
+  (cd "$out"; sha256sum object.json verified.txt > SHA256SUMS; sha256sum -c SHA256SUMS)
+  printf 'Evidencia privada: %s\n' "$out"
+)
+```
+
+Si se obtiene 412, nombre ocupado, diferencias de bytes o no se puede observar la generación, detenerse. No borrar, sobrescribir, generar otro nombre ni relajar la precondición. Si sigue ausente tras una respuesta incierta, conciliar con el proveedor antes de autorizar otra operación. Solo las dos generaciones verificadas permiten cerrar A.
+
+## ZIP cerrados por rol
+
+Sin cambiar los dos ZIP ya acreditados, ejecutar desde la copia temporal y sus dependencias del bloque inicial, con `work` apuntando al directorio de artefactos. Estos paquetes añaden un solo export por ZIP, sin bundle activo ni scheduler; todos responden 503 de forma privada.
+
+```sh
+(
+  set -euo pipefail
+  umask 077
+  : "${work:?Directorio temporal del build cerrado}"
+  cd "$work/src"
+  files=(candidate.cjs index.cjs package-lock.json package.json)
+  for role in worker publisher receiver; do
+    nvm use 24.22.1
+    node scripts/build-aldante-live.cjs --out "$work/$role" --closed-role "$role" > "$work/$role.build.json"
+    (cd "$work/$role"; TZ=UTC touch -t 200001010000 "${files[@]}"; chmod 0644 "${files[@]}";
+      TZ=UTC zip -q -X "$work/$role-closed.zip" "${files[@]}")
+    diff -u <(printf '%s\n' "${files[@]}") <(unzip -Z1 "$work/$role-closed.zip")
+    mkdir "$work/$role.unpacked"
+    unzip -q "$work/$role-closed.zip" -d "$work/$role.unpacked"
+    nvm use 22.23.5
+    env -i PATH="$PATH" NODE_PATH="$PWD/remote/node_modules" node scripts/check-aldante-closed-build.cjs \
+      "$work/$role.unpacked" "$work/$role.build.json" "$role" > "$work/$role.check.json"
+  done
+  (cd "$work"; sha256sum worker-closed.zip publisher-closed.zip receiver-closed.zip *.check.json > ROLES.SHA256SUMS;
+    sha256sum -c ROLES.SHA256SUMS)
+)
+```
+
+Dos construcciones locales independientes por rol devolvieron los mismos ZIP. La comprobación sobre los bytes extraídos en Node 22.23.5 acreditó un único entry point, 503 y cero mounts para cada paquete. Las huellas de referencia son:
+
+| ZIP cerrado | SHA-256 |
+| --- | --- |
+| Worker | `d59109100c1cee5cc19192f38b49b67c0e1b5e043635c396cddebec6170fa514` |
+| Publisher | `f7c2fc8fc097fa0690a68a966b107dfa6160d946f6635a9364fee851715859f6` |
+| Receiver | `e72e1df40f08419558f344fa69bbc1572ae6f8fe2c121e2cb892d8e568943a48` |
+
+Finanzas recibe worker y publisher en artefactos separados. Datos recibe receiver. La carga futura, la generación exacta y el ajuste de permisos a estos objetos requieren otro alcance. Mantener jobs pausados y sin invocadores nuevos hasta observar endpoints y aprobar OIDC.
+
+## Decisiones paralelas del propietario
+
+- **Auth y dominio:** confirmar dominio HTTPS, dominio autorizado y de acción, rutas OAuth y retorno de correo. Aprobar el mecanismo de registro privado de Google y correo/contraseña y los dos perfiles sintéticos antes de habilitar. Confirmar políticas de vinculación, español en correos y entrega de verificación/recuperación; mantener una sola autoridad Data.
+- **App Check:** confirmar orígenes, clave pública y aplicación exacta de Datos; autorizar registro Enterprise aparte. Validar positivos y negativos con los perfiles sintéticos antes de decidir enforcement. Los 403 de red, Auth y reglas no son evidencia equivalente.
+- **Presupuestos y recuperación:** confirmar alcance efectivo de 300/200 MXN, destinatarios y alertas; decidir backups diarios y PITR tras revisar costes y restauración aislada. No considerar soft-delete ni las revisiones de aplicación una prueba de restauración.

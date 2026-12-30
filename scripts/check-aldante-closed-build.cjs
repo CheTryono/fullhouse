@@ -6,18 +6,22 @@ const path=require('node:path');
 const {createHash}=require('node:crypto');
 
 const files=['candidate.cjs','index.cjs','package-lock.json','package.json'];
-const entryPoints=['aldanteBillingLiveV1','aldanteBillingLiveWebhookV1','aldantePlannerStorageV1'];
+const closedRoles={worker:'aldanteCommercialReconcileV1',publisher:'aldanteEntitlementPublisherV1',receiver:'aldanteEntitlementReceiverV1'};
+const defaultEntries=['aldanteBillingLiveV1','aldanteBillingLiveWebhookV1','aldantePlannerStorageV1'];
 const secretShapes=/-----BEGIN (?:[A-Z]+ )?PRIVATE KEY-----|\b(?:[sr]k_(?:live|test)_|whsec_|re_)[A-Za-z0-9_]{16,}\b|\bya29\.[A-Za-z0-9_-]{16,}|["']type["']\s*:\s*["']service_account["']/;
 
 const grantShapes=/ALDANTE_APPROVED_ROLE|["']signature["']\s*:\s*["'][A-Za-z0-9+/]{86}==["']/;
 
-async function check([directory,reportFile,...rest]){
+async function check([directory,reportFile,role,...rest]){
  assert(directory&&reportFile&&!rest.length);
  const root=path.resolve(directory);
  const report=JSON.parse(fs.readFileSync(reportFile,'utf8'));
  assert.equal(report.closed,true);
  assert.equal(report.secretMounts,0);
  assert.equal(report.role,undefined);
+ assert.equal(report.closedRole,role);
+ assert(role===undefined||Object.hasOwn(closedRoles,role));
+ const entryPoints=role?[closedRoles[role]]:defaultEntries;
  assert.deepEqual(fs.readdirSync(root).sort(),files);
  assert.deepEqual(Object.keys(report.files).sort(),files);
  for(const name of files){
