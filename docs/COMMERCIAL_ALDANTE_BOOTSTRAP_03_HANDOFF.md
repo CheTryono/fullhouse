@@ -61,14 +61,14 @@ Detener la preparación de un destino si falta un positivo, se concede un negati
 
 Usar el [generador cerrado y el comando Gen2](COMMERCIAL_ALDANTE_BOOTSTRAP_03_NEXT.md#functions-gen2-cerradas). Generar seis contratos locales en paralelo cuando estén disponibles las generaciones. Por cada fila, el objeto sigue `closed/<sha256>.zip`, la región es `us-central1`, el builder es `aldante-builder` del proyecto y el repositorio Docker es `aldante-functions`. Asociar el Unique ID observado del runtime, el SHA del cuerpo y el recibo de origen a la autorización por destino. Los tres paquetes adicionales necesitan su propio permiso de lectura exacto y recibo. Un contrato local no acredita esos permisos.
 
-| Proyecto | Rol | Entry point |
-| --- | --- | --- |
-| aldante-data | storage | aldantePlannerStorageV1 |
-| aldante-finance | user | aldanteBillingLiveV1 |
-| aldante-finance | webhook | aldanteBillingLiveWebhookV1 |
-| aldante-finance | worker | aldanteCommercialReconcileV1 |
-| aldante-finance | publisher | aldanteEntitlementPublisherV1 |
-| aldante-data | receiver | aldanteEntitlementReceiverV1 |
+| Proyecto | Rol | ID del recurso | Entry point |
+| --- | --- | --- | --- |
+| aldante-data | storage | aldante-planner-storage-v1 | aldantePlannerStorageV1 |
+| aldante-finance | user | aldante-billing-live-v1 | aldanteBillingLiveV1 |
+| aldante-finance | webhook | aldante-billing-live-webhook-v1 | aldanteBillingLiveWebhookV1 |
+| aldante-finance | worker | aldante-commercial-reconcile-v1 | aldanteCommercialReconcileV1 |
+| aldante-finance | publisher | aldante-entitlement-publisher-v1 | aldanteEntitlementPublisherV1 |
+| aldante-data | receiver | aldante-entitlement-receiver-v1 | aldanteEntitlementReceiverV1 |
 
 Tras un despliegue autorizado, comprobar la operación Gen2 y la revisión activa. Cotejar identidad real del build, generación de la fuente, digest inmutable, runtime por Unique ID, ingreso interno, invocadores y ausencia de secretos en la revisión de Cloud Run. Con identidad interna autorizada observar 503 en el handler, y con identidad ajena observar denegación de invocación. La prueba 503 no acredita las operaciones de almacenamiento o Finanzas: probar Auth revocation, lecturas y transacciones sintéticas en el siguiente candidato autorizado. Para negativos de borrado, acceso a secretos y efectos financieros usar análisis de política o simulación. Conservar resultados por etapa, identidad numérica, revisión y recurso; nunca tokens ni datos privados. [Matriz de aceptación privada](COMMERCIAL_ALDANTE_BOOTSTRAP_03_ACCEPTANCE.md#verificación-con-identidades-reales-separada-del-diagnóstico)
 

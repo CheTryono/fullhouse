@@ -330,6 +330,11 @@ test('closed Gen2 request pins source generation and a dedicated runtime without
  assert.equal(contract.deploymentAuthorized,false);
  assert.equal(contract.request.buildConfig.source.storageSource.generation,source.generation);
  assert.equal(contract.request.buildConfig.entryPoint,'aldanteCommercialReconcileV1');
+ assert.equal(contract.functionId,'aldante-commercial-reconcile-v1');
+ assert.equal(contract.request.name,'projects/aldante-finance/locations/us-central1/functions/aldante-commercial-reconcile-v1');
+ const storage=closedFunction('storage',{...source,bucket:'aldante-data-build-source'},sha);
+ assert.equal(storage.request.name,'projects/aldante-data/locations/us-central1/functions/aldante-planner-storage-v1');
+ assert.equal(storage.request.buildConfig.entryPoint,'aldantePlannerStorageV1');
  assert.match(contract.request.buildConfig.serviceAccount,/aldante-builder@aldante-finance/);
  assert.match(contract.request.serviceConfig.serviceAccountEmail,/aldante-worker@aldante-finance/);
  assert.equal(contract.request.serviceConfig.ingressSettings,'ALLOW_INTERNAL_ONLY');

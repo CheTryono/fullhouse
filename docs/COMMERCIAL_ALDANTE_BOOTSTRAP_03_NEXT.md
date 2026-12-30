@@ -41,6 +41,8 @@ Reutilizar en paralelo el [bloque de permisos efectivos A–E](COMMERCIAL_ALDANT
 
 ## Functions Gen2 cerradas
 
+Para el primer destino de Datos, usar la [verificación final de creación](COMMERCIAL_ALDANTE_DATA_GEN2_PREFLIGHT.md) antes de solicitar autorización.
+
 Generar una ficha por destino usando la fuente privada confirmada con los cuatro campos de `build-contract`: `bucket`, `object`, `generation` (cadena) y `dedicatedRepository`. Fijar el SHA-256 del ZIP local verificado y comprobar la correspondencia con el recibo de carga, generación, tamaño y MD5. La identidad de cada runtime también debe corresponder a su Unique ID verificado. A cubre únicamente las dos fuentes originales. Worker, publisher y receiver requieren recibos propios y permiso de lectura sobre sus objetos exactos.
 
 ```bash
@@ -61,7 +63,7 @@ El siguiente comando es **solo para una creación autorizada aparte**. Requiere 
   test "$(gcloud config get-value account 2>/dev/null)" = "${AUTHORIZED_DEPLOYER:?}"
   test "$(sha256sum "$GEN2_REQUEST_JSON" | cut -d' ' -f1)" = "${APPROVED_GEN2_REQUEST_SHA:?}"
   name=$(jq -er .name "$GEN2_REQUEST_JSON")
-  [[ $name =~ ^projects/(aldante-data|aldante-finance)/locations/us-central1/functions/[A-Za-z0-9]+$ ]]
+  [[ $name =~ ^projects/(aldante-data|aldante-finance)/locations/us-central1/functions/[a-z][a-z0-9-]{2,61}[a-z0-9]$ ]]
   set -o noclobber
   set +x
   printf 'Authorization: Bearer %s\n' "$(gcloud auth print-access-token)" |
