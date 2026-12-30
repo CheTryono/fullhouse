@@ -1,5 +1,7 @@
 # Bootstrap 03 · aceptación Gen2 cerrada
 
+El propietario confirmó la correlación del digest de Storage. La [preparación preventiva](COMMERCIAL_ALDANTE_PREVENTIVE_SOURCES.md) separa Receiver, Finance User y la aceptación interna aún pendiente.
+
 El propietario confirmó la recuperación de `aldante-planner-storage-v1`. IAM M quedó 1/1, con aplicación y lectura independiente satisfactorias. La Function quedó `ACTIVE` y el build `3895079c-7150-43c7-8896-0854cc95a58d` terminó en `SUCCESS` con el builder dedicado. La generación administrada `1798668629699456` contiene bytes idénticos al ZIP autorizado. La revisión `aldante-planner-storage-v1-00001-puf` tiene el 100 % del tráfico, ingreso interno, runtime correcto, concurrencia 1, memoria 256M, timeout 30 y cero secretos. Digest comunicado: `sha256:b06d665257c7fbd8a0fd92e327a4e8f1f389122e98d663224f7c5ceb25f982c5`.
 
 El propietario observó `results.images` y `resolvedStorageSource` nulos en Cloud Build. La política directa de Cloud Run no contiene concesiones públicas ni invocadores explícitos. Quedan pendientes la correlación del digest desde Artifact Registry y la prueba interna. Custodiar `bootstrap03-data-service-recovery.5t5LAd`, `bootstrap03-data-recovery-operation.w9n1xP` y `bootstrap03-data-acceptance.KMrdfV`.

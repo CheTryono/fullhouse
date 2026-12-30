@@ -45,6 +45,16 @@ async function fixture(input=inputFor('C')){
    if(dropPolicy)throw Object.assign(Error('private provider response'),{code:'write-uncertain'});
   }
  };
+ if(input.group==='P'){
+  const spec=specification(input),role=roleExpected(spec.grants[0]);
+  roles.set(role.name,role);
+  ports.source=async()=>null;
+  ports.function=async name=>name.endsWith('/aldante-planner-storage-v1')?{
+   name,environment:'GEN_2',state:'ACTIVE',buildConfig:{source:{storageSource:{
+    bucket:spec.preventive.bucket,object:'aldante-planner-storage-v1/function-source.zip',generation:'1798668629699456'
+   }}}
+  }:null;
+ }
  if(input.group==='M'){
   const source=managedSource(input),role=roleExpected(specification(input).grants[0]);
   roles.set(role.name,role);
@@ -478,4 +488,39 @@ test('Gen2 FAILED without serviceConfig restores only the hash-approved original
   assert.throws(()=>recovery(managedInput,fn,managedZip,evidence({...original,serviceConfig})),/Original closed settings differ/);
  for(const serviceConfig of [{},null])
   assert.throws(()=>recovery(managedInput,{...fn,serviceConfig},managedZip,approval),/already exists/);
+});
+
+
+test('receiver preventive grant checks the observed storage pattern and preserves fresh etags',async()=>{
+ const input={group:'P',target:'receiver'},f=await fixture(input),[step]=f.expected.steps,[grant]=step.resource.grants;
+ assert.equal(f.expected.steps.length,1);
+ assert.equal(step.resource.kind,'bucket');
+ assert.equal(grant.condition.expression,"resource.name == 'projects/_/buckets/gcf-v2-sources-540357680294-us-central1/objects/aldante-entitlement-receiver-v1/function-source.zip'");
+ assert.equal(context(f.expected,f.expected).action,'aldante-bootstrap03-P');
+ assert.throws(()=>specification({group:'P',target:'user'}),/scope-invalid/);
+ const readSource=f.ports.source;
+ f.ports.source=async()=>({generation:'other'});
+ await assert.rejects(f.run(),/resource-unverified/);
+ f.ports.source=readSource;
+ const projectKey=stateKey({project:data,kind:'project',name:data});
+ const parent=await f.ports.policy({project:data,kind:'project',name:data});
+ f.policies.set(projectKey,{...parent,etag:'changed'});
+ await assert.rejects(f.run(),/state-drift/);
+ f.policies.delete(projectKey);
+ f.policies.set(stateKey(step.resource),{...step.before,etag:'changed'});
+ await assert.rejects(f.run(),/etag-drift/);
+ assert.equal(f.writes.length,0);
+ f.policies.delete(stateKey(step.resource));
+ assert.equal((await f.run()).confirmed,1);
+ assert.equal((await f.run({mode:'status'})).confirmed,1);
+ assert.equal(f.writes.length,1);
+});
+
+test('receiver preventive inventory fails closed when the bucket lacks uniform access',async()=>{
+ const input={group:'P',target:'receiver'},f=await fixture(input),read=f.ports.bucket;
+ f.ports.bucket=async name=>({...await read(name),iamConfiguration:{
+  uniformBucketLevelAccess:{enabled:false},publicAccessPrevention:'enforced'
+ }});
+ await assert.rejects(f.run(),/resource-unverified/);
+ assert.equal(f.writes.length,0);
 });

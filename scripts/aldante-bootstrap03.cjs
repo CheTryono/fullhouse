@@ -87,6 +87,16 @@ function specification(input){
    member:'serviceAccount:'+ACCOUNT(project,'builder'),condition:{title:'aldante-exact-managed-build-source',
     expression:"resource.name == 'projects/_/buckets/"+bucket+"/objects/"+object+"'"}}]};
  }
+ if(input?.group==='P'){
+  if(!exact(input,['group','target'])||input.target!=='receiver')throw err('scope-invalid');
+  const [project,functionId]=targets.receiver;
+  const bucket=`gcf-v2-sources-${PROJECTS[project]}-${REGION}`,object=`${functionId}/function-source.zip`;
+  return {group:'P',preventive:{project,bucket,object},contracts:[],grants:[{
+   project,kind:'bucket',name:bucket,role:'AldanteBootstrap03Source',member:'serviceAccount:'+ACCOUNT(project,'builder'),
+   condition:{title:'aldante-exact-managed-build-source',
+    expression:"resource.name == 'projects/_/buckets/"+bucket+"/objects/"+object+"'"}
+  }]};
+ }
  const filtered=input?.group==='B'&&Object.hasOwn(input,'targets');
  if(!exact(input,['group','sources','deployer',...(filtered?['targets']:[])])||!['A','B','C','D','E'].includes(input.group))throw err('scope-invalid');
  const {group}=input,grants=[],contracts=[];
@@ -239,10 +249,10 @@ async function anchors(spec,ports){
    const bucket=await ports.bucket(r.name);
    if(bucket?.name!==r.name||String(bucket.projectNumber)!==PROJECTS[r.project]||
       bucket.location?.toLowerCase()!==REGION||bucket.iamConfiguration?.uniformBucketLevelAccess?.enabled!==true||
-      (spec.managed?!['enforced','inherited'].includes(bucket.iamConfiguration?.publicAccessPrevention):
+      ((spec.managed||spec.preventive)?!['enforced','inherited'].includes(bucket.iamConfiguration?.publicAccessPrevention):
        bucket.iamConfiguration?.publicAccessPrevention!=='enforced')||!Number.isFinite(Date.parse(bucket.timeCreated)))
     throw err('resource-unverified');
-   infrastructure['bucket:'+r.name]=spec.managed?{created:bucket.timeCreated,
+   infrastructure['bucket:'+r.name]=(spec.managed||spec.preventive)?{created:bucket.timeCreated,
     publicAccessPrevention:bucket.iamConfiguration.publicAccessPrevention}:bucket.timeCreated;
   }
  }
@@ -256,6 +266,20 @@ async function anchors(spec,ports){
      !/^[A-Za-z0-9+/]{22}==$/.test(object.md5Hash??''))throw err('resource-unverified');
   infrastructure[c.project+'-repo']={created:repo.createTime,cleanup:repo.cleanupPolicies??{},dryRun:repo.cleanupPolicyDryRun===true};
   infrastructure[c.project+'-source']={generation:source.generation,md5:object.md5Hash};
+ }
+ if(spec.preventive){
+  const {project,bucket,object}=spec.preventive,base=`projects/${project}/locations/${REGION}/functions/`;
+  const storage=await ports.function(base+targets.storage[1]);
+  const b=storage?.buildConfig;
+  const known=[b?.source?.storageSource,b?.sourceProvenance?.resolvedStorageSource];
+  if(storage?.name!==base+targets.storage[1]||storage.environment!=='GEN_2'||storage.state!=='ACTIVE'||
+     !known.some(s=>s?.bucket===bucket&&s.object===targets.storage[1]+'/function-source.zip'&&
+      String(s.generation)==='1798668629699456')||
+     await ports.function(base+targets.receiver[1],true)!==null||
+     await ports.source({bucket,object},true)!==null)throw err('resource-unverified');
+  const parent=await ports.policy({kind:'project',project,name:project});
+  policyBody(parent);
+  infrastructure.preventive={expectedObject:object,projectEtag:parent.etag,projectPolicyHash:hash(parent)};
  }
  if(spec.managed){
   const source=spec.managed,fn=await ports.function(source.functionName);
@@ -313,12 +337,12 @@ function prepare(input,observed,evidenceSha){
  const steps=[];
  for(const want of roleList(spec)){
   const current=observed.roles?.[want.name];
-  if(current!==null||spec.managed)checkRole(current,want);
-  if(spec.managed)continue;
+  if(current!==null||spec.managed||spec.preventive)checkRole(current,want);
+  if(spec.managed||spec.preventive)continue;
   steps.push({id:'role-'+want.name.replaceAll('/','-'),type:'role',want,existing:current!==null});
  }
  for(const [key,r] of resources(spec)){
-  const before=observed.policies?.[key],after=reconcile(before,r.grants,spec.managed);
+  const before=observed.policies?.[key],after=reconcile(before,r.grants,spec.managed??spec.preventive);
   steps.push({id:'iam-'+hash(key).slice(0,24),type:'iam',resource:r,before,after});
  }
  const body={format:'aldante-bootstrap03-plan-v1',base:BASE,group:spec.group,projects:PROJECTS,region:REGION,
@@ -343,7 +367,7 @@ async function execute(saved,expected,input,{mode,approval,trustedKey,ports,jour
  if(mode==='apply')valid();
  const checkAnchors=async()=>{
   if(!same(await anchors(spec,ports),saved.state))throw err('state-drift');
-  if(spec.managed)for(const want of roleList(spec))checkRole(await ports.role(want.name),want);
+  if(spec.managed||spec.preventive)for(const want of roleList(spec))checkRole(await ports.role(want.name),want);
  };
  const receipts=[];
  const wait=async(step,read)=>{
@@ -464,7 +488,10 @@ function cliPorts(){
    throw err('role-hierarchy-rejected');
   if(response.status===401||response.status===403)throw err('permission-denied');
   if(response.status===409||response.status===412)throw err('provider-conflict');
-  if(missing&&response.status===404&&(result?.error?.status==='NOT_FOUND'||result?.error?.code===404))return null;
+  if(missing&&response.status===404&&(missing==='canonical'?
+   result?.error?.code===404&&(result?.error?.status==='NOT_FOUND'||
+    url.startsWith(services.storage)&&result?.error?.errors?.some(item=>item?.reason==='notFound')):
+   result?.error?.status==='NOT_FOUND'||result?.error?.code===404))return null;
   throw err(method==='GET'||(url.endsWith(':getIamPolicy')||url.endsWith(':queryGrantableRoles'))?'query-failed':'write-uncertain');
  }
  function resource(r){
@@ -492,10 +519,11 @@ function cliPorts(){
   createRepository:(p,name,body)=>request(services.artifacts+'projects/'+p+'/locations/'+REGION+
    '/repositories?repositoryId='+name,'POST',body),
   createBucket:(p,body)=>request(services.storage.slice(0,-1)+'?project='+p,'POST',body),
-  source:s=>request(services.storage+s.bucket+'/o/'+encodeURIComponent(s.object)+'?generation='+s.generation),
+  source:(s,missing=false)=>request(services.storage+s.bucket+'/o/'+encodeURIComponent(s.object)+
+   (s.generation?'?generation='+s.generation:''),'GET',undefined,missing?'canonical':false),
   sourceBytes:s=>request(services.storage+s.bucket+'/o/'+encodeURIComponent(s.object)+'?generation='+s.generation+'&alt=media',
    'GET',undefined,false,true),
-  function:name=>request('https://cloudfunctions.googleapis.com/v2/'+name),
+  function:(name,missing=false)=>request('https://cloudfunctions.googleapis.com/v2/'+name,'GET',undefined,missing?'canonical':false),
   role:name=>request(services.iam+name,'GET',undefined,true),
   createRole(want){
    const [,project,,roleId]=want.name.split('/');
