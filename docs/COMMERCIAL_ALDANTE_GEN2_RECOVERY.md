@@ -1,5 +1,7 @@
 # Datos · recuperación del primer Gen2 cerrado
 
+El propietario confirmó la recuperación. Continuar con la [correlación del digest y la aceptación interna](COMMERCIAL_ALDANTE_CLOSED_ACCEPTANCE.md).
+
 El propietario comunicó que `aldante-planner-storage-v1` quedó en `FAILED`. Verificó la copia administrada de 107954 bytes, idéntica al ZIP autorizado, en `gcf-v2-sources-540357680294-us-central1/aldante-planner-storage-v1/function-source.zip`, generación `1798667051801232`, SHA-256 `d7102be087c4e0eb50ed5370aeeb27a001297fcbdd32ca00530a6ff6dfc57904`. También confirmó que `AldanteBootstrap03Source`, con solo `storage.objects.get`, es concedible sobre ese bucket. Conservar intactos los expedientes `bootstrap03-data-build-diagnosis.4bnv0z` y `bootstrap03-managed-source.fOH3sc`. Esta evidencia fue comunicada por el propietario.
 
 ## 1 · retomar los expedientes y preparar la recuperación
