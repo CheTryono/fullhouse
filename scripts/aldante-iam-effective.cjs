@@ -33,6 +33,9 @@ function matrix(inputs){
     add('A',principal,exact+'.scope-negative','storage.objects.get','DENIED');
     add('A',principal,object(otherSource.bucket,otherSource.object),'storage.objects.get','DENIED');
     add('A',principal,exact,'storage.objects.delete','DENIED');
+    add('A',principal,exact,'storage.objects.create','DENIED');
+    add('A',principal,project(other.project),'logging.logEntries.create','DENIED');
+    add('A',principal,account(p,p===DATA?'storage':'user'),'iam.serviceAccounts.actAs','DENIED');
     add('A',principal,project(p),'logging.logEntries.create','GRANTED');
     for(const permission of ['get','downloadArtifacts','uploadArtifacts'])
      add('A',principal,'//artifactregistry.googleapis.com/'+contract.buildConfig.dockerRepository,
@@ -53,6 +56,8 @@ function matrix(inputs){
     const other=grant.project===DATA?FIN:DATA;
     add(input.group,principal,db(other),'datastore.entities.get','DENIED');
     add(input.group,principal,db(other),'datastore.entities.update','DENIED');
+    add(input.group,principal,db(other),'datastore.entities.create','DENIED');
+    add(input.group,principal,db(grant.project),'datastore.entities.delete','DENIED');
    }
   }
  }

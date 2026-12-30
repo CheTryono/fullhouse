@@ -280,4 +280,62 @@ test('builder effective checks use exact planned source names, with cross-projec
  assert(rows.filter(row=>row.resource.endsWith('.scope-negative')).every(row=>row.current==='UNKNOWN'));
  assert.equal(rows.filter(row=>row.permission==='storage.objects.delete'&&row.current==='DENIED').length,2);
  assert.equal(rows.filter(row=>row.permission==='artifactregistry.repositories.uploadArtifacts'&&row.current==='DENIED').length,2);
+ assert.equal(rows.filter(row=>row.permission==='storage.objects.create'&&row.current==='DENIED').length,2);
+ assert.equal(rows.filter(row=>row.permission==='logging.logEntries.create'&&row.current==='DENIED').length,2);
+ assert.equal(rows.filter(row=>row.permission==='iam.serviceAccounts.actAs'&&row.current==='DENIED').length,2);
+ assert(report.observations.some(row=>row.group==='C'&&row.permission==='datastore.entities.create'&&
+  row.resource.includes('aldante-finance')&&row.current==='DENIED'));
+});
+
+test('C residual preserves four confirmations and never adopts an uncertain write',async()=>{
+ const {residualPlan}=require('../scripts/aldante-bootstrap03.cjs');
+ const f=await fixture();
+ const pending=f.expected.steps[4],originalSet=f.ports.setPolicy;
+ f.ports.grantable=async r=>r.kind!=='bucket';
+ await assert.rejects(f.run(),/role-unavailable-at-resource/);
+ assert.equal(f.writes.length,4);
+ const diag=Buffer.from('synthetic private reconcile receipt');
+ const plan=residualPlan(f.expected,diag,f.journal);
+ assert.deepEqual(plan.steps,[pending]);
+ assert.equal(plan.recovery.confirmed.length,4);
+ assert.equal(plan.recovery.unattemptedStep,pending.id);
+ assert.equal(context(plan,plan).action,'aldante-bootstrap03-C-residual');
+ assert.notEqual(residualPlan(f.expected,Buffer.from('other diagnostic'),f.journal).planHash,plan.planHash);
+ f.journal.reserve(pending);
+ assert.throws(()=>residualPlan(f.expected,diag,f.journal),/audit-unverified/);
+ f.journal.reject(pending,{code:'role-hierarchy-rejected',httpStatus:400,providerStatus:'INVALID_ARGUMENT'});
+ f.journal.rejected=step=>f.journal.read(step)?.rejected;
+ const recovered=residualPlan(f.expected,diag,f.journal);
+ assert.equal(recovered.recovery.rejectedStep,pending.id);
+ assert.notEqual(recovered.planHash,plan.planHash);
+ const keys=generateKeyPairSync('ed25519'),trustedKey=keys.publicKey.export({type:'spki',format:'pem'});
+ const approval={...context(recovered,recovered),id:'b'.repeat(32),issuedAt:900,expiresAt:2000};
+ approval.signature=sign(null,approvalBytes(approval),keys.privateKey).toString('base64');
+ const records=new Map(),journal={read:s=>records.get(s.id),reserve:s=>records.set(s.id,{}),
+  confirm:(s,result)=>{records.get(s.id).confirmed=result;}};
+ f.ports.grantable=async()=>true;
+ f.ports.setPolicy=originalSet;
+ const run=mode=>execute(recovered,recovered,inputFor('C'),{mode,ports:f.ports,journal,clock:()=>1000,approval,trustedKey});
+ assert.equal((await run('apply')).confirmed,1);
+ assert.equal((await run('status')).confirmed,1);
+ assert.equal(f.writes.length,5);
+ assert.equal(f.journal.read(pending).confirmed,undefined);
+});
+
+test('closed Gen2 request pins source generation and a dedicated runtime without secrets',()=>{
+ const {closedFunction}=require('../scripts/aldante-closed-function.cjs');
+ const sha='c'.repeat(64),source={bucket:'aldante-finance-build-source',object:`closed/${sha}.zip`,
+  generation:'987654321012345678',dedicatedRepository:'aldante-functions'};
+ const contract=closedFunction('worker',source,sha);
+ assert.equal(contract.deploymentAuthorized,false);
+ assert.equal(contract.request.buildConfig.source.storageSource.generation,source.generation);
+ assert.equal(contract.request.buildConfig.entryPoint,'aldanteCommercialReconcileV1');
+ assert.match(contract.request.buildConfig.serviceAccount,/aldante-builder@aldante-finance/);
+ assert.match(contract.request.serviceConfig.serviceAccountEmail,/aldante-worker@aldante-finance/);
+ assert.equal(contract.request.serviceConfig.ingressSettings,'ALLOW_INTERNAL_ONLY');
+ assert.deepEqual(contract.request.serviceConfig.secretEnvironmentVariables,[]);
+ assert.deepEqual(contract.request.serviceConfig.secretVolumes,[]);
+ assert.throws(()=>closedFunction('receiver',source,sha),/Invalid dedicated source/);
+ assert.throws(()=>closedFunction('worker',{...source,generation:'0'},sha),/Invalid dedicated source/);
+ assert.throws(()=>closedFunction('worker',source,'d'.repeat(64)),/Invalid dedicated source/);
 });

@@ -2,6 +2,8 @@
 
 IAM A queda cerrado por evidencia comunicada por el propietario: **8 originales + 4 residuales**, con ambas verificaciones en salida 0. Conservar los recibos privados de ambos alcances. No repetirlos. Este resultado no se extiende a B–E, a invocaciones ni a derechos efectivos heredados. [Cierre de IAM A](COMMERCIAL_ALDANTE_IAM_A_RESIDUAL.md)
 
+La [continuidad C → D → E, los contratos Gen2 por destino y la revisión fiscal](COMMERCIAL_ALDANTE_BOOTSTRAP_03_NEXT.md) completan el procedimiento.
+
 ## Bloque agrupado de preparación
 
 Usar un checkout limpio del commit publicado y Node 24.22.1. `ALDANTE03_INPUT_DIR` contiene las fichas privadas B–E originales de alcance completo y `A.json` corresponde al plan A aplicado con los nombres y generaciones exactas de fuente. La primera salida es local. La segunda consulta Policy Troubleshooter con la identidad del operador, sin impersonar a los sujetos comprobados. No obtiene secretos ni crea recursos.
