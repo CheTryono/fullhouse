@@ -45,6 +45,21 @@ async function fixture(input=inputFor('C')){
    if(dropPolicy)throw Object.assign(Error('private provider response'),{code:'write-uncertain'});
   }
  };
+ if(['F','G'].includes(input.group)){
+  const spec=specification(input),role=roleExpected(spec.grants[0]);
+  roles.set(role.name,role);
+  ports.sourceBytes=async()=>Buffer.from('synthetic finance ZIP');
+  const readBucket=ports.bucket,readSource=ports.source;
+  ports.bucket=async name=>input.group==='F'?null:readBucket(name);
+  ports.source=async s=>s.generation?readSource(s):null;
+  ports.function=async name=>input.group==='G'&&name.endsWith('/aldante-billing-live-v1')?{
+   name,environment:'GEN_2',state:'ACTIVE',buildConfig:{
+    serviceAccount:'projects/aldante-finance/serviceAccounts/aldante-builder@aldante-finance.iam.gserviceaccount.com',
+    sourceProvenance:{resolvedStorageSource:{bucket:spec.finance.bucket,
+     object:'aldante-billing-live-v1/function-source.zip',generation:input.generation}}
+   }
+  }:null;
+ }
  if(input.group==='P'){
   const spec=specification(input),role=roleExpected(spec.grants[0]);
   roles.set(role.name,role);
@@ -523,4 +538,42 @@ test('receiver preventive inventory fails closed when the bucket lacks uniform a
  }});
  await assert.rejects(f.run(),/resource-unverified/);
  assert.equal(f.writes.length,0);
+});
+
+
+const financeZipSha=createHash('sha256').update('synthetic finance ZIP').digest('hex');
+const firstFinance={group:'F',sha256:financeZipSha,source:{bucket:'aldante-finance-build-source',
+ object:'closed/'+financeZipSha+'.zip',generation:'123',dedicatedRepository:'aldante-functions'}};
+
+test('first Finance plan is limited to User at project scope and requires a verified absent managed bucket',async()=>{
+ const f=await fixture(firstFinance),[step]=f.expected.steps,[grant]=step.resource.grants;
+ assert.equal(f.expected.steps.length,1);
+ assert.equal(step.resource.kind,'project');
+ assert.equal(grant.member,'serviceAccount:aldante-builder@aldante-finance.iam.gserviceaccount.com');
+ assert.deepEqual(roleExpected(grant).includedPermissions,['storage.objects.get']);
+ assert.equal(grant.condition.expression,"resource.type == 'storage.googleapis.com/Object' && resource.name == 'projects/_/buckets/gcf-v2-sources-159565677119-us-central1/objects/aldante-billing-live-v1/function-source.zip'");
+ f.ports.bucket=async()=>({});
+ await assert.rejects(f.run(),/resource-unverified/);
+ f.ports.bucket=async()=>null;
+ f.ports.sourceBytes=async()=>Buffer.from('other ZIP');
+ await assert.rejects(f.run(),/resource-unverified/);
+ assert.deepEqual(f.writes,[]);
+ f.ports.sourceBytes=async()=>Buffer.from('synthetic finance ZIP');
+ assert.equal((await f.run()).confirmed,1);
+ assert.equal((await f.run({mode:'status'})).confirmed,1);
+});
+
+test('remaining Finance targets share one exact bucket policy only after observing User',async()=>{
+ const f=await fixture({group:'G',sha256:financeZipSha,generation:'123'}),[step]=f.expected.steps;
+ assert.equal(f.expected.steps.length,1);
+ assert.equal(step.resource.kind,'bucket');
+ assert.equal(step.resource.grants.length,3);
+ assert(step.resource.grants.every(grant=>!grant.condition.expression.includes('aldante-billing-live-v1/')));
+ const readFn=f.ports.function;
+ f.ports.function=async()=>null;
+ await assert.rejects(f.run(),/resource-unverified/);
+ assert.deepEqual(f.writes,[]);
+ f.ports.function=readFn;
+ assert.equal((await f.run()).confirmed,1);
+ assert.equal(f.writes.length,1);
 });

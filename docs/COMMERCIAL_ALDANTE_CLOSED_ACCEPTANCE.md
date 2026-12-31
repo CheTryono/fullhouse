@@ -10,7 +10,7 @@ El propietario observó `results.images` y `resolvedStorageSource` nulos en Clou
 
 La cadena esperada es Function → build y revisión activa → digest resuelto de Cloud Run → recurso DockerImage en Artifact Registry. La generación administrada y sus bytes se verifican por separado. Las omisiones del build se conservan como tales. Si la fuente resuelta falta también en Function, el verificador exige un `storageSource` explícito con la misma generación. Un dato contradictorio deja el control pendiente. El resultado acredita correlación de metadatos y bytes, con atestación firmada SLSA fuera de este alcance. [Cloud Build GetBuild](https://github.com/googleapis/googleapis/blob/master/google/devtools/cloudbuild/v1/cloudbuild.proto) · [Artifact Registry GetDockerImage](https://github.com/googleapis/googleapis/blob/master/google/devtools/artifactregistry/v1/service.proto)
 
-Ejecutar con Node 24.22.1, commit revisado, operador de lectura existente y carpeta privada fuera del checkout. Para otro destino usar los datos obtenidos de su expediente autorizado en `expected.json`, manteniendo el repositorio y el proyecto exactos. El bloque siguiente fija los valores comunicados para Datos.
+Ejecutar con Node 24.22.1, commit revisado, operador de lectura existente y carpeta privada fuera del checkout. Para otro destino usar los datos obtenidos de su expediente autorizado en `expected.json`, manteniendo el repositorio y el proyecto exactos. El bloque usa los valores comunicados para Storage por defecto. Para cualquiera de los otros cinco destinos, fijar `EXPECTED_JSON` al archivo privado con `target`, `buildId`, `revision`, `digest`, `generation` y `zipSha256` observados y revisados.
 
 ```bash
 (
@@ -25,14 +25,34 @@ Ejecutar con Node 24.22.1, commit revisado, operador de lectura existente y carp
   case "$private/" in "$(pwd -P)/"*) exit 2 ;; esac
   out=$(mktemp -d "$private/bootstrap03-data-provenance.XXXXXX")
   printf 'Expediente privado %s\n' "$out"
-  cat > "$out/expected.json" <<'JSON'
+  if [[ -n ${EXPECTED_JSON:-} ]]; then
+    install -m 0600 "$EXPECTED_JSON" "$out/expected.json"
+  else
+    cat > "$out/expected.json" <<'JSON'
 {"target":"storage","buildId":"3895079c-7150-43c7-8896-0854cc95a58d","revision":"aldante-planner-storage-v1-00001-puf","digest":"sha256:b06d665257c7fbd8a0fd92e327a4e8f1f389122e98d663224f7c5ceb25f982c5","generation":"1798668629699456","zipSha256":"d7102be087c4e0eb50ed5370aeeb27a001297fcbdd32ca00530a6ff6dfc57904"}
 JSON
-  project=aldante-data region=us-central1 id=aldante-planner-storage-v1
+  fi
+  target=$(jq -er .target "$out/expected.json")
+  region=us-central1
+  if [[ $target == storage ]]; then
+    project=aldante-data id=aldante-planner-storage-v1
+  else
+    selected=$(node scripts/aldante-closed-acceptance.cjs remaining | jq -ec --arg target "$target" '.[]|select(.target==$target)')
+    project=$(jq -er .project <<< "$selected")
+    id=$(jq -er .functionId <<< "$selected")
+  fi
+  case "$project" in
+    aldante-data) number=540357680294 ;;
+    aldante-finance) number=159565677119 ;;
+    *) exit 2 ;;
+  esac
   revision=$(jq -er .revision "$out/expected.json")
   generation=$(jq -er .generation "$out/expected.json")
   digest=$(jq -er .digest "$out/expected.json")
   build=$(jq -er .buildId "$out/expected.json")
+  [[ $revision == "$id"-* && $revision =~ ^[a-z0-9-]+$ ]]
+  [[ $generation =~ ^[1-9][0-9]{0,23}$ && $digest =~ ^sha256:[a-f0-9]{64}$ ]]
+  [[ $build =~ ^[a-f0-9-]{36}$ ]]
   base="projects/$project/locations/$region"
   token=$(gcloud auth print-access-token)
   test -n "$token"
@@ -51,7 +71,7 @@ JSON
   image=$(jq -nr --arg name "${uri#"$prefix"}" '$name|@uri')
   get "https://artifactregistry.googleapis.com/v1/$base/repositories/aldante-functions/dockerImages/$image" "$out/image.json"
   object=$(jq -nr --arg name "$id/function-source.zip" '$name|@uri')
-  source="https://storage.googleapis.com/storage/v1/b/gcf-v2-sources-540357680294-us-central1/o/$object"
+  source="https://storage.googleapis.com/storage/v1/b/gcf-v2-sources-$number-$region/o/$object"
   get "$source?generation=$generation" "$out/object.json"
   get "$source?generation=$generation&alt=media" "$out/source.zip"
   unset token

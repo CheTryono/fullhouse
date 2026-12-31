@@ -79,7 +79,33 @@ function verifyManagedFunction(fn,source){
  return fn.updateTime;
 }
 
+function financePreventive(input){
+ const first=input.group==='F';
+ const fields=first?['group','source','sha256']:['group','generation','sha256'];
+ if(!exact(input,fields)||typeof input.sha256!=='string'||!/^[a-f0-9]{64}$/.test(input.sha256))
+  throw err('scope-invalid');
+ const bucket=`gcf-v2-sources-${PROJECTS[FIN]}-${REGION}`;
+ const roles=first?['user']:['webhook','worker','publisher'];
+ const objects=roles.map(role=>({id:targets[role][1],object:targets[role][1]+'/function-source.zip'}));
+ let contracts=[];
+ if(first){
+  const source=input.source;
+  if(source?.bucket!==FIN+'-build-source'||source.object!=='closed/'+input.sha256+'.zip'||
+     source.dedicatedRepository!=='aldante-functions'||!(/^[1-9][0-9]{0,23}$/).test(source.generation??''))
+   throw err('scope-invalid');
+  contracts=[buildContract(FIN,source)];
+ }else if(typeof input.generation!=='string'||!/^[1-9][0-9]{0,23}$/.test(input.generation))
+  throw err('scope-invalid');
+ return {group:input.group,contracts,finance:{first,bucket,objects,sha256:input.sha256,generation:input.generation},
+  grants:objects.map(({object})=>({project:FIN,kind:first?'project':'bucket',name:first?FIN:bucket,
+   role:'AldanteBootstrap03Source',member:'serviceAccount:'+ACCOUNT(FIN,'builder'),
+   condition:{title:'aldante-exact-managed-build-source',expression:
+    (first?"resource.type == 'storage.googleapis.com/Object' && ":'')+
+    "resource.name == 'projects/_/buckets/"+bucket+"/objects/"+object+"'"}}))};
+}
+
 function specification(input){
+ if(['F','G'].includes(input?.group))return financePreventive(input);
  if(input?.group==='M'){
   const managed=managedSource(input);
   const {bucket,object,project}=managed;
@@ -249,10 +275,10 @@ async function anchors(spec,ports){
    const bucket=await ports.bucket(r.name);
    if(bucket?.name!==r.name||String(bucket.projectNumber)!==PROJECTS[r.project]||
       bucket.location?.toLowerCase()!==REGION||bucket.iamConfiguration?.uniformBucketLevelAccess?.enabled!==true||
-      ((spec.managed||spec.preventive)?!['enforced','inherited'].includes(bucket.iamConfiguration?.publicAccessPrevention):
+      ((spec.managed||spec.preventive||spec.finance)?!['enforced','inherited'].includes(bucket.iamConfiguration?.publicAccessPrevention):
        bucket.iamConfiguration?.publicAccessPrevention!=='enforced')||!Number.isFinite(Date.parse(bucket.timeCreated)))
     throw err('resource-unverified');
-   infrastructure['bucket:'+r.name]=(spec.managed||spec.preventive)?{created:bucket.timeCreated,
+   infrastructure['bucket:'+r.name]=(spec.managed||spec.preventive||spec.finance)?{created:bucket.timeCreated,
     publicAccessPrevention:bucket.iamConfiguration.publicAccessPrevention}:bucket.timeCreated;
   }
  }
@@ -280,6 +306,32 @@ async function anchors(spec,ports){
   const parent=await ports.policy({kind:'project',project,name:project});
   policyBody(parent);
   infrastructure.preventive={expectedObject:object,projectEtag:parent.etag,projectPolicyHash:hash(parent)};
+ }
+ if(spec.finance){
+  const {first,bucket,objects,sha256,generation}=spec.finance,base=`projects/${FIN}/locations/${REGION}/functions/`;
+  for(const {id,object} of objects){
+   if(await ports.function(base+id,true)!==null||(!first&&await ports.source({bucket,object},true)!==null))
+    throw err('resource-unverified');
+  }
+  if(first){
+   if(await ports.bucket(bucket,true)!==null)throw err('resource-unverified');
+   const source=spec.contracts[0].buildConfig.source.storageSource;
+   if(bytesHash(await ports.sourceBytes(source))!==sha256)throw err('resource-unverified');
+   infrastructure.financePreventive={scope:'project',bucketState:'absent',expectedObjects:objects,sha256};
+  }else{
+   const user=await ports.function(base+targets.user[1]);
+   const build=user?.buildConfig,object=targets.user[1]+'/function-source.zip';
+   const known=[build?.sourceProvenance?.resolvedStorageSource,build?.source?.storageSource].filter(Boolean);
+   const resolved=known[0];
+   if(user?.name!==base+targets.user[1]||user.state!=='ACTIVE'||user.environment!=='GEN_2'||
+      build?.serviceAccount!=='projects/'+FIN+'/serviceAccounts/'+ACCOUNT(FIN,'builder')||
+      resolved?.bucket!==bucket||resolved?.object!==object||String(resolved?.generation)!==generation||
+      bytesHash(await ports.sourceBytes({bucket,object,generation}))!==sha256)throw err('resource-unverified');
+   const parent=await ports.policy({kind:'project',project:FIN,name:FIN});
+   policyBody(parent);
+   infrastructure.financePreventive={scope:'bucket',observedUser:{object,generation,sha256},
+    expectedObjects:objects,projectEtag:parent.etag,projectPolicyHash:hash(parent)};
+  }
  }
  if(spec.managed){
   const source=spec.managed,fn=await ports.function(source.functionName);
@@ -337,12 +389,12 @@ function prepare(input,observed,evidenceSha){
  const steps=[];
  for(const want of roleList(spec)){
   const current=observed.roles?.[want.name];
-  if(current!==null||spec.managed||spec.preventive)checkRole(current,want);
-  if(spec.managed||spec.preventive)continue;
+  if(current!==null||spec.managed||spec.preventive||spec.finance)checkRole(current,want);
+  if(spec.managed||spec.preventive||spec.finance)continue;
   steps.push({id:'role-'+want.name.replaceAll('/','-'),type:'role',want,existing:current!==null});
  }
  for(const [key,r] of resources(spec)){
-  const before=observed.policies?.[key],after=reconcile(before,r.grants,spec.managed??spec.preventive);
+  const before=observed.policies?.[key],after=reconcile(before,r.grants,spec.managed??spec.preventive??(spec.finance&&!spec.finance.first?{project:FIN,bucket:spec.finance.bucket}:null));
   steps.push({id:'iam-'+hash(key).slice(0,24),type:'iam',resource:r,before,after});
  }
  const body={format:'aldante-bootstrap03-plan-v1',base:BASE,group:spec.group,projects:PROJECTS,region:REGION,
@@ -367,7 +419,7 @@ async function execute(saved,expected,input,{mode,approval,trustedKey,ports,jour
  if(mode==='apply')valid();
  const checkAnchors=async()=>{
   if(!same(await anchors(spec,ports),saved.state))throw err('state-drift');
-  if(spec.managed||spec.preventive)for(const want of roleList(spec))checkRole(await ports.role(want.name),want);
+  if(spec.managed||spec.preventive||spec.finance)for(const want of roleList(spec))checkRole(await ports.role(want.name),want);
  };
  const receipts=[];
  const wait=async(step,read)=>{
@@ -505,7 +557,7 @@ function cliPorts(){
   project:p=>request(services.projects+p),
   database:p=>request(services.firestore+p+'/databases/(default)'),
   account:(email,missing=false)=>request(services.iam+'projects/'+email.split('@')[1].split('.')[0]+'/serviceAccounts/'+email,'GET',undefined,missing),
-  bucket:(name,missing=false)=>request(services.storage+name,'GET',undefined,missing),
+  bucket:(name,missing=false)=>request(services.storage+name,'GET',undefined,missing?'canonical':false),
   repo:(name,missing=false)=>request(services.artifacts+name,'GET',undefined,missing),
   defaultBuilder:p=>{
    try{

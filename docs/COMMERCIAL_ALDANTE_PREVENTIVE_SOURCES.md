@@ -1,5 +1,7 @@
 # Bootstrap 03 · fuentes administradas preventivas
 
+Receiver ya fue desplegado y su procedencia quedó verificada por el propietario. Para Finanzas, la [ruta crítica F y G](COMMERCIAL_ALDANTE_FINANCE_GEN2.md) actualiza la propuesta de solo revisión que se documentó durante la fase previa.
+
 El propietario confirmó `control-plane-correlated` para Storage, con salida 0 y sin contradicciones en `bootstrap03-data-provenance.3zyMVn`. El expediente `bootstrap03-five-managed-sources.g2PHf2` registró HTTP 200 para el bucket administrado, política, rol y repositorio de Datos. En Finanzas, el bucket administrado y su política respondieron 404, y el rol y repositorio 200. Las otras cinco Functions respondieron 404. Estos resultados fueron comunicados por el propietario.
 
 El nombre observado es `gcf-v2-sources-540357680294-us-central1/aldante-planner-storage-v1/function-source.zip`. Los nombres de Receiver, User, Webhook, Worker y Publisher siguen siendo **previstos** hasta que la API devuelva la fuente efectiva de cada Function. Un vínculo IAM por nombre de objeto puede alcanzar varias generaciones de ese mismo nombre. La generación y los bytes que use cada build se verifican por separado.
