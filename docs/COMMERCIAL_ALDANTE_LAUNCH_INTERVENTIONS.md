@@ -1,5 +1,7 @@
 # Bootstrap 03 · próximas intervenciones para el lanzamiento
 
+La [preparación ejecutable del candidato](COMMERCIAL_ALDANTE_LAUNCH_CANDIDATE.md) agrupa las siguientes lecturas, planes de sonda y decisiones de conectividad.
+
 ## Evidencia consolidada del propietario
 
 - Seis servicios activos, cerrados y con procedencia verificada. Siguen pendientes la atestación firmada, los campos ausentes de Cloud Build, los permisos efectivos de invocación y las seis respuestas exactas `503 LIVE_CLOSED`.

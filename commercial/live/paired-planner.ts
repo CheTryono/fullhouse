@@ -16,7 +16,7 @@ export interface PairedPlannerConfig {
   config:unknown;
   siteKey:string;
   buildId:string;
-  data:{config:unknown;siteKey:string;linkEndpoint:string};
+  data:{config:unknown;siteKey:string;linkEndpoint:string;storageEndpoint?:string};
   financial:Financial;
 }
 
@@ -144,7 +144,7 @@ function plannerWorkspace({data,entry,storagePort,check}:{data:string;entry:Pair
     authManaged:true,commercial:true,connected:true,refreshConfirmed:true,buildId:entry.buildId,
     preferences:session=>views.get(session)!.preferences,
     create:async(uid,current)=>{
-      const remote=await commercialWorkspace(data,uid,current,check,indexedDB);
+      const remote=await commercialWorkspace(data,uid,current,check,indexedDB,undefined,entry.data.storageEndpoint);
       const api=remote.beta!;
       const view={api,premium:false,preferences:remote.preferences};
       views.set(remote.session,view);

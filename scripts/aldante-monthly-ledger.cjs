@@ -54,16 +54,31 @@ function reconcile(snapshot){
   sourceCompletenessVerified:false,bankSettlementVerified:false};
 }
 
-function main([input,output,...extra]){
+function movementCsv(snapshot,report=reconcile(snapshot)){
+ const exceptions=new Map();
+ for(const {movementId,reason} of report.exceptions)
+  exceptions.set(movementId,[...(exceptions.get(movementId)??[]),reason]);
+ const lines=['movement_id,booking_time_utc,currency,category,source,amount_minor,fee_minor,net_minor,review'];
+ for(const row of [...snapshot.movements].sort((a,b)=>a.at-b.at||(a.id<b.id?-1:a.id>b.id?1:0))){
+  const safeSource=typeof row.source==='string'&&/^(ch|re|dp|po)_[A-Za-z0-9]{3,120}$/.test(row.source)?row.source:'';
+  lines.push([row.id,new Date(row.at).toISOString(),row.currency,row.category,safeSource,row.amount,row.fee,row.net,
+   (exceptions.get(row.id)??[]).join('|')].join(','));
+ }
+ return lines.join('\n')+'\n';
+}
+
+function main([input,output,csv,...extra]){
  if(!input||!output||extra.length)throw Error('Expected an input and a new output.');
  const root=fs.realpathSync(path.join(__dirname,'..'));
- for(const file of [input,output]){
+ for(const file of [input,output,...(csv?[csv]:[])]){
   const dir=fs.realpathSync(path.dirname(file));
   if(dir===root||dir.startsWith(root+path.sep))throw Error('Use private paths outside the repository.');
  }
  const bytes=readPrivate(input);
- const result=reconcile(JSON.parse(bytes));
+ const snapshot=JSON.parse(bytes),result=reconcile(snapshot);
+ if(csv&&(path.resolve(csv)===path.resolve(output)||fs.existsSync(csv)))throw Error('Private new CSV required.');
  save(output,{...result,snapshotSha256:createHash('sha256').update(bytes).digest('hex')});
+ if(csv)fs.writeFileSync(csv,movementCsv(snapshot,result),{mode:0o600,flag:'wx',flush:true});
  return {status:result.status,exceptions:result.exceptions.length};
 }
 
@@ -71,4 +86,4 @@ if(require.main===module){
  try{console.log(JSON.stringify(main(process.argv.slice(2))));}
  catch{console.error('Conciliación detenida. Revisa el expediente privado y usa una salida nueva.');process.exitCode=1;}
 }
-module.exports={reconcile};
+module.exports={reconcile,movementCsv};

@@ -12,9 +12,12 @@ export async function stagingWorkspace(config:StagingConfig,origin:string,uid:st
   uid,current,appCheck,factory,request,beta,lifecycle,trial?.makeId);
 }
 export function commercialWorkspace(project:string,uid:string,current:()=>User|null,
- appCheck:()=>Promise<string>,factory?:IDBFactory,request:typeof fetch=fetch){
+ appCheck:()=>Promise<string>,factory?:IDBFactory,request:typeof fetch=fetch,approvedEndpoint?:string){
  const scope=commercialDataScope(project);
- return makeWorkspace(scope,'https://us-central1-'+project+'.cloudfunctions.net/aldantePlannerStorageV1',
+ if(approvedEndpoint!==undefined&&(project!=='aldante-data'||
+    approvedEndpoint!=='https://us-central1-aldante-data.cloudfunctions.net/aldante-planner-storage-v1'))
+  throw Error('Endpoint comercial no autorizado.');
+ return makeWorkspace(scope,approvedEndpoint??'https://us-central1-'+project+'.cloudfunctions.net/aldantePlannerStorageV1',
   uid,current,appCheck,factory,request,true,false,undefined,true);
 }
 async function makeWorkspace(scope:Scope,endpoint:string,uid:string,current:()=>User|null,

@@ -33,3 +33,13 @@ test('keeps unclassified and misreferenced movements visible even when balances 
  assert.deepEqual(report.exceptions.map(row=>row.reason),['reference-or-direction-unverified','unclassified']);
  assert.equal(reconcile({...snapshot,closingMinor:201}).differenceMinor,1);
 });
+
+test('exports deterministically ordered private CSV rows without unsafe source fields',()=>{
+ const {movementCsv}=require('../scripts/aldante-monthly-ledger.cjs');
+ const csv=movementCsv({...snapshot,movements:[
+  {...sale,id:'txn_zed',at:fromMs+1}, {...refund,source:'=FORMULA()'},payout
+ ]});
+ assert.match(csv,/txn_refund,.*refund,,-900,0,-900,reference-or-direction-unverified/);
+ assert(csv.indexOf('txn_payout')<csv.indexOf('txn_zed'));
+ assert(!csv.includes('FORMULA'));
+});
