@@ -1,5 +1,7 @@
 # Bootstrap 03 · de seis despliegues cerrados a la aceptación comercial
 
+La [siguiente intervención de lanzamiento](COMMERCIAL_ALDANTE_LAUNCH_INTERVENTIONS.md) consolida el diagnóstico posterior y prepara la sonda interna, recuperación y compra individual.
+
 ## Evidencia del propietario
 
 | Destino | Resultado comunicado |
