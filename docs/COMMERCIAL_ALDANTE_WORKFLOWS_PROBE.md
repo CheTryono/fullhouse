@@ -4,7 +4,13 @@ El propietario informó HTTP 200 en Auth, Google y App Check en `aldante-launch-
 
 **Vía preferente:** dos Workflows temporales en `us-central1`, uno por proyecto, con OIDC y la URL predeterminada observada `run.app` de cada servicio del mismo proyecto. Google Cloud documenta Workflows como origen aceptado por Cloud Run con ingreso interno en esas condiciones. El acceso directo de Codex a las páginas oficiales devolvió 403. La compatibilidad se basa en la documentación indicada por el propietario y sigue pendiente de ejecución real. No se necesita habilitar Compute, crear red o subir imagen. La alternativa de Jobs queda en reserva si las restricciones del proyecto impiden Workflows. [Ingreso de Cloud Run](https://cloud.google.com/run/docs/securing/ingress) · [Peticiones OIDC con Workflows](https://cloud.google.com/workflows/docs/authenticate-from-workflow)
 
-## 1 · inventario y preparación agrupados
+## 1 · continuar el inventario y preparar ambos Workflows
+
+El propietario confirmó que el expediente `aldante-workflows-probe.vIH3nb` se detuvo con código 4 al filtrar la URL de Storage `https://aldante-planner-storage-v1-yqcha7oz6q-uc.a.run.app`. La revisión esperada recibe todo el tráfico, mantiene ingreso interno y carece de concesiones públicas directas. Las APIs de Workflows siguen deshabilitadas en ambos proyectos. Las dos identidades propuestas devolvieron `NOT_FOUND`. No hubo mutaciones.
+
+En Cloud Shell, fijar `PARTIAL_PROBE_DIR` a la ruta de ese expediente en custodia privada. El bloque guarda un expediente nuevo y revalida los archivos crudos de Storage con el mismo validador del generador. Reutiliza las lecturas conservadas de API, identidad y Workflow, y consulta los destinos que falten. Omitir `PARTIAL_PROBE_DIR` solo para un inventario nuevo. Si el estado cambió desde la lectura original, consultar únicamente los recursos afectados antes de solicitar autorizaciones.
+
+Para estos servicios de `us-central1` se admiten los hosts predeterminados `SERVICIO-NÚMERO.us-central1.run.app` y `SERVICIO-HASH-uc.a.run.app`. Ambos se vinculan al servicio exacto y a la URL literal observada. El generador no permite rutas, puertos, credenciales, parámetros o dominios arbitrarios. [URLs de Cloud Run](https://cloud.google.com/run/docs/triggering/https-request)
 
 Ejecutar con Node 24.22.1 y el commit revisado. El bloque lee revisión, tráfico y URI de Cloud Run y guarda políticas IAM privadas. Si no se acredita ingreso interno, revisión única lista y ausencia de acceso público directo, detenerse. Las comprobaciones de herencia, deny y PAB siguen separadas. Un error de lectura de API, identidad o Workflow queda registrado con su código para revisión. No tratar 403 como ausencia.
 
@@ -18,6 +24,12 @@ Ejecutar con Node 24.22.1 y el commit revisado. El bloque lee revisión, tráfic
   test -z "$(git status --porcelain --untracked-files=all)"
   private=$(realpath -e -- "${ALDANTE_PRIVATE:?}")
   case "$private/" in "$(pwd -P)/"*) exit 2 ;; esac
+  prior=
+  if [[ -n ${PARTIAL_PROBE_DIR:-} ]]; then
+    prior=$(realpath -e -- "$PARTIAL_PROBE_DIR")
+    test "$(basename "$prior")" = aldante-workflows-probe.vIH3nb
+    case "$prior/" in "$(pwd -P)/"*) exit 2 ;; esac
+  fi
   out=$(mktemp -d "$private/aldante-workflows-probe.XXXXXX")
   printf 'Expediente privado %s\n' "$out"
   read_cli() {
@@ -30,9 +42,14 @@ Ejecutar con Node 24.22.1 y el commit revisado. El bloque lee revisión, tráfic
     mkdir "$out/$p"
     (
       cd "$out/$p"
-      read_cli apis gcloud services list --enabled --project="$p" --format=json
-      read_cli principal gcloud iam service-accounts describe "aldante-closed-probe@$p.iam.gserviceaccount.com" --project="$p" --format=json
-      read_cli workflow gcloud workflows describe aldante-closed-probe --project="$p" --location=us-central1 --format=json
+      from_prior() {
+        local label=$1
+        [[ -n $prior && -f "$prior/$p/$label.exit" && -f "$prior/$p/$label.json" && -f "$prior/$p/$label.stderr" ]] &&
+          cp -- "$prior/$p/$label."{exit,json,stderr} .
+      }
+      from_prior apis || read_cli apis gcloud services list --enabled --project="$p" --format=json
+      from_prior principal || read_cli principal gcloud iam service-accounts describe "aldante-closed-probe@$p.iam.gserviceaccount.com" --project="$p" --format=json
+      from_prior workflow || read_cli workflow gcloud workflows describe aldante-closed-probe --project="$p" --location=us-central1 --format=json
     )
   done
   {
@@ -40,20 +57,14 @@ Ejecutar con Node 24.22.1 y el commit revisado. El bloque lee revisión, tráfic
     node scripts/aldante-closed-acceptance.cjs remaining | jq -r '.[]|[.project,.target,.functionId]|@tsv'
   } | while IFS=$'\t' read -r p target service; do
     dir="$out/$p"
-    gcloud run services describe "$service" --project="$p" --region=us-central1 --format=json > "$dir/$target.run.json"
-    gcloud run services get-iam-policy "$service" --project="$p" --region=us-central1 --format=json > "$dir/$target.iam.json"
-    jq -e '
-      .metadata.annotations["run.googleapis.com/ingress"]=="internal" and
-      .metadata.annotations["run.googleapis.com/invoker-iam-disabled"]!="true" and
-      (.status.latestReadyRevisionName == .status.latestCreatedRevisionName) and
-      (.status.traffic | length==1 and .[0].percent==100)
-    ' "$dir/$target.run.json" >/dev/null
-    jq -e '[.bindings[]?.members[]?|select(.=="allUsers" or .=="allAuthenticatedUsers")]|length==0' "$dir/$target.iam.json" >/dev/null
-    jq -e --arg role "$target" --arg service "$service" '
-      select(.status.traffic[0].revisionName==.status.latestReadyRevisionName)
-      | {role:$role,service:$service,url:.status.url,revision:.status.latestReadyRevisionName}
-      | select(.url|test("^https://[a-z0-9-]+[.]run[.]app$"))
-    ' "$dir/$target.run.json" > "$dir/$target.target.json"
+    if [[ -n $prior && -s "$prior/$p/$target.run.json" && -s "$prior/$p/$target.iam.json" ]]; then
+      cp -- "$prior/$p/$target."{run,iam}.json "$dir/"
+    else
+      gcloud run services describe "$service" --project="$p" --region=us-central1 --format=json > "$dir/$target.run.json"
+      gcloud run services get-iam-policy "$service" --project="$p" --region=us-central1 --format=json > "$dir/$target.iam.json"
+    fi
+    node scripts/aldante-workflows-probe.cjs target "$p" "$target" \
+      "$dir/$target.run.json" "$dir/$target.iam.json" > "$dir/$target.target.json"
   done
   for p in aldante-data aldante-finance; do
     dir="$out/$p"

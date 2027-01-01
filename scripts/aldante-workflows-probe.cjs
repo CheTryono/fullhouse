@@ -2,12 +2,37 @@
 
 const path=require('node:path');
 const {readPrivate,save}=require('./aldante-bootstrap03.cjs');
+const {PROJECTS}=require('./aldante-bootstrap02.cjs');
 const targets=require('./aldante-gen2-targets.cjs');
+
+function validRunUrl(project,role,url){
+ const [owner,service]=targets[role]??[];
+ if(project!==owner||typeof url!=='string'||!url.startsWith('https://'+service+'-'))return false;
+ const suffix=url.slice(('https://'+service+'-').length);
+ return suffix===PROJECTS[project]+'.us-central1.run.app'||suffix.match(/^[a-z0-9]+-uc[.]a[.]run[.]app/)?.[0]===suffix;
+}
+
+function observeTarget(project,role,run,policy){
+ const service=targets[role]?.[1],meta=run?.metadata,status=run?.status;
+ const traffic=status?.traffic;
+ if(!validRunUrl(project,role,status?.url)||meta?.name!==service||
+    ![project,PROJECTS[project]].includes(meta.namespace)||
+    meta.annotations?.['run.googleapis.com/ingress']!=='internal'||
+    meta.annotations?.['run.googleapis.com/invoker-iam-disabled']==='true'||
+    typeof status.latestReadyRevisionName!=='string'||!status.latestReadyRevisionName.startsWith(service+'-')||
+    status.latestReadyRevisionName!==status.latestCreatedRevisionName||
+    !Array.isArray(traffic)||traffic.length!==1||traffic[0].percent!==100||traffic[0].tag||
+    traffic[0].revisionName!==status.latestReadyRevisionName||
+    typeof policy?.etag!=='string'||!policy.etag||!Array.isArray(policy.bindings??[])||
+    (policy.bindings??[]).some(binding=>binding.members?.some(member=>['allUsers','allAuthenticatedUsers'].includes(member))))
+  throw Error('Unverified target observation.');
+ return {role,service,url:status.url,revision:status.latestReadyRevisionName};
+}
 
 function workflows(project,urls){
  const roles=Object.keys(targets).filter(role=>targets[role][0]===project);
  if(!roles.length||!urls||Object.keys(urls).length!==roles.length||
-    roles.some(role=>typeof urls[role]!=='string'||!/^https:\/\/[a-z0-9-]+\.run\.app$/.test(urls[role]))||
+    roles.some(role=>!validRunUrl(project,role,urls[role]))||
     new Set(Object.values(urls)).size!==roles.length)throw Error('Invalid probe scope.');
  const expr=value=>'${'+value+'}';
  const done=(role,http,closed)=>({role,http,closed});
@@ -42,10 +67,18 @@ function workflows(project,urls){
 
 if(require.main===module){
  try{
-  const [project,urls,output,...extra]=process.argv.slice(2);
-  if(!urls||!output||extra.length)throw Error();
-  const plan=workflows(project,JSON.parse(readPrivate(urls)));
-  save(path.resolve(output),plan);
+  const args=process.argv.slice(2);
+  if(args[0]==='target'){
+   const [,project,role,run,policy]=args;
+   if(args.length!==5)throw Error();
+   const read=file=>JSON.parse(readPrivate(file));
+   console.log(JSON.stringify(observeTarget(project,role,read(run),read(policy))));
+  }else{
+   const [project,urls,output,...extra]=args;
+   if(!urls||!output||extra.length)throw Error();
+   const plan=workflows(project,JSON.parse(readPrivate(urls)));
+   save(path.resolve(output),plan);
+  }
  }catch{console.error('Workflow de sonda rechazado. Comprueba el proyecto y las URLs privadas.');process.exitCode=1;}
 }
-module.exports={workflows};
+module.exports={workflows,validRunUrl,observeTarget};
