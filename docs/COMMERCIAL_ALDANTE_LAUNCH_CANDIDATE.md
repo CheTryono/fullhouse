@@ -1,5 +1,7 @@
 # Aldante · candidato y preparación paralela de lanzamiento
 
+La [ruta al primer ingreso](COMMERCIAL_ALDANTE_FIRST_REVENUE.md) consolida la aceptación interna y las lecturas de recuperación pendientes.
+
 La [sonda por Workflows](COMMERCIAL_ALDANTE_WORKFLOWS_PROBE.md) es la vía preferente tras la confirmación de Auth y App Check del propietario. Los Jobs quedan como alternativa.
 
 Base revisada: `7c3c16a039c226e57bf8c98f61415b646cabee1e`. El propietario aprobó conceptualmente dos Jobs temporales, con todas las mutaciones y ejecuciones pendientes de autorización. También confirmó la inicialización de Firebase Authentication en Datos y la habilitación de Email/Password. Google y su correo público de soporte se están configurando. El 404 histórico se conserva como evidencia del diagnóstico previo. Los seis despliegues acreditados permanecen cerrados.

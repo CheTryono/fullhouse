@@ -1,5 +1,7 @@
 # Aldante · aceptación interna por Workflows
 
+Aceptación y retirada completadas por el propietario. Conservar este procedimiento como referencia. Los [bloqueos de recuperación y primera compra](COMMERCIAL_ALDANTE_FIRST_REVENUE.md) son la siguiente etapa.
+
 El propietario informó HTTP 200 en Auth, Google y App Check en `aldante-launch-candidate.eEVG99`. En Datos están habilitados Google y Email/Password, el registro público está deshabilitado y la política de contraseña impone 8–4096 caracteres. App Check Enterprise está registrado, con clave de sitio configurada y TTL 3600 s. Compute Engine sigue deshabilitado y las identidades y Jobs de sonda aún no existen. Quedan pendientes las pruebas con sesiones reales, App Check negativo, revocación y vinculación al candidato web autorizado. No repetir la lectura de configuración ya acreditada.
 
 **Vía preferente:** dos Workflows temporales en `us-central1`, uno por proyecto, con OIDC y la URL predeterminada observada `run.app` de cada servicio del mismo proyecto. Google Cloud documenta Workflows como origen aceptado por Cloud Run con ingreso interno en esas condiciones. El acceso directo de Codex a las páginas oficiales devolvió 403. La compatibilidad se basa en la documentación indicada por el propietario y sigue pendiente de ejecución real. No se necesita habilitar Compute, crear red o subir imagen. La alternativa de Jobs queda en reserva si las restricciones del proyecto impiden Workflows. [Ingreso de Cloud Run](https://cloud.google.com/run/docs/securing/ingress) · [Peticiones OIDC con Workflows](https://cloud.google.com/workflows/docs/authenticate-from-workflow)
@@ -114,6 +116,24 @@ gcloud iam service-accounts describe "aldante-closed-probe@$project.iam.gservice
 )
 ```
 
+Al cotejar etags entre REST y gcloud, comparar los bytes decodificados. Base64 estándar y Base64URL pueden representar los mismos bytes. Normalizar alfabeto y padding para la **comparación**. Conservar el valor original de la lectura del proveedor para cualquier precondición de escritura. Comparar también los bindings y condiciones. Un etag distinto bloquea el cambio. Para una retirada, cotejar el conjunto de concesiones esperado con la política actual y asociar el etag a cada snapshot. Una escritura legítima puede producir un etag nuevo.
+
+```bash
+python3 - "${LEFT_ETAG:?}" "${RIGHT_ETAG:?}" <<'PYTHON'
+import base64, binascii, re, sys
+def decode(value):
+    if not re.fullmatch(r"[A-Za-z0-9+/_-]+={0,2}", value):
+        raise ValueError("invalid Base64")
+    raw = value.rstrip("=")
+    return base64.b64decode(raw + "=" * (-len(raw) % 4), altchars=b"-_", validate=True)
+try:
+    left, right = map(decode, sys.argv[1:])
+except (ValueError, binascii.Error):
+    raise SystemExit(2)
+raise SystemExit(0 if left == right else 1)
+PYTHON
+```
+
 Aplicar solo los vínculos nuevos del delta revisado. Conservar recibo de cada uno y comparar la política posterior, preservando otras concesiones. No otorgar `run.invoker` a nivel de proyecto. Si hay cambios concurrentes o se pierde la respuesta, leer el servicio exacto y conciliar antes de continuar.
 
 ```bash
@@ -141,7 +161,7 @@ Ejecutar una vez por proyecto y guardar el JSON privado. Si se pierde el acuse, 
 
 ## 3 · verificar revisión y retirar
 
-La sonda añade `aldante-closed-probe/<executionId>/<rol>` como User-Agent. Con el resultado guardado en `WORKFLOW_RESULT_JSON`, confirmar la ventana y la revisión de Workflow. Obtener en Cloud Logging la coincidencia de ese marcador y comprobar que la revisión del servicio coincide con la ficha antes y después. Si Cloud Run no conserva el marcador o los logs no se pueden consultar, mantener pendiente la fila. El cuerpo no se guarda en los logs de Workflows.
+La sonda añade el marcador `aldante-closed-probe/<executionId>/<rol>` al User-Agent. Workflows puede añadir identificadores del agente. Comparar el marcador como token completo, conservando mayúsculas y minúsculas, sin exigir igualdad de todo el encabezado. Con el resultado guardado en `WORKFLOW_RESULT_JSON`, confirmar la ventana y la revisión de Workflow. Obtener en Cloud Logging la coincidencia de ese marcador y comprobar que la revisión del servicio coincide con la ficha antes y después. Si Cloud Run no conserva el marcador o los logs no se pueden consultar, mantener pendiente la fila. El cuerpo no se guarda en los logs de Workflows.
 
 ```bash
 (
@@ -163,7 +183,11 @@ La sonda añade `aldante-closed-probe/<executionId>/<rol>` como User-Agent. Con 
     jq -e --arg role "$role" '.result|fromjson|[.results[]|select(.role==$role and .http==503 and .closed)]|length==1' "$result" >/dev/null
     gcloud logging read "resource.type=cloud_run_revision AND resource.labels.service_name=\"$service\" AND httpRequest.userAgent:\"aldante-closed-probe/$execution/$role\"" \
       --project="$project" --freshness=1d --limit=10 --format=json > "$out/$role.log.json"
-    jq -e --arg revision "$revision" 'length==1 and .[0].resource.labels.revision_name==$revision and .[0].httpRequest.status==503' "$out/$role.log.json" >/dev/null
+    marker="aldante-closed-probe/$execution/$role"
+    jq -e --arg revision "$revision" --arg marker "$marker" '
+      map(select((.httpRequest.userAgent // "" | [scan("[A-Za-z0-9_/-]+")]) | index($marker)!=null))
+      | length==1 and .[0].resource.labels.revision_name==$revision and .[0].httpRequest.status==503
+    ' "$out/$role.log.json" >/dev/null
     gcloud run services describe "$service" --region=us-central1 --project="$project" --format=json > "$out/$role.after.json"
     jq -e --arg revision "$revision" '.status.latestReadyRevisionName==$revision and (.status.traffic|length==1 and .[0].percent==100 and .[0].revisionName==$revision)' "$out/$role.after.json" >/dev/null
   done
