@@ -1,5 +1,7 @@
 # Aldante · candidato de aceptación privada
 
+La [herramienta privada de identidad y ensamblaje del manifiesto](COMMERCIAL_ALDANTE_PRIVATE_IDENTITY.md) prepara las dos cuentas sin cambiar la admisión pública.
+
 El propietario comunicó en su expediente de conectividad que los seis servicios están ACTIVE, con ingreso interno, cero secretos montados y políticas IAM directas vacías. Las tres URLs Gen2 para Storage, Finance User y Webhook coincidieron exactamente. El expediente privado se conserva fuera de Git. La comprobación acredita identidad del destino y configuración observada. Las guardas del candidato funcional, los permisos heredados y la conectividad entre proyectos se aceptan en fases separadas. Los servicios siguen cerrados.
 
 ## Preparar una sola revisión local

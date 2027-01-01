@@ -421,3 +421,25 @@ test('private candidate binds the observed direct endpoints and pins two distinc
  assert.throws(()=>prepareAcceptance(m,observed,[accounts[0],{...accounts[1],uid:accounts[0].uid}]),/two distinct/);
  assert.throws(()=>prepareAcceptance({...m,fiscalMode:'manual-sat'},observed,accounts),/closed Data-authority/);
 });
+
+test('closed manifest assembly binds exact release bytes and legal review without activating a control',()=>{
+ const G=require('../commercial/legal-publication.cjs');
+ const {prepare}=require('../scripts/prepare-aldante-closed-manifest.cjs');
+ const m=unifiedManifest(),release=Buffer.from('synthetic release receipt');
+ const input={financial:m.financial,accounts:m.accounts,secretVersions:m.secretVersions,
+  endpoints:{receiver:'https://aldante-entitlement-receiver-v1-540357680294.us-central1.run.app',
+   worker:'https://aldante-commercial-reconcile-v1-159565677119.us-central1.run.app',
+   publisher:'https://aldante-entitlement-publisher-v1-159565677119.us-central1.run.app'},
+  subjects:{publisher:m.transport.publisherSubject,scheduler:m.transport.schedulerSubject}};
+ const pages=Object.fromEntries(G.PAGES.map(name=>[name,`<html>${name}</html>`]));
+ const review={version:'individual-mx-legal-v1',origin:m.financial.origin,
+  files:Object.fromEntries(G.PAGES.map(name=>[name,{sha256:G.digest(pages[name]),bytes:Buffer.byteLength(pages[name])}]))};
+ review.reviewHash=G.digest(G.canonical(review));
+ const {publicKey}=generateKeyPairSync('ed25519');
+ const pem=publicKey.export({type:'spki',format:'pem'});
+ const closed=prepare(input,release,G.digest(release),review,pages,pem);
+ assert.equal(closed.fiscalMode,'pending');
+ assert(Object.values(closed.controls).every(value=>value===false));
+ assert.throws(()=>prepare(input,release,'0'.repeat(64),review,pages,pem),/release evidence/);
+ assert.throws(()=>prepare(input,release,G.digest(release),review,{...pages,terms:'tampered'},pem),/Legal files/);
+});
