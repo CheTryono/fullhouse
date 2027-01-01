@@ -1,8 +1,10 @@
 'use strict';
 const {publishEntitlement}=require('./entitlement.cjs');
+const {runAudience}=require('./internal-audiences.cjs');
 const {stripeBinding}=require('./stripe.cjs');
 
 function endpoint(value){
+ if(runAudience('receiver',value))return value;
  const url=new URL(value);
  if(url.protocol!=='https:'||url.username||url.password||url.hash||url.search||url.href!==value||
     !/^\/(?:[A-Za-z0-9_-]+\/)*[A-Za-z0-9_-]+$/.test(url.pathname))

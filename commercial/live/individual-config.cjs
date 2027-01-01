@@ -1,6 +1,7 @@
 'use strict';
 
 const {hash}=require('../../remote/contract.cjs');
+const {runAudience}=require('./internal-audiences.cjs');
 const historical=require('../../billing/settings.json');
 const SHA=/^[a-f0-9]{64}$/;
 const project=value=>typeof value==='string'&&/^[a-z][a-z0-9-]{4,28}[a-z0-9]$/.test(value)&&!/(?:fullhouse|demo|staging|sandbox|test)/.test(value);
@@ -63,7 +64,9 @@ function validateManifest(m){
     (Object.hasOwn(m.transport,'signingKeyHash')&&!/^[a-f0-9]{64}$/.test(m.transport.signingKeyHash??''))||
     ![m.transport.publisherSubject,m.transport.schedulerSubject].every(v=>typeof v==='string'&&/^\d{10,32}$/.test(v))||
     m.transport.publisherSubject===m.transport.schedulerSubject)throw Error('Expected separate OIDC subjects.');
- for(const value of [m.transport.audience,m.transport.schedulerAudience,m.transport.publisherJobAudience]){
+ for(const [role,value] of [['receiver',m.transport.audience],['worker',m.transport.schedulerAudience],
+  ['publisher',m.transport.publisherJobAudience]]){
+  if(unified&&runAudience(role,value))continue;
   const url=new URL(value);
   if(url.protocol!=='https:'||url.href!==value||url.username||url.password||url.search||url.hash||
      !/^\/(?:[A-Za-z0-9_-]+\/)*[A-Za-z0-9_-]+$/.test(url.pathname))throw Error('Invalid service audience.');

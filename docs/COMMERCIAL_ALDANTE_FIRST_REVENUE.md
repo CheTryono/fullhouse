@@ -1,5 +1,7 @@
 # Aldante · cierre interno y ruta al primer ingreso
 
+La [aceptación privada funcional](COMMERCIAL_ALDANTE_PRIVATE_ACCEPTANCE.md) prepara los contratos de los seis destinos y las pruebas previas a cualquier apertura.
+
 El propietario confirmó **6/6 respuestas HTTP 503 con JSON exacto `{"error":"LIVE_CLOSED"}`, 6/6 revisiones correlacionadas con Cloud Logging y 2/2 ejecuciones exitosas** de Workflows. También confirmó la retirada **10/10**: dos Workflows, seis vínculos IAM y dos identidades. Los seis servicios permanecieron intactos, con ingreso interno y Live cerrado. Las evidencias de ejecución, correlación y retirada se conservan en el expediente privado del propietario. Esta aceptación acredita los handlers cerrados en las revisiones observadas. Los permisos efectivos de futuras identidades funcionales, la atestación firmada y los campos ausentes de Cloud Build siguen pendientes. No repetir las sondas ni restaurar sus permisos.
 
 ## Protección de Firestore confirmada por el propietario

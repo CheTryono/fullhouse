@@ -323,7 +323,7 @@ test('Finanzas uses only the verified Data authority and App Check for both prov
  const req={method:'POST',is:()=>true,headers:{origin:m.financial.origin,authorization:'Bearer fixture','x-firebase-appcheck':'fixture'},
   rawBody:Buffer.from('{}'),body:{action:'membership',uid:'injected'}};
  async function call(){
-  const out={};await user(req,{set(){},status(code){out.code=code;return this;},json(body){out.body=body;}});return out;
+  const out={};await user(req,{set(){},status(code){out.code=code;return this;},json(body){out.body=body;},end(){}});return out;
  }
  for(const sign_in_provider of ['password','google.com']){
   claims={...claims,firebase:{sign_in_provider}};
@@ -333,6 +333,10 @@ test('Finanzas uses only the verified Data authority and App Check for both prov
  claims={...claims,email_verified:true,aud:m.financial.projectId};assert.equal((await call()).code,401);
  claims={...claims,aud:m.dataProject};verifiedApp=m.financial.appId;assert.equal((await call()).code,401);
  verifiedApp=appId;revoked=true;assert.equal((await call()).code,401);
+ req.method='OPTIONS';assert.equal((await call()).code,204);
+ req.headers.origin='https://foreign.example';assert.equal((await call()).code,403);
+ req.method='POST';assert.equal((await call()).code,403);
+ req.headers.origin=m.financial.origin;req.method='GET';assert.equal((await call()).code,400);
 });
 
 test('signed continuous admission survives RPC counter changes and cannot reset an admitted UID',async()=>{
@@ -379,4 +383,41 @@ test('commercial maintenance lease blocks new requests and releases only its own
  finish();await work;
  assert.deepEqual(f.docs.get(prefix+'leases').active,{});
  assert(f.docs.has(prefix+'lock'));
+});
+
+test('unified Gen2 accepts exact role audiences at the Cloud Run root without changing legacy paths',()=>{
+ const m=unifiedManifest();
+ m.transport={...m.transport,
+  audience:'https://aldante-entitlement-receiver-v1-fixture-uc.a.run.app',
+  schedulerAudience:'https://aldante-commercial-reconcile-v1-159565677119.us-central1.run.app',
+  publisherJobAudience:'https://aldante-entitlement-publisher-v1-159565677119.us-central1.run.app'};
+ assert.doesNotThrow(()=>validateManifest(m));
+ const opts={audience:m.transport.audience,caller:m.transport.publisherSubject};
+ assert.equal(typeof require('../commercial/live/entitlement-transport.cjs').entitlementReceiver(opts),'function');
+ for(const bad of [m.transport.schedulerAudience,m.transport.audience+'?x=1',
+  m.transport.audience.replace('aldante-entitlement-receiver-v1-','unrelated-')]){
+  assert.throws(()=>validateManifest({...m,transport:{...m.transport,audience:bad}}),/Invalid service audience/);
+ }
+});
+
+test('private candidate binds the observed direct endpoints and pins two distinct providers without approving operations',()=>{
+ const {prepareAcceptance}=require('../scripts/aldante-private-acceptance.cjs');
+ const {launchRoutes}=require('../scripts/aldante-launch-routes.cjs');
+ const m=unifiedManifest(),routes=launchRoutes();
+ m.transport={...m.transport,
+  audience:'https://aldante-entitlement-receiver-v1-540357680294.us-central1.run.app',
+  schedulerAudience:'https://aldante-commercial-reconcile-v1-159565677119.us-central1.run.app',
+  publisherJobAudience:'https://aldante-entitlement-publisher-v1-159565677119.us-central1.run.app',
+  dataAppId:'1:540357680294:web:0c412cb9616ef4ec13e867'};
+ const observed={storage:routes.storage.url,user:routes.user.url,webhook:routes.webhook.url,
+  receiver:m.transport.audience,worker:m.transport.schedulerAudience,publisher:m.transport.publisherJobAudience};
+ const accounts=[{uid:'private-fixture-a',provider:'google.com'},{uid:'private-fixture-b',provider:'password'}];
+ const plan=prepareAcceptance(m,observed,accounts);
+ assert.equal(plan.roles.length,6);
+ assert.equal(plan.authorized,false);
+ assert(plan.roles.every(row=>row.ingress==='ALLOW_INTERNAL_ONLY'));
+ assert.equal(JSON.stringify(plan).includes(accounts[0].uid),false);
+ assert.throws(()=>prepareAcceptance(m,{...observed,storage:observed.storage+'/path'},accounts),/Observed endpoints/);
+ assert.throws(()=>prepareAcceptance(m,observed,[accounts[0],{...accounts[1],uid:accounts[0].uid}]),/two distinct/);
+ assert.throws(()=>prepareAcceptance({...m,fiscalMode:'manual-sat'},observed,accounts),/closed Data-authority/);
 });
