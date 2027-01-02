@@ -29,6 +29,11 @@ function firestoreStore(db){
    return {overdue:overdue.size,uncertain:claimed.size,failedDelivery:failedIds.size,
     bounded:[overdue,claimed,failed,conflicts].some(snapshot=>snapshot.size===limit)};
   },
+  async pendingEntitlementPublishes(limit){
+   if(!Number.isSafeInteger(limit)||limit<1||limit>20)throw Error('Invalid publish batch size.');
+   const rows=await db.collection('aldanteLiveV1_entitlementOutbox').where('publishPending','==',true).limit(limit).get();
+   return rows.docs.map(doc=>doc.data().uid);
+  },
   async pendingCommercialWork(limit=20){
    if(!Number.isSafeInteger(limit)||limit<1||limit>20)throw Error('Invalid commercial batch size.');
    const [events,deliveries,purchases]=await Promise.all([

@@ -6,6 +6,7 @@ const G=require('../commercial/legal-publication.cjs');
 const {validateManifest}=require('../commercial/live/individual-config.cjs');
 const {prepareIndividualLegal,approvedIndividualLegal,readLegalPages,writeLegalPages,individualSources}=require('../commercial/live/individual-legal.cjs');
 const {verifyApproval}=require('../commercial/live/approval.cjs');
+const {launchRoutes}=require('./aldante-launch-routes.cjs');
 const {buildPage}=require('./build-private-beta-page.cjs');
 const root=path.resolve(__dirname,'..');
 function browserContext(manifest,config){
@@ -27,15 +28,17 @@ function approvedConfig(bundle){
   return Object.fromEntries(fields.map(key=>[key,value[key]]));
  }
  const unified=manifest.identityAuthority==='data-v1';
- if(!manifest.storage||!manifest.transport.dataAppId||!config||Object.keys(config).sort().join(',')!==(unified?'data,dataSiteKey,hostingSite':'data,dataSiteKey,finance,financeSiteKey,hostingSite')
+ const direct=unified&&config?.routes==='gen2-direct-v1';
+ const endpoints=direct?launchRoutes():null;
+ if(!manifest.storage||!manifest.transport.dataAppId||!config||Object.keys(config).sort().join(',')!==(unified?(direct?'data,dataSiteKey,hostingSite,routes':'data,dataSiteKey,hostingSite'):'data,dataSiteKey,finance,financeSiteKey,hostingSite')
     ||typeof config.hostingSite!=='string'||!/^[a-z][a-z0-9-]{4,29}$/.test(config.hostingSite)||
     !(unified?[config.dataSiteKey]:[config.financeSiteKey,config.dataSiteKey]).every(key=>typeof key==='string'&&/^6L[\w-]{20,200}$/.test(key))||
     config.financeSiteKey===config.dataSiteKey)throw Error('App Check keys differ.');
  return {...(unified?{identityAuthority:'data-v1'}:{config:{firebase:firebase(config.finance,manifest.financial.projectId,manifest.financial.appId)},siteKey:config.financeSiteKey}),
   data:{config:{firebase:firebase(config.data,manifest.dataProject,manifest.transport.dataAppId)},
-   siteKey:config.dataSiteKey,linkEndpoint:'https://us-central1-'+manifest.dataProject+'.cloudfunctions.net/aldanteEntitlementReceiverV1/identity'},
+   siteKey:config.dataSiteKey,...(endpoints?{storageEndpoint:endpoints.storage.url}:{}),linkEndpoint:'https://us-central1-'+manifest.dataProject+'.cloudfunctions.net/aldanteEntitlementReceiverV1/identity'},
   financial:{origin:origin.origin,projectId:manifest.financial.projectId,
-   endpoint:'https://us-central1-'+manifest.financial.projectId+'.cloudfunctions.net/aldanteBillingLiveV1',
+   endpoint:endpoints?.user.url??'https://us-central1-'+manifest.financial.projectId+'.cloudfunctions.net/aldanteBillingLiveV1',
    legalHash:manifest.legalHash,legalURL:'/terms/',privacyURL:'/privacy/',supportURL:'/support/'}};
 }
 async function main(){

@@ -78,3 +78,22 @@ test('commercial journal restores its confirmed UID cache only on a transport fa
  await denied.session.open();assert.equal(denied.session.ready,false);denied.store.close();
  await assert.rejects(commercialWorkspace('aldante-other','data-A',()=>owner,async()=> 'token',factory,request));
 });
+
+test('commercial workspace accepts only the exact approved Gen2 storage URL',async()=>{
+ const {commercialWorkspace}=load('staging.ts');
+ const uid='data-direct-fixture';
+ const owner={uid,emailVerified:true,getIdTokenResult:async()=>({token:'synthetic',
+  claims:{aud:'aldante-data',iss:'https://securetoken.google.com/aldante-data',sub:uid}})};
+ const factory=new IDBFactory(),endpoint='https://us-central1-aldante-data.cloudfunctions.net/aldante-planner-storage-v1';
+ const calls=[];
+ const request=async url=>{
+  calls.push(url);
+  return new Response(JSON.stringify({error:'LIVE_CLOSED'}),{status:503});
+ };
+ assert.throws(()=>commercialWorkspace('aldante-data',uid,()=>owner,async()=> 'app',factory,request,endpoint+'/other'),
+  /Endpoint comercial no autorizado/);
+ const workspace=await commercialWorkspace('aldante-data',uid,()=>owner,async()=> 'app',factory,request,endpoint);
+ await workspace.session.open();
+ assert.deepEqual(calls,[endpoint]);
+ workspace.store.close();
+});

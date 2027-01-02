@@ -1,5 +1,25 @@
 # Aldante · aceptación y retirada del pago existente de FIRST-01
 
+## Cierre definitivo comunicado por el propietario
+
+FIRST-01 concluyó y fue retirado. Commit operativo histórico `d9a4e3bea995a1aebd32fa4b34745afe26c79f3f`, plan `0793c420e699c91b3885afdfd3860d49ca4564c256c1defbfc273fc5e196e3e9` y huella de continuación `abd94e9d26e44e62805d3f18d72fbf3b58a63ce225fff2bcd5f6cbcf21af3c75`.
+
+- Pago individual **Sandbox de 99 MXN**. Un cliente, una sesión Checkout pagada, una factura pagada, un Invoice Payment, un Payment Intent y un cargo satisfactorio. Cero suscripciones, programaciones, tarjetas guardadas, reembolsos, disputas y Test Clocks.
+- Premium acreditado para el período original y veto de renovación conservado. Inicio de observación `1798499920281`, finalización `1798593191933`, duración acreditada 25.90879222222222 horas, resultado `observation-completed`.
+- Retirada `first01-local-closed`, con cinco controles locales desactivados. El propietario confirmó en Stripe Dashboard que retiró FIRST-01-inventory, FIRST-01-setup y FIRST-01-checkout, y que ninguna sigue activa. La continuación y retirada no realizaron nuevos cobros ni escrituras financieras.
+
+| Evidencia privada | Huella y alcance comunicados |
+| --- | --- |
+| Respaldo histórico de observación | `13c179839f7a1824e117998789cbfff7f650dd25cfb1afe05b911a14189a65d1` |
+| Restauración histórica | 14/14 documentos, cuatro autorizaciones, comparación exacta de campos y cero documentos adicionales. Manifiesto `5ae26c538a6919ff19b162a6cbc4a4fad03d0429b6fbd9fdeb36da928d9e1ed5`. |
+| Inventario financiero final | `15d386db65b76ca3051ecf215c598d1d0dc9ff5aed1f8229d5aee27980c601a2` |
+| Finalización de observación | Manifiesto `031f3a7f4ff211ad27631e06394d0c7f8f1bf77b60c3db048bea2420422d0610`. |
+| Respaldo previo a retirada | 16 documentos, cinco autorizaciones y tres recibos de continuación. SHA-256 `13e766334aad2721ade4d2af7de3ad890ad2bf26cd0dbf2c403346631378680c`. Manifiesto `575429c9027ff1c5069135a7ef50a0aa33c368c4cde560bf04eed61573eb84b4`. |
+| Ejecución de retirada | Manifiesto `a9ba20ad0509d6b72be3100602aa2a159e1991a057ae7480f630265cb8416db3`. |
+| Respaldo definitivo | 18 documentos, seis autorizaciones y cuatro recibos de continuación. Conserva el cierre con cinco controles desactivados, período pagado y veto. SHA-256 `35b426fda4f9496f5f6d5fcce9ee6be9cea2da1da56017edc24a49a08bb933e8`. Manifiesto `34e77de54e1ef41b9c34c7afff471db6a31c348bf5d1b07a9f2daebef253c083`. |
+
+La evidencia operativa fue aportada por el propietario. La observación consistió en comprobaciones puntuales. Se acreditó la restauración lógica histórica, con la restauración del respaldo definitivo y la exportación nativa aún sin probar. La retirada de claves se confirmó en Dashboard y no se comprobó con solicitudes HTTP 401 independientes. La página independiente de términos se conserva. FIRST-01 acredita Sandbox y deja Stripe Live cerrado. FIN-02, REN-01 y FIRST-01 se conservan como ensayos cerrados. Los procedimientos restantes de este documento son históricos.
+
 ## Evidencia comunicada por el propietario
 
 PR #83 se fusionó mediante `064901578d31658110b41c695101fc26ef5c9877`.

@@ -1,6 +1,7 @@
 'use strict';
 
 const {hash}=require('../../remote/contract.cjs');
+const {runAudience}=require('./internal-audiences.cjs');
 const historical=require('../../billing/settings.json');
 const SHA=/^[a-f0-9]{64}$/;
 const project=value=>typeof value==='string'&&/^[a-z][a-z0-9-]{4,28}[a-z0-9]$/.test(value)&&!/(?:fullhouse|demo|staging|sandbox|test)/.test(value);
@@ -57,13 +58,25 @@ function validateManifest(m){
  const transportFields=['audience','publisherSubject','schedulerAudience','publisherJobAudience','schedulerSubject'];
  if(Object.hasOwn(m.transport??{},'signingKeyHash'))transportFields.push('signingKeyHash');
  if(Object.hasOwn(m.transport??{},'dataAppId'))transportFields.push('dataAppId');
+ if(Object.hasOwn(m.transport??{},'pubsub')){
+  const push=m.transport.pubsub;
+  const subjects=[push?.projectionSubject,push?.confirmationSubject,
+   m.transport.publisherSubject,m.transport.schedulerSubject];
+  if(!unified||!keys(push,['projectionSubject','confirmationSubject'])||
+     !subjects.every(value=>typeof value==='string'&&/^\d{10,32}$/.test(value))||
+     new Set(subjects).size!==4||!runAudience('receiver',m.transport.audience)||
+     !runAudience('publisher',m.transport.publisherJobAudience))throw Error('Invalid private Pub/Sub transport.');
+  transportFields.push('pubsub');
+ }
  if(!keys(m.transport,transportFields)||
     (Object.hasOwn(m.transport,'dataAppId')&&(!/^1:\d+:web:[0-9a-f]+$/.test(m.transport.dataAppId??'')||
       m.transport.dataAppId.split(':')[1]===m.financial.appId.split(':')[1]))||
     (Object.hasOwn(m.transport,'signingKeyHash')&&!/^[a-f0-9]{64}$/.test(m.transport.signingKeyHash??''))||
     ![m.transport.publisherSubject,m.transport.schedulerSubject].every(v=>typeof v==='string'&&/^\d{10,32}$/.test(v))||
     m.transport.publisherSubject===m.transport.schedulerSubject)throw Error('Expected separate OIDC subjects.');
- for(const value of [m.transport.audience,m.transport.schedulerAudience,m.transport.publisherJobAudience]){
+ for(const [role,value] of [['receiver',m.transport.audience],['worker',m.transport.schedulerAudience],
+  ['publisher',m.transport.publisherJobAudience]]){
+  if(unified&&runAudience(role,value))continue;
   const url=new URL(value);
   if(url.protocol!=='https:'||url.href!==value||url.username||url.password||url.search||url.hash||
      !/^\/(?:[A-Za-z0-9_-]+\/)*[A-Za-z0-9_-]+$/.test(url.pathname))throw Error('Invalid service audience.');
