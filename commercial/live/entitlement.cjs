@@ -82,7 +82,7 @@ function dataEntitlements({db,scope,trustedKey}){
  }
  return {
   // Server-only receiver. No finance service account writes the data project.
-  async accept(uid,envelope){
+  async accept(uid,envelope,{ignoreSuperseded=false}={}){
    if(typeof uid!=='string'||!UID.test(uid))throw Error('Invalid receiving subject.');
    return db.runTransaction(async tx=>{
     const [linked,previous]=await tx.getAll(link(uid),ref(uid));
@@ -92,7 +92,10 @@ function dataEntitlements({db,scope,trustedKey}){
     const stored=previous.data();
     if(stored){
      const prior=validated(stored,uid,binding);
-     if(prior.revision>row.revision)throw Error('Stale entitlement.');
+     if(prior.revision>row.revision){
+      if(ignoreSuperseded)return 'superseded';
+      throw Error('Stale entitlement.');
+     }
      if(prior.revision===row.revision){
       if(!bytes(row).equals(bytes(prior)))throw Error('Conflicting entitlement.');
       return false;

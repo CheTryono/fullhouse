@@ -291,7 +291,7 @@ function createInitialCheckout({config,store,provider,authority,clock=Date.now,e
        .sort((a,b)=>a.fromMs-b.fromMs);
       tx.put('entitlementLedger',binding,{revision,intervals:entries});
      }else tx.put('entitlementLedger',binding,{revision,fromMs:next.fromMs,untilMs:next.untilMs,active});
-     if(owner?.uid)tx.put('entitlementOutbox',binding,{uid:owner.uid,revision,delivered:false,updatedAt:clock()});
+     if(owner?.uid)tx.put('entitlementOutbox',binding,{uid:owner.uid,revision,delivered:false,...(row.individualPeriods?{publishPending:true}:{}),updatedAt:clock()});
     }
    }
    for(const providerId of ids)tx.put('initialProviderIndex',providerId,{operation:scope.operation,customerId:scope.customerId});

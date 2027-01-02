@@ -1,4 +1,5 @@
 'use strict';
+const {readPush}=require('./entitlement-pubsub.cjs');
 const {publishEntitlement}=require('./entitlement.cjs');
 const {runAudience}=require('./internal-audiences.cjs');
 const {stripeBinding}=require('./stripe.cjs');
@@ -25,7 +26,7 @@ async function authorizedOIDC(req,{audience,caller,verifyIdToken,clock=Date.now}
  }catch{return false;}
 }
 
-function entitlementReceiver({audience,caller,verifyIdToken,entitlements,enabled=false,clock=Date.now}){
+function entitlementReceiver({audience,caller,verifyIdToken,entitlements,publish,enabled=false,clock=Date.now}){
  endpoint(audience);
  if(typeof caller!=='string'||!/^\d{10,32}$/.test(caller))throw Error('Expected stable service account subject.');
  return async (req,res)=>{
@@ -36,37 +37,61 @@ function entitlementReceiver({audience,caller,verifyIdToken,entitlements,enabled
   if(!await authorizedOIDC(req,{audience,caller,verifyIdToken,clock}))
    return res.status(401).json({error:'UNAUTHORIZED_PUBLISHER'});
   try{
-   const envelope=JSON.parse(req.rawBody);
-   await entitlements.accept(envelope.row.uid,envelope);
+   const envelope=publish?readPush(req.rawBody,'projection'):JSON.parse(req.rawBody);
+   const accepted=await entitlements.accept(envelope.row.uid,envelope,{ignoreSuperseded:!!publish});
+   if(publish){
+    const {uid,binding,revision,release}=envelope.row;
+    if(accepted!=='superseded')await publish('confirmation',{uid,binding,revision,release});
+    return res.status(204).end();
+   }
    return res.status(200).json({revision:envelope.row.revision});
   }catch{return res.status(409).json({error:'ENTITLEMENT_REVIEW_REQUIRED'});}
  };
 }
 
-function entitlementDelivery({store,config,scope,privateKey,url,getIdToken,fetcher=fetch,relay,clock=Date.now,enabled=false}){
+function confirmationReceiver({audience,caller,verifyIdToken,store,scope,config,clock=Date.now}){
+ if(!runAudience('publisher',audience)||!/^\d{10,32}$/.test(caller??''))throw Error('Invalid confirmation identity.');
+ return async(req,res)=>{
+  res.set('Cache-Control','no-store');
+  if(req.method!=='POST'||!req.is('application/json')||!Buffer.isBuffer(req.rawBody)||req.rawBody.length>100000)
+   return res.status(400).json({error:'INVALID_ENVELOPE'});
+  if(!await authorizedOIDC(req,{audience,caller,verifyIdToken,clock}))
+   return res.status(401).json({error:'UNAUTHORIZED_CONFIRMATION'});
+  try{
+   const receipt=readPush(req.rawBody,'confirmation');
+   const {uid,binding,revision,release}=receipt;
+   if(Object.keys(receipt).sort().join(',')!=='binding,release,revision,uid'||
+      typeof uid!=='string'||!/^[-\w]{1,128}$/.test(uid)||binding!==stripeBinding(config,uid)||
+      release!==scope.release||!Number.isSafeInteger(revision)||revision<1)throw Error();
+   await store.transaction(async tx=>{
+    const current=await tx.get('entitlementOutbox',binding);
+    if(!current||current.uid!==uid||revision>current.revision)throw Error();
+    if(revision===current.revision&&!current.delivered)
+     tx.put('entitlementOutbox',binding,{...current,delivered:true,publishPending:false,deliveredAt:clock()});
+   });
+   return res.status(204).end();
+  }catch{return res.status(409).json({error:'CONFIRMATION_REVIEW_REQUIRED'});}
+ };
+}
+
+function entitlementDelivery({store,config,scope,privateKey,url,getIdToken,fetcher=fetch,publish,clock=Date.now,enabled=false}){
  endpoint(url);
  return async uid=>{
   if(!enabled)throw Error('Entitlement transport is closed.');
   const binding=stripeBinding(config,uid),pending=await store.get('entitlementOutbox',binding);
-  if(!pending||pending.uid!==uid||pending.delivered)return false;
+  if(!pending||pending.uid!==uid||pending.delivered||(publish&&pending.publishPending!==true))return false;
   const envelope=await publishEntitlement({store,config,scope,financeUid:uid,privateKey});
   if(envelope.row.revision<pending.revision)throw Error('Entitlement ledger is behind outbox.');
-  if(relay){
-   let execution=pending.relayRevision===envelope.row.revision?pending.relayExecution:null;
-   if(!execution){
-    const created=await relay.start(envelope);
-    execution=await store.transaction(async tx=>{
-     const current=await tx.get('entitlementOutbox',binding);
-     if(current?.revision!==envelope.row.revision||current.uid!==uid||current.delivered)return null;
-     if(current.relayRevision===envelope.row.revision&&current.relayExecution)return current.relayExecution;
-     tx.put('entitlementOutbox',binding,{...current,relayExecution:created,relayRevision:envelope.row.revision});
-     return created;
-    });
-    if(!execution)return false;
-   }
-   const result=await relay.read(execution);
-   if(result.failed)throw Error('Relay execution failed; explicit reconciliation required.');
-   if(result.revision!==envelope.row.revision)throw Error('Entitlement relay unconfirmed.');
+  if(publish){
+   if(envelope.row.revision!==pending.revision)throw Error('Entitlement projection revision changed.');
+   const messageId=await publish('projection',envelope);
+   return store.transaction(async tx=>{
+    const current=await tx.get('entitlementOutbox',binding);
+    if(current?.uid!==uid||current.revision!==envelope.row.revision||current.delivered||current.publishPending!==true)
+     return false;
+    tx.put('entitlementOutbox',binding,{...current,publishPending:false,queuedAt:clock(),messageId});
+    return true;
+   });
   }else{
    const token=await getIdToken(url);
    if(typeof token!=='string'||! /^[A-Za-z0-9_.-]{1,8192}$/.test(token))throw Error('Missing transport identity.');
@@ -82,4 +107,4 @@ function entitlementDelivery({store,config,scope,privateKey,url,getIdToken,fetch
   });
  };
 }
-module.exports={entitlementReceiver,entitlementDelivery,authorizedOIDC};
+module.exports={entitlementReceiver,entitlementDelivery,confirmationReceiver,authorizedOIDC};

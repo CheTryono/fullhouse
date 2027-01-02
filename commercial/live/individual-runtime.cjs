@@ -11,8 +11,8 @@ const {purchaseEvents}=require('./purchase-events.cjs');
 const {purchaseCustomers}=require('./purchase-customer.cjs');
 const {createCommercialInitialReader,createCommercialInitialStripe,createCommercialCustomerProvider}=require('./initial-stripe.cjs');
 const {dataEntitlements}=require('./entitlement.cjs');
-const {workflowRelay}=require('./entitlement-workflow.cjs');
-const {entitlementReceiver,entitlementDelivery,authorizedOIDC}=require('./entitlement-transport.cjs');
+const {publishTo}=require('./entitlement-pubsub.cjs');
+const {entitlementReceiver,entitlementDelivery,confirmationReceiver,authorizedOIDC}=require('./entitlement-transport.cjs');
 const {stripeBinding}=require('./stripe.cjs');
 const {commercialDrain}=require('./commercial-drain.cjs');
 
@@ -44,7 +44,7 @@ function schedulerEndpoint({audience,caller,verifyIdToken,clock,run}){
 function makeIndividualRuntime(options={}){
  if(options.enabled!==true)return closed().user;
  const {manifest,role,observedProject,observedAccount,trustedKey,approval,db,auth,appCheck,
-  keys={},Stripe,verifyIdToken,getIdToken,workflowRequest,publicKey,fetcher,clock=Date.now,report}=options;
+  keys={},Stripe,verifyIdToken,getIdToken,pubsubRequest,publicKey,fetcher,clock=Date.now,report}=options;
  const context=initializationContext(manifest,role);
  const config=manifest.financial,transport=manifest.transport;
  if(observedProject!==(role==='receiver'?manifest.dataProject:config.projectId)||
@@ -57,29 +57,35 @@ function makeIndividualRuntime(options={}){
   return entry.value;
  }
  const scope={financeProject:config.projectId,dataProject:manifest.dataProject,release:manifest.releaseHash,...(manifest.identityAuthority==='data-v1'?{unifiedAccount:manifest.financial.accountId}:{})};
+ const push=transport.pubsub;
+ if(push&&['receiver','publisher'].includes(role)&&typeof pubsubRequest!=='function')throw Error('Missing Pub/Sub transport.');
+ const publish=push?publishTo(pubsubRequest):undefined;
  if(role==='receiver'){
   const entitlements=dataEntitlements({db,scope,trustedKey:publicKey});
-  return entitlementReceiver({audience:transport.audience,caller:transport.relay?.subject??transport.publisherSubject,
-   verifyIdToken,entitlements,enabled:true,clock});
+  return entitlementReceiver({audience:transport.audience,caller:push?.projectionSubject??transport.publisherSubject,
+   verifyIdToken,entitlements,publish,enabled:true,clock});
  }
 
  const store=firestoreStore(db);
  if(role==='publisher'){
-  if(transport.relay&&typeof workflowRequest!=='function')throw Error('Missing private relay transport.');
   const deliver=entitlementDelivery({store,config,scope,privateKey:createPrivateKey(secret('entitlement')),url:transport.audience,
-   getIdToken,fetcher,relay:transport.relay?workflowRelay(workflowRequest):undefined,clock,enabled:true});
-  return schedulerEndpoint({audience:transport.publisherJobAudience,caller:transport.schedulerSubject,verifyIdToken,clock,run:async ()=>{
+   getIdToken,fetcher,publish,clock,enabled:true});
+  const scheduled=schedulerEndpoint({audience:transport.publisherJobAudience,caller:transport.schedulerSubject,verifyIdToken,clock,run:async ()=>{
    const control=await store.get('control','active');
    if(control?.entitlementDeliveryEnabled!==true)throw Error('Projection delivery closed.');
-   const work=await store.pendingCommercialWork(5);
-   const counts={delivered:0,pending:0};
-   for(const uid of work.deliveries){
-    try{if(await deliver(uid))counts.delivered++;}
+   const deliveries=push?await store.pendingEntitlementPublishes(5):(await store.pendingCommercialWork(5)).deliveries;
+   const counts=push?{queued:0,pending:0}:{delivered:0,pending:0};
+   for(const uid of deliveries){
+    try{if(await deliver(uid))counts[push?'queued':'delivered']++;}
     catch{counts.pending++;}
    }
    report?.(counts);
    return counts;
   }});
+  if(!push)return scheduled;
+  const confirm=confirmationReceiver({audience:transport.publisherJobAudience,caller:push.confirmationSubject,
+   verifyIdToken,store,scope,config,clock});
+  return (req,res)=>req.path==='/entitlement-ack'?confirm(req,res):scheduled(req,res);
  }
 
  const authority={identityHash:context.identityHash,releaseHash:manifest.releaseHash,dataProject:manifest.dataProject,trustedKey};

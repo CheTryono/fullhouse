@@ -42,9 +42,9 @@ function runtimePorts(){
    const client=await google.getIdTokenClient(audience);
    return client.idTokenProvider.fetchIdToken(audience);
   },
-  async workflowRequest(method,url,data){
+  async pubsubRequest(url,data){
    const client=await google.getClient();
-   return (await client.request({method,url,data,timeout:5000,retry:false})).data;
+   return (await client.request({method:'POST',url,data,timeout:5000,retry:false})).data;
   },
   proof(project){
    const {initializeApp}=require('firebase-admin/app');
@@ -107,7 +107,7 @@ function roleHandler(bundle,{loadPorts=runtimePorts,clock=Date.now}={}){
   }
   const runtime=makeIndividualRuntime({manifest,role,approval,trustedKey,publicKey,clock,enabled:true,
    observedProject:project,observedAccount:account,keys,...firebase,
-   verifyIdToken:ports.verifyIdToken,getIdToken:ports.getIdToken,workflowRequest:ports.workflowRequest,
+   verifyIdToken:ports.verifyIdToken,getIdToken:ports.getIdToken,pubsubRequest:ports.pubsubRequest,
    report:counts=>console.info(JSON.stringify({event:'aldante-commercial-job',role,...counts}))});
   if(unified||!manifest.transport.dataAppId||!['user','receiver'].includes(role))return runtime;
   const side=role==='receiver'?'data':'finance';

@@ -1,82 +1,65 @@
-# Aldante · relay privado y secretos pendientes
+# Aldante · Pub/Sub privado, catálogo y secretos
 
-El propietario confirmó Publisher activo con identidad dedicada, sin VPC, connector ni egress, Receiver interno con IAM directo vacío y Compute Engine y VPC Access deshabilitados en ambos proyectos. Confirmó la App Web de Finanzas `1:159565677119:web:11ed4fa3ba39d42a57ae8a` y cinco contenedores de secretos sin ninguna versión. Los resultados proceden de su expediente privado. El manifiesto real sigue bloqueado por las versiones vacías y los demás insumos que falten. No repetir el inventario general.
+El propietario señaló que Workflows concede roles a nivel de proyecto y que Workflows no figura entre los servicios con atributos de recurso para condiciones IAM. Este alcance exacto sigue sin acreditarse. Se retira el ejecutor de Workflows del candidato comercial y se descarta aplicar el plan anterior. Los dos Workflows históricos de sonda ya retirados siguen siendo evidencia del cierre interno. [Acceso a Workflows](https://cloud.google.com/workflows/docs/access-control) · [Servicios compatibles con condiciones por recurso](https://cloud.google.com/iam/docs/conditions-resource-attributes)
 
-## Decisión de transporte
+## Alcance elegido
 
-| Alternativa | Efecto operativo |
-| --- | --- |
-| Pub/Sub autenticado, tópico y push en Datos | Aísla el permiso de publicación al tópico y admite OIDC con cuenta push, reentregas y cola durable. El acuse de publicación solo acredita encolado. Para conservar la semántica de la outbox actual se necesitaría un acuse de Receiver de vuelta a Finanzas, o un contrato separado de entrega y reconciliación. |
-| Workflows en Datos | Reutiliza el origen interno del mismo proyecto ya probado para la sonda. Devuelve la revisión que Receiver aceptó. Introduce un Workflow fijo y una identidad, sin VPC ni cola de acuses adicional. Factura pasos y conserva historial de ejecución, que debe tratarse como privado. |
-| Shared VPC o PSC | Útiles si se aprueba una red privada para otros servicios. En este estado añaden aprovisionamiento, permisos y costes, con elegibilidad de ingress pendiente de verificar. |
+Usar Pub/Sub push autenticado, con el tópico y la suscripción de cada tramo en el proyecto del destino interno. Cada identidad de push invoca únicamente su servicio Cloud Run, mediante la URL predeterminada observada `run.app`. Pub/Sub del mismo proyecto es una ruta documentada para ingreso interno con esa URL. Su aceptación real se verifica antes de habilitar el transporte. No se requiere Shared VPC, PSC ni apertura pública de Receiver. [Ingreso interno de Cloud Run](https://cloud.google.com/run/docs/securing/ingress) · [Push autenticado de Pub/Sub](https://cloud.google.com/pubsub/docs/authenticate-push-subscriptions)
 
-**Elegido: Workflows en Datos.** Publisher firma el sobre como antes y usa su identidad de carga de trabajo para crear y leer la ejecución. El Workflow reenvía el sobre a la URL exacta de Receiver con OIDC, sin reintentos de la llamada y con una cuenta propia. Receiver comprueba sujeto, emisor, audiencia y firma Ed25519 del Publisher. La outbox conserva el nombre de ejecución y solo marca entrega cuando recibe la revisión exacta. Una lectura pendiente no crea otra ejecución. Un fallo terminal se mantiene pendiente de conciliación explícita. Si se pierde el acuse de creación antes de guardar su nombre, puede existir una ejecución adicional al recuperar la entrega. Receiver deduplica por revisión y sujeto. Una ejecución duplicada nunca constituye otro pago.
+| Tramo | Quién publica y dónde | Quién invoca |
+| --- | --- | --- |
+| Proyección | Publisher de Finanzas, solo en `aldante-data/aldante-entitlement-projections`. | `aldante-projection-push@aldante-data.iam.gserviceaccount.com`, solo Receiver en Datos. |
+| Confirmación | Receiver de Datos, solo en `aldante-finance/aldante-entitlement-confirmations`. | `aldante-confirmation-push@aldante-finance.iam.gserviceaccount.com`, solo Publisher en Finanzas, ruta `/entitlement-ack`. |
 
-El Workflow recibe el sobre firmado como argumento. Mantener logs de llamadas desactivados y restringir lectura de historial, que puede contener datos técnicos de los derechos. Verificar el alcance de retención y acceso antes de aceptar esta vía comercial. No permitir que la solicitud especifique destino, audiencia ni clave. El manifiesto histórico conserva el transporte directo si no se selecciona relay.
+Publisher conserva su firma Ed25519. Receiver verifica OIDC, suscripción exacta, firma, sujeto y alcance. Persiste la revisión antes de publicar la confirmación. Si falla la publicación del acuse, una redelivery de la misma proyección repite el acuse sin duplicar el derecho. La confirmación coteja OIDC, suscripción, release, UID, binding y revisión exacta. El mensaje lleva IDs técnicos, sin datos de pago ni credenciales. Revisar retención, métricas y accesos a los dos tópicos.
 
-## Preparar y revisar en Cloud Shell
+La outbox distingue pendiente de publicación, encolado y entregado. El broker aceptado no acredita aplicación. Una publicación incierta puede redeliver el mismo sobre; la revisión y la firma protegen el efecto. Conservar retención de siete días, alertas de antigüedad y un procedimiento autorizado de recuperación antes de expirar la ventana. Una fila encolada sin confirmación queda abierta a conciliación. No marcarla manualmente entregada a partir del ID de mensaje. Revisar filas antiguas pendientes antes de seleccionar Pub/Sub: el nuevo selector usa `publishPending` en nuevas proyecciones individuales, y no migra silenciosamente filas históricas.
 
-Usar el commit revisado y la URL de Receiver del expediente anterior. No se necesita volver a inspeccionar las seis Functions.
+## Preparar y aprobar por etapas
 
-```bash
-(
-  set -euo pipefail
-  umask 077
-  test "$(node -v)" = v24.22.1
-  cd "$(git rev-parse --show-toplevel)"
-  test "$(git rev-parse HEAD)" = "${ALDANTE03_EXPECTED_COMMIT:?}"
-  test -z "$(git status --porcelain --untracked-files=all)"
-  private=$(realpath -e -- "${ALDANTE_PRIVATE:?}")
-  case "$private/" in "$(pwd -P)/"*) exit 2 ;; esac
-  out=$(mktemp -d "$private/aldante-entitlement-relay.XXXXXX")
-  node scripts/aldante-entitlement-relay.cjs "${PRIVATE_OBSERVED_ENDPOINTS:?}" "$out/relay-plan.json"
-  jq '.source' "$out/relay-plan.json" > "$out/workflow-source.json"
-  (cd "$out"; sha256sum relay-plan.json workflow-source.json > SHA256SUMS)
-  printf 'Expediente privado %s\n' "$out"
-)
-```
-
-Antes de autorizar cambios, verificar APIs de Workflows ya habilitadas, ausencia del nombre e identidad exactos y capacidad de aplicar condiciones de alcance a ejecución. Proponer al operador autorizado estos deltas:
-
-- En Datos, cuenta `aldante-entitlement-relay` sin claves. Único permiso runtime nuevo: `roles/run.invoker` sobre `aldante-entitlement-receiver-v1`. Conservar ingress interno.
-- En Datos, Publisher de Finanzas recibe solo `workflows.executions.create` y `workflows.executions.get` mediante rol personalizado, condicionado al Workflow exacto y sus ejecuciones. Verificar el recurso IAM que evalúa cada operación y el valor canónico de `resource.name` en el entorno. Si la condición no se puede acreditar o la API la rechaza, detenerse. No conceder `roles/workflows.invoker` global como alternativa.
-- El desplegador revisado usa `actAs` sobre la cuenta de relay. No conceder al relay IAM sobre otros servicios, Firestore o Secret Manager. La clave privada de proyección sigue en Finanzas.
-
-**Comandos futuros por autorización independiente.** Revalidar etags, permisos efectivos y políticas antes de IAM. La condición propuesta se aplica únicamente si se confirma su compatibilidad. Los bloques mutantes permanecen pendientes.
+Para cada tramo, fijar las variables con la fila de la tabla de arriba. `PROJECT` es el proyecto de destino. `TOPIC` y `SUBSCRIPTION` son los nombres sin prefijo. La suscripción termina en `-push` según el tópico. `PUBLISHER_EMAIL` identifica la cuenta dedicada del otro proyecto. `SERVICE` es `aldante-entitlement-receiver-v1` o `aldante-entitlement-publisher-v1`. `RUN_URL` es la URL raíz **observada** del servicio. `PUSH_ENDPOINT` es la raíz de Receiver o la raíz de Publisher más `/entitlement-ack`. `PUSH_ACCOUNT_ID` es `aldante-projection-push` o `aldante-confirmation-push`. Revisar los recursos como un conjunto y separar aprobaciones de identidad, recursos, IAM, configuración push y aceptación.
 
 ```bash
-# Solo con autorización de creación de identidad.
-gcloud iam service-accounts create aldante-entitlement-relay --project=aldante-data
-
-# Solo con autorización de IAM para este servicio.
-gcloud run services add-iam-policy-binding aldante-entitlement-receiver-v1 \
-  --project=aldante-data --region=us-central1 \
-  --member=serviceAccount:aldante-entitlement-relay@aldante-data.iam.gserviceaccount.com \
-  --role=roles/run.invoker --condition=None
-
-# Solo con autorización de rol y vínculo, y condición validada sobre el recurso real.
-gcloud iam roles create AldanteEntitlementRelayCaller --project=aldante-data --stage=GA \
-  --title='Aldante entitlement relay caller' --permissions=workflows.executions.create,workflows.executions.get
-gcloud projects add-iam-policy-binding aldante-data \
-  --member=serviceAccount:aldante-publisher@aldante-finance.iam.gserviceaccount.com \
-  --role=projects/aldante-data/roles/AldanteEntitlementRelayCaller \
-  --condition="title=aldante-entitlement-relay,expression=resource.name == 'projects/aldante-data/locations/us-central1/workflows/aldante-entitlement-relay' || resource.name.startsWith('projects/aldante-data/locations/us-central1/workflows/aldante-entitlement-relay/executions/')"
+# Inventario de solo lectura, con la cuenta autorizada actual.
+gcloud services list --enabled --project="${PROJECT:?}" --filter='config.name:pubsub.googleapis.com'
+gcloud pubsub topics describe "${TOPIC:?}" --project="$PROJECT"
+gcloud pubsub subscriptions describe "${SUBSCRIPTION:?}" --project="$PROJECT"
+gcloud iam service-accounts describe "${PUSH_ACCOUNT_ID:?}@$PROJECT.iam.gserviceaccount.com" --project="$PROJECT"
+gcloud run services get-iam-policy "${SERVICE:?}" --project="$PROJECT" --region=us-central1 --format=json
 ```
+
+Un 403 deja el estado pendiente. No tratarlo como ausencia. Antes de la aplicación, conservar políticas vigentes y etags y verificar la identidad numérica. Para un recurso existente, cotejar la configuración exacta y detenerse ante discrepancias. Los siguientes comandos ilustran el delta exclusivamente tras autorización de cada bloque:
 
 ```bash
-# Solo con autorización de despliegue del Workflow, sin ejecutarlo.
-(
-  set -euo pipefail
-  dir=${APPROVED_RELAY_PLAN_DIR:?}
-  (cd "$dir"; sha256sum -c SHA256SUMS)
-  test "$(sha256sum "$dir/workflow-source.json" | cut -d' ' -f1)" = "${APPROVED_RELAY_SOURCE_SHA:?}"
-  gcloud workflows deploy aldante-entitlement-relay --project=aldante-data --location=us-central1 \
-    --service-account=aldante-entitlement-relay@aldante-data.iam.gserviceaccount.com \
-    --source="$dir/workflow-source.json" --call-log-level=log-none
-)
+# Tras autorización de recursos faltantes.
+gcloud pubsub topics create "$TOPIC" --project="$PROJECT"
+gcloud iam service-accounts create "$PUSH_ACCOUNT_ID" --project="$PROJECT"
+
+# Tras autorización independiente de los vínculos exactos.
+push="$PUSH_ACCOUNT_ID@$PROJECT.iam.gserviceaccount.com"
+gcloud pubsub topics add-iam-policy-binding "$TOPIC" --project="$PROJECT" \
+  --member="serviceAccount:${PUBLISHER_EMAIL:?}" --role=roles/pubsub.publisher
+gcloud run services add-iam-policy-binding "$SERVICE" --project="$PROJECT" --region=us-central1 \
+  --member="serviceAccount:$push" --role=roles/run.invoker --condition=None
 ```
 
-Añadir `subjects.relay` al ensamblaje privado únicamente con el Unique ID observado de esa cuenta. El manifiesto fija el Workflow exacto, un sujeto distinto de Publisher y Scheduler y el destino interno. Aceptar con Publisher y Receiver funcionales bajo autorizaciones de rol separadas. Probar sujeto/audiencia incorrectos, firma alterada, derecho ajeno, entrega pendiente, acuse perdido, revisión duplicada y un Workflow distinto denegado. Cotejar la revisión y logs sanitizados. Una ejecución terminal fallida requiere conciliar el outbox con la evidencia de Receiver antes de cualquier reintento.
+Revisar si el agente de servicio de Pub/Sub ya puede emitir el token OIDC. Cualquier permiso adicional de generación de token, cuando la configuración del proveedor lo requiera, se concede únicamente sobre esa cuenta push. El operador de suscripción necesita `actAs` sobre esa identidad, sin claves. No otorgar permisos a nivel de proyecto. Crear la suscripción después de aprobar el destino y verificar el nuevo candidato cerrado. Antes de permitir publicaciones, debe existir la suscripción de cada tramo.
+
+```bash
+# Tras aprobación independiente de la suscripción push exacta.
+gcloud pubsub subscriptions create "$SUBSCRIPTION" --project="$PROJECT" --topic="$TOPIC" \
+  --push-endpoint="${PUSH_ENDPOINT:?}" --push-auth-service-account="$push" \
+  --push-auth-token-audience="${RUN_URL:?}" --ack-deadline=30 \
+  --message-retention-duration=7d --expiration-period=never
+```
+
+El ensamblador privado selecciona Pub/Sub solo con `subjects.projection` y `subjects.confirmation`, los Unique IDs verificados de ambas cuentas push. Conservar `subjects.publisher` y `subjects.scheduler`. El artefacto cerrado no cambia hasta firmar y desplegar el candidato por rol. Probar OIDC incorrecto y suscripción ajena, publicación sin acuse, confirmación atrasada e idéntica y aislamiento. Cotejar los dos saltos, revisiones y métricas antes de habilitar cualquier envío comercial.
+
+## Catálogo objetivo de Stripe Live
+
+En el Dashboard, el propietario verifica en modo Live la cuenta aprobada, datos públicos, moneda, URL de términos y privacidad, nombre y soporte. Revisar Terms y Privacy antes de Checkout. Si ya existe el producto, cotejarlo y conservar su identidad. Si hace falta crearlo, solicitar autorización propia de catálogo. Confirmar con el responsable fiscal el precio final y tratamiento de IVA antes de crear o seleccionar el precio. La ficha objetivo lleva un precio activo `one_time` de 9900 unidades menores MXN, tratamiento fiscal aprobado e inclusivo según la oferta confirmada, sin intervalo recurrente. Archivar la evidencia del producto y precio exactos en privado. Si una propiedad irreversible difiere, detenerse y revisar la autorización para otro precio.
+
+El candidato usa Checkout `payment`, solo tarjeta, sin reutilización del medio de pago y sin crear suscripciones o schedules. Antes de habilitar el primer cobro, verificar términos, factura, idempotencia, conciliación canónica y cierre. La aceptación previa en Sandbox no acredita Live.
 
 ## Cinco versiones de secretos
 
@@ -108,4 +91,4 @@ Cotejar el contrato de Stripe leído por el adaptador y las restricciones del pr
 
 Para proyección, cotejar primero la pública derivada mediante `openssl pkey -in "$APPROVED_PRIVATE_ED25519_FILE" -pubout -outform DER | sha256sum` en un equipo autorizado. Solo si coincide la huella y hay autorización de carga, usar `gcloud secrets versions add ALDANTE_ENTITLEMENT --project=aldante-finance --data-file="$APPROVED_PRIVATE_ED25519_FILE"`. Conservar el archivo privado según la custodia aprobada. Verificar luego solo metadata y nombres numerados. No montar secretos durante la preparación. IAM de lectura por secreto y runtime queda separado.
 
-Con las versiones y el relay acreditados, preparar el [manifiesto cerrado](COMMERCIAL_ALDANTE_PRIVATE_IDENTITY.md#2--ensamblar-el-manifiesto-con-hechos-comprobados). En paralelo cerrar IVA, CFDI, documentos exactos, consentimiento, soporte y conciliación. La primera compra es una autorización independiente para 99 MXN y un período, con recurrencia bloqueada. [Checklist de primer ingreso](COMMERCIAL_ALDANTE_FIRST_REVENUE.md)
+Con las versiones y el transporte Pub/Sub acreditados, preparar el [manifiesto cerrado](COMMERCIAL_ALDANTE_PRIVATE_IDENTITY.md#2--ensamblar-el-manifiesto-con-hechos-comprobados). En paralelo cerrar IVA, CFDI, documentos exactos, consentimiento, soporte y conciliación. La primera compra es una autorización independiente para 99 MXN y un período, con recurrencia bloqueada. [Checklist de primer ingreso](COMMERCIAL_ALDANTE_FIRST_REVENUE.md)

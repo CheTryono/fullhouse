@@ -178,42 +178,53 @@ test('Publisher to the exact Receiver audience preserves an uncertain delivery a
  assert.equal(traffic,3);
 });
 
-test('Workflow relay pins the execution before acknowledging, resumes without another POST and scopes its URL',async()=>{
- const {workflowRelay,WORKFLOW}=require('../commercial/live/entitlement-workflow.cjs');
- const {entitlementDelivery}=require('../commercial/live/entitlement-transport.cjs');
- const {prepareRelay}=require('../scripts/aldante-entitlement-relay.cjs');
+test('Pub/Sub keeps projection pending until the exact authenticated receipt and tolerates redelivery',async()=>{
+ const {channels,publishTo}=require('../commercial/live/entitlement-pubsub.cjs');
+ const {entitlementReceiver,entitlementDelivery,confirmationReceiver}=require('../commercial/live/entitlement-transport.cjs');
  const config={mode:'live',projectId:'aldante-finance',accountId:'acct_fixture'};
  const scope={financeProject:config.projectId,dataProject:'aldante-data',release:'d'.repeat(64),unifiedAccount:config.accountId};
- const url='https://aldante-entitlement-receiver-v1-540357680294.us-central1.run.app';
- const plan=prepareRelay({receiver:url});
- assert.equal(plan.authorized,false);
- assert.equal(plan.source.main.steps[0].forward.args.auth.audience,url);
- assert.throws(()=>prepareRelay({receiver:url+'/other'}));
+ const receiver='https://aldante-entitlement-receiver-v1-540357680294.us-central1.run.app';
+ const publisher='https://aldante-entitlement-publisher-v1-159565677119.us-central1.run.app';
+ const {privateKey,publicKey}=generateKeyPairSync('ed25519');
+ const {db}=require('./helpers/lifecycle.cjs').lifecyclePorts();
+ const entitlements=dataEntitlements({db,scope,trustedKey:publicKey.export({type:'spki',format:'pem'})});
  const uid='fixture-a',binding=stripeBinding(config,uid);
- const name=WORKFLOW+'/executions/example';
- let row={uid,revision:1,delivered:false},writes=0,state='ACTIVE';
- const relay=workflowRelay(async(method,target,body)=>{
-  if(method==='POST'){
-   writes++;assert.equal(new URL(target).pathname,'/v1/'+WORKFLOW+'/executions');
-   assert.equal(JSON.parse(body.argument).row.uid,uid);
-   return {name};
-  }
-  assert.equal(new URL(target).pathname,'/v1/'+name);
-  return {name,state,result:JSON.stringify({revision:1})};
- });
- await assert.rejects(relay.read('projects/unrelated/locations/us-central1/workflows/a/executions/b'));
+ let row={uid,revision:1,delivered:false,publishPending:true},failAck=true;
  const read=async(type,key)=>key!==binding?null:type==='entitlementOutbox'?row:
   type==='entitlementLedger'?{revision:1,fromMs:100,untilMs:200,active:true}:null;
  const store={get:read,transaction:fn=>fn({get:read,put(_type,_key,value){row=value;}})};
- const {privateKey}=generateKeyPairSync('ed25519');
- const make=()=>entitlementDelivery({store,config,scope,privateKey,url,relay,enabled:true});
- await assert.rejects(make()(uid),/unconfirmed/);
+ const queued={};
+ const publish=publishTo(async (url,{messages})=>{
+  const channel=Object.keys(channels).find(key=>url.endsWith(channels[key].topic+':publish'));
+  assert(channel);
+  if(channel==='confirmation'&&failAck)throw Error('synthetic broker failure');
+  queued[channel]=messages[0];
+  return {messageIds:['123']};
+ });
+ const send=(channel,override={})=>({method:'POST',is:()=>true,
+  headers:{authorization:'Bearer valid'},rawBody:Buffer.from(JSON.stringify({
+   subscription:channels[channel].subscription,message:queued[channel],...override}))});
+ const response={set(){},status(code){return {end:()=>code,json:()=>code};}};
+ const guard=(audience,caller)=>({audience,caller,clock:()=>0,verifyIdToken:async token=>({
+  aud:audience,sub:token==='valid'?caller:'wrong',iss:'accounts.google.com',exp:100})});
+ const receive=entitlementReceiver({...guard(receiver,'123456789012'),entitlements,publish,enabled:true});
+ const confirm=confirmationReceiver({...guard(publisher,'123456789013'),store,scope,config});
+ const deliver=entitlementDelivery({store,config,scope,privateKey,url:receiver,publish,enabled:true});
+ assert.equal(await deliver(uid),true);
  assert.equal(row.delivered,false);
- assert.equal(row.relayExecution,name);
- state='FAILED';
- await assert.rejects(make()(uid),/explicit reconciliation/);
- state='SUCCEEDED';
- assert.equal(await make()(uid),true);
+ assert.equal(row.publishPending,false);
+ assert.equal(await deliver(uid),false);
+ assert.equal(await receive(send('projection'),response),409);
+ assert.equal((await entitlements.read(null,uid,125)).revision,'1');
+ assert.equal(await entitlements.read(null,'fixture-b',125),null);
+ failAck=false;
+ assert.equal(await receive(send('projection'),response),204);
+ assert.equal(await confirm(send('confirmation',{subscription:channels.projection.subscription}),response),409);
+ assert.equal(await confirm({...send('confirmation'),headers:{authorization:'Bearer other'}},response),401);
+ assert.equal(row.delivered,false);
+ assert.equal(await confirm(send('confirmation'),response),204);
  assert.equal(row.delivered,true);
- assert.equal(writes,1);
+ row={uid,delivered:false,publishPending:true,revision:2};
+ assert.equal(await confirm(send('confirmation'),response),204);
+ assert.equal(row.delivered,false);
 });
