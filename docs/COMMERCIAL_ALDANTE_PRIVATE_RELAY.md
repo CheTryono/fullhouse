@@ -1,5 +1,7 @@
 # Aldante · Pub/Sub privado, catálogo y secretos
 
+El propietario confirmó recursos, IAM y agentes. Continuar con el [preflight del candidato y las suscripciones](COMMERCIAL_ALDANTE_PUBSUB_PREFLIGHT.md).
+
 El propietario señaló que Workflows concede roles a nivel de proyecto y que Workflows no figura entre los servicios con atributos de recurso para condiciones IAM. Este alcance exacto sigue sin acreditarse. Se retira el ejecutor de Workflows del candidato comercial y se descarta aplicar el plan anterior. Los dos Workflows históricos de sonda ya retirados siguen siendo evidencia del cierre interno. [Acceso a Workflows](https://cloud.google.com/workflows/docs/access-control) · [Servicios compatibles con condiciones por recurso](https://cloud.google.com/iam/docs/conditions-resource-attributes)
 
 ## Alcance elegido
