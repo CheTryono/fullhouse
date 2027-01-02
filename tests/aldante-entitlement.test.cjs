@@ -128,3 +128,52 @@ test('the single authority projects Premium to its exact UID without a link or a
  assert.equal(await data.read(null,'data-shared',199),null);
  await assert.rejects(data.accept('data-shared',grant),/revoked/);
 });
+
+test('Publisher to the exact Receiver audience preserves an uncertain delivery and isolates both synthetic subjects',async()=>{
+ const {entitlementReceiver,entitlementDelivery}=require('../commercial/live/entitlement-transport.cjs');
+ const config={mode:'live',projectId:'aldante-finance',accountId:'acct_fixture'};
+ const scope={financeProject:config.projectId,dataProject:'aldante-data',release:'d'.repeat(64),unifiedAccount:config.accountId};
+ const audience='https://aldante-entitlement-receiver-v1-540357680294.us-central1.run.app';
+ const caller='1234567890123456789',uidA='fixture-a',uidB='fixture-b';
+ const {privateKey,publicKey}=generateKeyPairSync('ed25519');
+ const {db}=require('./helpers/lifecycle.cjs').lifecyclePorts();
+ const entitlements=dataEntitlements({db,scope,trustedKey:publicKey.export({type:'spki',format:'pem'})});
+ const binding=stripeBinding(config,uidA);
+ let row={uid:uidA,revision:1,delivered:false},traffic=0,loseReply=true,token='wrong';
+ const read=async(type,key)=>{
+  if(key!==binding)return null;
+  if(type==='entitlementOutbox')return row;
+  if(type==='entitlementLedger')return {revision:1,fromMs:100,untilMs:200,active:true};
+  return null;
+ };
+ const store={get:read,transaction:async fn=>fn({get:read,put(type,key,value){
+  assert.equal(type,'entitlementOutbox');assert.equal(key,binding);row=value;
+ }})};
+ const receive=entitlementReceiver({audience,caller,entitlements,enabled:true,clock:()=>1000,
+  verifyIdToken:async(value,expected)=>{assert.equal(expected,audience);return {
+   iss:'https://accounts.google.com',aud:audience,sub:value==='valid'?caller:'wrong',exp:100};}});
+ const deliver=entitlementDelivery({store,config,scope,privateKey,url:audience,enabled:true,clock:()=>1000,
+  getIdToken:async url=>{assert.equal(url,audience);return token;},
+  fetcher:async (url,request)=>{
+   traffic++;assert.equal(url,audience);assert.equal(request.redirect,'error');
+   const result=await receive({method:request.method,is:()=>true,rawBody:Buffer.from(request.body),
+    headers:{authorization:request.headers.Authorization}},
+   {set(){},status(code){return {json:body=>({code,body})};}});
+   if(loseReply&&result.code===200)throw Error('synthetic response lost');
+   return {ok:result.code===200,json:async()=>result.body};
+  }});
+ assert.equal(await deliver(uidB),false);
+ await assert.rejects(deliver(uidA),/unconfirmed/);
+ assert.equal(await entitlements.read(null,uidA,125),null);
+ token='valid';
+ await assert.rejects(deliver(uidA),/response lost/);
+ assert.equal(row.delivered,false);
+ assert.equal((await entitlements.read(null,uidA,125)).revision,'1');
+ assert.equal(await entitlements.read(null,uidB,125),null);
+ loseReply=false;
+ assert.equal(await deliver(uidA),true);
+ assert.equal(row.delivered,true);
+ assert.equal((await entitlements.read(null,uidA,125)).revision,'1');
+ assert.equal(await deliver(uidA),false);
+ assert.equal(traffic,3);
+});

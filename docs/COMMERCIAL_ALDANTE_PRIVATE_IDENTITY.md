@@ -1,5 +1,7 @@
 # Aldante · identidad privada y manifiesto cerrado
 
+El propietario confirmó la identidad de A y B. Continuar con el [cierre de identidad y pruebas de servicio](COMMERCIAL_ALDANTE_PRIVATE_HANDOFF.md).
+
 El propietario confirmó dos UIDs distintos en Auth de `aldante-data`, creados administrativamente. A corresponde a su identidad Google aún sin vincular y B al otro proveedor, Email/Password. Conservó los seis endpoints observados en privado y no encontró un manifiesto comercial cerrado. La herramienta acepta únicamente esos dos UIDs preparados y mantiene el registro público deshabilitado. Los expedientes y datos personales quedan fuera de Git.
 
 ## 1 · preparar en Cloud Shell, usar en el navegador del propietario
