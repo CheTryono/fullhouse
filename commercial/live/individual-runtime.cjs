@@ -11,6 +11,7 @@ const {purchaseEvents}=require('./purchase-events.cjs');
 const {purchaseCustomers}=require('./purchase-customer.cjs');
 const {createCommercialInitialReader,createCommercialInitialStripe,createCommercialCustomerProvider}=require('./initial-stripe.cjs');
 const {dataEntitlements}=require('./entitlement.cjs');
+const {workflowRelay}=require('./entitlement-workflow.cjs');
 const {entitlementReceiver,entitlementDelivery,authorizedOIDC}=require('./entitlement-transport.cjs');
 const {stripeBinding}=require('./stripe.cjs');
 const {commercialDrain}=require('./commercial-drain.cjs');
@@ -43,7 +44,7 @@ function schedulerEndpoint({audience,caller,verifyIdToken,clock,run}){
 function makeIndividualRuntime(options={}){
  if(options.enabled!==true)return closed().user;
  const {manifest,role,observedProject,observedAccount,trustedKey,approval,db,auth,appCheck,
-  keys={},Stripe,verifyIdToken,getIdToken,publicKey,fetcher,clock=Date.now,report}=options;
+  keys={},Stripe,verifyIdToken,getIdToken,workflowRequest,publicKey,fetcher,clock=Date.now,report}=options;
  const context=initializationContext(manifest,role);
  const config=manifest.financial,transport=manifest.transport;
  if(observedProject!==(role==='receiver'?manifest.dataProject:config.projectId)||
@@ -58,14 +59,15 @@ function makeIndividualRuntime(options={}){
  const scope={financeProject:config.projectId,dataProject:manifest.dataProject,release:manifest.releaseHash,...(manifest.identityAuthority==='data-v1'?{unifiedAccount:manifest.financial.accountId}:{})};
  if(role==='receiver'){
   const entitlements=dataEntitlements({db,scope,trustedKey:publicKey});
-  return entitlementReceiver({audience:transport.audience,caller:transport.publisherSubject,
+  return entitlementReceiver({audience:transport.audience,caller:transport.relay?.subject??transport.publisherSubject,
    verifyIdToken,entitlements,enabled:true,clock});
  }
 
  const store=firestoreStore(db);
  if(role==='publisher'){
+  if(transport.relay&&typeof workflowRequest!=='function')throw Error('Missing private relay transport.');
   const deliver=entitlementDelivery({store,config,scope,privateKey:createPrivateKey(secret('entitlement')),url:transport.audience,
-   getIdToken,fetcher,clock,enabled:true});
+   getIdToken,fetcher,relay:transport.relay?workflowRelay(workflowRequest):undefined,clock,enabled:true});
   return schedulerEndpoint({audience:transport.publisherJobAudience,caller:transport.schedulerSubject,verifyIdToken,clock,run:async ()=>{
    const control=await store.get('control','active');
    if(control?.entitlementDeliveryEnabled!==true)throw Error('Projection delivery closed.');

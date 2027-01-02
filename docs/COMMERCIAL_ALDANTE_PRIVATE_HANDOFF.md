@@ -1,5 +1,7 @@
 # Aldante · cierre de identidad y pruebas de servicio
 
+El [relay privado y los secretos pendientes](COMMERCIAL_ALDANTE_PRIVATE_RELAY.md) recogen el inventario confirmado por el propietario y la vía elegida.
+
 El propietario confirmó A y B con UIDs distintos y correos verificados. A quedó vinculada a Google y volvió a acceder conservando su UID. B accedió independientemente por Email/Password. La herramienta privada obtuvo tokens App Check, el registro público permaneció deshabilitado y el propietario verificó la retirada de localhost. Los dos expedientes de identidad y cierre se conservan en privado. No repetir el enlace ni reabrir localhost. La emisión de App Check queda acreditada para la herramienta. La validación del token contra Storage y User y la revocación de sesión en esos servicios son pruebas pendientes.
 
 ## 1 · una intervención de solo lectura

@@ -1,6 +1,7 @@
 'use strict';
 
 const {hash}=require('../../remote/contract.cjs');
+const {WORKFLOW}=require('./entitlement-workflow.cjs');
 const {runAudience}=require('./internal-audiences.cjs');
 const historical=require('../../billing/settings.json');
 const SHA=/^[a-f0-9]{64}$/;
@@ -58,6 +59,14 @@ function validateManifest(m){
  const transportFields=['audience','publisherSubject','schedulerAudience','publisherJobAudience','schedulerSubject'];
  if(Object.hasOwn(m.transport??{},'signingKeyHash'))transportFields.push('signingKeyHash');
  if(Object.hasOwn(m.transport??{},'dataAppId'))transportFields.push('dataAppId');
+ if(Object.hasOwn(m.transport??{},'relay')){
+  const relay=m.transport.relay;
+  if(!unified||!keys(relay,['workflow','subject'])||relay.workflow!==WORKFLOW||
+     !/^\d{10,32}$/.test(relay.subject??'')||
+     [m.transport.publisherSubject,m.transport.schedulerSubject].includes(relay.subject)||
+     !runAudience('receiver',m.transport.audience))throw Error('Invalid private entitlement relay.');
+  transportFields.push('relay');
+ }
  if(!keys(m.transport,transportFields)||
     (Object.hasOwn(m.transport,'dataAppId')&&(!/^1:\d+:web:[0-9a-f]+$/.test(m.transport.dataAppId??'')||
       m.transport.dataAppId.split(':')[1]===m.financial.appId.split(':')[1]))||

@@ -177,3 +177,43 @@ test('Publisher to the exact Receiver audience preserves an uncertain delivery a
  assert.equal(await deliver(uidA),false);
  assert.equal(traffic,3);
 });
+
+test('Workflow relay pins the execution before acknowledging, resumes without another POST and scopes its URL',async()=>{
+ const {workflowRelay,WORKFLOW}=require('../commercial/live/entitlement-workflow.cjs');
+ const {entitlementDelivery}=require('../commercial/live/entitlement-transport.cjs');
+ const {prepareRelay}=require('../scripts/aldante-entitlement-relay.cjs');
+ const config={mode:'live',projectId:'aldante-finance',accountId:'acct_fixture'};
+ const scope={financeProject:config.projectId,dataProject:'aldante-data',release:'d'.repeat(64),unifiedAccount:config.accountId};
+ const url='https://aldante-entitlement-receiver-v1-540357680294.us-central1.run.app';
+ const plan=prepareRelay({receiver:url});
+ assert.equal(plan.authorized,false);
+ assert.equal(plan.source.main.steps[0].forward.args.auth.audience,url);
+ assert.throws(()=>prepareRelay({receiver:url+'/other'}));
+ const uid='fixture-a',binding=stripeBinding(config,uid);
+ const name=WORKFLOW+'/executions/example';
+ let row={uid,revision:1,delivered:false},writes=0,state='ACTIVE';
+ const relay=workflowRelay(async(method,target,body)=>{
+  if(method==='POST'){
+   writes++;assert.equal(new URL(target).pathname,'/v1/'+WORKFLOW+'/executions');
+   assert.equal(JSON.parse(body.argument).row.uid,uid);
+   return {name};
+  }
+  assert.equal(new URL(target).pathname,'/v1/'+name);
+  return {name,state,result:JSON.stringify({revision:1})};
+ });
+ await assert.rejects(relay.read('projects/unrelated/locations/us-central1/workflows/a/executions/b'));
+ const read=async(type,key)=>key!==binding?null:type==='entitlementOutbox'?row:
+  type==='entitlementLedger'?{revision:1,fromMs:100,untilMs:200,active:true}:null;
+ const store={get:read,transaction:fn=>fn({get:read,put(_type,_key,value){row=value;}})};
+ const {privateKey}=generateKeyPairSync('ed25519');
+ const make=()=>entitlementDelivery({store,config,scope,privateKey,url,relay,enabled:true});
+ await assert.rejects(make()(uid),/unconfirmed/);
+ assert.equal(row.delivered,false);
+ assert.equal(row.relayExecution,name);
+ state='FAILED';
+ await assert.rejects(make()(uid),/explicit reconciliation/);
+ state='SUCCEEDED';
+ assert.equal(await make()(uid),true);
+ assert.equal(row.delivered,true);
+ assert.equal(writes,1);
+});

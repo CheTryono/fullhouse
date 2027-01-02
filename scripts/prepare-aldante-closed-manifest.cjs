@@ -6,6 +6,7 @@ const fs=require('node:fs');
 const G=require('../commercial/legal-publication.cjs');
 const {publicationContext}=require('../commercial/live/individual-legal.cjs');
 const {keyHash}=require('../commercial/live/individual-host.cjs');
+const {WORKFLOW}=require('../commercial/live/entitlement-workflow.cjs');
 const {runAudience}=require('../commercial/live/internal-audiences.cjs');
 const {readPrivate,save}=require('./aldante-bootstrap03.cjs');
 
@@ -14,7 +15,7 @@ function prepare(input,releaseBytes,expectedReleaseSha,review,pages,publicationK
     !/^[a-f0-9]{64}$/.test(expectedReleaseSha??'')||G.digest(releaseBytes)!==expectedReleaseSha||
     typeof publicationKey!=='string'||!publicationKey.startsWith('-----BEGIN PUBLIC KEY-----\n')||
     createPublicKey(publicationKey).asymmetricKeyType!=='ed25519'||
-    Object.keys(input.subjects??{}).sort().join(',')!=='publisher,scheduler')
+    !['publisher,scheduler','publisher,relay,scheduler'].includes(Object.keys(input.subjects??{}).sort().join(',')))
   throw Error('Incomplete or mismatched release evidence.');
  const {receiver,worker,publisher}=input.endpoints??{};
  if(!runAudience('receiver',receiver)||!runAudience('worker',worker)||!runAudience('publisher',publisher))
@@ -22,7 +23,8 @@ function prepare(input,releaseBytes,expectedReleaseSha,review,pages,publicationK
  const manifest={version:1,identityAuthority:'data-v1',dataProject:'aldante-data',storage:{bucket:'aldante-data-planner'},
   financial:input.financial,releaseHash:expectedReleaseSha,accounts:input.accounts,secretVersions:input.secretVersions,
   transport:{audience:receiver,publisherSubject:input.subjects.publisher,schedulerAudience:worker,publisherJobAudience:publisher,
-   schedulerSubject:input.subjects.scheduler,dataAppId:'1:540357680294:web:0c412cb9616ef4ec13e867',signingKeyHash:keyHash(publicationKey)},
+   schedulerSubject:input.subjects.scheduler,...(Object.hasOwn(input.subjects,'relay')?
+    {relay:{workflow:WORKFLOW,subject:input.subjects.relay}}:{}),dataAppId:'1:540357680294:web:0c412cb9616ef4ec13e867',signingKeyHash:keyHash(publicationKey)},
   legalHash:review?.reviewHash,fiscalMode:'pending',
   controls:{deployment:false,secrets:false,payments:false,admissions:false,transport:false,scheduler:false}};
  publicationContext(review,manifest);
